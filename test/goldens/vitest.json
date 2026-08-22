@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "vitest",
+      "rawChars": 6,
+      "emittedChars": 29,
+      "output": "✓ passed (1 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "vitest",
+      "rawChars": 6,
+      "emittedChars": 6,
+      "output": "vitest"
+    }
+  ]
+}

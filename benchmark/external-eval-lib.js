@@ -22,6 +22,27 @@ const ARMS = ['raw', 'rtk'];
 const FAILURE_TAXONOMY = ['timeout', 'crash', 'wrong-fix', 'no-fix', 'infinite-loop', 'tool-misuse', 'context-overflow', 'other'];
 
 // ---------------------------------------------------------------------------
+// Host OS matrix
+// ---------------------------------------------------------------------------
+
+/** Maps process.platform values onto the tasks-lib OS_ENUM ('windows'|'macos'|'linux'); null when unmapped. */
+function hostOsEnum(platform = process.platform) {
+  const map = { win32: 'windows', darwin: 'macos', linux: 'linux' };
+  return Object.prototype.hasOwnProperty.call(map, platform) ? map[platform] : null;
+}
+
+/**
+ * Whether a task may run on the host. Tasks without an `os` array are legacy
+ * and unrestricted (always true); with one, an unmapped host platform counts
+ * as INCOMPATIBLE — better a skipped row than a silently wrong environment.
+ */
+function osCompatible(task, hostOs) {
+  const allowed = Array.isArray(task && task.os) ? task.os : null;
+  if (!allowed || allowed.length === 0) return true;
+  return !!hostOs && allowed.includes(hostOs);
+}
+
+// ---------------------------------------------------------------------------
 // Manifest validation
 // ---------------------------------------------------------------------------
 
@@ -158,6 +179,9 @@ function aggregateMetrics(runs) {
   let outputTokens = 0;
   let contextTokens = 0;
   let costUsd = 0;
+  let regSum = 0;
+  let regCount = 0;
+  let regEstimated = false;
   for (const run of runs) {
     const success = !!metricOf(run, 'success');
     if (success) successes += 1;
@@ -169,6 +193,9 @@ function aggregateMetrics(runs) {
     outputTokens += Number(metricOf(run, 'outputTokens')) || 0;
     contextTokens += Number(metricOf(run, 'contextTokens')) || 0;
     costUsd += Number(metricOf(run, 'costUsd')) || 0;
+    const reg = metricOf(run, 'regressionRate');
+    if (typeof reg === 'number' && Number.isFinite(reg)) { regSum += reg; regCount += 1; }
+    if (reg === null || reg === undefined || !!metricOf(run, 'regressionEstimated')) regEstimated = true;
     const mode = metricOf(run, 'failureMode');
     if (!success) failureModes[FAILURE_TAXONOMY.includes(mode) ? mode : 'other'] += 1;
   }
@@ -186,6 +213,10 @@ function aggregateMetrics(runs) {
     meanOutputTokens: mean(outputTokens),
     meanContextTokens: mean(contextTokens),
     totalCostUsd: costUsd,
+    // Mean over runs with a KNOWN regression rate; any unknown (null) run
+    // flips the estimated flag rather than silently reading as zero.
+    meanRegressionRate: regCount ? regSum / regCount : null,
+    regressionRateEstimated: regEstimated,
     failureModes,
   };
 }
@@ -219,6 +250,9 @@ function compareArms(rawRuns = [], rtkRuns = []) {
   const tost = tostPaired(pairs);
   const mcnemar = mcnemarExact(counts.b, counts.c);
   const verdict = pairs.length === 0 ? 'no-paired-data' : tost.equivalent ? 'equivalent' : 'not-demonstrated';
+  const regDelta = raw.meanRegressionRate !== null && rtk.meanRegressionRate !== null
+    ? rtk.meanRegressionRate - raw.meanRegressionRate
+    : null;
   return {
     raw: { ...raw, wilson: wilsonCI(raw.successes, raw.n) },
     rtk: { ...rtk, wilson: wilsonCI(rtk.successes, rtk.n) },
@@ -227,6 +261,13 @@ function compareArms(rawRuns = [], rtkRuns = []) {
       lower: tost.lower,
       upper: tost.upper,
       margin: tost.margin,
+      regressionRateDelta: regDelta,
+    },
+    regressionRate: {
+      raw: raw.meanRegressionRate,
+      rtk: rtk.meanRegressionRate,
+      delta: regDelta,
+      estimated: raw.regressionRateEstimated || rtk.regressionRateEstimated,
     },
     pairs: { n: pairs.length, ...counts, discordant: counts.b + counts.c },
     tost,
@@ -238,6 +279,61 @@ function compareArms(rawRuns = [], rtkRuns = []) {
 // ---------------------------------------------------------------------------
 // Transcript heuristics — ESTIMATES, not ground truth
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Regression rate — newly-failing tests after an agent edit
+// ---------------------------------------------------------------------------
+
+const FAILING_TEST_LINE_RES = [
+  /^\s*(?:FAIL|FAILED)\s*:?\s+(.+?)\s*$/gmi, // jest/vitest file lines, pytest "FAILED path::test"
+  /^\s*[✕×]\s+(.+?)\s*$/gm, // jest/vitest failing test names
+  /^\s*\d+\)\s+(.+?)\s*$/gm, // mocha failure list entries
+];
+
+/**
+ * Extracts candidate failing-test identifiers from test-command stdout.
+ * Deliberately conservative heuristics across the common reporter formats;
+ * anything unparsed is invisible here (same caveat as estimateRetries).
+ */
+function parseFailingTests(testOutput) {
+  const out = String(testOutput == null ? '' : testOutput);
+  const names = new Set();
+  for (const re of FAILING_TEST_LINE_RES) {
+    let m;
+    while ((m = re.exec(out)) !== null) {
+      const name = m[1].trim();
+      if (name) names.add(name);
+    }
+    re.lastIndex = 0;
+  }
+  return [...names];
+}
+
+/**
+ * Regression rate for one attempt: the share of post-change test failures
+ * that are NEW regressions — tests passing at baseline but failing after the
+ * agent's edit. The baseline comes from task.tests.failProbe (an array of
+ * failing-test ids, or one per line). When failProbe is absent or empty the
+ * baseline is unknowable, so rate is null with estimated:true — never a fake
+ * number from assuming everything passed at baseline. Denominator is the
+ * observed post-change failures: "of the tests that now fail, how many did we
+ * break?" Total-suite denominators would need a full baseline inventory this
+ * record does not carry.
+ */
+function computeRegressionRate(task, testOutput) {
+  const probe = task && task.tests && task.tests.failProbe;
+  const baseline = Array.isArray(probe)
+    ? probe.map((s) => String(s).trim()).filter(Boolean)
+    : typeof probe === 'string' && probe.trim()
+      ? probe.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+      : [];
+  if (!baseline.length) return { rate: null, estimated: true, newlyFailing: [], baselineKnown: false };
+  const baselineSet = new Set(baseline);
+  const postFailing = parseFailingTests(testOutput);
+  const newlyFailing = postFailing.filter((t) => !baselineSet.has(t));
+  const rate = postFailing.length ? newlyFailing.length / postFailing.length : 0;
+  return { rate, estimated: false, newlyFailing, baselineKnown: true };
+}
 
 const COMMAND_LINE_RE = /^\s*(?:[$>#]\s*|(?:npm|npx|node|pnpm|yarn|git|pytest|python|cargo|make|go)\b)/i;
 
@@ -331,6 +427,8 @@ module.exports = {
   TIER_ORDER,
   validateTasksManifest,
   isIndependentTask,
+  hostOsEnum,
+  osCompatible,
   mulberry32,
   shuffleWithSeed,
   assignArmOrder,
@@ -338,6 +436,8 @@ module.exports = {
   aggregateMetrics,
   wilsonCI,
   compareArms,
+  parseFailingTests,
+  computeRegressionRate,
   estimateRetries,
   countToolCalls,
   computeCost,

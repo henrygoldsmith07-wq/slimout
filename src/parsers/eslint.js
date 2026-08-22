@@ -1,6 +1,6 @@
 'use strict';
 
-const { splitLines, tailFallback, result } = require('./util');
+const { splitLines, tailFallback, result, REMEDIATION_RE, capHeadTail } = require('./util');
 
 const name = 'eslint';
 const rules = [
@@ -8,6 +8,7 @@ const rules = [
   { re: /warning/i, keep: true, reason: 'eslint: warning' },
   { re: /✖|problem.*\(.*\)/i, keep: true, reason: 'eslint: summary' },
   { re: /:\d+:\d+.*\b(error|warning)\b/i, keep: true, reason: 'eslint: file:line diag' },
+  { re: REMEDIATION_RE, keep: true, reason: 'eslint: remediation hint' },
 ];
 const MAX_LINES = 60;
 
@@ -29,13 +30,13 @@ function filter(output, exitCode, opts = {}) {
   }
   const keepIdx = new Set();
   for (let i = 0; i < lines.length; i++) {
-    if (/error|warning|✖|\d+:\d+|problem/i.test(lines[i])) {
+    if (/error|warning|✖|\d+:\d+|problem/i.test(lines[i]) || REMEDIATION_RE.test(lines[i])) {
       if (i > 0 && looksLikeFilePath(lines[i - 1])) keepIdx.add(i - 1);
       keepIdx.add(i);
     }
   }
   const kept = [...keepIdx].sort((a, b) => a - b).map((i) => lines[i]);
-  const emitted = tailFallback(kept.slice(0, maxLines), lines, 30).join('\n');
+  const emitted = tailFallback(capHeadTail(kept, maxLines), lines, 30).join('\n');
   return result(emitted, name, lines.length);
 }
 module.exports = { name, rules, filter, MAX_LINES };

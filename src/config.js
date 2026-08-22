@@ -30,6 +30,7 @@ const DEFAULTS = {
     generic: { maxLines: 40 },
   },
   structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true },
+  rawFallback: { enabled: true, maxRawChars: 20000, minConfidence: 0.4, minReductionPct: 10 },
   contextWindow: 2,
   dedupAcrossCommands: false,
   otel: { enabled: false, file: null },
@@ -103,6 +104,7 @@ function loadConfig(cwd) {
       generic: { ...DEFAULTS.parsers.generic, ...((user.parsers && user.parsers.generic) || {}) },
     },
     structural: { ...DEFAULTS.structural, ...(user.structural || {}) },
+    rawFallback: { ...DEFAULTS.rawFallback, ...(user.rawFallback || {}) },
     otel: { ...DEFAULTS.otel, ...(user.otel || {}) },
   };
   // Env aggressiveness override

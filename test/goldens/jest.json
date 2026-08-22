@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "jest",
+      "rawChars": 4,
+      "emittedChars": 36,
+      "output": "✓ jest — passed (1 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "jest",
+      "rawChars": 4,
+      "emittedChars": 4,
+      "output": "jest"
+    }
+  ]
+}

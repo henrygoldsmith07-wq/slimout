@@ -6,10 +6,9 @@
   "author": "henrygoldsmith07-wq",
   "repository": {
     "type": "git",
-    "url": "https://github.com/henrygoldsmith07-wq/Claude-Code.git",
-    "directory": "apps/rtk"
+    "url": "https://github.com/henrygoldsmith07-wq/rtk.git"
   },
-  "homepage": "https://github.com/henrygoldsmith07-wq/Claude-Code/tree/main/apps/rtk#readme",
+  "homepage": "https://github.com/henrygoldsmith07-wq/rtk#readme",
   "keywords": [
     "cli",
     "tokens",
@@ -33,10 +32,14 @@
   "files": [
     "bin/",
     "src/",
+    "mcp/",
     "benchmark/"
   ],
   "scripts": {
     "test": "node --test",
+    "mcp": "node bin/rtk.js mcp",
+    "release-notes": "node scripts/release-notes.mjs",
+    "bench:mem": "node benchmark/mem.js",
     "benchmark": "node benchmark/run.js",
     "benchmark:write": "node benchmark/run.js --write",
     "benchmark:agent": "node benchmark/agent-solve.js",

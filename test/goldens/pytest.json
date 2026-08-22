@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "pytest",
+      "rawChars": 430,
+      "emittedChars": 79,
+      "output": "=========================== 1 failed, 2 passed in 0.03s ======================="
+    },
+    {
+      "exitCode": 1,
+      "parser": "pytest",
+      "rawChars": 430,
+      "emittedChars": 181,
+      "output": "_________________________________ test_add ____________________________________\nE       assert 4 == 5\n=========================== 1 failed, 2 passed in 0.03s ======================="
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 'use strict';
-const { splitLines, tailFallback, result } = require('./util');
+const { splitLines, tailFallback, result, capHeadTail } = require('./util');
 
 const name = 'go-test';
 const MAX_LINES = 60;
@@ -17,12 +17,12 @@ function filter(output, exitCode, opts={}) {
     const emitted = summary.length ? summary.join('\n') : `✓ go test — ok (${lines.length} lines suppressed)`;
     return result(emitted, name, lines.length);
   }
-  const kept = lines.filter(l => (
+  const kept = capHeadTail(lines.filter(l => (
     /^--- FAIL:|^FAIL\s|\.go:\d+:|\bok\b|\bFAIL\b/i.test(l)
     // Panics carry the failing test + goroutine trace; without these only
     // the bare `--- FAIL:` survives with zero cause.
     || /panic:|\[signal |^goroutine \d+/.test(l)
-  )).slice(0,maxLines);
+  )), maxLines);
   const emitted = tailFallback(kept, lines, 30).join('\n');
   return result(emitted, name, lines.length);
 }

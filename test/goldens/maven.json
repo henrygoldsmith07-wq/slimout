@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "maven",
+      "rawChars": 284,
+      "emittedChars": 44,
+      "output": "✓ maven — BUILD SUCCESS (5 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "maven",
+      "rawChars": 284,
+      "emittedChars": 178,
+      "output": "[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.01 s <<< FAILURE! -- AppTest\n[ERROR]   AppTest.addition:12 expected:<5> but was:<4>\n[INFO] BUILD FAILURE"
+    }
+  ]
+}

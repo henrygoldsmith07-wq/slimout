@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "cargo",
+      "rawChars": 193,
+      "emittedChars": 33,
+      "output": "✓ cargo — ok (6 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "cargo",
+      "rawChars": 193,
+      "emittedChars": 106,
+      "output": "error[E0308]: mismatched types\n --> src/main.rs:4:20\nerror: could not compile `demo` due to previous error"
+    }
+  ]
+}

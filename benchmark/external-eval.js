@@ -9,6 +9,15 @@
  * availability and executes nothing; --gen-sample writes clearly-marked
  * synthetic placeholder tasks that can never support an external claim.
  *
+ * Roadmap capabilities wired here:
+ *   frozen manifests (--manifest / --gen-manifest / --import-swebench /
+ *   --import-generic), independent LLM judging (--judge-model), human spot
+ *   checks (--spot-check / --merge-reviews), predefined non-inferiority
+ *   margins with preregistration (--margin-delta / --preregister), regression-
+ *   rate metrics from test stdout, host-OS task matrix + coverage reporting,
+ *   a local tier for out-of-registry models (--tier local --model <id>), and
+ *   failure-corpus publication next to wins.
+ *
  * Usage:
  *   node benchmark/external-eval.js --help
  *   node benchmark/external-eval.js --gen-sample
@@ -21,6 +30,8 @@ const path = require('path');
 const os = require('os');
 const cp = require('child_process');
 const lib = require('./external-eval-lib');
+const tasksLib = require('./tasks-lib');
+const pipeline = require('./eval-pipeline-lib');
 const { MODEL_REGISTRY } = require('../src/providers');
 const { getRtkCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
 
@@ -29,6 +40,11 @@ try { ({ countTokens } = require('../src/tokens')); }
 catch { countTokens = (s) => Math.round(String(s).length / 4); }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+// Post-fix test stdout kept on each record: enough for failing-test parsing,
+// bounded so 1k-task sweeps do not balloon summary/run files.
+const TEST_OUTPUT_CLIP = 8000;
+
+const sanitizeName = pipeline.sanitizeName;
 
 // On Windows most CLIs ship as .cmd/.exe shims spawnSync cannot resolve
 // without a shell — probe candidates like benchmark/capture.js does.
@@ -101,21 +117,29 @@ function genSample(outFile) {
 // Plan matrix — pure; availability injected so plan works with zero CLIs
 // ---------------------------------------------------------------------------
 
-function buildPlan({ tasks, arms, models, frameworks, availability = {} }) {
+function buildPlan({ tasks, arms, models, frameworks, availability = {}, hostOs = lib.hostOsEnum() }) {
   const rows = [];
   for (const task of tasks) {
+    // Host-OS matrix: a task pinned to other platforms is skipped, with the
+    // reason carried on the row (and into summary skips[] for live runs).
+    const osOk = lib.osCompatible(task, hostOs);
     for (const arm of arms) {
       for (const model of models) {
         for (const framework of frameworks) {
-          rows.push({
+          const row = {
             taskId: task.id,
             source: task.source,
             arm,
             model: model.id,
             tier: model.tier,
             framework,
-            available: availability[framework] === true && model.provider !== 'mock',
-          });
+            available: osOk && availability[framework] === true && model.provider !== 'mock',
+          };
+          if (!osOk) {
+            const allowed = (task.os || []).join(', ');
+            row.skipReason = `task os [${allowed}] excludes host '${hostOs || process.platform}'`;
+          }
+          rows.push(row);
         }
       }
     }
@@ -125,10 +149,13 @@ function buildPlan({ tasks, arms, models, frameworks, availability = {} }) {
 
 function renderPlan(plan) {
   const lines = [];
+  const showSkip = plan.rows.some((r) => r.skipReason);
   lines.push(`planned matrix: ${plan.counts.total} runs (${plan.counts.tasks} tasks x ${plan.counts.arms} arms x ${plan.counts.models} models x ${plan.counts.frameworks} frameworks)`);
   lines.push('');
-  lines.push('taskId\tarm\tmodel\ttier\tframework\tavailable');
-  for (const r of plan.rows) lines.push(`${r.taskId}\t${r.arm}\t${r.model}\t${r.tier}\t${r.framework}\t${r.available ? 'yes' : 'NO'}`);
+  lines.push(`taskId\tarm\tmodel\ttier\tframework\tavailable${showSkip ? '\tskip-reason' : ''}`);
+  for (const r of plan.rows) {
+    lines.push(`${r.taskId}\t${r.arm}\t${r.model}\t${r.tier}\t${r.framework}\t${r.available ? 'yes' : 'NO'}${showSkip ? `\t${r.skipReason || ''}` : ''}`);
+  }
   lines.push('');
   lines.push('dry-run: nothing was executed. Install a framework CLI or pass --framework-cmd to enable live runs.');
   return lines.join('\n');
@@ -138,17 +165,19 @@ function renderPlan(plan) {
 // Run records
 // ---------------------------------------------------------------------------
 
-function sanitizeName(s) { return String(s).replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80); }
-
-function buildRunRecord({ task, arm, model, framework, attempt, metrics, transcriptPath, seed }) {
+function buildRunRecord({ task, arm, model, framework, attempt, metrics, transcriptPath, seed, manifestPin }) {
   return {
     taskId: task.id,
     arm,
     model: model.id,
-    tier: model.tier,
+    tier: model.tier ?? null,
     framework,
     attempt,
     metrics,
+    hostOS: process.platform,
+    // Frozen-manifest pin: {manifestId, bundleHash} when the run loaded a
+    // bundle via --manifest; null for ad-hoc task lists.
+    manifest: manifestPin || null,
     provenance: {
       frozenVersions: task.frozenVersions || makeFrozenVersions(),
       rtkCommit: getRtkCommit(path.join(__dirname, '..')),
@@ -199,7 +228,7 @@ function classifyFailureMode(exitCode, timedOut) {
   return 'no-fix';
 }
 
-function runOneAttempt({ task, arm, model, framework, outDir, seed, customTemplate, timeoutMs }) {
+function runOneAttempt({ task, arm, model, framework, outDir, seed, customTemplate, timeoutMs, manifestPin }) {
   const attemptsDir = path.join(outDir, 'attempts');
   fs.mkdirSync(attemptsDir, { recursive: true });
   const workspace = fs.mkdtempSync(path.join(attemptsDir, `${sanitizeName(task.id)}-${arm}-`));
@@ -219,6 +248,9 @@ function runOneAttempt({ task, arm, model, framework, outDir, seed, customTempla
   const lines = transcriptText.split('\n');
   const testResult = runTestsCommand(typeof task.tests === 'string' ? task.tests : task.tests.pass, workspace);
   const success = !timedOut && res.status === 0 && testResult.ok;
+  // Regression rate: newly-failing tests (baseline failProbe vs post-fix test
+  // stdout). Unknown baseline -> null + estimated, never a guessed number.
+  const regression = lib.computeRegressionRate(task, testResult.output);
   const tokensOut = countTokens(transcriptText);
   const tokensIn = countTokens(task.prompt || '');
   const cost = lib.computeCost(tokensIn, tokensOut, model);
@@ -231,14 +263,17 @@ function runOneAttempt({ task, arm, model, framework, outDir, seed, customTempla
     wallClockMs,
     inputTokens: tokensIn,
     outputTokens: tokensOut,
-    contextTokens: model.contextWindow,
+    contextTokens: model.contextWindow ?? 0,
     costUsd: cost.usd,
     costEstimated: cost.estimated,
+    testOutput: testResult.output.length > TEST_OUTPUT_CLIP ? testResult.output.slice(0, TEST_OUTPUT_CLIP) : testResult.output,
+    regressionRate: regression.rate,
+    regressionEstimated: regression.estimated,
     failureMode: success ? null : classifyFailureMode(timedOut ? -1 : res.status, timedOut),
   };
   const transcriptPath = path.join(outSub, 'transcript.txt');
   fs.writeFileSync(transcriptPath, transcriptText);
-  return buildRunRecord({ task, arm, model, framework, attempt: null, metrics, transcriptPath, seed });
+  return buildRunRecord({ task, arm, model, framework, attempt: null, metrics, transcriptPath, seed, manifestPin });
 }
 
 async function executeAll(plan, opts) {
@@ -250,6 +285,31 @@ async function executeAll(plan, opts) {
   const modelById = new Map(opts.models.map((m) => [m.id, m]));
   const queue = executable.slice();
   const results = [];
+  // Pair-completion tracking for independent judging: a cell is judged once
+  // BOTH its raw and rtk attempts exist (keyed by taskId|model|framework).
+  const finished = new Map();
+  async function maybeJudge(key) {
+    const ctx = opts.judgeCtx;
+    if (!ctx || !ctx.enabled) return;
+    const entry = finished.get(key);
+    if (!entry || !entry.raw || !entry.rtk || entry.judged) return;
+    entry.judged = true;
+    const [taskId, modelId, framework] = JSON.parse(key);
+    try {
+      const bundle = await pipeline.judgeOnePair(
+        { raw: entry.raw, rtk: entry.rtk, taskId, model: modelId, framework, task: taskById.get(taskId) },
+        { judge: ctx.setup.judge, callModel: ctx.setup.callModel },
+      );
+      bundle.verdictFile = pipeline.writeVerdictFile(path.join(opts.outDir, 'judges'), bundle);
+      ctx.bundles.push(bundle);
+    } catch (e) {
+      ctx.bundles.push({
+        taskId, model: modelId, framework,
+        judgedAt: new Date().toISOString(), judge: ctx.setup.judge.model,
+        error: String((e && e.message) || e), verdicts: {}, records: {},
+      });
+    }
+  }
   async function worker() {
     while (queue.length) {
       const row = queue.shift();
@@ -258,6 +318,7 @@ async function executeAll(plan, opts) {
         task: taskById.get(row.taskId), arm: row.arm, model: modelById.get(row.model),
         framework: row.framework, outDir: opts.outDir, seed: opts.seed,
         customTemplate: opts.frameworkCmd, timeoutMs: opts.timeoutMs,
+        manifestPin: opts.manifestPin,
       });
       record.attempt = attempt;
       const file = path.join(runsDir, `${sanitizeName(row.taskId)}.${row.arm}.${sanitizeName(row.model)}.${sanitizeName(row.framework)}.${attempt}.json`);
@@ -270,6 +331,10 @@ async function executeAll(plan, opts) {
       }
       results.push(record);
       console.log(`[rtk external-eval] ran ${row.taskId} ${row.arm}/${row.model}/${row.framework} -> ${path.basename(file)} (success=${record.metrics.success})`);
+      const key = JSON.stringify([row.taskId, row.model, row.framework]);
+      if (!finished.has(key)) finished.set(key, {});
+      finished.get(key)[row.arm] = record;
+      await maybeJudge(key);
     }
   }
   const workers = Array.from({ length: Math.max(1, opts.concurrency || 1) }, () => worker());
@@ -281,8 +346,14 @@ async function executeAll(plan, opts) {
 // Summary
 // ---------------------------------------------------------------------------
 
+/** Independence across BOTH task schemas: legacy string source and {source:{kind}}. */
+function isIndependentAny(task) {
+  if (lib.isIndependentTask(task)) return true;
+  return !!task && typeof task.source === 'object' && task.source !== null && task.source.kind === 'independent';
+}
+
 function honestyBanner(tasks) {
-  const independent = tasks.filter(lib.isIndependentTask);
+  const independent = tasks.filter(isIndependentAny);
   const internal = tasks.length - independent.length;
   if (independent.length === 0) {
     return [
@@ -299,32 +370,6 @@ function honestyBanner(tasks) {
   ].join('\n');
 }
 
-function renderSummaryMd(compare, meta) {
-  const pct = (x) => `${(x * 100).toFixed(1)}%`;
-  const ci = (w) => `[${pct(w.lower)}, ${pct(w.upper)}]`;
-  const lines = [];
-  lines.push('# RTK external-benchmark summary');
-  lines.push('');
-  lines.push(meta.banner);
-  lines.push('');
-  lines.push(`Generated: ${meta.generatedAt}`);
-  lines.push(`Seed: ${meta.seed} | Frameworks: ${meta.frameworks.join(', ') || 'n/a'} | Models: ${meta.models.join(', ') || 'n/a'}`);
-  lines.push('');
-  lines.push('| Arm | n | Success rate | Wilson 95% CI | Mean tool calls | Mean wall ms | Mean in tok | Total $ |');
-  lines.push('| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |');
-  for (const armName of ['raw', 'rtk']) {
-    const a = compare[armName];
-    lines.push(`| ${a.n ? armName : `${armName} (no runs)`} | ${a.n} | ${pct(a.successRate)} | ${a.n ? ci(a.wilson) : '—'} | ${a.meanToolCalls.toFixed(2)} | ${Math.round(a.meanWallClockMs)} | ${Math.round(a.meanInputTokens)} | ${a.totalCostUsd.toFixed(4)} |`);
-  }
-  lines.push('');
-  lines.push(`Difference (rtk − raw): ${(compare.difference.point * 100).toFixed(1)} points, paired TOST 90% CI [${(compare.difference.lower * 100).toFixed(1)}, ${(compare.difference.upper * 100).toFixed(1)}] vs ±${(compare.difference.margin * 100).toFixed(0)} margin.`);
-  lines.push(`Verdict: **${compare.verdict}** — ${compare.tost.note}`);
-  lines.push(`McNemar: ${compare.mcnemar.note}`);
-  lines.push('');
-  lines.push('> Equivalence wording follows src/equivalence.js: absence of a significant difference is NOT equivalence.');
-  return `${lines.join('\n')}\n`;
-}
-
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
@@ -334,21 +379,58 @@ rtk external-benchmark harness — raw vs RTK on independently-sourced agent tas
 
 Usage:
   node benchmark/external-eval.js --tasks <file.jsonl|json> [options]
-  node benchmark/external-eval.js --gen-sample [--out-tasks <file>]
+  node benchmark/external-eval.js --manifest <bundle.json> --arm both --tier medium --plan
+  node benchmark/external-eval.js --gen-manifest <n> [--seed S] [--freeze-out <path>]
+  node benchmark/external-eval.js --import-swebench <swe.jsonl> --origin <url> [--out draft.json]
+  node benchmark/external-eval.js --import-generic <tasks.jsonl> [--out draft.json]
 
-Options:
-  --tasks <file>          task manifest (.jsonl or .json)
+Tasks:
+  --tasks <file>          legacy task manifest (.jsonl or .json)
+  --manifest <bundle>     frozen manifest bundle: schema-validated and hash-verified against its
+                          recorded bundleHash; drift exits 1 listing the drifted task ids. Pins
+                          {manifestId, bundleHash} into every run record and the summary.
   --gen-sample            write ~12 synthetic placeholder tasks to benchmark/tasks.sample.jsonl
   --out-tasks <file>      override sample destination
+  --gen-manifest <n>      generate n deterministic internal-sample tasks and freeze them into a
+                          verifiable bundle (offline harness exercise, never external evidence)
+  --freeze-out <path>     destination for --gen-manifest (default benchmark/sample-manifest.frozen.json)
+  --import-swebench <f>   SWE-bench-style JSONL -> validated frozen draft manifest
+  --import-generic <f>    generic JSONL -> validated frozen draft manifest
+  --origin <url>          registry provenance for imports (required for --import-swebench); it NEVER
+                          upgrades a task to source 'independent'
+  (in import modes --out is the draft FILE path)
+
+Arms / models / frameworks:
   --framework <name>      claude-code|codex|opencode|deepseek-harness|generic (repeatable via comma)
   --framework-cmd '<tpl>' custom command template with {model},{task},{outdir}; overrides built-ins
-  --tier <name>           frontier|medium|small (local maps to small) — filters MODEL_REGISTRY
-  --model <id>            explicit model id from MODEL_REGISTRY
+  --tier <name>           frontier|medium|small — filters MODEL_REGISTRY
+  --tier local            out-of-registry local models; requires explicit --model id(s);
+                          cost reported with estimated:true, provider 'local'
+  --model <id[,id...]>    explicit model ids from MODEL_REGISTRY
   --arm both|raw|rtk      which arms to run (default both)
-  --shuffle-seed N        deterministic randomization of arm/task order
-  --blind-judge           write identity-scrubbed transcripts for blind judging
+  --shuffle-seed N        deterministic randomization of arm/task order (--seed is an alias)
   --concurrency N         parallel attempts (default 1)
   --timeout-ms N          per-attempt timeout (default 15000)
+
+Judging / human review:
+  --judge-model <id>      independent LLM judge; startup aborts if it matches a candidate model.
+                          Transcripts are identity-scrubbed BEFORE judging; verdicts land in
+                          out/judges/*.json; unconfigured judge providers are marked 'unavailable'
+                          in the summary instead of failing the run.
+  --spot-check <0..1>     write out/human-review/{queue.jsonl,README.txt}; stratified sampling so
+                          failures are included alongside wins
+  --merge-reviews <file>  merge decisions JSONL ({reviewId, verdict, notes}) against
+                          out/human-review/queue.jsonl; prints human agreement + Wilson CI
+  --blind-judge           write identity-scrubbed transcripts for manual blind judging
+
+Statistics:
+  --margin-delta <d>      one-sided non-inferiority of RTK vs raw for success rate AND test-pass
+                          rate at margin d; summary.md shows PASS/FAIL vs the predefined margin
+  --preregister <path>    register-or-validate analysis snapshot (bundleHash, arms, tiers,
+                          frameworks, delta, alpha); mismatches print loud PRE-REGISTRATION
+                          MISMATCH warnings and mark conclusions exploratory
+
+Output:
   --out <dir>             output directory (default benchmark/external-eval-out)
   --dry-run|--plan        print the planned matrix with availability; execute nothing
   --help                  this help
@@ -356,36 +438,92 @@ Options:
 
 function parseArgs(argv) {
   const flags = { frameworks: [], concurrency: 1, arm: 'both', seed: 0, out: path.join(__dirname, 'external-eval-out'), tier: null, model: null };
+  const num = (name, raw, { min = -Infinity, max = Infinity, integer = false } = {}) => {
+    const v = Number(raw);
+    if (!Number.isFinite(v) || v < min || v > max || (integer && !Number.isInteger(v))) {
+      throw new Error(`${name} must be a number in [${min}, ${max}]${integer ? ' (integer)' : ''}`);
+    }
+    return v;
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     const val = () => { i += 1; if (i >= argv.length) throw new Error(`missing value for ${a}`); return argv[i]; };
+    // --- tasks -------------------------------------------------------------
     if (a === '--tasks') flags.tasks = val();
+    else if (a === '--manifest') flags.manifest = val();
     else if (a === '--gen-sample') flags.genSample = true;
     else if (a === '--out-tasks') flags.outTasks = val();
+    else if (a === '--gen-manifest') flags.genManifest = num('--gen-manifest', val(), { min: 1, integer: true });
+    else if (a === '--freeze-out') flags.freezeOut = val();
+    else if (a === '--import-swebench') flags.importSwebench = val();
+    else if (a === '--import-generic') flags.importGeneric = val();
+    else if (a === '--origin') flags.origin = val();
+    // --- arms/models/frameworks ----------------------------------------------
     else if (a === '--framework') flags.frameworks.push(...val().split(',').map((s) => s.trim()).filter(Boolean));
     else if (a === '--framework-cmd') flags.frameworkCmd = val();
     else if (a === '--tier') flags.tier = val();
     else if (a === '--model') flags.model = val();
     else if (a === '--arm') { flags.arm = val(); if (!['both', 'raw', 'rtk'].includes(flags.arm)) throw new Error(`--arm must be both|raw|rtk`); }
-    else if (a === '--shuffle-seed') { flags.seed = Number(val()); if (!Number.isFinite(flags.seed)) throw new Error('--shuffle-seed must be a number'); }
-    else if (a === '--blind-judge') flags.blindJudge = true;
-    else if (a === '--concurrency') { flags.concurrency = Number(val()); if (!Number.isFinite(flags.concurrency) || flags.concurrency < 1) throw new Error('--concurrency must be >= 1'); }
+    else if (a === '--shuffle-seed' || a === '--seed') { flags.seed = Number(val()); if (!Number.isFinite(flags.seed)) throw new Error('--seed must be a number'); }
+    else if (a === '--concurrency') flags.concurrency = num('--concurrency', val(), { min: 1 });
     else if (a === '--timeout-ms') flags.timeoutMs = Number(val());
-    else if (a === '--out') flags.out = val();
+    // --- judging/review ------------------------------------------------------
+    else if (a === '--judge-model') flags.judgeModel = val();
+    else if (a === '--spot-check') flags.spotCheck = num('--spot-check', val(), { min: 0, max: 1 });
+    else if (a === '--merge-reviews') flags.mergeReviews = val();
+    else if (a === '--blind-judge') flags.blindJudge = true;
+    // --- statistics ------------------------------------------------------------
+    else if (a === '--margin-delta') flags.marginDelta = num('--margin-delta', val(), { min: 0 });
+    else if (a === '--preregister') flags.preregister = val();
+    // --- output ------------------------------------------------------------------
+    else if (a === '--out') { flags.out = val(); flags.outProvided = true; }
     else if (a === '--dry-run' || a === '--plan') flags.plan = true;
     else if (a === '--help') flags.help = true;
     else throw new Error(`unknown flag: ${a}`);
   }
+  if (flags.importSwebench && flags.importGeneric) throw new Error('--import-swebench and --import-generic are mutually exclusive');
   return flags;
 }
 
 function resolveModels(flags) {
   if (flags.model) {
-    const ids = flags.model.split(',').map((s) => s.trim());
-    return MODEL_REGISTRY.filter((m) => ids.includes(m.id));
+    const ids = flags.model.split(',').map((s) => s.trim()).filter(Boolean);
+    const found = MODEL_REGISTRY.filter((m) => ids.includes(m.id));
+    // Local tier: out-of-registry models ONLY via explicit --model; they are
+    // honestly priced as estimates (computeCost yields estimated:true).
+    if (flags.tier === 'local') {
+      const known = new Set(found.map((m) => m.id));
+      const synthesized = ids.filter((id) => !known.has(id)).map((id) => ({
+        id,
+        provider: 'local',
+        tier: 'local',
+        contextWindow: null,
+        costKey: null,
+        label: `${id} (local, unpriced estimate)`,
+        costEstimated: true,
+      }));
+      return [...found, ...synthesized];
+    }
+    return found;
   }
-  const tier = flags.tier === 'local' ? 'small' : flags.tier;
-  return tier ? MODEL_REGISTRY.filter((m) => m.tier === tier) : MODEL_REGISTRY.slice(0, 3);
+  if (flags.tier === 'local') {
+    throw new Error('--tier local runs models outside MODEL_REGISTRY: pass explicit --model <id[,id...]>');
+  }
+  return flags.tier ? MODEL_REGISTRY.filter((m) => m.tier === flags.tier) : MODEL_REGISTRY.slice(0, 3);
+}
+
+/** Rewrites an existing run's summaries with merged human-review agreement. */
+function patchSummaryWithReviews(outDir, reviews) {
+  const summaryPath = path.join(outDir, 'summary.json');
+  let payload;
+  try { payload = JSON.parse(fs.readFileSync(summaryPath, 'utf8')); } catch { return false; }
+  payload.meta = payload.meta || {};
+  payload.meta.reviews = reviews;
+  fs.writeFileSync(summaryPath, JSON.stringify(payload, null, 2));
+  if (payload.compare) {
+    fs.writeFileSync(path.join(outDir, 'summary.md'), pipeline.renderSummaryMd(payload.compare, payload.meta));
+  }
+  return true;
 }
 
 async function main() {
@@ -393,26 +531,127 @@ async function main() {
   try { flags = parseArgs(process.argv.slice(2)); } catch (e) { console.error(`[rtk external-eval] ${e.message}\n\n${HELP}`); process.exitCode = 1; return; }
   if (flags.help) { console.log(HELP); return; }
 
+  // --- import modes: third-party JSONL -> validated frozen DRAFT manifest ---
+  if (flags.importSwebench || flags.importGeneric) {
+    const kind = flags.importSwebench ? 'swebench' : 'generic';
+    if (kind === 'swebench' && !flags.origin) {
+      console.error('[rtk external-eval] --import-swebench requires --origin <url> (registry provenance)');
+      process.exitCode = 1;
+      return;
+    }
+    try {
+      const text = fs.readFileSync(flags.importSwebench || flags.importGeneric, 'utf8');
+      const { rowErrors, draft, validation } = pipeline.buildDraftManifest({ kind, text, origin: flags.origin });
+      const outPath = flags.outProvided ? flags.out : path.join(__dirname, `import-draft-${kind}.json`);
+      pipeline.writeFrozenBundle(draft, outPath);
+      for (const err of rowErrors) console.error(`[rtk external-eval] ${kind} line ${err.line}: ${err.error}`);
+      console.log(`[rtk external-eval] wrote ${outPath}: ${draft.tasks.length} task(s), bundleHash ${draft.bundleHash.slice(0, 12)}…`);
+      if (!draft.tasks.length || !validation.ok) {
+        console.error(`[rtk external-eval] import produced no schema-valid manifest:\n${validation.errors.map((e) => `  - ${e}`).join('\n')}`);
+        process.exitCode = 1;
+        return;
+      }
+    } catch (e) {
+      console.error(`[rtk external-eval] ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    return;
+  }
+
+  // --- frozen internal-sample bundle generation -------------------------------
+  if (flags.genManifest) {
+    const seed = flags.seed || 42;
+    try {
+      const outPath = flags.freezeOut || path.join(__dirname, 'sample-manifest.frozen.json');
+      const bundle = pipeline.buildSampleManifest(flags.genManifest, seed);
+      pipeline.writeFrozenBundle(bundle, outPath);
+      const roundtrip = pipeline.loadFrozenBundle(outPath);
+      if (!roundtrip.ok) throw new Error(`freshly written bundle failed verification: ${roundtrip.errors.join('; ')}`);
+      console.log(`[rtk external-eval] froze ${bundle.tasks.length} synthetic internal-sample task(s) -> ${outPath}`);
+      console.log(`[rtk external-eval] manifestId ${bundle.manifestId} | bundleHash ${bundle.bundleHash}`);
+      console.log('[rtk external-eval] SYNTHETIC tasks: harness exercise only, never external evidence.');
+    } catch (e) {
+      console.error(`[rtk external-eval] ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    return;
+  }
+
+  // --- human review merge: never executes runs ---------------------------------
+  if (flags.mergeReviews) {
+    const queuePath = path.join(flags.out, 'human-review', 'queue.jsonl');
+    try {
+      const merged = pipeline.mergeReviewDecisions({ queuePath, decisionsPath: flags.mergeReviews });
+      const { agreement } = merged;
+      console.log(`[rtk external-eval] merged ${merged.mergedCount} decision(s) from ${flags.mergeReviews}`);
+      console.log(`[rtk external-eval] human-vs-judge exact agreement ${(agreement.exactRate * 100).toFixed(0)}% Wilson [${agreement.wilson.lower}, ${agreement.wilson.upper}] over ${agreement.pairs} pair(s)`);
+      console.log(`[rtk external-eval] confirmed ${agreement.confusion.confirmed}, upgraded ${agreement.confusion.upgraded}, overturned ${agreement.confusion.overturned}`);
+      for (const err of merged.errors) console.error(`[rtk external-eval] decision error: ${err}`);
+      patchSummaryWithReviews(flags.out, { mergedCount: merged.mergedCount, errors: merged.errors, agreement, decisionsPath: flags.mergeReviews });
+    } catch (e) {
+      console.error(`[rtk external-eval] ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    return;
+  }
+
   if (flags.genSample) {
     const file = flags.outTasks || path.join(__dirname, 'tasks.sample.jsonl');
     genSample(file);
     console.log(`[rtk external-eval] wrote ${file} — SYNTHETIC placeholders, never external evidence`);
-    if (!flags.tasks) return;
   }
-  if (!flags.tasks) { console.error(`[rtk external-eval] --tasks is required (or --gen-sample)\n\n${HELP}`); process.exitCode = 1; return; }
 
-  let tasks;
-  try { tasks = loadTasks(flags.tasks); } catch (e) { console.error(`[rtk external-eval] ${e.message}`); process.exitCode = 1; return; }
+  // --- task source: frozen verified manifest or legacy file ---------------------
+  let tasks = null;
+  let manifestPin = null;
+  if (flags.manifest) {
+    const loaded = pipeline.loadFrozenBundle(flags.manifest);
+    if (!loaded.ok) {
+      console.error('[rtk external-eval] frozen manifest rejected:');
+      for (const err of loaded.errors) console.error(`  - ${err}`);
+      if (loaded.driftedTaskIds.length) console.error(`  drifted task ids: ${loaded.driftedTaskIds.join(', ')}`);
+      process.exitCode = 1;
+      return;
+    }
+    tasks = loaded.tasks;
+    manifestPin = loaded.pin;
+    console.log(`[rtk external-eval] manifest '${loaded.manifest.manifestId}' verified @ ${String(manifestPin.bundleHash).slice(0, 12)}… (${tasks.length} task(s))`);
+  } else if (flags.tasks) {
+    try { tasks = loadTasks(flags.tasks); } catch (e) { console.error(`[rtk external-eval] ${e.message}`); process.exitCode = 1; return; }
+  } else {
+    console.error(`[rtk external-eval] a task source is required: --manifest <bundle> or --tasks <file> (or --gen-sample)\n\n${HELP}`);
+    process.exitCode = 1;
+    return;
+  }
 
-  const models = resolveModels(flags);
+  let models;
+  try { models = resolveModels(flags); } catch (e) { console.error(`[rtk external-eval] ${e.message}`); process.exitCode = 1; return; }
   if (!models.length) { console.error('[rtk external-eval] no models match --tier/--model'); process.exitCode = 1; return; }
+
+  // Independent judge: any overlap with candidate models aborts startup.
+  let judgeSetup = null;
+  if (flags.judgeModel) {
+    try {
+      judgeSetup = pipeline.setupJudge({ judgeModel: flags.judgeModel, models });
+    } catch (e) {
+      console.error(`[rtk external-eval] ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (!judgeSetup.available) {
+      console.warn(`[rtk external-eval] judge '${flags.judgeModel}' unavailable (${judgeSetup.reason}) — recorded as unavailable; verdicts are not collected.`);
+    }
+  }
+
   let frameworks = flags.frameworks;
   if (!frameworks.length && flags.frameworkCmd) frameworks = ['generic'];
   if (!frameworks.length) frameworks = ['claude-code', 'codex', 'opencode'];
 
   const arms = flags.arm === 'both' ? lib.ARMS : [flags.arm];
-  const shuffled = lib.shuffleWithSeed(tasks, flags.seed);
-  const orderedTasks = shuffled.order;
+  const orderedTasks = lib.shuffleWithSeed(tasks, flags.seed).order;
 
   const availability = {};
   for (const fw of frameworks) availability[fw] = flags.frameworkCmd ? true : probeAvailability(fw).available;
@@ -423,8 +662,18 @@ async function main() {
     return;
   }
 
+  const judgeCtx = judgeSetup ? { enabled: judgeSetup.available, setup: judgeSetup, bundles: [] } : null;
+
   console.log(`[rtk external-eval] executing ${plan.rows.filter((r) => r.available).length}/${plan.counts.total} planned runs (${plan.rows.length - plan.rows.filter((r) => r.available).length} unavailable skipped)`);
-  const { results } = await executeAll(plan, { ...flags, outDir: flags.out, tasks: orderedTasks, models, seed: flags.seed });
+  const { results } = await executeAll(plan, {
+    ...flags,
+    outDir: flags.out,
+    tasks: orderedTasks,
+    models,
+    seed: flags.seed,
+    manifestPin,
+    judgeCtx,
+  });
 
   const rawRuns = results.filter((r) => r.arm === 'raw');
   const rtkRuns = results.filter((r) => r.arm === 'rtk');
@@ -435,14 +684,105 @@ async function main() {
     frameworks,
     models: models.map((m) => m.id),
     banner: honestyBanner(orderedTasks),
+    hostOS: lib.hostOsEnum() || process.platform,
+    manifestPin: manifestPin || null,
   };
+
+  // Failures published beside wins: sanitized corpus entries + summary section.
+  const corpusPath = path.join(flags.out, 'failures', 'corpus.jsonl');
+  const { entries, leaked } = pipeline.buildFailureEntries(results);
+  const corpusWritten = pipeline.appendFailureCorpus(entries, corpusPath);
+  if (corpusWritten || leaked.length) {
+    console.log(`[rtk external-eval] failure corpus: appended ${corpusWritten} discordant entr(y/ies) -> ${corpusPath}${leaked.length ? `; REFUSED ${leaked.length} leak-suspect entr(y/ies)` : ''}`);
+  }
+  meta.failures = pipeline.summarizeFailures(compare, entries);
+
+  // Independent-judge section whenever --judge-model was requested.
+  if (judgeSetup) meta.judge = pipeline.buildJudgeSection(judgeSetup, judgeCtx ? judgeCtx.bundles : []);
+
+  // Predefined-margin non-inferiority on success rate + test-pass rate.
+  if (flags.marginDelta !== undefined) {
+    try {
+      meta.nonInferiority = pipeline.nonInferioritySection(compare, flags.marginDelta);
+    } catch (e) {
+      console.error(`[rtk external-eval] ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  // Preregistration: register-or-validate the analysis promise pre-data.
+  if (flags.preregister) {
+    const preregistration = pipeline.handlePreregistration(
+      flags.preregister,
+      pipeline.buildPreregistrationConfig({ pin: manifestPin, arms, tiers: models.map((m) => m.tier), frameworks, delta: flags.marginDelta }),
+    );
+    meta.preregistration = preregistration;
+    if (preregistration.mode === 'error') {
+      console.error(`[rtk external-eval] *** PRE-REGISTRATION MISMATCH *** ${preregistration.error}`);
+    } else if (preregistration.mode === 'validated' && !preregistration.ok) {
+      console.error('[rtk external-eval] *** PRE-REGISTRATION MISMATCH ***');
+      for (const m of preregistration.mismatches) {
+        console.error(`[rtk external-eval]   field '${m.field}': promised ${JSON.stringify(m.promised)} but ran ${JSON.stringify(m.actual)}`);
+      }
+      console.error('[rtk external-eval] conclusions below are EXPLORATORY, not confirmatory.');
+    } else if (preregistration.mode === 'registered') {
+      console.log(`[rtk external-eval] preregistration snapshot registered -> ${preregistration.path}`);
+    }
+  }
+
+  // Human spot checks: stratified queue that includes failing cells.
+  if (flags.spotCheck !== undefined) {
+    const judgeRows = judgeCtx && judgeCtx.bundles.length ? pipeline.flattenVerdictRows(judgeCtx.bundles) : [];
+    const reviewRows = judgeRows.length ? judgeRows : results.map((r) => ({
+      taskId: r.taskId,
+      arm: r.arm,
+      model: r.model,
+      verdict: r.metrics && r.metrics.success ? 'correct' : 'incorrect',
+      success: !!(r.metrics && r.metrics.success),
+    }));
+    const artifacts = pipeline.writeSpotCheckArtifacts({ records: reviewRows, rate: flags.spotCheck, seed: flags.seed, outDir: flags.out });
+    meta.spotChecks = { queue: artifacts.queuePath, readme: artifacts.readmePath, sampled: artifacts.picked.length };
+    console.log(`[rtk external-eval] spot-check queue: ${artifacts.picked.length} item(s) -> ${artifacts.queuePath}`);
+  }
+
+  // Merge human decisions against THIS run's queue when asked together.
+  if (flags.mergeReviews) {
+    try {
+      const merged = pipeline.mergeReviewDecisions({
+        queuePath: path.join(flags.out, 'human-review', 'queue.jsonl'),
+        decisionsPath: flags.mergeReviews,
+      });
+      meta.reviews = { mergedCount: merged.mergedCount, errors: merged.errors, agreement: merged.agreement, decisionsPath: flags.mergeReviews };
+      console.log(`[rtk external-eval] human-vs-judge exact agreement ${(merged.agreement.exactRate * 100).toFixed(0)}% Wilson [${merged.agreement.wilson.lower}, ${merged.agreement.wilson.upper}]`);
+    } catch (e) {
+      console.error(`[rtk external-eval] review merge failed: ${e.message}`);
+    }
+  }
+
+  // Host-OS coverage matrix + recorded skips.
+  meta.coverage = tasksLib.coverageMatrix(orderedTasks);
+  const seenSkips = new Set();
+  meta.skips = [];
+  for (const row of plan.rows) {
+    if (!row.skipReason || seenSkips.has(row.taskId)) continue;
+    seenSkips.add(row.taskId);
+    meta.skips.push({ taskId: row.taskId, reason: row.skipReason });
+  }
+
   fs.mkdirSync(flags.out, { recursive: true });
-  fs.writeFileSync(path.join(flags.out, 'summary.json'), JSON.stringify({ meta, compare }, null, 2));
-  fs.writeFileSync(path.join(flags.out, 'summary.md'), renderSummaryMd(compare, meta));
+  fs.writeFileSync(path.join(flags.out, 'summary.json'), JSON.stringify({
+    meta,
+    compare,
+    ...(meta.nonInferiority ? { nonInferiority: meta.nonInferiority } : {}),
+    ...(meta.preregistration ? { preregistration: meta.preregistration } : {}),
+    ...(meta.spotChecks ? { spotChecks: meta.spotChecks } : {}),
+  }, null, 2));
+  fs.writeFileSync(path.join(flags.out, 'summary.md'), pipeline.renderSummaryMd(compare, meta));
   console.log(`[rtk external-eval] wrote ${path.join(flags.out, 'summary.json')} and summary.md — verdict: ${compare.verdict}`);
   console.log(meta.banner.split('\n')[1]);
 }
 
 if (require.main === module) main();
 
-module.exports = { parseArgs, loadTasks, genSample, buildPlan, renderPlan, buildRunRecord, probeAvailability, renderSummaryMd, honestyBanner, makeFrozenVersions, sampleTask, sanitizeName };
+module.exports = { parseArgs, loadTasks, genSample, buildPlan, renderPlan, buildRunRecord, probeAvailability, honestyBanner, makeFrozenVersions, sampleTask, resolveModels, sanitizeName, renderSummaryMd: pipeline.renderSummaryMd };

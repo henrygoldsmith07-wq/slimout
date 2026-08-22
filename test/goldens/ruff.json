@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "ruff",
+      "rawChars": 146,
+      "emittedChars": 15,
+      "output": "Found 2 errors."
+    },
+    {
+      "exitCode": 1,
+      "parser": "ruff",
+      "rawChars": 146,
+      "emittedChars": 107,
+      "output": "src/a.py:10:5: E501 Line too long (95 > 88)\nsrc/b.py:3:1: F401 [*] `os` imported but unused\nFound 2 errors."
+    }
+  ]
+}

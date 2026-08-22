@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "next",
+      "rawChars": 206,
+      "emittedChars": 45,
+      "output": "✓ next build — succeeded (5 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "next",
+      "rawChars": 206,
+      "emittedChars": 162,
+      "output": "Failed to compile.\n./app/page.tsx\nType error: Type '{ children: never[] }' has no properties in common with type 'Props'.\n> Build failed because of webpack errors"
+    }
+  ]
+}

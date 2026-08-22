@@ -3,136 +3,138 @@
 // Extractors for information-retention benchmark.
 // Each extractor returns array of strings found in raw output (unique).
 // Retention measures whether each raw field instance survives filtering.
+//
+// HARDENING RULE: every extractor derives its matches from the single declared
+// `re` below. The old copy-pasted inline regexes drifted (extract dropped
+// `E\d{4}`, `FAIL\b`, `- "..."` and `✖ … warning` variants that `re` declared,
+// so benchmarked retention overstated what filtering actually preserved).
+// Post-filters (internal-frame exclusion, length caps) are applied ON TOP of
+// the shared match, never instead of it.
+
+const FILENAME_RE = /\b[\w./\\-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|kt|cs|fs|vb|tf|yaml|yml|json|toml)\b/gi;
+const PATH_RE = /(?:^|\s)(?:\.{1,2}\/|\/|src\/|tests?\/|[A-Za-z]:\\|\\|\/home\/|\/workspace\/)[\w./\\-]+\.(?:ts|tsx|js|jsx|py|rs|go|java|kt|cs|fs|vb|tf)/gi;
+const LINE_NUMBER_RE = /:\d+(?::\d+)?/g;
+const COLUMN_RE = /:\d+:\d+/g;
+// Visual-Studio style `file(line,col)` positional refs incl. drive letters
+// and UNC targets: `C:\src\App.cs(12,34)`, `\\server\share\Foo.fs(3,4)`.
+const POSITIONAL_REF_RE = /(?:[A-Za-z]:)?[^\s():]*\.\w+\(\d+,\d+\)/g;
+const ERROR_TYPE_RE = /error TS\d+|error\[E\d+\]|error CS\d{4}|AssertionError|TypeError|ReferenceError|F\d{3}|E\d{3}|E\d{4}|BUILD (?:FAILURE|FAILED)|CrashLoopBackOff|ImagePullBackOff|Error:|FAIL\b/gi;
+const FAILED_TEST_NAME_RE = /FAIL\s+.*|FAILED\s+.*|--- FAIL:.*|✕\s+.*|×\s+.*/g;
+const EXPECTED_VALUE_RE = /Expected:\s*.*|-\s*".*".*,|E\s+assert.*==|Expected\s+.*to equal/gi;
+const ACTUAL_VALUE_RE = /Received:\s*.*|\+\s*".*".*,|E\s+assert \d+ ==/gi;
+// Stack-frame shapes: JS/TS `at f (f.ts:1:2)`, Java `at f.Foo.bar(Foo.java:42)`,
+// .NET `at Foo.Bar() in C:\src\File.cs:line 42`, Python `File "f.py", line 9`,
+// vitest `❯ src/f.ts:1:2`.
+const STACK_FRAME_RE = /at\s+.*:\d+:\d+|at\s+.*\.java:\d+\)|at\s+.*in\s+\S+:line \d+|File ".*", line \d+|❯\s+.*:\d+:\d+/g;
+// Frames intentionally collapsed by structural.compressStack are excluded from
+// RAW extraction too — collapsing them must not count as information loss.
+const INTERNAL_FRAME_FILTER = /node:internal|node_modules[\\/]|at\s+(?:System\.|Microsoft\.|jdk\.internal\.reflect\.|org\.apache\.maven\.surefire\.|org\.springframework\.|org\.aspectj\.)/i;
+const EXIT_STATUS_RE = /exit code \d+|BUILD (?:FAILURE|FAILED|SUCCESS)|Process completed|Tests?\s+\d+ (?:failed|passed)|Failed! - Failed: \d+|Passed! - Failed: \d+/gi;
+const COMMAND_RE = /npm (?:test|run|ci)|yarn|pnpm|cargo test|go test|pytest|tsc|eslint|gradle|mvn|dotnet build|dotnet test|javac|docker|kubectl|terraform/gi;
+const WARNING_TYPE_RE = /warning:\s*.*|WARN.*|Warning\s+.*|✖.*warning/gi;
+const ROOT_CAUSE_FIELD_RE = /Caused by:.*|note:.*|help:.*|Fix the.*|Try:.*/gi;
+const REMEDIATION_FIELD_RE = /Fix.*|--force|--legacy-peer-deps|--fix|Try.*|help:.*|hint:.*/gi;
+
+function uniqMatches(text, re, map = (s) => s.trim()) {
+  const m = text.match(re);
+  return m ? [...new Set(m.map(map))] : [];
+}
 
 const FIELD_DEFS = [
   {
     id: 'filename',
     label: 'filename',
-    re: /\b[\w./\\-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|kt|tf|yaml|yml|json|toml|tsx?)\b/gi,
-    extract: (text) => {
-      const m = text.match(/\b[\w./\\-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|kt|tf|yaml|yml|json|toml)\b/gi);
-      return m ? [...new Set(m.map(s => s.trim()))] : [];
-    }
+    re: FILENAME_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'path',
     label: 'path',
-    re: /(?:^|\s)(?:\.{1,2}\/|\/|src\/|tests?\/|C:\\|\\|\/home\/|\/workspace\/)[\w./\\-]+\.(?:ts|js|tsx|jsx|py|rs|go|java|kt|tf)/gi,
-    extract: (text) => {
-      const m = text.match(/(?:^|\s)(?:\.{1,2}\/|\/|src\/|tests?\/|C:\\|\\|\/home\/|\/workspace\/)[\w./\\-]+\.(?:ts|js|tsx|jsx|py|rs|go|java|kt|tf)/gi);
-      return m ? [...new Set(m.map(s => s.trim()))] : [];
-    }
+    re: PATH_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'line_number',
     label: 'line number',
-    re: /:\d+(?::\d+)?/g,
-    extract: (text) => {
-      const m = text.match(/:\d+:\d+|:\d+/g);
-      return m ? [...new Set(m)] : [];
-    }
+    re: LINE_NUMBER_RE,
+    extract(text) { return uniqMatches(text, this.re, (s) => s); }
   },
   {
     id: 'column',
     label: 'column',
-    re: /:\d+:\d+/g,
-    extract: (text) => {
-      const m = text.match(/:\d+:\d+/g);
-      return m ? [...new Set(m)] : [];
-    }
+    re: COLUMN_RE,
+    extract(text) { return uniqMatches(text, this.re, (s) => s); }
+  },
+  {
+    id: 'positional_ref',
+    label: 'VS-style positional ref',
+    re: POSITIONAL_REF_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'error_type',
     label: 'error type',
-    re: /error TS\d+|error\[E\d+\]|AssertionError|TypeError|ReferenceError|F\d{3}|E\d{3}|E\d{4}|BUILD (?:FAILURE|FAILED)|CrashLoopBackOff|ImagePullBackOff|Error:|FAIL\b/gi,
-    extract: (text) => {
-      const m = text.match(/error TS\d+|error\[E\d+\]|AssertionError|TypeError|ReferenceError|F\d{3}|E\d{3}|BUILD (?:FAILURE|FAILED)|CrashLoopBackOff|Error:/gi);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: ERROR_TYPE_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'failed_test_name',
     label: 'failed test name',
-    re: /FAIL\s+.*|FAILED\s+.*|--- FAIL:.*|✕\s+.*|×\s+.*/g,
-    extract: (text) => {
-      const m = text.match(/FAIL\s+.*|FAILED\s+.*|--- FAIL:.*|✕\s+.*|×\s+.*/g);
-      return m ? [...new Set(m.map(s=>s.trim()).filter(s=>s.length<200))] : [];
+    re: FAILED_TEST_NAME_RE,
+    extract(text) {
+      return uniqMatches(text, this.re).filter((s) => s.length < 200);
     }
   },
   {
     id: 'expected_value',
     label: 'expected value',
-    re: /Expected:\s*.*|-\s*".*".*,|E\s+assert.*==|Expected\s+.*to equal/gi,
-    extract: (text) => {
-      const m = text.match(/Expected:\s*.*|Expected\s+.*to equal.*|E\s+assert.*==.*/g);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: EXPECTED_VALUE_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'actual_value',
     label: 'actual value',
-    re: /Received:\s*.*|\+\s*".*".*,|E\s+assert \d+ ==/gi,
-    extract: (text) => {
-      const m = text.match(/Received:\s*.*|\+\s*".*".*,?/g);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: ACTUAL_VALUE_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'stack_frame',
     label: 'relevant stack frame',
-    re: /at\s+.*:\d+:\d+|File ".*", line \d+|❯\s+.*:\d+:\d+/g,
-    extract: (text) => {
-      const raw = text.match(/at\s+.*:\d+:\d+|File ".*", line \d+|❯\s+.*:\d+:\d+/g);
-      if (!raw) return [];
-      // Exclude internal/node_modules frames — those are intentionally collapsed
-      const filtered = raw.filter(s => !/node:internal|node_modules\/(vitest|jest|typescript)\//i.test(s));
-      return [...new Set(filtered.map(s=>s.trim()))];
+    re: STACK_FRAME_RE,
+    extract(text) {
+      // Exclude internal/framework frames — those are intentionally collapsed
+      return uniqMatches(text, this.re).filter((s) => !INTERNAL_FRAME_FILTER.test(s));
     }
   },
   {
     id: 'exit_status',
     label: 'exit status',
-    re: /exit code \d+|BUILD (?:FAILURE|FAILED|SUCCESS)|Process completed|Tests?\s+\d+ (?:failed|passed)|Test Files.*failed/gi,
-    extract: (text) => {
-      const m = text.match(/exit code \d+|BUILD (?:FAILURE|FAILED|SUCCESS)|Process completed|Tests?\s+\d+ (?:failed|passed)|Test Files.*failed/gi);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: EXIT_STATUS_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'command',
     label: 'command',
-    re: /npm (?:test|run|ci)|yarn|pnpm|cargo test|go test|pytest|tsc|eslint|gradle|mvn|docker|kubectl|terraform/gi,
-    extract: (text) => {
-      const m = text.match(/npm (?:test|run|ci)|yarn|pnpm|cargo test|go test|pytest|tsc|eslint|gradle|mvn|docker|kubectl|terraform/gi);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: COMMAND_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'warning_type',
     label: 'warning type',
-    re: /warning:\s*.*|WARN.*|Warning\s+.*|✖.*warning/gi,
-    extract: (text) => {
-      const m = text.match(/warning:\s*.*|Warning\s+.*|WARN.*/gi);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: WARNING_TYPE_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'root_cause',
     label: 'root-cause context',
-    re: /Caused by:.*|note:.*|help:.*|Fix the.*|Try:.*/gi,
-    extract: (text) => {
-      const m = text.match(/Caused by:.*|note:.*|help:.*|Fix the.*|Try:.*/gi);
-      return m ? [...new Set(m.map(s=>s.trim()))] : [];
-    }
+    re: ROOT_CAUSE_FIELD_RE,
+    extract(text) { return uniqMatches(text, this.re); }
   },
   {
     id: 'remediation',
     label: 'actionable remediation clues',
-    re: /Fix.*|--force|--legacy-peer-deps|--fix|Try.*|help:.*|hint:.*/gi,
-    extract: (text) => {
-      const m = text.match(/Fix.*|--force|--legacy-peer-deps|--fix|Try.*|help:.*|hint:.*/gi);
-      return m ? [...new Set(m.map(s=>s.trim().slice(0,120)))] : [];
-    }
+    re: REMEDIATION_FIELD_RE,
+    extract(text) { return uniqMatches(text, this.re, (s) => s.trim().slice(0, 120)); }
   },
 ];
 
@@ -165,4 +167,17 @@ function scoreRetention(rawText, emittedText) {
   return { rawFields, perField };
 }
 
-module.exports = { FIELD_DEFS, extractAllFields, retentionForField, scoreRetention };
+// Preservation guarantee: list every raw field instance that did NOT survive
+// into the emitted text. Empty `missing` means the filter provably dropped
+// nothing the benchmark knows how to measure.
+function retentionGuarantee(rawText, emittedText) {
+  const missing = [];
+  for (const def of FIELD_DEFS) {
+    for (const value of def.extract(rawText)) {
+      if (!String(emittedText).includes(value)) missing.push({ field: def.id, value });
+    }
+  }
+  return { missing };
+}
+
+module.exports = { FIELD_DEFS, extractAllFields, retentionForField, scoreRetention, retentionGuarantee };

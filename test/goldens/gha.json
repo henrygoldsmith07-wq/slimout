@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "gha",
+      "rawChars": 103,
+      "emittedChars": 44,
+      "output": "##[error]Process completed with exit code 1."
+    },
+    {
+      "exitCode": 1,
+      "parser": "gha",
+      "rawChars": 103,
+      "emittedChars": 58,
+      "output": "::error title=Build failed::Compilation exited with code 1"
+    }
+  ]
+}

@@ -84,6 +84,16 @@ function init(cwd) {
       fs.writeFileSync(codexPath, '# Codex — prefer rtk for test/build tool calls\n# rtk err npm test  # filtered\n# rtk err --json --stats npm test  # machine-readable\n');
     }
   } catch {}
+
+  // Native integrations: OpenCode instructions pointer (.opencode/instructions.md)
+  try {
+    const ocPath = path.join(cwd, '.opencode', 'instructions.md');
+    if (!fs.existsSync(ocPath)) {
+      fs.mkdirSync(path.join(cwd, '.opencode'), { recursive: true });
+      fs.writeFileSync(ocPath, '# OpenCode\n\nThis repo uses `rtk` for token-saving tool calls. See the `CLAUDE.md` rtk section.\n');
+      console.log('[ok] OpenCode instructions written to .opencode/instructions.md');
+    }
+  } catch {}
   if (failed) process.exitCode = 1;
 }
 

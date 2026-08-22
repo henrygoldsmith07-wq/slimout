@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "tsc",
+      "rawChars": 3,
+      "emittedChars": 38,
+      "output": "✓ tsc — no errors (1 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "tsc",
+      "rawChars": 3,
+      "emittedChars": 3,
+      "output": "tsc"
+    }
+  ]
+}

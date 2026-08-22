@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "pm",
+      "rawChars": 202,
+      "emittedChars": 30,
+      "output": "✓ pm — ok (5 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "pm",
+      "rawChars": 202,
+      "emittedChars": 202,
+      "output": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE unable to resolve dependency tree\nnpm ERR! While resolving: left-pad@99\nnpm ERR!\nnpm ERR! Fix the upstream dependency conflict, or retry with --legacy-peer-deps."
+    }
+  ]
+}

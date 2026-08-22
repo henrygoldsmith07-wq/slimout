@@ -1,0 +1,204 @@
+'use strict';
+
+// End-to-end tests for `rtk doctor` and `rtk preview`, plus the --safe alias
+// and the automatic raw-output fallback wiring in the err path.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+
+function tempDir(prefix = 'rtk-docprev-') {
+  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+function runCli(args, { cwd, input = '' } = {}) {
+  try {
+    const stdout = execFileSync('node', [BIN, ...args], { cwd, encoding: 'utf8', input, timeout: 60000 });
+    return { status: 0, stdout };
+  } catch (e) {
+    return {
+      status: e.status == null ? 1 : e.status,
+      stdout: String(e.stdout || ''),
+      stderr: String(e.stderr || ''),
+    };
+  }
+}
+
+// ── rtk doctor ──────────────────────────────────────────────────────────────
+
+test('doctor reports ok/warn/fail rows as a table and exits 0 on a clean tree', () => {
+  const cwd = tempDir();
+  const res = runCli(['doctor'], { cwd });
+  assert.equal(res.status, 0);
+  assert.match(res.stdout, /rtk doctor/);
+  assert.match(res.stdout, /result: OK/);
+  for (const name of ['node', 'tokenizer', 'config', 'stats-dir', 'plugins', 'parsers', 'redaction']) {
+    assert.match(res.stdout, new RegExp(`(OK|WARN|FAIL)\\s+${name}\\b`), `row for ${name}`);
+  }
+  // Read-only by design: doctor must not create .rtk.
+  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false);
+});
+
+test('doctor --json emits a structured report with all expected checks', () => {
+  const cwd = tempDir();
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 0);
+  const report = JSON.parse(res.stdout);
+  assert.equal(report.ok, true);
+  const byName = Object.fromEntries(report.checks.map((c) => [c.check, c]));
+  const expected = ['node', 'tokenizer', 'config', 'stats-dir', 'plugins', 'parsers', 'corpus-manifest', 'redaction'];
+  for (const name of expected) {
+    assert.ok(byName[name], `missing check row: ${name}`);
+    assert.ok(['ok', 'warn', 'fail'].includes(byName[name].status), `${name} has a known status`);
+    assert.ok(typeof byName[name].detail === 'string' && byName[name].detail.length > 0);
+  }
+  assert.equal(byName.node.status, 'ok');
+  assert.match(byName.parsers.detail, /behavior v\d+\.\d+\.\d+/);
+});
+
+test('doctor fails (exit 1, config row FAIL) when the config cannot be parsed', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.rtk'));
+  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), '{ not valid json !!!');
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  assert.equal(report.ok, false);
+  const cfg = report.checks.find((c) => c.check === 'config');
+  assert.equal(cfg.status, 'fail');
+  assert.match(cfg.detail, /config\.json/);
+});
+
+test('doctor passes with a valid user config including rawFallback overrides', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.rtk'));
+  fs.writeFileSync(
+    path.join(cwd, '.rtk', 'config.json'),
+    JSON.stringify({ aggressiveness: 'conservative', rawFallback: { maxRawChars: 12345 } })
+  );
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 0);
+  const report = JSON.parse(res.stdout);
+  const cfg = report.checks.find((c) => c.check === 'config');
+  assert.equal(cfg.status, 'ok');
+});
+
+// ── rtk preview ─────────────────────────────────────────────────────────────
+
+const SAMPLE_LOG = [
+  'FAIL tests/billing.test.ts',
+  '  ● billing › calculates total',
+  '    AssertionError: expected 300 to equal 310',
+  '      at Object.<anonymous> (tests/billing.test.ts:18:5)',
+  '',
+  'Test Files  1 failed (1 failed)',
+  '     Tests  1 failed | 9 passed (10)',
+].join('\n');
+
+test('preview records no stats and never creates .rtk (no side effects)', () => {
+  const cwd = tempDir();
+  const res = runCli(['preview'], { cwd, input: SAMPLE_LOG });
+  assert.equal(res.status, 0);
+  assert.match(res.stdout, /no side effects/);
+  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false, '.rtk must not be created');
+  // Same guarantee in --json and --file modes.
+  const resJson = runCli(['preview', '--json'], { cwd, input: SAMPLE_LOG });
+  assert.equal(JSON.parse(resJson.stdout).parser.length > 0, true);
+  const logPath = path.join(cwd, 'sample.log');
+  fs.writeFileSync(logPath, SAMPLE_LOG);
+  runCli(['preview', `--file=${logPath}`], { cwd });
+  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false, '.rtk must not be created via --file');
+});
+
+test('preview --json exposes parser, counts, compression block, samples, dropped reasons', () => {
+  const cwd = tempDir();
+  const res = runCli(['preview', '--json'], { cwd, input: SAMPLE_LOG });
+  assert.equal(res.status, 0);
+  const p = JSON.parse(res.stdout);
+  for (const key of ['parser', 'level', 'rawChars', 'emittedChars', 'rawTokens', 'emittedTokens', 'reductionPct', 'compression', 'keptSamples', 'droppedReasons', 'output']) {
+    assert.ok(key in p, `payload missing ${key}`);
+  }
+  assert.equal(typeof p.parser, 'string');
+  assert.equal(p.level, 'balanced'); // default from config
+  assert.equal(p.rawChars, SAMPLE_LOG.length); // ANSI-free sample: stripped length matches
+  for (const key of ['confidence', 'criticalCoverage', 'fieldRetention', 'fallbackUsed', 'level']) {
+    assert.ok(key in p.compression, `compression missing ${key}`);
+  }
+  assert.ok(p.compression.confidence >= 0 && p.compression.confidence <= 1);
+  assert.equal(typeof p.compression.fallbackUsed, 'boolean');
+  assert.ok(Array.isArray(p.keptSamples) && p.keptSamples.length <= 12);
+  assert.ok(p.keptSamples.some((l) => l.includes('FAIL')));
+  assert.ok(Array.isArray(p.droppedReasons) && p.droppedReasons.length <= 6);
+  for (const d of p.droppedReasons) {
+    assert.ok(typeof d.reason === 'string' && typeof d.count === 'number');
+  }
+});
+
+test('preview honors --level and --parser overrides', () => {
+  const cwd = tempDir();
+  const res = runCli(['preview', '--level=aggressive', '--parser=pytest', '--json'], { cwd, input: SAMPLE_LOG });
+  const p = JSON.parse(res.stdout);
+  assert.equal(p.level, 'aggressive');
+  assert.equal(p.parser, 'pytest');
+});
+
+// ── --safe alias ────────────────────────────────────────────────────────────
+
+test('--safe resolves exactly like --conservative', () => {
+  const cwd = tempDir();
+  const safeRun = JSON.parse(runCli(['err', '--safe', '--dry-run', '--json', 'npm', 'test'], { cwd }).stdout);
+  const consvRun = JSON.parse(runCli(['err', '--conservative', '--dry-run', '--json', 'npm', 'test'], { cwd }).stdout);
+  assert.equal(safeRun.level, 'conservative');
+  assert.deepEqual(safeRun, consvRun);
+  // parseFlags accepts the alias directly too.
+  const { parseFlags } = require('../src/cli');
+  assert.equal(parseFlags(['--safe']).flags.safe, true);
+});
+
+// ── automatic raw-output fallback ───────────────────────────────────────────
+
+const TINY_FAIL = 'FAIL tests/a.test.ts\n  assertion boom\n';
+
+test('fallback triggers on low-reduction input within cap and marks fallbackUsed', () => {
+  const cwd = tempDir();
+  const p = JSON.parse(runCli(['err', '--stdin', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout);
+  assert.equal(p.exitCode, 1);
+  assert.equal(p.compression.fallbackUsed, true, 'tiny unfilterable failure should fall back to raw');
+  assert.ok(p.output.includes('FAIL tests/a.test.ts'));
+  // Raw body obeys plain-mode truncation caps: never larger than the raw input.
+  assert.ok(p.emittedChars <= p.rawChars);
+});
+
+test('fallback respects config overrides and the maxRawChars cap', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.rtk'));
+  // Cap below the input size disables the fallback even though reduction is ~0.
+  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), JSON.stringify({ rawFallback: { maxRawChars: 5 } }));
+  const capped = JSON.parse(runCli(['err', '--stdin', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout);
+  assert.equal(capped.compression.fallbackUsed, false);
+
+  // Explicit disable wins over everything.
+  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), JSON.stringify({ rawFallback: { enabled: false } }));
+  const off = JSON.parse(runCli(['err', '--stdin', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout);
+  assert.equal(off.compression.fallbackUsed, false);
+});
+
+test('compression block appears in explain --json payloads too, with command header on failing plain output', () => {
+  const cwd = tempDir();
+  const explained = JSON.parse(
+    runCli(['err', '--stdin', '--explain', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout
+  );
+  assert.equal(explained.compression.fallbackUsed, true);
+  assert.equal(explained.compression.level, 'balanced');
+
+  // Non-JSON failing output (command known) gets `$ <command>` prepended.
+  const plain = runCli(['err', 'node', '-e', "console.log('FAIL x'); process.exit(1)"], { cwd });
+  assert.equal(plain.status, 1);
+  const lines = plain.stdout.split('\n').filter(Boolean);
+  assert.equal(lines[0], '$ node -e console.log(\'FAIL x\'); process.exit(1)');
+});

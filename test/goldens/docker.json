@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "docker",
+      "rawChars": 231,
+      "emittedChars": 36,
+      "output": "✓ docker — done (5 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "docker",
+      "rawChars": 231,
+      "emittedChars": 88,
+      "output": "failed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
+    }
+  ]
+}

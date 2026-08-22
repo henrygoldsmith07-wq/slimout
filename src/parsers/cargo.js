@@ -1,5 +1,5 @@
 'use strict';
-const { splitLines, tailFallback, result } = require('./util');
+const { splitLines, tailFallback, result, REMEDIATION_RE, capHeadTail } = require('./util');
 
 const name = 'cargo';
 const MAX_LINES = 60;
@@ -9,6 +9,7 @@ const rules = [
   { re: /warning:/i, keep: true, reason: 'cargo: warning' },
   { re: /test result:.*failed/i, keep: true, reason: 'cargo: test summary' },
   { re: /Finished|Compiling|Running/i, keep: true, reason: 'cargo: status' },
+  { re: REMEDIATION_RE, keep: true, reason: 'cargo: remediation hint' },
 ];
 function filter(output, exitCode, opts={}) {
   const maxLines = opts.maxLines ?? MAX_LINES;
@@ -18,12 +19,13 @@ function filter(output, exitCode, opts={}) {
     const emitted = summary ? summary.trim() : `✓ cargo — ok (${lines.length} lines suppressed)`;
     return result(emitted, name, lines.length);
   }
-  const kept = lines.filter(l => (
+  const kept = capHeadTail(lines.filter(l => (
     /^error(\[E\d+\])?:|-->\s+.*:\d+:\d+|warning:|test result:.*failed/i.test(l)
     // Runtime panics carry the failing test name + message; without these the
     // only surviving line is a bare "test result: FAILED" with no cause.
     || /panicked at|thread '.*' panicked/i.test(l)
-  )).slice(0, maxLines);
+    || REMEDIATION_RE.test(l)
+  )), maxLines);
   const emitted = tailFallback(kept, lines, 30).join('\n');
   return result(emitted, name, lines.length);
 }

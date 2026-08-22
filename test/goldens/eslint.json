@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "eslint",
+      "rawChars": 6,
+      "emittedChars": 43,
+      "output": "✓ eslint — no problems (1 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "eslint",
+      "rawChars": 6,
+      "emittedChars": 6,
+      "output": "eslint"
+    }
+  ]
+}

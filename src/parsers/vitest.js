@@ -7,6 +7,8 @@
  *          discard passing noise. Preserve every critical-info line (fails, errors, stacks, totals).
  */
 
+const { capHeadTail } = require('./util');
+
 const SUMMARY_RE = /(?:Test Files|Tests|Suites|Snapshots|Duration|Time)[^:\n]*:?[^\\n]*\d+[^\\n]*/i;
 const SUMMARY_LINE_RE = /^\s*(?:Test Files|Tests|Suites|Snapshots|Duration|Time|Start at|Coverage)\b/i;
 const FAIL_HEADER_RE = /^\s*FAIL\b|^\s*×\s|^\s*✕\s|^\s*✖\s|^FAIL\s/i;
@@ -43,7 +45,7 @@ function failureLines(lines, maxLines = MAX_LINES) {
       kept.push(l);
     }
   }
-  if (kept.length) return kept.slice(0, maxLines);
+  if (kept.length) return capHeadTail(kept, maxLines);
   return lines.slice(-Math.min(20, maxLines));
 }
 

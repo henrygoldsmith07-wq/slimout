@@ -5,6 +5,8 @@
  * Powers `rtk <cmd>` (truncation path) and unknown tools via `rtk err`.
  */
 
+const { REMEDIATION_RE } = require('./util');
+
 const SUMMARY_RE = /\b\d+\s*(passed|passing|tests?\s+passed|failed|failing)\b/i;
 const FAILURE_RE = /FAIL|Error|✗|✖|×|AssertionError|Expected:|Received:|❯|●\s|TIMEOUT|Timeout|not to be|toBe\(|toEqual\(|^[\s]*at\s.+:\d+:\d+|diff --git|^@@|^[+-]|"level"\s*:\s*"error"|failed to solve|^Caused by:/i;
 const TOTALS_RE = /Test Files|Tests\s+\d|Suites:|Snapshots:|Time:/;
@@ -15,6 +17,7 @@ const name = 'generic';
 const rules = [
   { re: FAILURE_RE, keep: true, reason: 'generic: failure/error line' },
   { re: TOTALS_RE, keep: true, reason: 'generic: totals/duration line' },
+  { re: REMEDIATION_RE, keep: true, reason: 'generic: remediation hint' },
 ];
 
 function filter(output, exitCode) {
@@ -24,7 +27,7 @@ function filter(output, exitCode) {
     const emitted = summary ? `✓ ${summary.trim()}` : `✓ passed (${lines.length} lines suppressed)`;
     return { emitted, parser: name, lines: 1, rawLines: lines.length };
   }
-  const matched = lines.filter((l) => FAILURE_RE.test(l));
+  const matched = lines.filter((l) => FAILURE_RE.test(l) || REMEDIATION_RE.test(l));
   // Cap keeps head AND tail: a build can emit hundreds of repeated errors and
   // then one distinct final error — head-only capping dropped exactly that.
   const keptMatched = matched.length > MAX_LINES

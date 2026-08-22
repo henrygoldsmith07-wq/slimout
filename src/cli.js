@@ -44,7 +44,8 @@ function parseFlags(argv) {
   const flags = {
     json: false, explain: false, raw: false, redact: true, stats: false, stdin: false,
     level: null, aggressive: false, conservative: false, balanced: false, auto: false,
-    dryRun: false, preset: null, contextWindow: null, otel: false,
+    dryRun: false, preset: null, contextWindow: null, otel: false, safe: false,
+    file: null, parser: null,
     exitCode: null, help: false,
   };
   const rest = [];
@@ -68,11 +69,17 @@ function parseFlags(argv) {
       else if (a === '--otel') flags.otel = true;
       else if (a === '--aggressive') flags.aggressive = true;
       else if (a === '--conservative') flags.conservative = true;
+      else if (a === '--safe') flags.safe = true; // alias for --conservative
       else if (a === '--balanced') flags.balanced = true;
       else if (a === '--auto') flags.auto = true;
       else if (a === '--help' || a === '-h') flags.help = true;
       else if (a.startsWith('--level=')) flags.level = a.split('=')[1];
+      else if (a === '--level' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.level = argv[i + 1]; i++; }
       else if (a.startsWith('--preset=')) flags.preset = a.split('=')[1];
+      else if (a.startsWith('--file=')) flags.file = a.split('=').slice(1).join('=');
+      else if (a === '--file' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.file = argv[i + 1]; i++; }
+      else if (a.startsWith('--parser=')) flags.parser = a.split('=').slice(1).join('=');
+      else if (a === '--parser' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.parser = argv[i + 1]; i++; }
       else if (a.startsWith('--context-window=')) flags.contextWindow = parseInt(a.split('=')[1], 10);
       else if (a.startsWith('--window=')) flags.contextWindow = parseInt(a.split('=')[1], 10);
       else if (a.startsWith('--exit-code=')) {
@@ -97,6 +104,9 @@ Usage:
   rtk err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
                                     run <command>; one-line summary on success, only failing details on failure
   rtk gain [--json]                 show cumulative token savings (tokenizer-accurate + cost)
+  rtk doctor [--json]               environment/config health checks; exit 1 if any check FAILs
+  rtk preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
+                                    dry compression report for a file or stdin — no stats recorded, no .rtk writes
   rtk completion <bash|zsh|fish>    print shell completion script
   rtk version                       print version
   rtk [--json] [--raw] [--stats] [--stdin] <command>
@@ -105,16 +115,19 @@ Usage:
 
 Flags:
   --json        structured JSON { parser, rawChars, emittedChars, tokens, reductionPct, exitCode, output }
+                err payloads also carry compression { confidence, criticalCoverage, fieldRetention, fallbackUsed, level }
   --explain     per-line retention trace (why each line was kept or dropped) — richer with scores
   --raw         also write full unfiltered output to .rtk/raw/<timestamp>__<cmd>.log
   --no-redact   disable secret redaction (default: on)
   --stats       include { rawLines, emittedLines, tokens, tokensSaved, costSaved, latencyMs } in --json
    --level=X     conservative | balanced | aggressive (also: .rtk/config.json, env RTK_AGGRESSIVENESS)
-   --aggressive / --conservative / --balanced  shorthand for --level
-   --auto        pick the level from output shape (small→pass-through, huge→aggressive)
+   --aggressive / --conservative / --safe / --balanced  shorthand for --level
+    --auto        pick the level from output shape (small→pass-through, huge→aggressive)
    --stdin       read output from stdin instead of running a command
    --exit-code=N force the exit code in --stdin mode (default: sniffed from output)
    --dry-run     show what rtk would do without running the command
+   --file=X      preview: read input from a file instead of stdin
+   --parser=X    preview: force a parser by name (e.g. vitest, tsc, pytest)
   --preset=X    agent preset: claude-code | codex | cursor | generic (also: env RTK_PRESET, config.preset)
   --context-window=N  lines of context around each error (also: config.contextWindow, env RTK_CONTEXT_WINDOW)
   --otel        force OTel/metrics emission for this run (also: config.otel.enabled, env OTEL_EXPORTER_OTLP_ENDPOINT)
@@ -124,6 +137,13 @@ Config file (.rtk/config.json or .rtkrc.json, also ~/.config/rtk/config.json):
     \"truncate\": { \"headLines\": 20 }, \"structural\": { \"json\": true, \"ndjson\": true, \"xml\": true, \"sarif\": true },
     \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }], \"plugins\": [\"./my-parser.js\"] }
 
+Raw-output fallback (config.rawFallback — defaults shown):
+  { \"enabled\": true, \"maxRawChars\": 20000, \"minConfidence\": 0.4, \"minReductionPct\": 10 }
+  When a filtering pass saves < minReductionPct% of chars OR its compression confidence drops below
+  minConfidence, and the raw output is <= maxRawChars chars, rtk emits the redacted raw output instead
+  of the filtered text (payload.compression.fallbackUsed = true). Raw fallback still obeys plain-mode
+  truncation limits.
+
 Examples:
   rtk err npm test
   rtk err --json --stats npm test
@@ -131,10 +151,15 @@ Examples:
   rtk err --dry-run npm test
   rtk err --preset=codex --context-window=3 npm test
   cat build.log | rtk err --stdin --json
+  cat build.log | rtk preview --level=aggressive --json
+  rtk preview --file=build.log --parser=tsc
+  rtk doctor --json
   rtk gain --json
 
 Tips:
   • Prefer \`rtk err\` for test/build commands so pass noise disappears.
+  • Failed non-JSON runs prepend \`$ <command>\` as the first line so agents know what produced the log.
+  • Top-scored critical lines missing after filtering are appended back automatically (critical-line guarantee).
   • Stats live in .rtk/stats.json (nearest ancestor or current dir); raw logs in .rtk/raw/.
   • Token counts use js-tiktoken o200k_base (≈ GPT-4o) when installed, else chars/4 fallback.
 `);
@@ -143,7 +168,7 @@ Tips:
 function resolveLevel(flags, cfg) {
   if (flags.level && VALID_LEVELS.includes(flags.level)) return flags.level;
   if (flags.aggressive) return 'aggressive';
-  if (flags.conservative) return 'conservative';
+  if (flags.conservative || flags.safe) return 'conservative'; // --safe === --conservative
   if (flags.balanced) return 'balanced';
   return cfg.aggressiveness;
 }
@@ -207,6 +232,114 @@ function main(argv) {
     return;
   }
 
+  if (sub === 'doctor') {
+    if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+    const { runDoctor, formatDoctorReport, doctorJson } = require('./doctor');
+    const report = runDoctor({ cwd: process.cwd() });
+    if (globalFlags.json || restRaw.includes('--json')) console.log(JSON.stringify(doctorJson(report), null, 2));
+    else console.log(formatDoctorReport(report));
+    process.exitCode = report.anyFail ? 1 : 0;
+    return;
+  }
+
+  if (sub === 'preview') {
+    if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+    const { flags: pf } = parseFlags(restRaw);
+    const fsMod = require('fs');
+
+    // Input: --file <path> wins; else piped stdin. A TTY with neither is a usage error.
+    // (--file/--parser may arrive on either side of the subcommand token.)
+    const inFile = pf.file || globalFlags.file || null;
+    const inParser = pf.parser || globalFlags.parser || null;
+    let source = 'stdin';
+    let input = '';
+    try {
+      if (inFile) {
+        source = 'file';
+        input = fsMod.readFileSync(inFile, 'utf8');
+      } else if (!process.stdin.isTTY) {
+        input = fsMod.readFileSync(0, 'utf8');
+      } else {
+        console.error('rtk preview: provide --file=<path> or pipe input via stdin');
+        process.exitCode = 2;
+        return;
+      }
+    } catch (e) {
+      console.error(`[rtk] cannot read ${source}: ${e.message}`);
+      process.exitCode = 2;
+      return;
+    }
+
+    if (pf.level && !VALID_LEVELS.includes(pf.level)) {
+      console.error(`[rtk] unknown level "${pf.level}" (expected: conservative|balanced|aggressive)`);
+      process.exitCode = 2;
+      return;
+    }
+
+    // Config + level resolution — same precedence as `rtk err` (flag > env > config).
+    const pcwd = process.cwd();
+    let pConfig = loadConfig(pcwd).config;
+    try {
+      const { resolvePreset, applyPreset } = require('./presets');
+      const presetName = globalFlags.preset || process.env.RTK_PRESET || pConfig.preset;
+      const preset = resolvePreset(presetName, process.env.RTK_PRESET, pConfig.preset);
+      if (preset) pConfig = applyPreset(pConfig, preset);
+    } catch {}
+    if (globalFlags.contextWindow != null && !isNaN(globalFlags.contextWindow)) {
+      pConfig.contextWindow = Math.max(0, Math.min(10, Math.round(globalFlags.contextWindow)));
+    }
+    const pLevel = resolveLevel(
+      {
+        level: pf.level || (globalFlags.level && VALID_LEVELS.includes(globalFlags.level) ? globalFlags.level : null),
+        aggressive: pf.aggressive || globalFlags.aggressive,
+        conservative: pf.conservative || globalFlags.conservative,
+        safe: pf.safe || globalFlags.safe,
+        balanced: pf.balanced || globalFlags.balanced,
+      },
+      pConfig
+    );
+
+    const { runPreview } = require('./preview');
+    const report = runPreview({
+      output: input,
+      commandArgv: [],
+      level: pLevel,
+      parserName: inParser,
+      redactEnabled: globalFlags.redact && pf.redact,
+      config: pConfig,
+    });
+    if (report.error) {
+      console.error(`[rtk] ${report.error}`);
+      process.exitCode = 2;
+      return;
+    }
+    if (globalFlags.json || pf.json) {
+      console.log(JSON.stringify(report));
+    } else {
+      const out = [
+        'rtk preview — dry compression report (no side effects)',
+        `  source        ${inFile ? `file ${inFile}` : 'stdin'}`,
+        `  parser        ${report.parser}`,
+        `  level         ${report.level}`,
+        `  raw           ${report.rawChars} chars (~${report.rawTokens} tokens)`,
+        `  emitted       ${report.emittedChars} chars (~${report.emittedTokens} tokens)`,
+        `  reduction     ${report.reductionPct}%`,
+        `  confidence    ${report.compression.confidence} (critical ${report.compression.criticalCoverage}, fields ${report.compression.fieldRetention})`,
+        `  fallbackUsed  ${report.compression.fallbackUsed}`,
+        '',
+        `kept sample lines (${report.keptSamples.length}/12):`,
+        ...report.keptSamples.map((l) => `  | ${l.slice(0, 160)}`),
+        '',
+        `top dropped reasons (${Math.min(6, report.droppedReasons.length)}):`,
+        ...(report.droppedReasons.length
+          ? report.droppedReasons.map((d) => `  ${String(d.count).padStart(5)}×  ${d.reason}`)
+          : ['  (none)']),
+      ];
+      console.log(out.join('\n'));
+    }
+    return;
+  }
+
   // Config and level resolution
   const cwd = process.cwd();
   let { config: baseConfig } = loadConfig(cwd);
@@ -239,6 +372,7 @@ function main(argv) {
     if (globalFlags.stdin) flags.stdin = true;
     if (globalFlags.aggressive) flags.aggressive = true;
     if (globalFlags.conservative) flags.conservative = true;
+    if (globalFlags.safe) flags.safe = true;
     if (globalFlags.balanced) flags.balanced = true;
     if (globalFlags.auto) flags.auto = true;
     if (globalFlags.level) flags.level = globalFlags.level;
@@ -431,9 +565,71 @@ function main(argv) {
       } catch {}
     }
 
-    let redactedCore = emitted;
-    const { text: redactedText, redactions } = redact(redactedCore, { enabled: flags.redact });
-    redactedCore = redactedText;
+    // Critical-line guarantee: top-scored raw lines the filter dropped are
+    // appended back (up to 10, original order, no extra header) so root
+    // causes can't be lost. Wired BEFORE redaction/fallback so confidence
+    // reflects this guaranteed state.
+    try {
+      const { applyCriticalGuarantee } = require('./confidence');
+      emitted = applyCriticalGuarantee(outputStripped, emitted).text;
+    } catch {}
+
+    // Compression confidence of the guaranteed (pre-redaction) state.
+    let compressionConfidence = null;
+    let compressionCoverage = null;
+    let compressionFieldRetention = null;
+    try {
+      const { computeConfidence } = require('./confidence');
+      const conf = computeConfidence({ rawText: outputStripped, emittedText: emitted });
+      compressionConfidence = conf.confidence;
+      compressionCoverage = conf.details.criticalCoverage;
+      compressionFieldRetention = conf.details.fieldRetention;
+    } catch {}
+
+    let redactedCore;
+    let redactions = [];
+    try {
+      const r = redact(emitted, { enabled: flags.redact });
+      redactedCore = r.text;
+      redactions = r.redactions;
+    } catch { redactedCore = emitted; }
+
+    // Automatic raw-output fallback: when the filtering pass barely helps
+    // (reduction below minReductionPct OR confidence below minConfidence) and
+    // the raw output fits under maxRawChars, emit the ansi-stripped, redacted
+    // RAW output instead of the filtered text. Plain-mode truncation rules
+    // still apply to the fallback body.
+    let fallbackUsed = false;
+    try {
+      const { resolveRawFallback, shouldFallbackToRaw } = require('./confidence');
+      const rf = resolveRawFallback(config);
+      const filteredReductionPct = rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0;
+      if (rf.enabled && shouldFallbackToRaw({
+        reductionPct: filteredReductionPct,
+        confidence: compressionConfidence == null ? 1 : compressionConfidence,
+        rawChars,
+        rawFallback: rf,
+      })) {
+        fallbackUsed = true;
+        const { text: rawRedactedText } = redact(outputStripped, { enabled: flags.redact });
+        const { emitted: truncatedRaw } = truncate(rawRedactedText, config.truncate);
+        redactedCore = truncatedRaw;
+      }
+    } catch {}
+
+    const compression = {
+      confidence: compressionConfidence != null ? Math.round(compressionConfidence * 1000) / 1000 : null,
+      criticalCoverage: compressionCoverage != null ? Math.round(compressionCoverage * 1000) / 1000 : null,
+      fieldRetention: compressionFieldRetention != null ? Math.round(compressionFieldRetention * 1000) / 1000 : null,
+      fallbackUsed,
+      level: finalLevel,
+    };
+
+    // Command header preservation: failing non-JSON output gets `$ <command>`
+    // as its first line so agents know what produced it (skipped for stdin).
+    const commandHeader = (!flags.stdin && exitCode !== 0 && rest.length && !/^\s*[[{]/.test(redactedCore))
+      ? `$ ${rest.join(' ')}`
+      : null;
 
     const rawLines = outputStripped.split('\n').length;
     const emittedLines = redactedCore ? redactedCore.split('\n').length : 0;
@@ -476,6 +672,7 @@ function main(argv) {
         contextWindow: config.contextWindow,
         preset: config.preset || null,
         level: finalLevel,
+        compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
         redacted: redactions.length > 0,
@@ -499,7 +696,7 @@ function main(argv) {
         explained = explained.map(e => ({ ...e, score: scoreLine(e.line) }));
       } catch {}
       const trace = formatExplain(explained);
-      console.log(redactedCore + '\n\n' + trace);
+      console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
       if (flags.stats) console.error(`[rtk] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizer} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
@@ -525,6 +722,7 @@ function main(argv) {
         tokenizer,
         latencyMs,
         level: finalLevel,
+        compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
         contextWindow: config.contextWindow,
@@ -537,7 +735,7 @@ function main(argv) {
       if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer, latencyMs, level: finalLevel });
       console.log(JSON.stringify(payload));
     } else {
-      if (redactedCore) console.log(redactedCore);
+      if (redactedCore) console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore);
       if (flags.stats) console.error(`[rtk] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizer}, ${formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
       if (rawPath) console.error(`[rtk] raw log: ${rawPath}`);
     }

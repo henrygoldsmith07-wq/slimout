@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "git",
+      "rawChars": 134,
+      "emittedChars": 134,
+      "output": "Auto-merging index.js\nCONFLICT (content): Merge conflict in index.js\nAutomatic merge failed; fix conflicts and then commit the result."
+    },
+    {
+      "exitCode": 1,
+      "parser": "git",
+      "rawChars": 134,
+      "emittedChars": 134,
+      "output": "Auto-merging index.js\nCONFLICT (content): Merge conflict in index.js\nAutomatic merge failed; fix conflicts and then commit the result."
+    }
+  ]
+}

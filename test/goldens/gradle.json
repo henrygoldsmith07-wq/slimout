@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "gradle",
+      "rawChars": 204,
+      "emittedChars": 48,
+      "output": "✓ gradle — BUILD SUCCESSFUL (6 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "gradle",
+      "rawChars": 204,
+      "emittedChars": 201,
+      "output": "> Task :app:test FAILED\ncom.example.AppTest > addition FAILED\n    org.opentest4j.AssertionFailedError at AppTest.java:12\n1 test completed, 1 failed\nFAILURE: Build failed with an exception.\nBUILD FAILED"
+    }
+  ]
+}

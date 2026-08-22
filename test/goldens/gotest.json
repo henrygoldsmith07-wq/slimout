@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "go-test",
+      "rawChars": 105,
+      "emittedChars": 35,
+      "output": "✓ go test — ok (5 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "go-test",
+      "rawChars": 105,
+      "emittedChars": 100,
+      "output": "--- FAIL: TestAdd (0.00s)\n    add_test.go:12: Add(2, 2) = 4; want 5\nFAIL\nFAIL\texample.com/pkg\t0.003s"
+    }
+  ]
+}

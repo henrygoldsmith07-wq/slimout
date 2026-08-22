@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "mypy",
+      "rawChars": 243,
+      "emittedChars": 50,
+      "output": "Found 2 errors in 2 files (checked 4 source files)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "mypy",
+      "rawChars": 243,
+      "emittedChars": 243,
+      "output": "a.py:3: error: Incompatible types in assignment (expression has type \"str\", variable has type \"int\")  [assignment]\nb.py:7: error: Function is missing a return type annotation  [no-untyped-def]\nFound 2 errors in 2 files (checked 4 source files)"
+    }
+  ]
+}

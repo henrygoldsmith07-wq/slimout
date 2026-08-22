@@ -19,19 +19,60 @@ function dedupLines(lines) {
   return out;
 }
 
+// Framework/internal frames that are collapsed (counted, not shown).
+// JS tooling internals, mocha + any node_modules frame, Java reflect/surefire,
+// Spring/AOP proxies and .NET System./Microsoft. frames.
+const INTERNAL_FRAME_RE = /node:internal|\/node_modules\/|\\node_modules\\|node_modules\/(vitest|jest|typescript|mocha)\/|\bat jdk\.internal\.reflect\.|\bat org\.apache\.maven\.surefire\.|\bat org\.springframework\.|\bat org\.aspectj\.|\bat System\.|\bat Microsoft\./;
+const FRAME_LINE_RE = /^\s*at\s+/;
+const ROOT_EXCEPTION_RE = /^[\w.$]*(?:Error|Exception)\b|panicked at|Traceback/;
+
 function compressStack(lines) {
+  const isFrame = (l) => FRAME_LINE_RE.test(l);
+  const isInternal = (l) => INTERNAL_FRAME_RE.test(l);
+  const isUserFrame = (l) => isFrame(l) && !isInternal(l);
+  // First & last USER frames are load-bearing (where the bug entered user
+  // code); the root exception line carries the failure identity.
+  let firstUser = -1;
+  let lastUser = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (isUserFrame(lines[i])) {
+      if (firstUser === -1) firstUser = i;
+      lastUser = i;
+    }
+  }
   const out = [];
   let droppedInternal = 0;
-  for (const l of lines) {
-    const isInternal = /node:internal|node_modules\/(vitest|jest|typescript)\//.test(l);
-    const isUserFrame = /^\s*at\s+.*\.(ts|js|tsx|jsx):\d+:\d+/.test(l);
-    if (isInternal && !isUserFrame) { droppedInternal++; continue; }
+  let runLine = null;
+  let runCount = 0;
+  function flushRun() {
+    if (runLine === null) return;
+    out.push(runCount > 1 ? `${runLine} ×${runCount}` : runLine);
+    runLine = null;
+    runCount = 0;
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (isInternal(l) && !isUserFrame(l) && !ROOT_EXCEPTION_RE.test(l.trim()) && i !== firstUser && i !== lastUser) {
+      flushRun();
+      droppedInternal++;
+      continue;
+    }
     if (droppedInternal) {
       out.push(`  … ${droppedInternal} internal frame(s) omitted …`);
       droppedInternal = 0;
     }
+    if (isFrame(l)) {
+      // Collapse runs of IDENTICAL repeated frames into one ×N line.
+      if (runLine !== null && runLine.trim() === l.trim()) { runCount++; continue; }
+      flushRun();
+      runLine = l;
+      runCount = 1;
+      continue;
+    }
+    flushRun();
     out.push(l);
   }
+  flushRun();
   if (droppedInternal) out.push(`  … ${droppedInternal} internal frame(s) omitted …`);
   return out;
 }

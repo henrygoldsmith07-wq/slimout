@@ -6,6 +6,8 @@
  * Collapses clean builds to one line.
  */
 
+const { REMEDIATION_RE } = require('./util');
+
 const TSC_ERROR_RE = /^.+:\d+:\d+\s*-\s*error\s+TS\d+/i;
 const TSC_FOUND_RE = /Found \d+ error/i;
 const TSC_WATCH_RE = /Watching for file changes|File change detected/i;
@@ -17,6 +19,7 @@ const rules = [
   { re: TSC_FOUND_RE, keep: true, reason: 'tsc: error count' },
   { re: TSC_WATCH_RE, keep: false, reason: 'tsc: watch chatter — dropped' },
   { re: /error TS/i, keep: true, reason: 'tsc: diagnostic' },
+  { re: REMEDIATION_RE, keep: true, reason: 'tsc: remediation hint (did you mean / fix)' },
 ];
 
 function filter(output, exitCode) {
@@ -27,7 +30,7 @@ function filter(output, exitCode) {
     const emitted = found ? found.trim() : `✓ tsc — no errors (${lines.length} lines suppressed)`;
     return { emitted, parser: name, lines: 1, rawLines: lines.length };
   }
-  const kept = lines.filter((l) => TSC_ERROR_RE.test(l) || /error TS/i.test(l) || TSC_FOUND_RE.test(l));
+  const kept = lines.filter((l) => TSC_ERROR_RE.test(l) || /error TS/i.test(l) || TSC_FOUND_RE.test(l) || REMEDIATION_RE.test(l));
   // Keep one line of context after each error (indented hint / code frame)
   const withContext = [];
   for (let i = 0; i < lines.length; i++) {

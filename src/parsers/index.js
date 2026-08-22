@@ -13,6 +13,8 @@ const cargo = require('./cargo');
 const gotest = require('./gotest');
 const gradle = require('./gradle');
 const maven = require('./maven');
+const dotnet = require('./dotnet');
+const javac = require('./javac');
 const docker = require('./docker');
 const k8s = require('./k8s');
 const terraform = require('./terraform');
@@ -21,7 +23,7 @@ const ghActions = require('./ghActions');
 const git = require('./git');
 
 const PARSERS = {
-  vitest, jest, tsc, nextBuild, eslint, pytest, ruff, mypy, cargo, gotest, gradle, maven, docker, k8s, terraform, pm, gha: ghActions, git, generic,
+  vitest, jest, tsc, nextBuild, eslint, pytest, ruff, mypy, cargo, gotest, gradle, maven, dotnet, javac, docker, k8s, terraform, pm, gha: ghActions, git, generic,
 };
 
 // Heuristic parser selection from argv + output shape sniffing.
@@ -41,6 +43,8 @@ function pickParser(argv, output) {
   if (joined.includes('go test') || ((/(^|\s)(go\s+test|go)\b/.test(joined) && joined.includes('test')))) return PARSERS.gotest;
   if (joined.includes('gradle') || joined.includes('./gradlew')) return PARSERS.gradle;
   if (/mvn|\bmvnw\b|maven/.test(joined)) return PARSERS.maven;
+  if (/(^|[\s\\/])(dotnet|msbuild(\.exe)?|vstest)/.test(joined)) return PARSERS.dotnet;
+  if (/(^|[\s\\/])javac(\s|$)/.test(joined)) return PARSERS.javac;
   if (joined.includes('docker build') || joined.includes('docker ')) return PARSERS.docker;
   if (joined.includes('kubectl') || joined.includes('k8s') || joined.includes('helm')) return PARSERS.k8s;
   if (joined.includes('terraform')) return PARSERS.terraform;
@@ -56,6 +60,10 @@ function pickParser(argv, output) {
     if (/E\s+assert|FAILED\s+.*\.py/i.test(out) || /File ".*", line \d+/i.test(out) && /passed|failed/i.test(out)) return PARSERS.pytest;
     if (/^\s*error\[E\d+\]:/m.test(out) || /-->\s+.*\.rs:\d+:\d+/.test(out)) return PARSERS.cargo;
     if (/^--- FAIL:/m.test(out) || /^FAIL\s+\S+.*\.go/m.test(out)) return PARSERS.gotest;
+    // .NET + javac before the build-tool sniffs below: gradle's
+    // `BUILD (SUCCESSFUL|FAILED)` would otherwise swallow `Build FAILED.`
+    if (/\.cs\(\d+,\d+\)|error CS\d{4}|: error MSB\d+|Build FAILED\.|\d+%\s*\||Failed!\s*-\s*Failed:/i.test(out)) return PARSERS.dotnet;
+    if (/\.java:\d+:\s*(?:error|warning)/m.test(out)) return PARSERS.javac;
     if (/BUILD (SUCCESS|FAILURE)/i.test(out) && /\[ERROR\]/i.test(out)) return PARSERS.maven;
     if (/BUILD (SUCCESSFUL|FAILED)/i.test(out)) return PARSERS.gradle;
     if (/: error:/i.test(out) && !/Success: no issues/i.test(out) && !out.includes('reveal_type')) {
@@ -78,7 +86,7 @@ function pickParser(argv, output) {
 // Semver for PARSER OUTPUT BEHAVIOR (not npm version): bump MAJOR when any
 // parser's emitted output changes shape/content, MINOR for new parsers,
 // PATCH for detection-only fixes. Consumers pin this in frozen benchmarks.
-const PARSER_BEHAVIOR_VERSION = '1.1.0';
+const PARSER_BEHAVIOR_VERSION = '1.2.0';
 
 function listParsers() {
   return Object.keys(PARSERS).filter(k => k !== 'generic').concat(['generic']);

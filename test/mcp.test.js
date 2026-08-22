@@ -1,0 +1,144 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const path = require('path');
+
+const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+const PKG_VERSION = require('../package.json').version;
+
+function startServer() {
+  const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
+  let buf = '';
+  let stderr = '';
+  const pending = new Map();
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (c) => { stderr += c; });
+  child.stdout.on('data', (chunk) => {
+    buf += chunk;
+    let idx;
+    while ((idx = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (!line) continue;
+      let msg;
+      try { msg = JSON.parse(line); } catch { continue; }
+      const waiter = pending.get(msg.id);
+      if (waiter) {
+        pending.delete(msg.id);
+        waiter(msg);
+      }
+    }
+  });
+  let nextId = 1;
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error(`timeout waiting for ${method}; stderr: ${stderr}`));
+    }, 15000);
+    pending.set(id, (msg) => { clearTimeout(timer); resolve(msg); });
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+  });
+  const notify = (method, params) => {
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n');
+  };
+  const stop = () => new Promise((resolve) => {
+    if (child.exitCode !== null || child.killed) return resolve();
+    const done = () => resolve();
+    child.once('exit', done);
+    try { child.stdin.end(); } catch {}
+    setTimeout(() => { try { child.kill(); } catch {} }, 3000).unref();
+  });
+  return { child, request, notify, stop };
+}
+
+const FAILING_OUTPUT = [
+  'FAIL src/add.test.js > adds numbers',
+  'AssertionError: expected 3 to equal 2',
+  ' ❯ src/add.test.js:4:20',
+  '      2 | test("adds", () => {',
+  '  ❯ src/add.test.js:4:5',
+  'Test Files  1 failed (1)',
+  '     Tests  1 failed | 1 passed (2)',
+  '   Start at  10:00:00',
+].join('\n');
+
+test('mcp server: initialize handshake', async () => {
+  const s = startServer();
+  try {
+    const res = await s.request('initialize', { protocolVersion: '2024-11-05' });
+    assert.equal(res.jsonrpc, '2.0');
+    assert.equal(res.error, undefined);
+    assert.equal(res.result.protocolVersion, '2024-11-05');
+    assert.equal(res.result.serverInfo.name, 'rtk');
+    assert.equal(typeof res.result.serverInfo.version, 'string');
+    assert.ok(res.result.capabilities.tools);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: tools/list exposes exactly the three rtk tools', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    s.notify('notifications/initialized');
+    const res = await s.request('tools/list', {});
+    const names = res.result.tools.map((t) => t.name).sort();
+    assert.deepEqual(names, ['rtk_filter', 'rtk_gain', 'rtk_version']);
+    for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
+  } finally { await s.stop(); }
+});
+
+test('mcp server: tools/call rtk_filter returns filtered output shape', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'rtk_filter',
+      arguments: { argv: ['npx', 'vitest', 'run'], output: FAILING_OUTPUT, exitCode: 1 },
+    });
+    assert.equal(res.error, undefined);
+    assert.ok(Array.isArray(res.result.content));
+    assert.equal(res.result.content[0].type, 'text');
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.parser, 'vitest');
+    assert.equal(typeof parsed.output, 'string');
+    assert.ok(parsed.output.length > 0);
+    assert.ok(parsed.rawChars >= FAILING_OUTPUT.length * 0.9);
+    assert.ok(parsed.emittedChars <= parsed.rawChars);
+    assert.equal(parsed.meta.degraded, false);
+    assert.ok(parsed.tokens && typeof parsed.tokens.raw === 'number');
+  } finally { await s.stop(); }
+});
+
+test('mcp server: tools/call rtk_version and rtk_gain return text results', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const vres = await s.request('tools/call', { name: 'rtk_version', arguments: {} });
+    const v = JSON.parse(vres.result.content[0].text);
+    assert.equal(v.version, PKG_VERSION);
+
+    const gres = await s.request('tools/call', { name: 'rtk_gain', arguments: {} });
+    const g = JSON.parse(gres.result.content[0].text);
+    assert.equal(typeof g.text, 'string');
+    assert.ok(g.text.length > 0);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: unknown method -> -32601; unknown tool and bad params -> -32602', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const unknownMethod = await s.request('no/such/method', {});
+    assert.equal(unknownMethod.error.code, -32601);
+
+    const unknownTool = await s.request('tools/call', { name: 'definitely_not_a_tool', arguments: {} });
+    assert.equal(unknownTool.error.code, -32602);
+
+    const missingOutput = await s.request('tools/call', { name: 'rtk_filter', arguments: {} });
+    assert.equal(missingOutput.error.code, -32602);
+  } finally { await s.stop(); }
+});

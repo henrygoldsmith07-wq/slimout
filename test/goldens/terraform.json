@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.2.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "terraform",
+      "rawChars": 176,
+      "emittedChars": 37,
+      "output": "✓ terraform — ok (4 lines suppressed)"
+    },
+    {
+      "exitCode": 1,
+      "parser": "terraform",
+      "rawChars": 176,
+      "emittedChars": 83,
+      "output": "Error: Unsupported argument\n  on main.tf line 12, in resource \"aws_instance\" \"web\":"
+    }
+  ]
+}
