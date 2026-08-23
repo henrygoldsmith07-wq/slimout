@@ -1,0 +1,19 @@
+{
+  "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da",
+  "arms": [
+    "raw",
+    "rtk"
+  ],
+  "tiers": [
+    "frontier",
+    "medium",
+    "small"
+  ],
+  "frameworks": [
+    "rtk-mini"
+  ],
+  "delta": 0.05,
+  "alpha": 0.05,
+  "plannedN": 1024,
+  "note": "Full-study preregistration, locked before any live run. Primary endpoint: submitted-fix success via independent GLM 5.2 judge. Non-inferiority delta=5pp Newcombe-MOVER."
+}

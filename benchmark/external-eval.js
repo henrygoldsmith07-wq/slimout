@@ -29,6 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const cp = require('child_process');
+const { execSync } = cp;
 const lib = require('./external-eval-lib');
 const tasksLib = require('./tasks-lib');
 const pipeline = require('./eval-pipeline-lib');
@@ -54,6 +55,12 @@ function binCandidates(bin) {
 
 /** Availability probe: `<bin> --version` must exit 0. Never throws. */
 function probeAvailability(frameworkId) {
+  if (frameworkId === 'rtk-mini') {
+    const provs = require('../src/providers').providersAvailable().filter((p) => p !== 'mock');
+    return provs.length
+      ? { framework: frameworkId, available: true, bin: `builtin:${provs[0]}` }
+      : { framework: frameworkId, available: false, reason: 'rtk-mini needs OPENROUTER_API_KEY (or another provider key)' };
+  }
   const entry = lib.FRAMEWORKS[frameworkId];
   if (!entry || !entry.bin) return { framework: frameworkId, available: false, reason: entry ? 'generic adapter needs --framework-cmd' : 'unknown framework' };
   for (const bin of binCandidates(entry.bin)) {
@@ -228,7 +235,11 @@ function classifyFailureMode(exitCode, timedOut) {
   return 'no-fix';
 }
 
-function runOneAttempt({ task, arm, model, framework, outDir, seed, customTemplate, timeoutMs, manifestPin }) {
+async function runOneAttempt({ task, arm, model, framework, outDir, seed, customTemplate, timeoutMs, manifestPin }) {
+  // ── rtk-mini builtin terminal agent ──
+  if (framework === 'rtk-mini') {
+    return runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manifestPin });
+  }
   const attemptsDir = path.join(outDir, 'attempts');
   fs.mkdirSync(attemptsDir, { recursive: true });
   const workspace = fs.mkdtempSync(path.join(attemptsDir, `${sanitizeName(task.id)}-${arm}-`));
@@ -276,6 +287,76 @@ function runOneAttempt({ task, arm, model, framework, outDir, seed, customTempla
   return buildRunRecord({ task, arm, model, framework, attempt: null, metrics, transcriptPath, seed, manifestPin });
 }
 
+// rtk-mini: builtin terminal agent driven through providers.callModel. The
+// RTK arm routes every tool output through the rtk pipeline before it enters
+// model context; RAW gets the window-capped full output. Real usage tokens,
+// turns, tool calls and retries come from the agent loop itself.
+async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manifestPin }) {
+  const { runMiniAgent } = require('./mini-agent');
+  const attemptsDir = path.join(outDir, 'attempts');
+  fs.mkdirSync(attemptsDir, { recursive: true });
+  const workspace = fs.mkdtempSync(path.join(attemptsDir, `${sanitizeName(task.id)}-${arm}-`));
+  fs.writeFileSync(path.join(workspace, 'ISSUE.md'), `# ${task.id} (${task.repo})\n\n${task.prompt}\n`);
+  // Materialize the REAL repository at the task's base commit when possible
+  // (blob-filtered partial clone keeps it small). Agents explore actual code;
+  // fall back to the ISSUE.md-only scratch if cloning fails.
+  let repoReady = false;
+  if (process.env.RTK_MINI_REAL_REPO !== '0' && task.repo && task.gold?.baseCommit) {
+    const url = `https://github.com/${task.repo}.git`;
+    try {
+      execSync('git init -q .', { cwd: workspace });
+      execSync(`git remote add origin ${url}`, { cwd: workspace, stdio: 'ignore' });
+      execSync(`git fetch --quiet --depth 1 --filter=blob:none origin ${task.gold.baseCommit}`, {
+        cwd: workspace, timeout: 180000, stdio: 'ignore',
+      });
+      execSync('git checkout -q FETCH_HEAD', { cwd: workspace, stdio: 'ignore' });
+      repoReady = true;
+    } catch {}
+  }
+  void repoReady;
+  const started = Date.now();
+  let r;
+  try {
+    r = await runMiniAgent({
+      task, workspace, arm, model: model.id,
+      maxTurns: parseInt(process.env.RTK_MINI_MAX_TURNS || '8', 10),
+    });
+  } catch (e) {
+    r = { ok: false, error: String(e.message || e), submitted: null, metrics: {
+      turns: 0, toolCalls: 0, retries: 0, inputTokens: 0, outputTokens: 0, costUsd: 0,
+      wallClockMs: Date.now() - started, model: model.id, arm } };
+  }
+  const transcriptText = (r.transcript || [])
+    .map((h) => `$ ${h.command}\n(exit ${h.code})\n${h.output}`)
+    .join('\n\n') + `\n\n[submit] ${r.submitted ?? '(none)'}`;
+  // SWE repos need their own envs — local test execution is infrastructure-bound.
+  // Success here = the agent reached a submitted fix; correctness comes from
+  // the independent judge verdicts attached to each pair.
+  const metrics = {
+    success: !!r.ok && !r.error,
+    testPass: null,
+    exitCode: r.ok ? 0 : 1,
+    retries: r.metrics.retries,
+    toolCalls: r.metrics.toolCalls,
+    wallClockMs: Date.now() - started,
+    inputTokens: r.metrics.inputTokens,
+    outputTokens: r.metrics.outputTokens,
+    contextTokens: model.contextWindow ?? 0,
+    costUsd: r.metrics.costUsd,
+    costEstimated: false,
+    regressionRate: null,
+    regressionEstimated: true,
+    failureMode: r.ok ? null : (r.error ? 'crash' : classifyFailureMode(1, false)),
+    submissionOnly: true,
+    agentError: r.error || undefined,
+  };
+  const outSub = path.join(workspace, 'out');
+  fs.mkdirSync(outSub, { recursive: true });
+  const transcriptPath = path.join(outSub, 'transcript.txt');
+  fs.writeFileSync(transcriptPath, `model=${model.id} arm=${arm} turns=${r.metrics.turns}\n\n${transcriptText}`);
+  return buildRunRecord({ task, arm, model, framework: 'rtk-mini', attempt: null, metrics, transcriptPath, seed, manifestPin });
+}
+
 async function executeAll(plan, opts) {
   const runsDir = path.join(opts.outDir, 'runs');
   fs.mkdirSync(runsDir, { recursive: true });
@@ -314,7 +395,7 @@ async function executeAll(plan, opts) {
     while (queue.length) {
       const row = queue.shift();
       const attempt = nextAttemptNumber(runsDir, row.taskId, row.arm, row.model, row.framework);
-      const record = runOneAttempt({
+      const record = await runOneAttempt({
         task: taskById.get(row.taskId), arm: row.arm, model: modelById.get(row.model),
         framework: row.framework, outDir: opts.outDir, seed: opts.seed,
         customTemplate: opts.frameworkCmd, timeoutMs: opts.timeoutMs,
@@ -450,6 +531,7 @@ function parseArgs(argv) {
     const val = () => { i += 1; if (i >= argv.length) throw new Error(`missing value for ${a}`); return argv[i]; };
     // --- tasks -------------------------------------------------------------
     if (a === '--tasks') flags.tasks = val();
+    else if (a === '--limit') flags.limit = parseInt(val(), 10);
     else if (a === '--manifest') flags.manifest = val();
     else if (a === '--gen-sample') flags.genSample = true;
     else if (a === '--out-tasks') flags.outTasks = val();
@@ -625,6 +707,11 @@ async function main() {
     console.error(`[rtk external-eval] a task source is required: --manifest <bundle> or --tasks <file> (or --gen-sample)\n\n${HELP}`);
     process.exitCode = 1;
     return;
+  }
+  // Deterministic subset for pilots: first N tasks in manifest order.
+  if (flags.limit > 0 && flags.limit < tasks.length) {
+    tasks = tasks.slice(0, flags.limit);
+    console.log(`[rtk external-eval] --limit=${flags.limit}: using first ${tasks.length} task(s).`);
   }
 
   let models;

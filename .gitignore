@@ -3,3 +3,5 @@
 node_modules/
 benchmark/.tmp-capture/
 .env
+out/
+benchmark/data/

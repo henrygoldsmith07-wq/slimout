@@ -62,6 +62,21 @@ const MODEL_REGISTRY = [
   // Special-purpose (not part of generation tiers)
   { id: 'nvidia/nemotron-3.5-content-safety:free', provider: 'openrouter', tier: 'moderation', kind: 'moderation', contextWindow: 128000, costKey: 'generic', label: 'Nemotron 3.5 Content Safety (free)' },
 
+  // ── NVIDIA (build.nvidia.com / integrate.api.nvidia.com — OpenAI-compatible) ──
+  // Frontier
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b', provider: 'nvidia', tier: 'frontier', contextWindow: 1000000, costKey: 'generic', label: 'Nemotron 3 Ultra 550B (NVIDIA)' },
+  // Medium
+  { id: 'nvidia/nemotron-3-super-120b-a12b', provider: 'nvidia', tier: 'medium', contextWindow: 262144, costKey: 'generic', label: 'Nemotron 3 Super 120B (NVIDIA)' },
+  { id: 'nvidia/nemotron-3-nano-30b-a3b', provider: 'nvidia', tier: 'medium', contextWindow: 256000, costKey: 'generic', label: 'Nemotron 3 Nano 30B A3B (NVIDIA)' },
+  { id: 'nvidia/llama-3.3-nemotron-super-49b-v1.5', provider: 'nvidia', tier: 'medium', contextWindow: 128000, costKey: 'generic', label: 'Llama 3.3 Nemotron Super 49B v1.5 (NVIDIA)' },
+  // Small
+  { id: 'nvidia/nemotron-3.5-lightning-30b-a3b', provider: 'nvidia', tier: 'small', contextWindow: 262144, costKey: 'generic', label: 'Nemotron 3.5 Lightning 30B (NVIDIA)' },
+  { id: 'nvidia/nvidia-nemotron-nano-9b-v2', provider: 'nvidia', tier: 'small', contextWindow: 128000, costKey: 'generic', label: 'Nemotron Nano 9B V2 (NVIDIA)' },
+  { id: 'nvidia/nemotron-nano-12b-v2-vl', provider: 'nvidia', tier: 'small', contextWindow: 128000, costKey: 'generic', label: 'Nemotron Nano 12B 2 VL (NVIDIA)' },
+  { id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', provider: 'nvidia', tier: 'small', contextWindow: 256000, costKey: 'generic', label: 'Nemotron 3 Nano Omni (NVIDIA)' },
+  // Special-purpose (not part of generation tiers)
+  { id: 'nvidia/nemotron-3.5-content-safety', provider: 'nvidia', tier: 'moderation', kind: 'moderation', contextWindow: 128000, costKey: 'generic', label: 'Nemotron 3.5 Content Safety (NVIDIA)' },
+
   // Frontier
   { id: 'gpt-4o', provider: 'openai', tier: 'frontier', contextWindow: 128_000, costKey: 'gpt-4o', label: 'GPT-4o (frontier)' },
   { id: 'claude-3.5-sonnet', provider: 'anthropic', tier: 'frontier', contextWindow: 200_000, costKey: 'claude-3.5-sonnet', label: 'Claude 3.5 Sonnet (frontier)' },
@@ -98,6 +113,7 @@ function getModel(id) { return MODEL_REGISTRY.find(m=>m.id===id) || null; }
 
 function providersAvailable() {
   const avail=[];
+  if (process.env.NVAPI_API_KEY || process.env.NVIDIA_API_KEY) avail.push('nvidia');
   if (process.env.OPENROUTER_API_KEY) avail.push('openrouter');
   if (process.env.OPENAI_API_KEY) avail.push('openai');
   if (process.env.ANTHROPIC_API_KEY) avail.push('anthropic');
@@ -109,12 +125,68 @@ function providersAvailable() {
 // Generic call — dispatches to provider SDK if installed, else mock (deterministic needle check)
 async function callModel(modelId, prompt, opts={}) {
   const model = getModel(modelId) || { id: modelId, provider: 'mock', tier: 'small' };
+  if (model.provider === 'nvidia') return callNVIDIA(model, prompt, opts);
   if (model.provider === 'openrouter') return callOpenRouter(model, prompt, opts);
   if (model.provider === 'openai') return callOpenAI(model, prompt, opts);
   if (model.provider === 'anthropic') return callAnthropic(model, prompt, opts);
   if (model.provider === 'gemini') return callGemini(model, prompt, opts);
   // mock: return empty, caller will fall back to precondition
   return { skipped: true, reason: 'mock/no-live', provider: 'mock', model: modelId };
+}
+
+// NVIDIA integrate API is OpenAI-chat-completions compatible. The gateway
+// occasionally returns transient 401/429/5xx under burst load — retry with
+// backoff instead of failing the attempt.
+async function callNVIDIA(model, prompt, opts={}) {
+  const key = process.env.NVAPI_API_KEY || process.env.NVIDIA_API_KEY;
+  if (!key) return { skipped:true, reason:'no NVAPI_API_KEY', provider:'nvidia', model:model.id };
+  const maxAttempts = 3;
+  let lastReason = 'untried';
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const t0 = performance.now();
+      const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          model: model.id,
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: opts.maxTokens || 300,
+          temperature: opts.temperature ?? 0,
+          stream: false,
+          // Nemotron reasoning models accept a thinking switch — agent loops
+          // set nvidiaThinking:false for latency; benchmarks can leave it on.
+          ...(opts.nvidiaThinking === false ? { chat_template_kwargs: { thinking: false } } : {}),
+        }),
+      });
+      const latencyMs = performance.now() - t0;
+      if (!res.ok) {
+        let detail = '';
+        try { const j = await res.json(); detail = j.detail || j.error?.message || JSON.stringify(j).slice(0, 200); } catch {}
+        lastReason = `HTTP ${res.status}${detail ? ': ' + detail : ''}`;
+        if ([401, 403, 429, 500, 502, 503, 504].includes(res.status) && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
+          continue;
+        }
+        return { skipped:true, reason:lastReason, provider:'nvidia', model:model.id };
+      }
+      const j = await res.json();
+      const msg = j.choices?.[0]?.message || {};
+      // Reasoning models may put everything in reasoning_content when the
+      // token budget runs out mid-think — fall back to it rather than failing.
+      const choice = msg.content ?? msg.reasoning_content ?? null;
+      if (choice == null) return { skipped:true, reason:'empty completion', provider:'nvidia', model:model.id, raw:j };
+      return { text: choice, latencyMs, usage: j.usage||{}, model: j.model||model.id, skipped:false, provider:'nvidia' };
+    } catch(e){
+      lastReason = String(e.message||e);
+      if (attempt < maxAttempts) { await new Promise((r) => setTimeout(r, 1500 * attempt)); continue; }
+    }
+  }
+  return { skipped:true, reason:lastReason, provider:'nvidia', model:model.id };
 }
 
 async function callOpenRouter(model, prompt, opts={}) {

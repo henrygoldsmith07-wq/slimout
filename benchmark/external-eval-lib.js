@@ -404,6 +404,7 @@ const FRAMEWORKS = {
   opencode: { bin: 'opencode', template: 'opencode run --model {model} "{task}" > "{outdir}/transcript.txt"' },
   'deepseek-harness': { bin: 'deepseek', template: 'deepseek-harness --model {model} --task "{task}" --out "{outdir}"' },
   generic: { bin: null, template: null },
+  'rtk-mini': { bin: 'builtin', template: null, note: 'in-process terminal agent via providers.callModel; needs a provider API key' },
 };
 
 /**

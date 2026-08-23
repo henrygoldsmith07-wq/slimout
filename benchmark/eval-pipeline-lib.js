@@ -138,7 +138,9 @@ function buildDraftManifest({ kind, text, origin }) {
 function makeJudgeCallModel(providers = providersModule) {
   if (!providers || typeof providers.callModel !== 'function') return null;
   return async (modelId, prompt) => {
-    const res = await providers.callModel(modelId, prompt);
+    // Judges need room for the verdict JSON and, on NVIDIA reasoning models,
+    // thinking disabled so tokens land in `content` instead of `reasoning_content`.
+    const res = await providers.callModel(modelId, prompt, { maxTokens: 1000, nvidiaThinking: false });
     if (res && typeof res === 'object' && res.skipped) throw new Error(res.reason || 'judge provider unavailable');
     if (typeof res === 'string') return res;
     return String((res && (res.text ?? res.response)) ?? '');
