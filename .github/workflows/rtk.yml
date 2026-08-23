@@ -20,6 +20,12 @@ jobs:
     defaults:
       run:
         working-directory: .
+        # Every step here is written in bash idiom, and the matrix deliberately
+        # runs the full suite on all three OSes. Without this, windows-latest
+        # defaults to pwsh, where `ls -lh *.tgz 2>/dev/null | head -n 5` below
+        # is not valid syntax -- so the Windows job failed on that step alone
+        # while ubuntu and macos passed.
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
