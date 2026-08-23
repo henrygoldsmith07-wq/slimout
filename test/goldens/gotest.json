@@ -1,5 +1,5 @@
 {
-  "parserBehaviorVersion": "1.2.0",
+  "parserBehaviorVersion": "1.3.0",
   "results": [
     {
       "exitCode": 0,
@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "go-test",
       "rawChars": 105,
-      "emittedChars": 100,
-      "output": "--- FAIL: TestAdd (0.00s)\n    add_test.go:12: Add(2, 2) = 4; want 5\nFAIL\nFAIL\texample.com/pkg\t0.003s"
+      "emittedChars": 104,
+      "output": "--- FAIL: TestAdd (0.00s)\n    add_test.go:12: Add(2, 2) = 4; want 5\nFAIL  ×2\nFAIL\texample.com/pkg\t0.003s"
     }
   ]
 }

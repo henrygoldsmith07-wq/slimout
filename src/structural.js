@@ -19,6 +19,56 @@ function dedupLines(lines) {
   return out;
 }
 
+/**
+ * Frequency-preserving dedup + near-duplicate run collapsing.
+ *
+ * Old dedup silently DROPPED every repeat — losing how often an error fired
+ * (evidence weight agents act on). collapseRuns instead:
+ *  1. keeps the FIRST occurrence of each line and appends `×N` when the same
+ *     trimmed line appears N>1 times anywhere in the input (any position);
+ *  2. collapses CONSECUTIVE near-duplicates — lines differing only in numbers
+ *     (ports, timestamps, addresses, frame offsets) — into `×N~` runs, keeping
+ *     the first variant and the last distinct variant. Only fires on runs of
+ *     >=3 digit-bearing lines so ordinary prose is never touched.
+ */
+function collapseRuns(lines) {
+  // Pass 1: global frequency per trimmed key.
+  const counts = new Map();
+  const keys = lines.map((l) => l.trim());
+  for (const k of keys) {
+    if (!k) continue;
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const seen = new Set();
+  const once = [];
+  for (let i = 0; i < lines.length; i++) {
+    const k = keys[i];
+    if (!k) { once.push(lines[i]); continue; }
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const n = counts.get(k);
+    once.push(n > 1 ? `${lines[i]}  ×${n}` : lines[i]);
+  }
+  // Pass 2: consecutive near-duplicates (digit-normalized equality).
+  const norm = (s) => s.replace(/\d+/g, '#');
+  const out = [];
+  let i = 0;
+  while (i < once.length) {
+    let j = i + 1;
+    while (j < once.length && /\d/.test(once[i]) && norm(once[j]) === norm(once[i])) j++;
+    const runLen = j - i;
+    if (runLen >= 3) {
+      out.push(`${once[i]}  ×${runLen}~`);
+      const last = once[j - 1];
+      if (last !== once[i]) out.push(last); // keep the final variant for freshness
+    } else {
+      for (let t = i; t < j; t++) out.push(once[t]);
+    }
+    i = j;
+  }
+  return out;
+}
+
 // Framework/internal frames that are collapsed (counted, not shown).
 // JS tooling internals, mocha + any node_modules frame, Java reflect/surefire,
 // Spring/AOP proxies and .NET System./Microsoft. frames.
@@ -314,7 +364,7 @@ function compressDiff(lines) {
 function applyStructural(lines, output, config) {
   let cur = lines.slice();
   const s = (config && config.structural) || {};
-  if (s.dedup !== false) cur = dedupLines(cur);
+  if (s.dedup !== false) cur = collapseRuns(cur);
   if (s.stack !== false) cur = compressStack(cur);
   if (s.diff !== false) {
     const compressed = compressDiff(cur);
@@ -344,4 +394,4 @@ function applyStructural(lines, output, config) {
   return cur;
 }
 
-module.exports = { dedupLines, compressStack, compressJson, compressDiff, compressNdjson, compressXml, compressSarif, compressAnnotations, applyStructural };
+module.exports = { dedupLines, collapseRuns, compressStack, compressJson, compressDiff, compressNdjson, compressXml, compressSarif, compressAnnotations, applyStructural };

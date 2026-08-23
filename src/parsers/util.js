@@ -24,9 +24,25 @@ const ROOT_CAUSE_RE = /(^\s*(?:Caused by|Suppressed):)|(^\s*at\s+[\w.$]+.*\))?\b
 
 // Cap kept lines keeping head AND tail: builds emit hundreds of repeated
 // errors and then one distinct FINAL error — head-only capping dropped it.
+// When over budget, the head portion is chosen by SIGNAL (prioritize.scoreLine)
+// instead of first-come-first-served, so a header spam of low-value FAIL lines
+// can't evict the one assertion/root-cause line further down. Order preserved.
 function capHeadTail(kept, maxLines, tail = 5) {
-  if (kept.length <= maxLines) return kept;
-  return [...kept.slice(0, Math.max(1, maxLines - tail)), ...kept.slice(-tail)];
+  if (maxLines == null || kept.length <= maxLines) return kept;
+  const headCount = Math.max(1, maxLines - tail);
+  const headCandidates = kept.slice(0, Math.max(0, kept.length - tail));
+  let scoreLine;
+  try { ({ scoreLine } = require('../prioritize')); } catch {}
+  if (typeof scoreLine === 'function' && headCount < headCandidates.length) {
+    const ranked = headCandidates.map((l, i) => ({ i, s: scoreLine(l) }));
+    ranked.sort((a, b) => b.s - a.s || a.i - b.i);
+    const chosen = new Set(ranked.slice(0, headCount).map((x) => x.i));
+    return [
+      ...headCandidates.filter((_, i) => chosen.has(i)),
+      ...kept.slice(-tail),
+    ];
+  }
+  return [...kept.slice(0, headCount), ...kept.slice(-tail)];
 }
 
 function splitLines(output) {

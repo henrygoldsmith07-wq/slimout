@@ -81,16 +81,23 @@ function redact(text, { enabled = true } = {}) {
   let out = text;
   const redactions = [];
   for (const p of PATTERNS) {
-    let m;
-    // Use a copy to count before replace
-    const before = out;
-    out = out.replace(p.re, p.replace);
-    if (out !== before) {
-      // Count occurrences in original
-      const count = (before.match(new RegExp(p.re.source, p.re.flags.includes('g') ? p.re.flags : p.re.flags + 'g')) || []).length;
-      if (count) redactions.push({ pattern: p.reason, count });
-    }
-    // Reset lastIndex for global regexes reused
+    // Count during the replace itself: one pass per pattern instead of the old
+    // replace-then-recount double scan over the whole buffer.
+    let count = 0;
+    out = out.replace(p.re, (...args) => {
+      count++;
+      // args = [match, g1..gN, (namedGroups?), offset, string]
+      let groups = args.slice(1);
+      if (groups.length && typeof groups[groups.length - 1] === 'object' && groups[groups.length - 1] !== null) {
+        groups = groups.slice(0, -1);
+      }
+      groups = groups.slice(0, -2);
+      return p.replace.replace(/\$(\$|\d{1,2})/g, (_, g) =>
+        g === '$' ? '$' : (groups[Number(g) - 1] ?? '')
+      );
+    });
+    if (count) redactions.push({ pattern: p.reason, count });
+    // Reset lastIndex for global regexes reused across calls
     if (p.re.global) p.re.lastIndex = 0;
   }
   return { text: out, redactions };
