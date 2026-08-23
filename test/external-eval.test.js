@@ -846,6 +846,8 @@ test('combined flags: --manifest --plan --spot-check --margin-delta works fully 
     '--manifest', bundlePath,
     '--plan', '--arm', 'both',
     '--tier', 'medium',
+    // Pin models explicitly — the tier must not grow when new providers are registered.
+    '--model', 'gpt-4o-mini,claude-3-haiku,gemini-1.5-flash',
     '--framework', 'generic',
     '--spot-check', '0.1',
     '--margin-delta', '0.05',

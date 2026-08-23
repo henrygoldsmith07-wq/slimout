@@ -9,7 +9,59 @@
  * TOST intervals.
  */
 
+// Zero-dep .env loader: repo-root/.env only, never overrides real env vars.
+// Keeps secrets out of shells and out of git (.env is gitignored).
+function loadDotEnv() {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    let dir = process.cwd();
+    for (let i = 0; i < 6; i++) {
+      const f = path.join(dir, '.env');
+      if (fs.existsSync(f)) {
+        for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+          const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+          if (!m || line.trim().startsWith('#')) continue;
+          let v = m[2].trim();
+          if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+          if (!(m[1] in process.env)) process.env[m[1]] = v;
+        }
+        return true;
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  } catch {}
+  return false;
+}
+loadDotEnv();
+
 const MODEL_REGISTRY = [
+  // ── OpenRouter (free tier) — resolved against the live /api/v1/models catalog ──
+  // Frontier
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', provider: 'openrouter', tier: 'frontier', contextWindow: 1000000, costKey: 'generic', label: 'Nemotron 3 Ultra (free)' },
+  { id: 'z-ai/glm-5.2:free', provider: 'openrouter', tier: 'frontier', contextWindow: 256000, costKey: 'generic', label: 'GLM 5.2 (free)' },
+  { id: 'google/gemma-4-31b-it:free', provider: 'openrouter', tier: 'frontier', contextWindow: 262144, costKey: 'generic', label: 'Gemma 4 31B (free)' },
+  { id: 'thinkingmachines/inkling:free', provider: 'openrouter', tier: 'frontier', contextWindow: 262144, costKey: 'generic', label: 'Inkling (free)' },
+  { id: 'poolside/laguna-s-2.1:free', provider: 'openrouter', tier: 'frontier', contextWindow: 262144, costKey: 'generic', label: 'Laguna S 2.1 (free)' },
+  // Medium
+  { id: 'nvidia/nemotron-3-super-120b-a12b:free', provider: 'openrouter', tier: 'medium', contextWindow: 262144, costKey: 'generic', label: 'Nemotron 3 Super (free)' },
+  { id: 'google/gemma-4-26b-a4b-it:free', provider: 'openrouter', tier: 'medium', contextWindow: 262144, costKey: 'generic', label: 'Gemma 4 26B A4B (free)' },
+  { id: 'nvidia/nemotron-3-nano-30b-a3b:free', provider: 'openrouter', tier: 'medium', contextWindow: 256000, costKey: 'generic', label: 'Nemotron 3 Nano 30B A3B (free)' },
+  { id: 'dots-studio/dots-3-note-preview:free', provider: 'openrouter', tier: 'medium', contextWindow: 512000, costKey: 'generic', label: 'Dots3-Note Preview (free)' },
+  { id: 'poolside/laguna-xs-2.1:free', provider: 'openrouter', tier: 'medium', contextWindow: 262144, costKey: 'generic', label: 'Laguna XS 2.1 (free)' },
+  // Small
+  { id: 'nvidia/nemotron-3.5-lightning:free', provider: 'openrouter', tier: 'small', contextWindow: 1000000, costKey: 'generic', label: 'Nemotron 3.5 Lightning (free)' },
+  { id: 'thinkingmachines/inkling-small:free', provider: 'openrouter', tier: 'small', contextWindow: 262144, costKey: 'generic', label: 'Inkling Small (free)' },
+  { id: 'cohere/north-mini-code:free', provider: 'openrouter', tier: 'small', contextWindow: 256000, costKey: 'generic', label: 'North Mini Code (free)' },
+  { id: 'liquid/lfm-2.5-2.6b:free', provider: 'openrouter', tier: 'small', contextWindow: 65536, costKey: 'generic', label: 'LFM2.5-2.6B (free)' },
+  { id: 'nvidia/nemotron-nano-9b-v2:free', provider: 'openrouter', tier: 'small', contextWindow: 128000, costKey: 'generic', label: 'Nemotron Nano 9B V2 (free)' },
+  { id: 'nvidia/nemotron-nano-12b-v2-vl:free', provider: 'openrouter', tier: 'small', contextWindow: 128000, costKey: 'generic', label: 'Nemotron Nano 12B 2 VL (free)' },
+  { id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', provider: 'openrouter', tier: 'small', contextWindow: 256000, costKey: 'generic', label: 'Nemotron 3 Nano Omni (free)' },
+  // Special-purpose (not part of generation tiers)
+  { id: 'nvidia/nemotron-3.5-content-safety:free', provider: 'openrouter', tier: 'moderation', kind: 'moderation', contextWindow: 128000, costKey: 'generic', label: 'Nemotron 3.5 Content Safety (free)' },
+
   // Frontier
   { id: 'gpt-4o', provider: 'openai', tier: 'frontier', contextWindow: 128_000, costKey: 'gpt-4o', label: 'GPT-4o (frontier)' },
   { id: 'claude-3.5-sonnet', provider: 'anthropic', tier: 'frontier', contextWindow: 200_000, costKey: 'claude-3.5-sonnet', label: 'Claude 3.5 Sonnet (frontier)' },
@@ -29,7 +81,7 @@ const MODEL_REGISTRY = [
 const TIER_ORDER = { frontier: 0, medium: 1, small: 2 };
 
 function listModels(opts = {}) {
-  let models = MODEL_REGISTRY.slice();
+  let models = MODEL_REGISTRY.filter((m) => !m.kind); // special-purpose kinds excluded from generation lists
   if (opts.tier) models = models.filter(m => m.tier === opts.tier);
   if (opts.provider) {
     const provs = String(opts.provider).split(',').map(s=>s.trim().toLowerCase());
@@ -46,6 +98,7 @@ function getModel(id) { return MODEL_REGISTRY.find(m=>m.id===id) || null; }
 
 function providersAvailable() {
   const avail=[];
+  if (process.env.OPENROUTER_API_KEY) avail.push('openrouter');
   if (process.env.OPENAI_API_KEY) avail.push('openai');
   if (process.env.ANTHROPIC_API_KEY) avail.push('anthropic');
   if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY) avail.push('gemini');
@@ -56,11 +109,47 @@ function providersAvailable() {
 // Generic call — dispatches to provider SDK if installed, else mock (deterministic needle check)
 async function callModel(modelId, prompt, opts={}) {
   const model = getModel(modelId) || { id: modelId, provider: 'mock', tier: 'small' };
+  if (model.provider === 'openrouter') return callOpenRouter(model, prompt, opts);
   if (model.provider === 'openai') return callOpenAI(model, prompt, opts);
   if (model.provider === 'anthropic') return callAnthropic(model, prompt, opts);
   if (model.provider === 'gemini') return callGemini(model, prompt, opts);
   // mock: return empty, caller will fall back to precondition
   return { skipped: true, reason: 'mock/no-live', provider: 'mock', model: modelId };
+}
+
+async function callOpenRouter(model, prompt, opts={}) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return { skipped:true, reason:'no OPENROUTER_API_KEY', provider:'openrouter', model:model.id };
+  try {
+    const t0 = performance.now();
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://github.com/henrygoldsmith07-wq/rtk',
+        'X-Title': 'rtk',
+      },
+      body: JSON.stringify({
+        model: model.id,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: opts.maxTokens || 300,
+        temperature: opts.temperature ?? 0,
+      }),
+    });
+    const latencyMs = performance.now() - t0;
+    if (!res.ok) {
+      let detail = '';
+      try { const j = await res.json(); detail = j.error?.message || JSON.stringify(j).slice(0, 200); } catch {}
+      return { skipped:true, reason:`HTTP ${res.status}${detail ? ': ' + detail : ''}`, provider:'openrouter', model:model.id };
+    }
+    const j = await res.json();
+    const choice = j.choices?.[0]?.message?.content;
+    if (choice == null) return { skipped:true, reason:'empty completion', provider:'openrouter', model:model.id, raw:j };
+    return { text: choice, latencyMs, usage: j.usage||{}, model: j.model||model.id, skipped:false, provider:'openrouter' };
+  } catch(e){
+    return { skipped:true, reason:String(e.message||e), provider:'openrouter', model:model.id };
+  }
 }
 
 async function callOpenAI(model, prompt, opts) {
