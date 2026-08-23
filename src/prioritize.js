@@ -1,5 +1,7 @@
 'use strict';
 
+const { stripAnsi } = require('./ansi');
+
 // Semantic error prioritization + causal context + cross-command dedup + configurable windows.
 // Usage: prioritizeLines(linesWithMeta, { window: 2, maxLines, dedupAcross: Map })
 
@@ -16,7 +18,14 @@ const SEVERITY = {
 };
 
 function scoreLine(line) {
-  const raw = line;
+  // Score the *plain* text. Several rules below anchor at line start, and
+  // colourized CI output puts an SGR escape there first, so a coloured
+  // "FAIL src/a.test.ts > case 20" scored noise (0) instead of fail (90).
+  // capHeadTail ranks by this score when it has to drop lines, so the single
+  // most important line in a failing test log was the first thing evicted --
+  // but only when the tool emitted colour, which is the default for
+  // vitest/jest on most CI providers.
+  const raw = stripAnsi(line);
   const t = raw.trim();
   if (!t) return SEVERITY.noise;
   if (/^FAIL\b| FAIL /i.test(raw) || /\bFAILED\b/i.test(raw)) return SEVERITY.fail;

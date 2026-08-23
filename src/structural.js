@@ -1,5 +1,7 @@
 'use strict';
 
+const { stripAnsi } = require('./ansi');
+
 /**
  * Structural helpers used by parsers in err mode when exitCode != 0.
  * Each helper is conservative: it preserves every error/warn file:line.
@@ -31,6 +33,16 @@ function dedupLines(lines) {
  *     the first variant and the last distinct variant. Only fires on runs of
  *     >=3 digit-bearing lines so ordinary prose is never touched.
  */
+// A line that names a failing test is an IDENTITY, not noise. Pass 2 below
+// normalizes digits to collapse things like ports and frame offsets, but that
+// same rule turns "case 10", "case 20" and "case 30" into one key -- three
+// different tests silently becoming one `×N~` run. failed_test_name is a
+// critical retention field, so these lines are exempt from near-collapsing.
+// Exact repeats are unaffected: pass 1 already counts those as `×N`.
+// ANSI is stripped first because colourized runners put an SGR escape before
+// the FAIL marker, which would otherwise defeat the check.
+const TEST_IDENTITY_RE = /(?:^|\s)(?:FAIL|FAILED)\b|^\s*(?:✕|✖|●)\s/i;
+
 function collapseRuns(lines) {
   // Pass 1: global frequency per trimmed key.
   const counts = new Map();
@@ -55,7 +67,8 @@ function collapseRuns(lines) {
   let i = 0;
   while (i < once.length) {
     let j = i + 1;
-    while (j < once.length && /\d/.test(once[i]) && norm(once[j]) === norm(once[i])) j++;
+    const collapsible = /\d/.test(once[i]) && !TEST_IDENTITY_RE.test(stripAnsi(once[i]));
+    while (j < once.length && collapsible && norm(once[j]) === norm(once[i])) j++;
     const runLen = j - i;
     if (runLen >= 3) {
       out.push(`${once[i]}  ×${runLen}~`);

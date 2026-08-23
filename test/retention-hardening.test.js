@@ -242,3 +242,54 @@ test('compressStack: first and last user frame retained amid internal runs', () 
   assert.ok(out.some((l) => l.includes('userFirst')), 'lost first user frame');
   assert.ok(out.some((l) => l.includes('userLast')), 'lost last user frame');
 });
+
+// --- 5. Near-duplicate collapsing must not eat failed test names -------------
+// Regression: collapseRuns normalizes digits to fold numeric noise (ports,
+// timestamps, frame offsets) into "xN~" runs. That rule also folded
+// "case 10"/"case 20"/"case 30" -- three DIFFERENT tests -- into a single run,
+// so benchmark/retention-fields.js measured failed_test_name at 68% against a
+// 95% floor. Test identities are exempt now; genuine noise still collapses.
+const { collapseRuns } = require('../src/structural');
+const { scoreLine } = require('../src/prioritize');
+const ESC = String.fromCharCode(27);
+
+test('collapse: distinct failed test names differing only in digits all survive', () => {
+  const lines = [10, 20, 30, 40].map((n) => `FAIL src/a.test.ts > case ${n}`);
+  const out = collapseRuns(lines).join('\n');
+  for (const n of [10, 20, 30, 40]) {
+    assert.ok(out.includes(`case ${n}`), `collapseRuns dropped failed test "case ${n}"`);
+  }
+  assert.ok(!out.includes('~'), 'test identities must not be folded into a ~ run');
+});
+
+test('collapse: colourized FAIL lines are exempt too', () => {
+  const lines = [10, 20, 30, 40].map((n) => `${ESC}[33mFAIL src/a.test.ts > case ${n}${ESC}[0m`);
+  const out = collapseRuns(lines).join('\n');
+  for (const n of [10, 20, 30, 40]) {
+    assert.ok(out.includes(`case ${n}`), `collapseRuns dropped coloured failed test "case ${n}"`);
+  }
+});
+
+test('collapse: genuine numeric noise still folds into a run', () => {
+  const lines = [5001, 5002, 5003, 5004].map((p) => `connect ECONNREFUSED 127.0.0.1:${p}`);
+  const out = collapseRuns(lines);
+  assert.ok(out.length < lines.length, 'numeric noise should still collapse');
+  assert.ok(out.join('\n').includes('~'), 'expected a ~ run marker for noise');
+});
+
+// --- 6. Line scoring must see through ANSI ----------------------------------
+// Regression: scoreLine matched on the raw line, so anchored rules missed
+// colourized output and a FAIL header scored noise (0) instead of fail (90).
+// capHeadTail ranks by that score when it must drop lines, so the most
+// important line in a failing log was the first evicted -- but only when the
+// runner emitted colour, which is the default on most CI providers.
+test('score: a colourized FAIL header scores the same as a plain one', () => {
+  const plain = scoreLine('FAIL src/a.test.ts > case 20');
+  const coloured = scoreLine(`${ESC}[33mFAIL src/a.test.ts > case 20`);
+  assert.equal(coloured, plain, 'ANSI must not change a line score');
+  assert.ok(coloured >= 90, `expected fail-severity score, got ${coloured}`);
+});
+
+test('score: colour does not promote ordinary lines', () => {
+  assert.equal(scoreLine(`${ESC}[32msome ordinary line${ESC}[0m`), scoreLine('some ordinary line'));
+});
