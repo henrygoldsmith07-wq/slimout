@@ -1,0 +1,38 @@
+{
+  "taskId": "astropy__astropy-12907",
+  "model": "nvidia/nvidia-nemotron-nano-9b-v2",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T18:28:22.210Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-12907",
+      "arm": "raw",
+      "model": "nvidia/nvidia-nemotron-nano-9b-v2",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "judge returned unparsable output"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-12907",
+      "arm": "slimout",
+      "model": "nvidia/nvidia-nemotron-nano-9b-v2",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent failed to execute verification commands or inspect code correctly due to syntax errors and path issues.",
+      "evidenceSpan": "exit 128 fatal: ambiguous argument 'astropy/modeling/separable/': unknown revision or path not in the working tree."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "out\\study-locked-cp1\\attempts\\astropy__astropy-12907-raw-71oIDt\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "out\\study-locked-cp1\\attempts\\astropy__astropy-12907-slimout-IDI5hn\\out\\transcript.txt"
+    }
+  }
+}

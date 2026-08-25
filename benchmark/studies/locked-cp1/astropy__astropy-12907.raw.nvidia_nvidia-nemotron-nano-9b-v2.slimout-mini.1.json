@@ -1,0 +1,62 @@
+{
+  "taskId": "astropy__astropy-12907",
+  "arm": "raw",
+  "taskRepo": "astropy/astropy",
+  "baseCommit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+  "model": "nvidia/nvidia-nemotron-nano-9b-v2",
+  "tier": "small",
+  "framework": "slimout-mini",
+  "attempt": 1,
+  "metrics": {
+    "success": false,
+    "testPass": null,
+    "exitCode": 1,
+    "retries": 6,
+    "toolCalls": 5,
+    "wallClockMs": 210604,
+    "inputTokens": 30075,
+    "outputTokens": 9116,
+    "contextTokens": 128000,
+    "costUsd": 0,
+    "costEstimated": false,
+    "regressionRate": null,
+    "regressionEstimated": true,
+    "failureMode": "no-fix",
+    "submissionOnly": true
+  },
+  "hostOS": "win32",
+  "toolEnv": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "shell": "C:\\Windows\\system32\\cmd.exe"
+  },
+  "compressionVersion": "1.3.0",
+  "policyVersion": "d096c2f1a6e69645f720b742b661757076c2f65e",
+  "modelConfig": {
+    "id": "nvidia/nvidia-nemotron-nano-9b-v2",
+    "temperature": 0,
+    "maxTokens": 1500
+  },
+  "infraError": null,
+  "timestamps": {
+    "startedAt": "2026-08-25T18:20:17.680Z",
+    "finishedAt": "2026-08-25T18:23:47.868Z"
+  },
+  "finalPatchPath": "out\\study-locked-cp1\\attempts\\astropy__astropy-12907-raw-71oIDt\\out\\final.patch",
+  "manifest": {
+    "manifestId": "swebench-real-v1",
+    "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da"
+  },
+  "provenance": {
+    "frozenVersions": {
+      "slimout": "d096c2f1a6e69645f720b742b661757076c2f65e",
+      "corpus": "corpus-1146-4b00ddbc",
+      "harness": "0.4.0"
+    },
+    "slimoutCommit": "d096c2f1a6e69645f720b742b661757076c2f65e",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "benchmarkVersion": "0.4.0",
+    "seed": 0
+  },
+  "transcriptPath": "out\\study-locked-cp1\\attempts\\astropy__astropy-12907-raw-71oIDt\\out\\transcript.txt"
+}

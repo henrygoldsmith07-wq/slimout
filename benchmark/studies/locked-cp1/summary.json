@@ -1,0 +1,47 @@
+{
+  "study": "locked-cp1",
+  "frozenManifest": "swebench-real-v1@951aeaf0",
+  "note": "First LOCKED evaluation slice. Killed at session wall-clock; 2 of 4 planned tasks attempted, 1 completed pair.",
+  "pairs": [
+    {
+      "taskId": "astropy__astropy-12842",
+      "repo": "astropy/astropy",
+      "raw": {
+        "success": false,
+        "tokens": 19769,
+        "toolCalls": 8,
+        "exitCode": 1,
+        "failureMode": "no-fix"
+      }
+    },
+    {
+      "taskId": "astropy__astropy-12907",
+      "repo": "astropy/astropy",
+      "raw": {
+        "success": false,
+        "tokens": 39191,
+        "toolCalls": 5,
+        "exitCode": 1,
+        "failureMode": "no-fix"
+      },
+      "slimout": {
+        "success": false,
+        "tokens": 14073,
+        "toolCalls": 7,
+        "exitCode": 1,
+        "failureMode": "no-fix"
+      }
+    }
+  ],
+  "primaryEndpoint": {
+    "nPairs": 1,
+    "outcomes": {
+      "bothPass": 0,
+      "rawOnly": 0,
+      "slimoutOnly": 0,
+      "bothFail": 1
+    },
+    "mcnemar": "not applicable (zero discordant pairs)",
+    "decisionRule": "C — evidence insufficient"
+  }
+}
