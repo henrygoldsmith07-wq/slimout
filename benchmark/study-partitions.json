@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "frozenAt": "2026-08-25T00:00:00Z",
+  "manifest": "benchmark/manifests/swebench-real-v1.json",
+  "partitions": {
+    "development": {
+      "purpose": "Used to improve compression/parsers. Findings from these tasks MAY inform slimout changes.",
+      "taskIds": [
+        "pallets__flask-4045",
+        "pallets__flask-4074",
+        "pallets__flask-4160",
+        "pallets__flask-4169"
+      ]
+    },
+    "pilot": {
+      "purpose": "Infrastructure verification only (early mini-agent debugging, transcript inspection). Not used for tuning claims.",
+      "taskIds": [
+        "astropy__astropy-11693",
+        "astropy__astropy-12057",
+        "astropy__astropy-12318"
+      ]
+    },
+    "locked_evaluation": {
+      "purpose": "NEVER inspected. Never tuned against. Confirmation only, per preregistered checkpoints (100/250/500).",
+      "taskIds": "ALL remaining tasks in the frozen manifest (1021 - 7 contaminated = 1017 untouched at freeze time)",
+      "count": 1017
+    }
+  },
+  "contaminationLog": {
+    "inspectedDuringDevelopment": [
+      "out/pilot-n5 (flask x4, full transcripts + judge verdicts reviewed)",
+      "out/pilot-n1..n4 (astropy x3, infrastructure debugging only)"
+    ],
+    "rule": "A locked_evaluation task that is ever inspected becomes contaminated: move its id to development/pilot in a NEW partition file version and shrink locked count accordingly. Never silently keep it locked."
+  },
+  "checkpoints": [100, 250, 500],
+  "samplingFromLocked": "deterministic seeded order (external-eval --shuffle-seed), skipping development+pilot ids",
+  "decisionRule": {
+    "A": "Slimout materially reduces total agent tokens while success stays within preregistered margin",
+    "B": "tokens reduced but success harm exceeds margin — do not ship as default",
+    "C": "evidence insufficient"
+  }
+}

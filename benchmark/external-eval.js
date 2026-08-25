@@ -47,7 +47,30 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const TEST_OUTPUT_CLIP = 8000;
 
 const sanitizeName = pipeline.sanitizeName;
+
+/** PRIMARY ENDPOINT rendering — paired 2x2 + McNemar + NI, above everything else. */
+function renderPrimaryEndpointMd(pe) {
+  if (!pe || !pe.nPairs) return '## Primary endpoint\n\nNo complete pairs — nothing to report honestly.\n';
+  const o = pe.outcomes;
+  return [
+    '## PRIMARY ENDPOINT — paired task success',
+    '',
+    `| | slimout PASS | slimout FAIL |`,
+    `|---|---|---|`,
+    `| **raw PASS** | ${o.bothPass} | ${o.rawOnly} |`,
+    `| **raw FAIL** | ${o.slimoutOnly} | ${o.bothFail} |`,
+    '',
+    `- n pairs: **${pe.nPairs}** · discordant: rawOnly=${pe.discordant.rawOnly}, slimoutOnly=${pe.discordant.slimoutOnly}`,
+    `- Exact McNemar p = **${pe.mcnemarExact.p}** (${pe.mcnemarExact.estimator})`,
+    pe.nonInferiority.applicable
+      ? `- Non-inferiority (margin ${(pe.nonInferiority.margin * 100).toFixed(0)}pp): diff ${pe.nonInferiority.diff}, CI lower ${pe.nonInferiority.ciLower} → ${pe.nonInferiority.nonInferior ? 'NON-INFERIOR' : 'NOT non-inferior'}`
+      : '- Non-inferiority: margin not configured',
+    '',
+    '_' + pe.honestyNote + '_',
+  ].join('\n');
+}
 const { agentTokenReport, renderAgentTokensMd } = require('./agent-tokens');
+const { outcomeTable, mcnemarExact, pairedNonInferiority } = require('./paired-stats');
 
 // On Windows most CLIs ship as .cmd/.exe shims spawnSync cannot resolve
 // without a shell — probe candidates like benchmark/capture.js does.
@@ -1057,15 +1080,48 @@ async function main() {
 
   fs.mkdirSync(flags.out, { recursive: true });
   const __agentTokens = agentTokenReport(results);
+
+  // ── PRIMARY ENDPOINT: paired task success ────────────────────────────────
+  // Unit of analysis is the PAIR (same task, both arms). Discordant pairs
+  // drive exact McNemar; compression % is secondary telemetry.
+  const __pairsByKey = new Map();
+  for (const r of results) {
+    if (!r || !r.taskId || (r.arm !== 'raw' && r.arm !== 'rtk')) continue;
+    const k = `${r.taskId}|${r.model}|${r.framework}`;
+    if (!__pairsByKey.has(k)) __pairsByKey.set(k, {});
+    __pairsByKey.get(k)[r.arm] = r;
+  }
+  const __paired = [...__pairsByKey.values()].filter((p) => p.raw && p.rtk);
+  const __outcome = outcomeTable(__paired.map((p) => ({
+    rawSuccess: p.raw.metrics?.success === true,
+    slimoutSuccess: p.rtk.metrics?.success === true,
+  })));
+  const __mcnemar = mcnemarExact(__outcome.rawOnly, __outcome.slimoutOnly);
+  const __rawPass = __paired.filter((p) => p.raw.metrics?.success === true).length;
+  const __slimPass = __paired.filter((p) => p.rtk.metrics?.success === true).length;
+  const __ni = pairedNonInferiority([__rawPass, __paired.length], [__slimPass, __paired.length],
+    Number(process.env.SLIMOUT_NI_MARGIN) || 0.05);
+  const primaryEndpoint = {
+    endpoint: 'paired task success (primary)',
+    nPairs: __paired.length,
+    outcomes: __outcome,
+    discordant: { rawOnly: __outcome.rawOnly, slimoutOnly: __outcome.slimoutOnly },
+    mcnemarExact: __mcnemar,
+    nonInferiority: __ni.applicable ? __ni : { applicable: false, note: 'margin not configured (set SLIMOUT_NI_MARGIN)' },
+    honestyNote: "not statistically significant != equivalent; discordant pairs are the evidence, see failure taxonomy",
+  };
+
   fs.writeFileSync(path.join(flags.out, 'summary.json'), JSON.stringify({
     meta,
     compare,
+    primaryEndpoint,
     agentTokens: __agentTokens,
     ...(meta.nonInferiority ? { nonInferiority: meta.nonInferiority } : {}),
     ...(meta.preregistration ? { preregistration: meta.preregistration } : {}),
     ...(meta.spotChecks ? { spotChecks: meta.spotChecks } : {}),
   }, null, 2));
-  fs.writeFileSync(path.join(flags.out, 'summary.md'), pipeline.renderSummaryMd(compare, meta)
+  fs.writeFileSync(path.join(flags.out, 'summary.md'), renderPrimaryEndpointMd(primaryEndpoint)
+    + '\n\n' + pipeline.renderSummaryMd(compare, meta)
     + '\n\n' + renderAgentTokensMd(__agentTokens));
   console.log(`[slimout external-eval] wrote ${path.join(flags.out, 'summary.json')} and summary.md — verdict: ${compare.verdict}`);
   console.log(meta.banner.split('\n')[1]);
