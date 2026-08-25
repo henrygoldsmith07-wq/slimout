@@ -177,6 +177,10 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 
 - No discordant pairs recorded yet. Every future disagreement gets a root-cause workup (`benchmark/dissect.js`): first diverging tool call, removed information, stage attribution, confidence replay — and a regression fixture when compression is responsible.
 
+### vs Rust Token Killer (competitor benchmark)
+
+- Over 795 corpus outputs: median reduction slimout **50.6%** vs rust rtk 30.9% — but rtk's failure-identity retention is 2.7% and stack-frame retention 1.8%. Compression that cannot name the failing test cannot fix it. Full table with Wilson CIs: `benchmark/competitor.md`.
+
 ### What the headline claim still needs
 
 - Verdict gate: **refused** — 2 blocker(s), see below.

@@ -121,6 +121,34 @@ function forensicsSummary() {
   }
 }
 
+/** Competitor comparison summary from benchmark/competitor.json. */
+function competitorStatus() {
+  try {
+    const c = JSON.parse(fs.readFileSync(path.join(__dirname, 'competitor.json'), 'utf8'));
+    const o = c.overall || {};
+    const slim = o.slimoutAdaptive || {};
+    const rtk = o.rustRtkLog || {};
+    return {
+      present: true,
+      entries: c.corpusFiles,
+      rtkVersion: c.rtk ? c.rtk.version : null,
+      slimoutMedianReductionPct: slim.medianReductionPct,
+      rustRtkMedianReductionPct: rtk.medianReductionPct,
+      failureIdentity: {
+        slimout: slim.retention && slim.retention.failureIdentity ? slim.retention.failureIdentity.rate : null,
+        rustRtk: rtk.retention && rtk.retention.failureIdentity ? rtk.retention.failureIdentity.rate : null,
+      },
+      stackFrames: {
+        slimout: slim.retention && slim.retention.stackFrames ? slim.retention.stackFrames.rate : null,
+        rustRtk: rtk.retention && rtk.retention.stackFrames ? rtk.retention.stackFrames.rate : null,
+      },
+      malformed: { slimout: slim.malformed || {}, rustRtk: rtk.malformed || {} },
+    };
+  } catch {
+    return { present: false };
+  }
+}
+
 // ---------------------------------------------------------------------------
 // README evidence block — the only numbers README is allowed to quote.
 //
@@ -130,7 +158,7 @@ function forensicsSummary() {
 // from a section below, it does not exist yet — say so, never estimate.
 // ---------------------------------------------------------------------------
 
-function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention, failures, evalStatus, forensics, verdict }) {
+function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention, failures, evalStatus, forensics, competitor, verdict }) {
   const L = [];
   L.push('### Reproducible benchmark table');
   L.push('');
@@ -183,6 +211,15 @@ function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention
     for (const [cause, count] of Object.entries(forensics.byCause).sort((a, b) => b[1] - a[1])) {
       L.push(`  - ${cause}: ${count}`);
     }
+  }
+  L.push('');
+  L.push('### vs Rust Token Killer (competitor benchmark)');
+  L.push('');
+  const pct2 = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
+  if (!competitor || !competitor.present) {
+    L.push('- Not yet generated (`benchmark/competitor.js --write`).');
+  } else {
+    L.push(`- Over ${competitor.entries} corpus outputs: median reduction slimout **${competitor.slimoutMedianReductionPct?.toFixed(1) ?? 'n/a'}%** vs rust rtk ${competitor.rustRtkMedianReductionPct?.toFixed(1) ?? 'n/a'}% — but rtk's failure-identity retention is ${pct2(competitor.failureIdentity.rustRtk)} and stack-frame retention ${pct2(competitor.stackFrames.rustRtk)}. Compression that cannot name the failing test cannot fix it. Full table with Wilson CIs: \`benchmark/competitor.md\`.`);
   }
   }
   L.push('');
@@ -275,6 +312,7 @@ function main() {
   const retention = retentionAggregate();
   const evalStatus = externalEvalStatus();
   const forensics = forensicsSummary();
+  const competitor = competitorStatus();
   const need = requiredPairs();
 
   const rawCi = wilsonInterval(pairs.filter((p) => p.raw).length, pairs.length);
@@ -363,6 +401,24 @@ function main() {
     for (const [cause, count] of Object.entries(forensics.byCause).sort((a, b) => b[1] - a[1])) {
       lines.push(`  - ${cause}: ${count}`);
     }
+  }
+  lines.push('');
+
+  lines.push('## Competitor comparison (RAW vs Slimout vs Rust Token Killer)');
+  lines.push('');
+  if (!competitor.present) {
+    lines.push('Not yet generated (`benchmark/competitor.js --write` over the captured corpus).');
+  } else {
+    lines.push(`- Entries measured: ${competitor.entries} | rust rtk ${competitor.rtkVersion || 'n/a'} via its documented \`rtk log\` stdin path`);
+    const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
+    lines.push(`- Median token reduction: slimout ${competitor.slimoutMedianReductionPct?.toFixed(1) ?? 'n/a'}% vs rtk ${competitor.rustRtkMedianReductionPct?.toFixed(1) ?? 'n/a'}%`);
+    if (competitor.failureIdentity.slimout != null) {
+      lines.push(`- **Failure-identity retention: slimout ${pct(competitor.failureIdentity.slimout)} vs rtk ${pct(competitor.failureIdentity.rustRtk)}** — compression that cannot name the failing test cannot fix it.`);
+    }
+    if (competitor.stackFrames.slimout != null) {
+      lines.push(`- Stack-frame retention: slimout ${pct(competitor.stackFrames.slimout)} vs rtk ${pct(competitor.stackFrames.rustRtk)}.`);
+    }
+    lines.push('- Full per-category table with Wilson CIs and latency: `benchmark/competitor.md`. Memory parity across a JS library call and a Rust binary is reported as out of scope, not estimated.');
   }
   lines.push('');
 
@@ -458,6 +514,7 @@ function main() {
         economics: verdict.economics,
         externalEval: evalStatus,
         forensics,
+        competitor: competitor.present ? competitor : undefined,
         requiredPairs: need,
       }, null, 2)}\n`,
     );
@@ -467,7 +524,7 @@ function main() {
     const block = renderReadmeEvidenceBlock({
       manifest, pStats, pEq,
       nsPrimary: pairedEval.netSavings && pairedEval.netSavings.primary,
-      retention, failures, evalStatus, forensics, verdict,
+      retention, failures, evalStatus, forensics, competitor, verdict,
     });
     const r = updateReadme(block);
     console.log(r.updated ? `${r.appended ? 'Appended' : 'Updated'} evidence block in ${r.path}` : `[slimout evidence] README not updated: ${r.reason}`);

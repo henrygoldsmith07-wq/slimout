@@ -286,7 +286,7 @@ async function main() {
 
   const result = {
     generatedAt: new Date().toISOString(),
-    corpusFiles: files.length,
+    corpusFiles: rows.length,
     rtk: rtk ? { version: rtk.version, bin: rtk.bin } : null,
     iters,
     overall,
@@ -303,7 +303,7 @@ async function main() {
   const L = [];
   L.push('# Competitor benchmark — RAW vs Slimout vs Rust Token Killer');
   L.push('');
-  L.push(`Corpus: ${files.length} captured outputs (${Object.entries(buckets).map(([k, v]) => `${k} ${v.raw.supportedEntries}`).join(', ')}) | iterations: ${iters} | rust rtk: ${rtk ? rtk.version : 'not found'}`);
+  L.push(`Measured entries: ${rows.length} of ${manifest.files.length} (${Object.entries(buckets).map(([k, v]) => `${k}: ${v.raw.supportedEntries}`).join(', ')}) | iterations: ${iters} | rust rtk: ${rtk ? rtk.version : 'not found'}`);
   L.push('');
   L.push('| Metric | Raw | Slimout (adaptive, library) | Slimout (CLI) | Rust RTK (`log`) |');
   L.push('| --- | --- | ---: | ---: | ---: |');

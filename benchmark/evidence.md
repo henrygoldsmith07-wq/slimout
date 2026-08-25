@@ -1,7 +1,7 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-08-25T08:04:05.794Z
-slimout commit: 26c1a90af68894d05a5468b922332c7cfce16a8a
+Generated: 2026-08-25T10:09:43.742Z
+slimout commit: 402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.26200 x64
@@ -37,7 +37,7 @@ node: v24.16.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 3.52ms vs raw 12ms (3.52×); reduction adjusted to 343.7%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 2.31ms vs raw 8.01ms (3.46×); reduction adjusted to 337.6%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -76,6 +76,14 @@ node: v24.16.0
 ## Disagreement forensics
 
 No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval directory; at full-study scale every raw-succeeds/slimout-fails disagreement gets a root-cause workup — first divergence, removed information, stage attribution, confidence replay — and, where compression is responsible, a regression fixture).
+
+## Competitor comparison (RAW vs Slimout vs Rust Token Killer)
+
+- Entries measured: 795 | rust rtk rtk 0.42.4 via its documented `rtk log` stdin path
+- Median token reduction: slimout 50.6% vs rtk 30.9%
+- **Failure-identity retention: slimout 89.1% vs rtk 2.7%** — compression that cannot name the failing test cannot fix it.
+- Stack-frame retention: slimout 99.1% vs rtk 1.8%.
+- Full per-category table with Wilson CIs and latency: `benchmark/competitor.md`. Memory parity across a JS library call and a Rust binary is reported as out of scope, not estimated.
 
 ## Precondition harness (fixture pairs)
 

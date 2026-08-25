@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-25T08:04:05.794Z",
+  "generatedAt": "2026-08-25T10:09:43.742Z",
   "provenance": {
-    "slimoutCommit": "26c1a90af68894d05a5468b922332c7cfce16a8a",
-    "slimoutShortCommit": "26c1a90",
+    "slimoutCommit": "402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4",
+    "slimoutShortCommit": "402fb2d",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "26c1a90af68894d05a5468b922332c7cfce16a8a",
+    "repositoryCommit": "402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T08:04:05.794Z",
+    "executionDate": "2026-08-25T10:09:43.742Z",
     "nodeVersion": "v24.16.0",
     "benchmarkName": "evidence"
   },
@@ -58,10 +58,10 @@
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 3725.257400000007,
-      "totalLatencySlimout": 1057.234500000009,
-      "avgLatencyRaw": 12.41752466666669,
-      "avgLatencySlimout": 3.52411500000003
+      "totalLatencyRaw": 2401.8203999999987,
+      "totalLatencySlimout": 694.0416000000026,
+      "avgLatencyRaw": 8.006067999999996,
+      "avgLatencySlimout": 2.313472000000009
     },
     "equivalence": {
       "n": 300,
@@ -285,6 +285,29 @@
     "present": false,
     "workups": 0,
     "byCause": {}
+  },
+  "competitor": {
+    "present": true,
+    "entries": 795,
+    "rtkVersion": "rtk 0.42.4",
+    "slimoutMedianReductionPct": 50.57471264367817,
+    "rustRtkMedianReductionPct": 30.88235294117647,
+    "failureIdentity": {
+      "slimout": 0.8909090909090909,
+      "rustRtk": 0.02727272727272727
+    },
+    "stackFrames": {
+      "slimout": 0.9913544668587896,
+      "rustRtk": 0.018011527377521614
+    },
+    "malformed": {
+      "slimout": {
+        "broke-valid-json": 1
+      },
+      "rustRtk": {
+        "broke-valid-json": 2
+      }
+    }
   },
   "requiredPairs": {
     "pairs": 248,
