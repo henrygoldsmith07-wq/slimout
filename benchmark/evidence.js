@@ -105,6 +105,22 @@ function externalEvalStatus() {
   return out;
 }
 
+/** Cause histogram from benchmark/dissect.js output (empty when none yet). */
+function forensicsSummary() {
+  try {
+    const rep = JSON.parse(fs.readFileSync(path.join(__dirname, 'forensics', 'report.json'), 'utf8'));
+    const byCause = {};
+    let workups = 0;
+    for (const r of rep.reports || []) {
+      workups += 1;
+      for (const c of r.causes || []) byCause[c.cause] = (byCause[c.cause] || 0) + (c.count || 1);
+    }
+    return { present: workups > 0, workups, byCause };
+  } catch {
+    return { present: false, workups: 0, byCause: {} };
+  }
+}
+
 // ---------------------------------------------------------------------------
 // README evidence block — the only numbers README is allowed to quote.
 //
@@ -114,7 +130,7 @@ function externalEvalStatus() {
 // from a section below, it does not exist yet — say so, never estimate.
 // ---------------------------------------------------------------------------
 
-function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention, failures, evalStatus, verdict }) {
+function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention, failures, evalStatus, forensics, verdict }) {
   const L = [];
   L.push('### Reproducible benchmark table');
   L.push('');
@@ -157,6 +173,17 @@ function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention
     L.push(`- Manifest \`${ev.manifestId}\` (${ev.bundleHash ? String(ev.bundleHash).slice(0, 8) : 'n/a'}…) | runs: ${ev.runFiles} | judged pairs: ${ev.judge ? ev.judge.judgedPairs : 0}`);
     L.push(`- Success so far: raw ${raw.successes ?? 0}/${raw.n ?? 0}, slimout ${sl.successes ?? 0}/${sl.n ?? 0} — verdict at this scale: **${ev.verdict || 'n/a'}** (pilot-scale, not a claim).`);
     L.push(`- Mean input tokens/run: raw ${raw.meanInputTokens ?? 'n/a'} vs slimout ${sl.meanInputTokens ?? 'n/a'}.`);
+  L.push('');
+  L.push('### Disagreement forensics');
+  L.push('');
+  if (!forensics || !forensics.present) {
+    L.push('- No discordant pairs recorded yet. Every future disagreement gets a root-cause workup (`benchmark/dissect.js`): first diverging tool call, removed information, stage attribution, confidence replay — and a regression fixture when compression is responsible.');
+  } else {
+    L.push(`- Workups: **${forensics.workups}**. Causes:`);
+    for (const [cause, count] of Object.entries(forensics.byCause).sort((a, b) => b[1] - a[1])) {
+      L.push(`  - ${cause}: ${count}`);
+    }
+  }
   }
   L.push('');
   L.push('### What the headline claim still needs');
@@ -247,6 +274,7 @@ function main() {
   const failures = failureCorpusSummary();
   const retention = retentionAggregate();
   const evalStatus = externalEvalStatus();
+  const forensics = forensicsSummary();
   const need = requiredPairs();
 
   const rawCi = wilsonInterval(pairs.filter((p) => p.raw).length, pairs.length);
@@ -321,6 +349,18 @@ function main() {
   } else {
     lines.push(`- Confirmed failures: **${failures.total}**`);
     for (const [cause, count] of Object.entries(failures.byCause).sort((a, b) => b[1] - a[1])) {
+      lines.push(`  - ${cause}: ${count}`);
+    }
+  }
+  lines.push('');
+
+  lines.push('## Disagreement forensics');
+  lines.push('');
+  if (!forensics.present) {
+    lines.push('No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval directory; at full-study scale every raw-succeeds/slimout-fails disagreement gets a root-cause workup — first divergence, removed information, stage attribution, confidence replay — and, where compression is responsible, a regression fixture).');
+  } else {
+    lines.push(`- Workups: **${forensics.workups}** | causes:`);
+    for (const [cause, count] of Object.entries(forensics.byCause).sort((a, b) => b[1] - a[1])) {
       lines.push(`  - ${cause}: ${count}`);
     }
   }
@@ -417,6 +457,7 @@ function main() {
         verdict: { supported: verdict.supported, blockers: verdict.blockers },
         economics: verdict.economics,
         externalEval: evalStatus,
+        forensics,
         requiredPairs: need,
       }, null, 2)}\n`,
     );
@@ -426,7 +467,7 @@ function main() {
     const block = renderReadmeEvidenceBlock({
       manifest, pStats, pEq,
       nsPrimary: pairedEval.netSavings && pairedEval.netSavings.primary,
-      retention, failures, evalStatus, verdict,
+      retention, failures, evalStatus, forensics, verdict,
     });
     const r = updateReadme(block);
     console.log(r.updated ? `${r.appended ? 'Appended' : 'Updated'} evidence block in ${r.path}` : `[slimout evidence] README not updated: ${r.reason}`);

@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-08-25T08:04:05.273Z",
+  "taxonomy": [
+    "infrastructure error",
+    "judge error",
+    "model randomness",
+    "unrelated agent divergence",
+    "numeric distinction collapsed",
+    "identity removed",
+    "ordering lost",
+    "filename removed",
+    "warning lost",
+    "stack context lost",
+    "context removed",
+    "too much truncation",
+    "parser misdetected",
+    "incorrect deduplication",
+    "malformed transformation",
+    "unknown"
+  ],
+  "reports": []
+}

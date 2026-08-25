@@ -1,7 +1,7 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-08-25T07:50:11.350Z
-slimout commit: 26fd4b293bfa0be848ebab27d33b06b2d08eb8ee
+Generated: 2026-08-25T08:04:05.794Z
+slimout commit: 26c1a90af68894d05a5468b922332c7cfce16a8a
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.26200 x64
@@ -37,7 +37,7 @@ node: v24.16.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 2.59ms vs raw 9.63ms (3.71×); reduction adjusted to 362.3%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 3.52ms vs raw 12ms (3.52×); reduction adjusted to 343.7%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -72,6 +72,10 @@ node: v24.16.0
 
 - Confirmed SLIMOUT-caused failures: **0** (empty on the synthetic corpus — expected, since fixtures were written alongside the parsers)
 - Unresolved failure categories: none recorded yet; the taxonomy (`benchmark/failure-corpus.js`) covers filename lost, context removed, incorrect deduplication, parser bug, stack over-compression, ordering changed, warning removed, malformed transformation, unknown
+
+## Disagreement forensics
+
+No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval directory; at full-study scale every raw-succeeds/slimout-fails disagreement gets a root-cause workup — first divergence, removed information, stage attribution, confidence replay — and, where compression is responsible, a regression fixture).
 
 ## Precondition harness (fixture pairs)
 

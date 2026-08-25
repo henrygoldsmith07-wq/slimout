@@ -139,6 +139,10 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 - Success so far: raw 0/2, slimout 0/2 — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
 - Mean input tokens/run: raw 28641 vs slimout 20882.
 
+### Disagreement forensics
+
+- No discordant pairs recorded yet. Every future disagreement gets a root-cause workup (`benchmark/dissect.js`): first diverging tool call, removed information, stage attribution, confidence replay — and a regression fixture when compression is responsible.
+
 ### What the headline claim still needs
 
 - Verdict gate: **refused** — 2 blocker(s), see below.
