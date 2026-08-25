@@ -1,5 +1,0 @@
-model=[AGENT] arm=[AGENT] turns=1
-
-
-
-[submit] (none)

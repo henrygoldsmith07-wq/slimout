@@ -91,7 +91,6 @@ function buildUserTurn(task, history, windowCap) {
   lines.push('Respond with the next strict-JSON action.');
   return lines.join('\n\n');
 }
-
 async function runMiniAgent(opts) {
   const {
     task,
@@ -114,7 +113,11 @@ async function runMiniAgent(opts) {
   let submitted = null;
 
   for (let turn = 1; turn <= maxTurns; turn++) {
-    const userMsg = buildUserTurn(task, history, arm === 'raw' ? RAW_WINDOW_CHARS : Infinity);
+    // IDENTICAL outer context window for both arms. Compression earns its
+    // value by fitting more useful signal inside the same budget — giving the
+    // slimout arm an unlimited window would measure window size, not
+    // compression, and explodes tokens whenever fail-open passthrough fires.
+    const userMsg = buildUserTurn(task, history, RAW_WINDOW_CHARS);
     const res = await callModel(model, `${SYSTEM(maxTurns)}\n\n${userMsg}`, { maxTokens: 1500, temperature: 0, nvidiaThinking: false });
     inputTokens += res.usage?.prompt_tokens || 0;
     outputTokens += res.usage?.completion_tokens || 0;
