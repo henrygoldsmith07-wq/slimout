@@ -150,15 +150,33 @@ async function main() {
   if (limit > 0) files = files.slice(0, limit);
   console.log(`[slimout competitor] corpus entries: ${files.length} (of ${manifest.files.length})`);
 
+  // Incremental checkpoint: one JSON row per line, appended as measured. A
+  // killed or timed-out invocation resumes from here instead of restarting
+  // the full corpus sweep.
+  const ROWS_FILE = path.join(__dirname, 'competitor-rows.ndjson');
+  const rows = [];
+  const doneIds = new Set();
+  if (args.includes('--resume') && fs.existsSync(ROWS_FILE)) {
+    for (const line of fs.readFileSync(ROWS_FILE, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const r = JSON.parse(line);
+        if (r && r.id) { rows.push(r); doneIds.add(r.id); }
+      } catch {}
+    }
+    console.log(`[slimout competitor] resume: ${rows.length} completed entr(ies) loaded`);
+  } else if (fs.existsSync(ROWS_FILE)) {
+    fs.rmSync(ROWS_FILE);
+  }
+  files = files.filter((f) => !doneIds.has(f.file));
   const rtk = findRtkBinary(val('rtk', null));
   console.log(`[slimout competitor] rust rtk: ${rtk ? `${rtk.version} @ ${rtk.bin}` : 'NOT FOUND — rtk arm will be unsupported'}`);
 
   const binSlim = path.join(__dirname, '..', 'bin', 'slimout.js');
-  const rows = [];
-  let idx = 0;
+  let idx = rows.length;
   for (const entry of files) {
     idx += 1;
-    if (idx % 100 === 0) console.log(`  ... ${idx}/${files.length}`);
+    if (idx % 100 === 0) console.log(`  ... ${idx}/${files.length + rows.length}`);
     const file = path.join(CORPUS_DIR, entry.file);
     let rawText;
     try { rawText = fs.readFileSync(file, 'utf8'); } catch { continue; }
@@ -218,6 +236,7 @@ async function main() {
         rustRtkLog: mkArm(rtkOut, rtkTimes, rtkOk),
       },
     });
+    fs.appendFileSync(ROWS_FILE, `${JSON.stringify(rows[rows.length - 1])}\n`);
   }
 
   // ---- aggregation ----------------------------------------------------------
