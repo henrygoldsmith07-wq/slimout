@@ -1,0 +1,2557 @@
+{
+  "generatedAt": "2026-08-25T08:22:52.974Z",
+  "corpusFiles": 25,
+  "rtk": {
+    "version": "rtk 0.42.4",
+    "bin": "C:\\Users\\henry\\AppData\\Local\\Temp\\opencode\\rtk-bin\\bin\\rtk.exe"
+  },
+  "iters": 1,
+  "overall": {
+    "raw": {
+      "supportedEntries": 25,
+      "medianReductionPct": 0,
+      "meanReductionPct": 0,
+      "totalTokens": 40563,
+      "medianLatencyMs": 0,
+      "retention": {
+        "failureIdentity": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "filePaths": {
+          "applicable": 66,
+          "retained": 66,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.9449974429026496,
+            "upper": 1
+          }
+        },
+        "stackFrames": {
+          "applicable": 15,
+          "retained": 15,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.796116698702432,
+            "upper": 1
+          }
+        },
+        "warnings": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "remediation": {
+          "applicable": 8,
+          "retained": 8,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.6755924347627303,
+            "upper": 1
+          }
+        },
+        "errorTypes": {
+          "applicable": 23,
+          "retained": 23,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.8568833813518353,
+            "upper": 0.9999999999999998
+          }
+        }
+      },
+      "malformed": {}
+    },
+    "slimoutAdaptive": {
+      "supportedEntries": 25,
+      "medianReductionPct": 26.865671641791046,
+      "meanReductionPct": 34.033956034040315,
+      "totalTokens": 1804,
+      "medianLatencyMs": 4.178,
+      "retention": {
+        "failureIdentity": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "filePaths": {
+          "applicable": 66,
+          "retained": 36,
+          "rate": 0.5454545454545454,
+          "wilson95": {
+            "lower": 0.42615011334105224,
+            "upper": 0.659758745104643
+          }
+        },
+        "stackFrames": {
+          "applicable": 15,
+          "retained": 14,
+          "rate": 0.9333333333333333,
+          "wilson95": {
+            "lower": 0.7018347010219117,
+            "upper": 0.9881331045201962
+          }
+        },
+        "warnings": {
+          "applicable": 4,
+          "retained": 3,
+          "rate": 0.75,
+          "wilson95": {
+            "lower": 0.3006418423283629,
+            "upper": 0.9544127392428686
+          }
+        },
+        "remediation": {
+          "applicable": 8,
+          "retained": 5,
+          "rate": 0.625,
+          "wilson95": {
+            "lower": 0.30574239440343726,
+            "upper": 0.8631557142872454
+          }
+        },
+        "errorTypes": {
+          "applicable": 23,
+          "retained": 23,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.8568833813518353,
+            "upper": 0.9999999999999998
+          }
+        }
+      },
+      "malformed": {
+        "broke-valid-json": 1
+      }
+    },
+    "slimoutCli": {
+      "supportedEntries": 25,
+      "medianReductionPct": 11.66666666666667,
+      "meanReductionPct": 31.973193953954464,
+      "totalTokens": 2239,
+      "medianLatencyMs": 1811.094,
+      "retention": {
+        "failureIdentity": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "filePaths": {
+          "applicable": 66,
+          "retained": 39,
+          "rate": 0.5909090909090909,
+          "wilson95": {
+            "lower": 0.4704918969043163,
+            "upper": 0.7013258199870746
+          }
+        },
+        "stackFrames": {
+          "applicable": 15,
+          "retained": 14,
+          "rate": 0.9333333333333333,
+          "wilson95": {
+            "lower": 0.7018347010219117,
+            "upper": 0.9881331045201962
+          }
+        },
+        "warnings": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "remediation": {
+          "applicable": 8,
+          "retained": 7,
+          "rate": 0.875,
+          "wilson95": {
+            "lower": 0.5291118174965437,
+            "upper": 0.9775825085755041
+          }
+        },
+        "errorTypes": {
+          "applicable": 23,
+          "retained": 23,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.8568833813518353,
+            "upper": 0.9999999999999998
+          }
+        }
+      },
+      "malformed": {
+        "broke-valid-json": 2
+      }
+    },
+    "rustRtkLog": {
+      "supportedEntries": 25,
+      "medianReductionPct": 38.18181818181819,
+      "meanReductionPct": 40.483961127902084,
+      "totalTokens": 1629,
+      "medianLatencyMs": 70.079,
+      "retention": {
+        "failureIdentity": {
+          "applicable": 4,
+          "retained": 1,
+          "rate": 0.25,
+          "wilson95": {
+            "lower": 0.04558726075713144,
+            "upper": 0.6993581576716372
+          }
+        },
+        "filePaths": {
+          "applicable": 66,
+          "retained": 22,
+          "rate": 0.3333333333333333,
+          "wilson95": {
+            "lower": 0.23156429114389598,
+            "upper": 0.4534365612218874
+          }
+        },
+        "stackFrames": {
+          "applicable": 15,
+          "retained": 3,
+          "rate": 0.2,
+          "wilson95": {
+            "lower": 0.07047549341334775,
+            "upper": 0.45185448736519324
+          }
+        },
+        "warnings": {
+          "applicable": 4,
+          "retained": 4,
+          "rate": 1,
+          "wilson95": {
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        },
+        "remediation": {
+          "applicable": 8,
+          "retained": 3,
+          "rate": 0.375,
+          "wilson95": {
+            "lower": 0.13684428571275467,
+            "upper": 0.6942576055965628
+          }
+        },
+        "errorTypes": {
+          "applicable": 23,
+          "retained": 20,
+          "rate": 0.8695652173913043,
+          "wilson95": {
+            "lower": 0.6787251771166551,
+            "upper": 0.9546234090999189
+          }
+        }
+      },
+      "malformed": {
+        "broke-valid-json": 2
+      }
+    }
+  },
+  "byProvenance": {
+    "synthetic": {
+      "raw": {
+        "supportedEntries": 25,
+        "medianReductionPct": 0,
+        "meanReductionPct": 0,
+        "totalTokens": 40563,
+        "medianLatencyMs": 0,
+        "retention": {
+          "failureIdentity": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "filePaths": {
+            "applicable": 66,
+            "retained": 66,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.9449974429026496,
+              "upper": 1
+            }
+          },
+          "stackFrames": {
+            "applicable": 15,
+            "retained": 15,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.796116698702432,
+              "upper": 1
+            }
+          },
+          "warnings": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "remediation": {
+            "applicable": 8,
+            "retained": 8,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.6755924347627303,
+              "upper": 1
+            }
+          },
+          "errorTypes": {
+            "applicable": 23,
+            "retained": 23,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.8568833813518353,
+              "upper": 0.9999999999999998
+            }
+          }
+        },
+        "malformed": {}
+      },
+      "slimoutAdaptive": {
+        "supportedEntries": 25,
+        "medianReductionPct": 26.865671641791046,
+        "meanReductionPct": 34.033956034040315,
+        "totalTokens": 1804,
+        "medianLatencyMs": 4.178,
+        "retention": {
+          "failureIdentity": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "filePaths": {
+            "applicable": 66,
+            "retained": 36,
+            "rate": 0.5454545454545454,
+            "wilson95": {
+              "lower": 0.42615011334105224,
+              "upper": 0.659758745104643
+            }
+          },
+          "stackFrames": {
+            "applicable": 15,
+            "retained": 14,
+            "rate": 0.9333333333333333,
+            "wilson95": {
+              "lower": 0.7018347010219117,
+              "upper": 0.9881331045201962
+            }
+          },
+          "warnings": {
+            "applicable": 4,
+            "retained": 3,
+            "rate": 0.75,
+            "wilson95": {
+              "lower": 0.3006418423283629,
+              "upper": 0.9544127392428686
+            }
+          },
+          "remediation": {
+            "applicable": 8,
+            "retained": 5,
+            "rate": 0.625,
+            "wilson95": {
+              "lower": 0.30574239440343726,
+              "upper": 0.8631557142872454
+            }
+          },
+          "errorTypes": {
+            "applicable": 23,
+            "retained": 23,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.8568833813518353,
+              "upper": 0.9999999999999998
+            }
+          }
+        },
+        "malformed": {
+          "broke-valid-json": 1
+        }
+      },
+      "slimoutCli": {
+        "supportedEntries": 25,
+        "medianReductionPct": 11.66666666666667,
+        "meanReductionPct": 31.973193953954464,
+        "totalTokens": 2239,
+        "medianLatencyMs": 1811.094,
+        "retention": {
+          "failureIdentity": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "filePaths": {
+            "applicable": 66,
+            "retained": 39,
+            "rate": 0.5909090909090909,
+            "wilson95": {
+              "lower": 0.4704918969043163,
+              "upper": 0.7013258199870746
+            }
+          },
+          "stackFrames": {
+            "applicable": 15,
+            "retained": 14,
+            "rate": 0.9333333333333333,
+            "wilson95": {
+              "lower": 0.7018347010219117,
+              "upper": 0.9881331045201962
+            }
+          },
+          "warnings": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "remediation": {
+            "applicable": 8,
+            "retained": 7,
+            "rate": 0.875,
+            "wilson95": {
+              "lower": 0.5291118174965437,
+              "upper": 0.9775825085755041
+            }
+          },
+          "errorTypes": {
+            "applicable": 23,
+            "retained": 23,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.8568833813518353,
+              "upper": 0.9999999999999998
+            }
+          }
+        },
+        "malformed": {
+          "broke-valid-json": 2
+        }
+      },
+      "rustRtkLog": {
+        "supportedEntries": 25,
+        "medianReductionPct": 38.18181818181819,
+        "meanReductionPct": 40.483961127902084,
+        "totalTokens": 1629,
+        "medianLatencyMs": 70.079,
+        "retention": {
+          "failureIdentity": {
+            "applicable": 4,
+            "retained": 1,
+            "rate": 0.25,
+            "wilson95": {
+              "lower": 0.04558726075713144,
+              "upper": 0.6993581576716372
+            }
+          },
+          "filePaths": {
+            "applicable": 66,
+            "retained": 22,
+            "rate": 0.3333333333333333,
+            "wilson95": {
+              "lower": 0.23156429114389598,
+              "upper": 0.4534365612218874
+            }
+          },
+          "stackFrames": {
+            "applicable": 15,
+            "retained": 3,
+            "rate": 0.2,
+            "wilson95": {
+              "lower": 0.07047549341334775,
+              "upper": 0.45185448736519324
+            }
+          },
+          "warnings": {
+            "applicable": 4,
+            "retained": 4,
+            "rate": 1,
+            "wilson95": {
+              "lower": 0.5101091631424628,
+              "upper": 1
+            }
+          },
+          "remediation": {
+            "applicable": 8,
+            "retained": 3,
+            "rate": 0.375,
+            "wilson95": {
+              "lower": 0.13684428571275467,
+              "upper": 0.6942576055965628
+            }
+          },
+          "errorTypes": {
+            "applicable": 23,
+            "retained": 20,
+            "rate": 0.8695652173913043,
+            "wilson95": {
+              "lower": 0.6787251771166551,
+              "upper": 0.9546234090999189
+            }
+          }
+        },
+        "malformed": {
+          "broke-valid-json": 2
+        }
+      }
+    }
+  },
+  "note": {
+    "memory": "peak-RSS comparison across a Node library call and a Rust binary needs OS counters; intentionally not faked. Binary sizes: slimout ships as JS (see npm pack), rust rtk ~9.4MB exe.",
+    "staticModeFairness": "rust rtk exercised through `rtk log` stdin — its documented static log-filtering path; command-execution subcommands are out of scope for recorded outputs."
+  },
+  "rows": [
+    {
+      "id": "vitest-fail.log",
+      "provenance": "synthetic",
+      "tool": "vitest",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 13054,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 13054,
+          "chars": 38295,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "filePaths": {
+              "applicable": 12,
+              "retained": 12
+            },
+            "stackFrames": {
+              "applicable": 4,
+              "retained": 4
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 164,
+          "chars": 481,
+          "latencyMs": 127.182,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "filePaths": {
+              "applicable": 12,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 4,
+              "retained": 4
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 203,
+          "chars": 606,
+          "latencyMs": 1760.126,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "filePaths": {
+              "applicable": 12,
+              "retained": 4
+            },
+            "stackFrames": {
+              "applicable": 4,
+              "retained": 4
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 70,
+          "chars": 214,
+          "latencyMs": 85.516,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 2,
+              "retained": 0
+            },
+            "filePaths": {
+              "applicable": 12,
+              "retained": 0
+            },
+            "stackFrames": {
+              "applicable": 4,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "vitest-pass.log",
+      "provenance": "synthetic",
+      "tool": "vitest",
+      "category": "successful",
+      "exitCode": 0,
+      "rawTokens": 15169,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 15169,
+          "chars": 41412,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 10
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 26,
+          "chars": 78,
+          "latencyMs": 83.679,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 0
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 27,
+          "chars": 79,
+          "latencyMs": 1721.675,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 0
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 68.233,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tsc-fail.log",
+      "provenance": "synthetic",
+      "tool": "tsc",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 173,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 173,
+          "chars": 530,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 173,
+          "chars": 530,
+          "latencyMs": 9.743,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 151,
+          "chars": 469,
+          "latencyMs": 1702.833,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 169,
+          "chars": 524,
+          "latencyMs": 53.193,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tsc-pass.log",
+      "provenance": "synthetic",
+      "tool": "tsc",
+      "category": "successful",
+      "exitCode": 0,
+      "rawTokens": 6,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 6,
+          "chars": 14,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {}
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 11,
+          "chars": 38,
+          "latencyMs": 3.214,
+          "malformed": [],
+          "retention": {}
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 6,
+          "chars": 15,
+          "latencyMs": 1811.094,
+          "malformed": [],
+          "retention": {}
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 6,
+          "chars": 14,
+          "latencyMs": 58.893,
+          "malformed": [],
+          "retention": {}
+        }
+      }
+    },
+    {
+      "id": "next-fail.log",
+      "provenance": "synthetic",
+      "tool": "next",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 62,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 62,
+          "chars": 243,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 47,
+          "chars": 196,
+          "latencyMs": 3.691,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 57,
+          "chars": 220,
+          "latencyMs": 1822.346,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 54,
+          "chars": 172,
+          "latencyMs": 132.443,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "next-pass.log",
+      "provenance": "synthetic",
+      "tool": "next",
+      "category": "successful",
+      "exitCode": 0,
+      "rawTokens": 81,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 81,
+          "chars": 380,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {}
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 59,
+          "chars": 295,
+          "latencyMs": 4.102,
+          "malformed": [],
+          "retention": {}
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 7,
+          "chars": 31,
+          "latencyMs": 2238.939,
+          "malformed": [],
+          "retention": {}
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 119.586,
+          "malformed": [],
+          "retention": {}
+        }
+      }
+    },
+    {
+      "id": "gha-fail.log",
+      "provenance": "synthetic",
+      "tool": "gha",
+      "category": "github-actions",
+      "exitCode": 1,
+      "rawTokens": 701,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 701,
+          "chars": 2002,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 57,
+          "chars": 166,
+          "latencyMs": 14.559,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 89,
+          "chars": 266,
+          "latencyMs": 1535.273,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 49,
+          "chars": 158,
+          "latencyMs": 46.205,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "stackFrames": {
+              "applicable": 2,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "diff-4files.log",
+      "provenance": "synthetic",
+      "tool": "git",
+      "category": "diff",
+      "exitCode": 0,
+      "rawTokens": 1451,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 1451,
+          "chars": 5750,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 8,
+              "retained": 8
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 7,
+          "chars": 31,
+          "latencyMs": 8.305,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 8,
+              "retained": 0
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 7,
+          "chars": 32,
+          "latencyMs": 1551.757,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 8,
+              "retained": 0
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 70.079,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 8,
+              "retained": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stack.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "stack-trace",
+      "exitCode": 1,
+      "rawTokens": 67,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 67,
+          "chars": 187,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "stackFrames": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 49,
+          "chars": 133,
+          "latencyMs": 4.744,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 68,
+          "chars": 188,
+          "latencyMs": 1796.296,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "stackFrames": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 43,
+          "chars": 127,
+          "latencyMs": 55.354,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 0
+            },
+            "stackFrames": {
+              "applicable": 3,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "json-search.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "json",
+      "exitCode": 0,
+      "rawTokens": 7138,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 7138,
+          "chars": 29241,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {}
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 7,
+          "chars": 31,
+          "latencyMs": 68.692,
+          "malformed": [
+            "broke-valid-json"
+          ],
+          "retention": {}
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 7,
+          "chars": 32,
+          "latencyMs": 1921.952,
+          "malformed": [
+            "broke-valid-json"
+          ],
+          "retention": {}
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 191.786,
+          "malformed": [
+            "broke-valid-json"
+          ],
+          "retention": {}
+        }
+      }
+    },
+    {
+      "id": "ndjson.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "ndjson",
+      "exitCode": 1,
+      "rawTokens": 1207,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 1207,
+          "chars": 3213,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 106,
+          "chars": 297,
+          "latencyMs": 18.72,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 284,
+          "chars": 751,
+          "latencyMs": 1999.163,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 58,
+          "chars": 172,
+          "latencyMs": 65.652,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "junit.xml",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "junit",
+      "exitCode": 1,
+      "rawTokens": 60,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 60,
+          "chars": 187,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 60,
+          "chars": 187,
+          "latencyMs": 2.589,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 60,
+          "chars": 188,
+          "latencyMs": 1757.415,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 75.976,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sarif.json",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "sarif",
+      "exitCode": 1,
+      "rawTokens": 113,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 113,
+          "chars": 512,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 113,
+          "chars": 484,
+          "latencyMs": 3.001,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 111,
+          "chars": 469,
+          "latencyMs": 1692.72,
+          "malformed": [
+            "broke-valid-json"
+          ],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 45,
+          "chars": 143,
+          "latencyMs": 78.009,
+          "malformed": [
+            "broke-valid-json"
+          ],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ansi.log",
+      "provenance": "synthetic",
+      "tool": "vitest",
+      "category": "ansi",
+      "exitCode": 1,
+      "rawTokens": 53,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 53,
+          "chars": 115,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 53,
+          "chars": 115,
+          "latencyMs": 2.792,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 29,
+          "chars": 89,
+          "latencyMs": 1854.172,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 54,
+          "chars": 115,
+          "latencyMs": 78.342,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "unicode.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "unicode",
+      "exitCode": 1,
+      "rawTokens": 26,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 26,
+          "chars": 74,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 26,
+          "chars": 74,
+          "latencyMs": 2.434,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 27,
+          "chars": 75,
+          "latencyMs": 2602.981,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 27,
+          "chars": 75,
+          "latencyMs": 229.494,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "generic-fail.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 33,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 33,
+          "chars": 89,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 23,
+          "chars": 67,
+          "latencyMs": 3.2,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 90,
+          "latencyMs": 2064.963,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 87,
+          "latencyMs": 183.942,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "npm-ci-fail.log",
+      "provenance": "synthetic",
+      "tool": "pm",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 263,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 263,
+          "chars": 889,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "remediation": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 251,
+          "chars": 804,
+          "latencyMs": 6.768,
+          "malformed": [],
+          "retention": {
+            "remediation": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 264,
+          "chars": 890,
+          "latencyMs": 2666.791,
+          "malformed": [],
+          "retention": {
+            "remediation": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 216,
+          "chars": 669,
+          "latencyMs": 118.549,
+          "malformed": [],
+          "retention": {
+            "remediation": {
+              "applicable": 3,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cargo-build-fail.log",
+      "provenance": "synthetic",
+      "tool": "cargo",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 183,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 183,
+          "chars": 614,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 56,
+          "chars": 178,
+          "latencyMs": 6.179,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 1
+            },
+            "remediation": {
+              "applicable": 3,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 163,
+          "chars": 531,
+          "latencyMs": 2218.742,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 3,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 100,
+          "chars": 323,
+          "latencyMs": 120.995,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 0
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 3,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playwright-fail.log",
+      "provenance": "synthetic",
+      "tool": "generic",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 136,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 136,
+          "chars": 462,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 69,
+          "chars": 222,
+          "latencyMs": 4.178,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 136,
+          "chars": 463,
+          "latencyMs": 2263.781,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 49,
+          "chars": 161,
+          "latencyMs": 89.441,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eslint-scan.log",
+      "provenance": "synthetic",
+      "tool": "eslint",
+      "category": "warnings",
+      "exitCode": 1,
+      "rawTokens": 163,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 163,
+          "chars": 584,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 10
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 163,
+          "chars": 574,
+          "latencyMs": 4.09,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 10
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 163,
+          "chars": 585,
+          "latencyMs": 2003.373,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 10
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 163,
+          "chars": 578,
+          "latencyMs": 56.413,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 10,
+              "retained": 10
+            },
+            "warnings": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gha-real-fail.log",
+      "provenance": "synthetic",
+      "tool": "gha",
+      "category": "github-actions",
+      "exitCode": 1,
+      "rawTokens": 124,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 124,
+          "chars": 406,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 65,
+          "chars": 215,
+          "latencyMs": 4.728,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 99,
+          "chars": 334,
+          "latencyMs": 1854.593,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 3
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 105,
+          "chars": 334,
+          "latencyMs": 49.813,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 3,
+              "retained": 2
+            },
+            "stackFrames": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 3,
+              "retained": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pytest-traceback.log",
+      "provenance": "synthetic",
+      "tool": "pytest",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 137,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 137,
+          "chars": 649,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 68,
+          "chars": 313,
+          "latencyMs": 6.033,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 99,
+          "chars": 473,
+          "latencyMs": 1349.207,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 73,
+          "chars": 242,
+          "latencyMs": 60.412,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "maven-fail.log",
+      "provenance": "synthetic",
+      "tool": "maven",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 60,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 60,
+          "chars": 176,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 60,
+          "chars": 172,
+          "latencyMs": 3.245,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 53,
+          "chars": 150,
+          "latencyMs": 1404.457,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 61,
+          "chars": 174,
+          "latencyMs": 48.519,
+          "malformed": [],
+          "retention": {
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gradle-fail.log",
+      "provenance": "synthetic",
+      "tool": "gradle",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 55,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 55,
+          "chars": 205,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 49,
+          "chars": 180,
+          "latencyMs": 3.082,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 56,
+          "chars": 206,
+          "latencyMs": 1275.689,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "filePaths": {
+              "applicable": 2,
+              "retained": 2
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 1
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 2
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 34,
+          "chars": 102,
+          "latencyMs": 41.742,
+          "malformed": [],
+          "retention": {
+            "failureIdentity": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "filePaths": {
+              "applicable": 2,
+              "retained": 0
+            },
+            "remediation": {
+              "applicable": 1,
+              "retained": 0
+            },
+            "errorTypes": {
+              "applicable": 2,
+              "retained": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "docker-fail.log",
+      "provenance": "synthetic",
+      "tool": "docker",
+      "category": "simple-failure",
+      "exitCode": 1,
+      "rawTokens": 48,
+      "arms": {
+        "raw": {
+          "supported": true,
+          "tokens": 48,
+          "chars": 168,
+          "latencyMs": 0,
+          "malformed": [],
+          "retention": {
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutAdaptive": {
+          "supported": true,
+          "tokens": 42,
+          "chars": 143,
+          "latencyMs": 1.739,
+          "malformed": [],
+          "retention": {
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "slimoutCli": {
+          "supported": true,
+          "tokens": 39,
+          "chars": 146,
+          "latencyMs": 1225.948,
+          "malformed": [],
+          "retention": {
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        },
+        "rustRtkLog": {
+          "supported": true,
+          "tokens": 49,
+          "chars": 167,
+          "latencyMs": 42.746,
+          "malformed": [],
+          "retention": {
+            "errorTypes": {
+              "applicable": 1,
+              "retained": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

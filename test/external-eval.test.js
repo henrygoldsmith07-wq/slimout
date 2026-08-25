@@ -184,6 +184,37 @@ test('aggregateMetrics computes exact means, rates and cost total', () => {
   assert.equal(agg.totalCostUsd, 0.04);
 });
 
+test('compareArms reports net agent savings (primary + four adjustments)', () => {
+  const rec = (arm, taskId, success, retries) => ({
+    taskId, arm, model: 'm', framework: 'f',
+    metrics: {
+      success, retries,
+      toolCalls: 3, wallClockMs: 5000,
+      inputTokens: arm === 'raw' ? 10000 : 4000,
+      outputTokens: arm === 'raw' ? 1000 : 1200,
+      costUsd: arm === 'raw' ? 0.05 : 0.03,
+      failureMode: success ? null : 'no-fix',
+    },
+  });
+  const rawRuns = [rec('raw', 't1', true, 0), rec('raw', 't2', false, 1)];
+  const slimRuns = [rec('slimout', 't1', true, 0), rec('slimout', 't2', false, 1)];
+  const c = lib.compareArms(rawRuns, slimRuns);
+
+  assert.ok(c.netSavings, 'netSavings block required in every comparison');
+  const ns = c.netSavings;
+  assert.equal(ns.primary.name, 'Net Agent Token Reduction');
+  assert.ok(ns.primary.ratio > 0 && ns.primary.ratio < 1);
+  assert.ok(ns.retryAdjusted.available && ns.retryAdjusted.extraRetries === 0);
+  assert.ok(ns.costAdjusted.available);
+  assert.ok(ns.latencyAdjusted.available);
+  // No paired outcomes were passed, so success adjustment reports unavailable
+  // rather than inventing a number.
+  // compareArms always passes the paired outcomes it can match, so success
+  // adjustment is available and counts only pairs BOTH arms solved.
+  assert.equal(ns.successAdjusted.available, true);
+  assert.equal(ns.successAdjusted.solvedPairs, 1); // t2 failed in both arms
+});
+
 test('failure modes enforce the taxonomy enum; unknown maps to other', () => {
   const runs = [
     fixtureRun({ failureMode: 'timeout' }),
