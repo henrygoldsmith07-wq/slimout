@@ -46,6 +46,7 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const TEST_OUTPUT_CLIP = 8000;
 
 const sanitizeName = pipeline.sanitizeName;
+const { agentTokenReport, renderAgentTokensMd } = require('./agent-tokens');
 
 // On Windows most CLIs ship as .cmd/.exe shims spawnSync cannot resolve
 // without a shell — probe candidates like benchmark/capture.js does.
@@ -901,14 +902,17 @@ async function main() {
   }
 
   fs.mkdirSync(flags.out, { recursive: true });
+  const __agentTokens = agentTokenReport(results);
   fs.writeFileSync(path.join(flags.out, 'summary.json'), JSON.stringify({
     meta,
     compare,
+    agentTokens: __agentTokens,
     ...(meta.nonInferiority ? { nonInferiority: meta.nonInferiority } : {}),
     ...(meta.preregistration ? { preregistration: meta.preregistration } : {}),
     ...(meta.spotChecks ? { spotChecks: meta.spotChecks } : {}),
   }, null, 2));
-  fs.writeFileSync(path.join(flags.out, 'summary.md'), pipeline.renderSummaryMd(compare, meta));
+  fs.writeFileSync(path.join(flags.out, 'summary.md'), pipeline.renderSummaryMd(compare, meta)
+    + '\n\n' + renderAgentTokensMd(__agentTokens));
   console.log(`[slimout external-eval] wrote ${path.join(flags.out, 'summary.json')} and summary.md — verdict: ${compare.verdict}`);
   console.log(meta.banner.split('\n')[1]);
 }
