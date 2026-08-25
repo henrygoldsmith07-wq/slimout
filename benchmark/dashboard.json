@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-25T10:07:47.561Z",
+  "generatedAt": "2026-08-25T18:15:31.786Z",
   "provenance": {
     "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
     "benchmarkVersion": "0.4.0",
@@ -545,8 +545,8 @@
     "externalEval": {
       "present": true,
       "manifestId": "swebench-real-v1",
-      "runFiles": 4,
-      "verdictFiles": 2,
+      "runFiles": 64,
+      "verdictFiles": 32,
       "verdict": "not-demonstrated"
     }
   },

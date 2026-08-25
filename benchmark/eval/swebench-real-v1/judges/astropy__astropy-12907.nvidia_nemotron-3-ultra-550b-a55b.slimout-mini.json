@@ -1,0 +1,38 @@
+{
+  "taskId": "astropy__astropy-12907",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:59:53.908Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-12907",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent did not provide any code or explanation to address the reported issue with separability_matrix for nested CompoundModels.",
+      "evidenceSpan": "(none)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-12907",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "judge returned unparsable output"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12907-raw-w7XohF\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12907-slimout-Zc4hnd\\out\\transcript.txt"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-08-25T11:22:06.986Z
-slimout commit: 9f001f105d19290ddda05bf47ad15ecb6aa0e762
+Generated: 2026-08-25T18:14:52.598Z
+slimout commit: 9a6ef7bfc40076100f2c96123a94e4c1cfe076ef
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.26200 x64
@@ -37,7 +37,7 @@ node: v24.16.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 2.82ms vs raw 10ms (3.72×); reduction adjusted to 362.7%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 2.88ms vs raw 12ms (4.07×); reduction adjusted to 396.9%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -75,7 +75,8 @@ node: v24.16.0
 
 ## Disagreement forensics
 
-No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval directory; at full-study scale every raw-succeeds/slimout-fails disagreement gets a root-cause workup — first divergence, removed information, stage attribution, confidence replay — and, where compression is responsible, a regression fixture).
+- Workups: **2** | causes:
+  - model randomness: 2
 
 ## Competitor comparison (RAW vs Slimout vs Rust Token Killer)
 
@@ -102,18 +103,18 @@ No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval direc
 
 ### Real-agent pipeline (frozen SWE-bench manifest, rtk-mini, independent judge)
 
-- Manifest: `swebench-real-v1` @ 951aeaf032b2… | agent model(s): nvidia/nemotron-3-super-120b-a12b:free
-- Runs recorded: 4 (raw n=2, slimout n=2) | judged pairs: 2 (2 verdict file(s) on disk)
+- Manifest: `swebench-real-v1` @ 951aeaf032b2… | agent model(s): nvidia/nemotron-3-ultra-550b-a55b
+- Runs recorded: 64 (raw n=32, slimout n=32) | judged pairs: 32 (32 verdict file(s) on disk)
 
 | Metric | RAW | SLIMOUT | Δ |
 | --- | ---: | ---: | ---: |
-| Task success | 0.0% (0/2) | 0.0% (0/2) | +0.0pp |
-| Input tokens/task | 28641 | 20882 | -7759.0% |
-| Output tokens/task | 9751 | 4052 | -5699.0% |
+| Task success | 12.5% (4/32) | 6.3% (2/32) | -6.3pp |
+| Input tokens/task | 137802 | 104532 | -33270.0% |
+| Output tokens/task | 502 | 442 | -60.0% |
 | Cost/task | $0.0000 | $0.0000 | — |
-| Agent turns (tool calls) | 5 | 3 | -2.0% |
-| Retries/task | 3 | 1.5 | — |
-| Time/task (ms) | 164613 | 50436 | -114177.0% |
+| Agent turns (tool calls) | 6.88 | 6.47 | -0.4% |
+| Retries/task | 1.22 | 1.38 | — |
+| Time/task (ms) | 69631 | 71939 | +2308.0% |
 - Paired verdict at this scale: **not-demonstrated** — pilot-scale, not a claim.
 
 ```

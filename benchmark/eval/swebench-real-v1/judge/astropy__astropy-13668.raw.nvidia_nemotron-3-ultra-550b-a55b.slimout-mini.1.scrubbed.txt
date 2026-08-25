@@ -1,0 +1,783 @@
+model=[AGENT] arm=[AGENT] turns=13
+
+$ type astropy\wcs\wcslint.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+Script support for validating the WCS keywords in a FITS file.
+"""
+
+
+def main(args=None):
+    from . import wcs
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description=("Check the WCS keywords in a FITS file for "
+                     "compliance against the standards"))
+    parser.add_argument(
+        'filename', nargs=1, help='Path to FITS file to check')
+    args = parser.parse_args(args)
+
+    print(wcs.validate(args.filename[0]))
+
+
+$ type astropy\wcs\wcslint.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+Script support for validating the WCS keywords in a FITS file.
+"""
+
+
+def main(args=None):
+    from . import wcs
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description=("Check the WCS keywords in a FITS file for "
+                     "compliance against the standards"))
+    parser.add_argument(
+        'filename', nargs=1, help='Path to FITS file to check')
+    args = parser.parse_args(args)
+
+    print(wcs.validate(args.filename[0]))
+
+
+$ type astropy\wcs\wcs.py | findstr /n "def validate" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ findstr /n "def validate" astropy\wcs\wcs.py
+(exit 0)
+[0.1s] exit 0
+10:#    - `~astropy.wcs.Sip`: Handles polynomial distortion as defined in the
+61:           'Celprm', 'Prjprm', 'Wtbarr', 'WCSBase', 'validate', 'WcsError',
+117:    def _load_tab_bintable(hdulist, extnam, extver, extlev, kind, ttype, row, ndim):
+156:# Regular expression defining SIP keyword It matches keyword that starts with A
+163:def _parse_keysel(keysel):
+218:    def __init__(self, *args, best_solution=None, accuracy=None, niter=None,
+254:        initialized to default values.
+274:        - `True` (default): Admit all recognized informal extensions
+277:        - `False`: Recognize only FITS keywords defined by the
+318:        When `True` (default), call `~astropy.wcs.Wcsprm.fix` on
+325:        unit strings to perform.  By default, performs none.  See
+388:    def __init__(self, header=None, fobj=None, key=' ', minerr=0.0,
+405:            # Set some reasonable defaults.
+506:                # WCS.  That isn't an error -- we want a "default"
+556:    def __copy__(self):
+565:    def __deepcopy__(self, memo):
+580:    def copy(self):
+593:    def deepcopy(self):
+602:    def sub(self, axes=None):
+636:    def _fix_scamp(self):
+679:    def fix(self, translate_units='', naxis=None):
+688:            non-standard unit strings to perform.  By default,
+730:    def calc_footprint(self, header=None, undistort=True, axes=None, center=True):
+734:        A footprint is defined as the positions of the corners of the
+768:                    # classes that inherit from WCS and define naxis1/2
+799:    def _read_det2im_kw(self, header, fobj, err=0.0):
+866:    def _read_d2im_old_format(self, header, fobj, axiscorr):
+902:    def _write_det2im(self, hdulist):
+913:        def write_d2i(num, det2im):
+949:    def _read_distortion_kw(self, header, fobj, dist='CPDIS', err=0.0):
+1023:    def _write_distortion_kw(self, hdulist, dist='CPDIS'):
+1036:        def write_dist(num, cpdis):
+1068:    def _remove_sip_kw(self, header):
+1078:    def _read_sip_kw(self, header, wcskey=""):
+1197:    def _write_sip_kw(self):
+1207:        def write_array(name, a):
+1230:    def _denormalize_sky(self, sky):
+1260:    def _normalize_sky(self, sky):
+1289:    def _array_converter(self, func, sky, *args, ra_dec_order=False):
+1295:        def _return_list_of_arrays(axes, origin):
+1317:        def _return_single_array(xy, origin):
+1364:    def all_pix2world(self, *args, **kwargs):
+1435:    def wcs_pix2world(self, *args, **kwargs):
+1504:    def _all_world2pix(self, world, origin, tolerance, maxiter, adaptive,
+1901:    def all_world2pix(self, *args, tolerance=1e-4, maxiter=20, adaptive=False,
+1934:        tolerance : float, optional (default = 1.0e-4)
+1942:        maxiter : int, optional (default = 20)
+1945:        quiet : bool, optional (default = False)
+1954:        adaptive : bool, optional (default = False)
+1993:        detect_divergence : bool, optional (default = True)
+2241:    def wcs_world2pix(self, *args, **kwargs):
+2304:    def pix2foc(self, *args):
+2334:    def p4_pix2foc(self, *args):
+2363:    def det2im(self, *args):
+2392:    def sip_pix2foc(self, *args):
+2433:    def sip_foc2pix(self, *args):
+2470:    def proj_plane_pixel_scales(self):
+2474:        "plane of intermediate world coordinates" as defined in
+2504:    def proj_plane_pixel_area(self):
+2508:        onto the "plane of intermediate world coordinates" as defined in
+2530:            Pixel area is defined only for 2D pixels. Most likely the
+2551:    def to_fits(self, relax=False, key=None):
+2565:            - `False` (default): Write all extensions that are
+2594:    def to_header(self, relax=None, key=None):
+2612:            - `False` (default): Write all extensions that are
+2668:        # default precision for numerical WCS keywords
+2722:            # The default case of ``relax=None`` is handled further in the code.
+2747:    def _fix_ctype(self, header, add_sip=True, log_message=True):
+2798:    def to_header_string(self, relax=None):
+2805:    def footprint_to_file(self, filename='footprint.reg', color='green',
+2814:            Output file name - default is ``'footprint.reg'``
+2823:            Coordinate system. If not specified (default), the ``radesys``
+2851:    def _get_naxis(self, header=None):
+2866:    def printwcs(self):
+2869:    def __repr__(self):
+2903:    def get_axis_types(self):
+3000:    def __reduce__(self):
+3017:    def dropaxis(self, dropax):
+3042:    def swapaxes(self, ax0, ax1):
+3066:    def reorient_celestial_first(self):
+3074:    def slice(self, view, numpy_order=True):
+3170:    def __getitem__(self, item):
+3177:    def __iter__(self):
+3184:    def axis_type_names(self):
+3202:    def celestial(self):
+3209:    def is_celestial(self):
+3213:    def has_celestial(self):
+3220:    def spectral(self):
+3227:    def is_spectral(self):
+3231:    def has_spectral(self):
+3238:    def temporal(self):
+3251:    def is_temporal(self):
+3255:    def has_temporal(self):
+3259:    def has_distortion(self):
+3268:    def pixel_scale_matrix(self):
+3292:    def footprint_contains(self, coord, **kwargs):
+3312:def __WCS_unpickle__(cls, dct, fits_data):
+3339:def find_all_wcs(header, relax=True, keysel=None, fix=True,
+3352:        - `True` (default): Admit all recognized informal extensions of the
+3355:        - `False`: Recognize only FITS keywords defined by the
+3382:        When `True` (default), call `~astropy.wcs.Wcsprm.fix` on
+3389:        unit strings to perform.  By default, performs none.  See
+3430:def validate(source):
+3437:        The FITS file to validate.
+3450:        def __init__(self, key):
+3453:        def __repr__(self):
+3472:        def __init__(self, hdu_index, hdu_name):
+3477:        def __repr__(self):
+3490:        def __repr__(self):
+
+
+$ sed -n '3430,3550p' astropy\wcs\wcs.py
+(exit 1)
+[0s] exit 1
+'sed' is not recognized as an internal or external command,
+operable program or batch file.
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3429:3550]))"
+(exit 0)
+[0.1s] exit 0
+def validate(source):
+    """
+    Prints a WCS validation report for the given FITS file.
+
+    Parameters
+    ----------
+    source : str or file-like or `~astropy.io.fits.HDUList`
+        The FITS file to validate.
+
+    Returns
+    -------
+    results : list subclass instance
+        The result is returned as nested lists.  The first level
+        corresponds to the HDUs in the given file.  The next level has
+        an entry for each WCS found in that header.  The special
+        subclass of list will pretty-print the results as a table when
+        printed.
+
+    """
+    class _WcsValidateWcsResult(list):
+        def __init__(self, key):
+            self._key = key
+
+        def __repr__(self):
+            result = [f"  WCS key '{self._key or ' '}':"]
+            if len(self):
+                for entry in self:
+                    for i, line in enumerate(entry.splitlines()):
+                        if i == 0:
+                            initial_indent = '    - '
+                        else:
+                            initial_indent = '      '
+                        result.extend(
+                            textwrap.wrap(
+                                line,
+                                initial_indent=initial_indent,
+                                subsequent_indent='      '))
+            else:
+                result.append("    No issues.")
+            return '\n'.join(result)
+
+    class _WcsValidateHduResult(list):
+        def __init__(self, hdu_index, hdu_name):
+            self._hdu_index = hdu_index
+            self._hdu_name = hdu_name
+            list.__init__(self)
+
+        def __repr__(self):
+            if len(self):
+                if self._hdu_name:
+                    hdu_name = f' ({self._hdu_name})'
+                else:
+                    hdu_name = ''
+                result = [f'HDU {self._hdu_index}{hdu_name}:']
+                for wcs in self:
+                    result.append(repr(wcs))
+                return '\n'.join(result)
+            return ''
+
+    class _WcsValidateResults(list):
+        def __repr__(self):
+            result = []
+            for hdu in self:
+                content = repr(hdu)
+                if len(content):
+                    result.append(content)
+            return '\n\n'.join(result)
+
+    global __warningregistry__
+
+    if isinstance(source, fits.HDUList):
+        hdulist = source
+    else:
+        hdulist = fits.open(source)
+
+    results = _WcsValidateResults()
+
+    for i, hdu in enumerate(hdulist):
+        hdu_results = _WcsValidateHduResult(i, hdu.name)
+        results.append(hdu_results)
+
+        with warnings.catch_warnings(record=True) as warning_lines:
+            wcses = find_all_wcs(
+                hdu.header, relax=_wcs.WCSHDR_reject,
+                fix=False, _do_set=False)
+
+        for wcs in wcses:
+            wcs_results = _WcsValidateWcsResult(wcs.wcs.alt)
+            hdu_results.append(wcs_results)
+
+            try:
+                del __warningregistry__
+            except NameError:
+                pass
+
+            with warnings.catch_warnings(record=True) as warning_lines:
+                warnings.resetwarnings()
+                warnings.simplefilter(
+                    "always", FITSFixedWarning, append=True)
+
+                try:
+                    WCS(hdu.header,
+                        key=wcs.wcs.alt or ' ',
+                        relax=_wcs.WCSHDR_reject,
+                        fix=True, _do_set=False)
+                except WcsError as e:
+                    wcs_results.append(str(e))
+
+                wcs_results.extend([str(x.message) for x in warning_lines])
+
+    return results
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[380:520]))"
+(exit 0)
+[0.1s] exit 0
+    4. `~astropy.wcs.Wcsprm.set` is called immediately after
+       construction, so any invalid keywords or transformations will
+       be raised by the constructor, not when subsequently calling a
+       transformation method.
+
+    """  # noqa: E501
+
+    def __init__(self, header=None, fobj=None, key=' ', minerr=0.0,
+                 relax=True, naxis=None, keysel=None, colsel=None,
+                 fix=True, translate_units='', _do_set=True):
+        close_fds = []
+
+        # these parameters are stored to be used when unpickling a WCS object:
+        self._init_kwargs = {
+            'keysel': copy.copy(keysel),
+            'colsel': copy.copy(colsel),
+        }
+
+        if header is None:
+            if naxis is None:
+                naxis = 2
+            wcsprm = _wcs.Wcsprm(header=None, key=key,
+                                 relax=relax, naxis=naxis)
+            self.naxis = wcsprm.naxis
+            # Set some reasonable defaults.
+            det2im = (None, None)
+            cpdis = (None, None)
+            sip = None
+        else:
+            keysel_flags = _parse_keysel(keysel)
+
+            if isinstance(header, (str, bytes)):
+                try:
+                    is_path = (possible_filename(header) and
+                               os.path.exists(header))
+                except (OSError, ValueError):
+                    is_path = False
+
+                if is_path:
+                    if fobj is not None:
+                        raise ValueError(
+                            "Can not provide both a FITS filename to "
+                            "argument 1 and a FITS file object to argument 2")
+                    fobj = fits.open(header)
+                    close_fds.append(fobj)
+                    header = fobj[0].header
+            elif isinstance(header, fits.hdu.image._ImageBaseHDU):
+                header = header.header
+            elif not isinstance(header, fits.Header):
+                try:
+                    # Accept any dict-like object
+                    orig_header = header
+                    header = fits.Header()
+                    for dict_key in orig_header.keys():
+                        header[dict_key] = orig_header[dict_key]
+                except TypeError:
+                    raise TypeError(
+                        "header must be a string, an astropy.io.fits.Header "
+                        "object, or a dict-like object")
+
+            if isinstance(header, fits.Header):
+                header_string = header.tostring().rstrip()
+            else:
+                header_string = header
+
+            # Importantly, header is a *copy* of the passed-in header
+            # because we will be modifying it
+            if isinstance(header_string, str):
+                header_bytes = header_string.encode('ascii')
+                header_string = header_string
+            else:
+                header_bytes = header_string
+                header_string = header_string.decode('ascii')
+
+            if not (fobj is None or isinstance(fobj, fits.HDUList)):
+                raise AssertionError("'fobj' must be either None or an "
+                                     "astropy.io.fits.HDUList object.")
+
+            est_naxis = 2
+            try:
+                tmp_header = fits.Header.fromstring(header_string)
+                self._remove_sip_kw(tmp_header)
+                tmp_header_bytes = tmp_header.tostring().rstrip()
+                if isinstance(tmp_header_bytes, str):
+                    tmp_header_bytes = tmp_header_bytes.encode('ascii')
+                tmp_wcsprm = _wcs.Wcsprm(header=tmp_header_bytes, key=key,
+                                         relax=relax, keysel=keysel_flags,
+                                         colsel=colsel, warnings=False,
+                                         hdulist=fobj)
+                if naxis is not None:
+                    try:
+                        tmp_wcsprm = tmp_wcsprm.sub(naxis)
+                    except ValueError:
+                        pass
+                    est_naxis = tmp_wcsprm.naxis if tmp_wcsprm.naxis else 2
+
+            except _wcs.NoWcsKeywordsFoundError:
+                pass
+
+            self.naxis = est_naxis
+
+            header = fits.Header.fromstring(header_string)
+
+            det2im = self._read_det2im_kw(header, fobj, err=minerr)
+            cpdis = self._read_distortion_kw(
+                header, fobj, dist='CPDIS', err=minerr)
+            sip = self._read_sip_kw(header, wcskey=key)
+            self._remove_sip_kw(header)
+
+            header_string = header.tostring()
+            header_string = header_string.replace('END' + ' ' * 77, '')
+
+            if isinstance(header_string, str):
+                header_bytes = header_string.encode('ascii')
+                header_string = header_string
+            else:
+                header_bytes = header_string
+                header_string = header_string.decode('ascii')
+
+            try:
+                wcsprm = _wcs.Wcsprm(header=header_bytes, key=key,
+                                     relax=relax, keysel=keysel_flags,
+                                     colsel=colsel, hdulist=fobj)
+            except _wcs.NoWcsKeywordsFoundError:
+                # The header may have SIP or distortions, but no core
+                # WCS.  That isn't an error -- we want a "default"
+                # (identity) core Wcs transformation in that case.
+                if colsel is None:
+                    wcsprm = _wcs.Wcsprm(header=None, key=key,
+                                         relax=relax, keysel=keysel_flags,
+                                         colsel=colsel, hdulist=fobj)
+                else:
+                    raise
+
+            if naxis is not None:
+                wcsprm = wcsprm.sub(naxis)
+            self.naxis = wcsprm.naxis
+
+            if (wcsprm.naxis != 2 and
+                    (det2im[0] or det2im[1] or cpdis[0] or cpdis[1] or sip)):
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[460:520]))"
+(exit 0)
+[0s] exit 0
+                tmp_header = fits.Header.fromstring(header_string)
+                self._remove_sip_kw(tmp_header)
+                tmp_header_bytes = tmp_header.tostring().rstrip()
+                if isinstance(tmp_header_bytes, str):
+                    tmp_header_bytes = tmp_header_bytes.encode('ascii')
+                tmp_wcsprm = _wcs.Wcsprm(header=tmp_header_bytes, key=key,
+                                         relax=relax, keysel=keysel_flags,
+                                         colsel=colsel, warnings=False,
+                                         hdulist=fobj)
+                if naxis is not None:
+                    try:
+                        tmp_wcsprm = tmp_wcsprm.sub(naxis)
+                    except ValueError:
+                        pass
+                    est_naxis = tmp_wcsprm.naxis if tmp_wcsprm.naxis else 2
+
+            except _wcs.NoWcsKeywordsFoundError:
+                pass
+
+            self.naxis = est_naxis
+
+            header = fits.Header.fromstring(header_string)
+
+            det2im = self._read_det2im_kw(header, fobj, err=minerr)
+            cpdis = self._read_distortion_kw(
+                header, fobj, dist='CPDIS', err=minerr)
+            sip = self._read_sip_kw(header, wcskey=key)
+            self._remove_sip_kw(header)
+
+            header_string = header.tostring()
+            header_string = header_string.replace('END' + ' ' * 77, '')
+
+            if isinstance(header_string, str):
+                header_bytes = header_string.encode('ascii')
+                header_string = header_string
+            else:
+                header_bytes = header_string
+                header_string = header_string.decode('ascii')
+
+            try:
+                wcsprm = _wcs.Wcsprm(header=header_bytes, key=key,
+                                     relax=relax, keysel=keysel_flags,
+                                     colsel=colsel, hdulist=fobj)
+            except _wcs.NoWcsKeywordsFoundError:
+                # The header may have SIP or distortions, but no core
+                # WCS.  That isn't an error -- we want a "default"
+                # (identity) core Wcs transformation in that case.
+                if colsel is None:
+                    wcsprm = _wcs.Wcsprm(header=None, key=key,
+                                         relax=relax, keysel=keysel_flags,
+                                         colsel=colsel, hdulist=fobj)
+                else:
+                    raise
+
+            if naxis is not None:
+                wcsprm = wcsprm.sub(naxis)
+            self.naxis = wcsprm.naxis
+
+            if (wcsprm.naxis != 2 and
+                    (det2im[0] or det2im[1] or cpdis[0] or cpdis[1] or sip)):
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3430:3550]))"
+(exit 0)
+[0s] exit 0
+    """
+    Prints a WCS validation report for the given FITS file.
+
+    Parameters
+    ----------
+    source : str or file-like or `~astropy.io.fits.HDUList`
+        The FITS file to validate.
+
+    Returns
+    -------
+    results : list subclass instance
+        The result is returned as nested lists.  The first level
+        corresponds to the HDUs in the given file.  The next level has
+        an entry for each WCS found in that header.  The special
+        subclass of list will pretty-print the results as a table when
+        printed.
+
+    """
+    class _WcsValidateWcsResult(list):
+        def __init__(self, key):
+            self._key = key
+
+        def __repr__(self):
+            result = [f"  WCS key '{self._key or ' '}':"]
+            if len(self):
+                for entry in self:
+                    for i, line in enumerate(entry.splitlines()):
+                        if i == 0:
+                            initial_indent = '    - '
+                        else:
+                            initial_indent = '      '
+                        result.extend(
+                            textwrap.wrap(
+                                line,
+                                initial_indent=initial_indent,
+                                subsequent_indent='      '))
+            else:
+                result.append("    No issues.")
+            return '\n'.join(result)
+
+    class _WcsValidateHduResult(list):
+        def __init__(self, hdu_index, hdu_name):
+            self._hdu_index = hdu_index
+            self._hdu_name = hdu_name
+            list.__init__(self)
+
+        def __repr__(self):
+            if len(self):
+                if self._hdu_name:
+                    hdu_name = f' ({self._hdu_name})'
+                else:
+                    hdu_name = ''
+                result = [f'HDU {self._hdu_index}{hdu_name}:']
+                for wcs in self:
+                    result.append(repr(wcs))
+                return '\n'.join(result)
+            return ''
+
+    class _WcsValidateResults(list):
+        def __repr__(self):
+            result = []
+            for hdu in self:
+                content = repr(hdu)
+                if len(content):
+                    result.append(content)
+            return '\n\n'.join(result)
+
+    global __warningregistry__
+
+    if isinstance(source, fits.HDUList):
+        hdulist = source
+    else:
+        hdulist = fits.open(source)
+
+    results = _WcsValidateResults()
+
+    for i, hdu in enumerate(hdulist):
+        hdu_results = _WcsValidateHduResult(i, hdu.name)
+        results.append(hdu_results)
+
+        with warnings.catch_warnings(record=True) as warning_lines:
+            wcses = find_all_wcs(
+                hdu.header, relax=_wcs.WCSHDR_reject,
+                fix=False, _do_set=False)
+
+        for wcs in wcses:
+            wcs_results = _WcsValidateWcsResult(wcs.wcs.alt)
+            hdu_results.append(wcs_results)
+
+            try:
+                del __warningregistry__
+            except NameError:
+                pass
+
+            with warnings.catch_warnings(record=True) as warning_lines:
+                warnings.resetwarnings()
+                warnings.simplefilter(
+                    "always", FITSFixedWarning, append=True)
+
+                try:
+                    WCS(hdu.header,
+                        key=wcs.wcs.alt or ' ',
+                        relax=_wcs.WCSHDR_reject,
+                        fix=True, _do_set=False)
+                except WcsError as e:
+                    wcs_results.append(str(e))
+
+                wcs_results.extend([str(x.message) for x in warning_lines])
+
+    return results
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3339:3430]))"
+(exit 0)
+[0s] exit 0
+                 translate_units='',
+                 _do_set=True):
+    """
+    Find all the WCS transformations in the given header.
+
+    Parameters
+    ----------
+    header : str or `~astropy.io.fits.Header` object.
+
+    relax : bool or int, optional
+        Degree of permissiveness:
+
+        - `True` (default): Admit all recognized informal extensions of the
+          WCS standard.
+
+        - `False`: Recognize only FITS keywords defined by the
+          published WCS standard.
+
+        - `int`: a bit field selecting specific extensions to accept.
+          See :ref:`astropy:relaxread` for details.
+
+    keysel : sequence of str, optional
+        A list of flags used to select the keyword types considered by
+        wcslib.  When ``None``, only the standard image header
+        keywords are considered (and the underlying wcspih() C
+        function is called).  To use binary table image array or pixel
+        list keywords, *keysel* must be set.
+
+        Each element in the list should be one of the following strings:
+
+            - 'image': Image header keywords
+
+            - 'binary': Binary table image array keywords
+
+            - 'pixel': Pixel list keywords
+
+        Keywords such as ``EQUIna`` or ``RFRQna`` that are common to
+        binary table image arrays and pixel lists (including
+        ``WCSNna`` and ``TWCSna``) are selected by both 'binary' and
+        'pixel'.
+
+    fix : bool, optional
+        When `True` (default), call `~astropy.wcs.Wcsprm.fix` on
+        the resulting objects to fix any non-standard uses in the
+        header.  `FITSFixedWarning` warnings will be emitted if any
+        changes were made.
+
+    translate_units : str, optional
+        Specify which potentially unsafe translations of non-standard
+        unit strings to perform.  By default, performs none.  See
+        `WCS.fix` for more information about this parameter.  Only
+        effective when ``fix`` is `True`.
+
+    Returns
+    -------
+    wcses : list of `WCS`
+    """
+
+    if isinstance(header, (str, bytes)):
+        header_string = header
+    elif isinstance(header, fits.Header):
+        header_string = header.tostring()
+    else:
+        raise TypeError(
+            "header must be a string or astropy.io.fits.Header object")
+
+    keysel_flags = _parse_keysel(keysel)
+
+    if isinstance(header_string, str):
+        header_bytes = header_string.encode('ascii')
+    else:
+        header_bytes = header_string
+
+    wcsprms = _wcs.find_all_wcs(header_bytes, relax, keysel_flags)
+
+    result = []
+    for wcsprm in wcsprms:
+        subresult = WCS(fix=False, _do_set=False)
+        subresult.wcs = wcsprm
+        result.append(subresult)
+
+        if fix:
+            subresult.fix(translate_units)
+
+        if _do_set:
+            subresult.wcs.set()
+
+    return result
+
+
+def validate(source):
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3520:3540]))"
+(exit 0)
+[0s] exit 0
+                del __warningregistry__
+            except NameError:
+                pass
+
+            with warnings.catch_warnings(record=True) as warning_lines:
+                warnings.resetwarnings()
+                warnings.simplefilter(
+                    "always", FITSFixedWarning, append=True)
+
+                try:
+                    WCS(hdu.header,
+                        key=wcs.wcs.alt or ' ',
+                        relax=_wcs.WCSHDR_reject,
+                        fix=True, _do_set=False)
+                except WcsError as e:
+                    wcs_results.append(str(e))
+
+                wcs_results.extend([str(x.message) for x in warning_lines])
+
+    return results
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3525:3535]))"
+(exit 0)
+[0.1s] exit 0
+                warnings.resetwarnings()
+                warnings.simplefilter(
+                    "always", FITSFixedWarning, append=True)
+
+                try:
+                    WCS(hdu.header,
+                        key=wcs.wcs.alt or ' ',
+                        relax=_wcs.WCSHDR_reject,
+                        fix=True, _do_set=False)
+                except WcsError as e:
+
+
+
+$ python -c "import sys; lines = open('astropy/wcs/wcs.py').readlines(); print(''.join(lines[3525:3540]))"
+(exit 0)
+[0s] exit 0
+                warnings.resetwarnings()
+                warnings.simplefilter(
+                    "always", FITSFixedWarning, append=True)
+
+                try:
+                    WCS(hdu.header,
+                        key=wcs.wcs.alt or ' ',
+                        relax=_wcs.WCSHDR_reject,
+                        fix=True, _do_set=False)
+                except WcsError as e:
+                    wcs_results.append(str(e))
+
+                wcs_results.extend([str(x.message) for x in warning_lines])
+
+    return results
+
+
+
+[submit] The validate() function passes only hdu.header to WCS constructor, but WCS needs the full HDUList (fobj) to handle -TAB coordinates. The fix is to pass hdulist as fobj parameter.

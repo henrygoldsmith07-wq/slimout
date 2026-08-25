@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13234",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T18:06:04.631Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13234",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent did not provide any solution or code to address the structured column serialization issue.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=1 [submit] (none) </transcript>"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13234",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent did not provide any solution or code to address the structured column serialization issue with field name 'name'.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=3 [submit] (none) </transcript>"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13234-raw-Y8ZUzs\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13234-slimout-f6mKB5\\out\\transcript.txt"
+    }
+  }
+}

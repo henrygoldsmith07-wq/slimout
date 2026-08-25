@@ -128,7 +128,12 @@ async function runMiniAgent(opts) {
     // value by fitting more useful signal inside the same budget — giving the
     // slimout arm an unlimited window would measure window size, not
     // compression, and explodes tokens whenever fail-open passthrough fires.
-    const userMsg = buildUserTurn(task, history, RAW_WINDOW_CHARS);
+    let userMsg = buildUserTurn(task, history, RAW_WINDOW_CHARS);
+    if (turn >= maxTurns - 1) {
+      userMsg += '\n\nFINAL TURN: Submit now with {"submit":true,...} — an unsubmitted task scores zero.';
+    } else if (turn >= maxTurns - 3) {
+      userMsg += `\n\n${maxTurns - turn} turns left — wrap up and submit.`;
+    }
     const res = await callModel(model, `${SYSTEM(maxTurns)}\n\n${userMsg}`, { maxTokens: MINI_AGENT_MAX_TOKENS, temperature: MINI_AGENT_TEMPERATURE, nvidiaThinking: false });
     const turnIn = res.usage?.prompt_tokens || 0;
     const turnOut = res.usage?.completion_tokens || 0;

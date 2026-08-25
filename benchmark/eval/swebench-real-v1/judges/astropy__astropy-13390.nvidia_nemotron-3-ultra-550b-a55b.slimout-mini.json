@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13390",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:57:29.284Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13390",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Transcript is empty; no evidence of task attempt",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=11 [submit] (none) </transcript>"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13390",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent provided no output or actions in the transcript to evaluate against the task requirements.",
+      "evidenceSpan": "(none)"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13390-raw-H5Oqq3\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13390-slimout-EEr7CM\\out\\transcript.txt"
+    }
+  }
+}

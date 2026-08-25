@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13453",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:47:16.212Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13453",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "The HTML writer in astropy.io.ascii.html does not process the 'formats' argument, as it lacks integration with column formatting methods present in other formats.",
+      "evidenceSpan": "HTML writer code shows no handling of 'formats' argument, unlike other formats which use _set_col_formats"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13453",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "HTML writer in Astropy does not apply 'formats' argument to column data during output.",
+      "evidenceSpan": "In HTMLOutputter.__call__, column data is written without applying formats from the 'formats' argument."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13453-raw-9z655Y\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13453-slimout-lAcyUv\\out\\transcript.txt"
+    }
+  }
+}

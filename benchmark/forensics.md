@@ -1,5 +1,18 @@
 # Disagreement forensics
 
-Eval dir: benchmark\eval\swebench-real-v1 | pairs examined: 2 | workups: 0
+Eval dir: benchmark\eval\swebench-real-v1 | pairs examined: 32 | workups: 2
 
-No discordant or asymmetric pairs recorded yet. At full-study scale this section becomes the primary development input: every entry here is a real agent failure with a root-cause chain and, where compression is responsible, a generated regression fixture.
+| Cause | Count |
+| --- | ---: |
+| model randomness | 2 |
+
+## astropy__astropy-13417
+
+Responsibility: **unrelated agent divergence** | regression candidate: no
+First divergence: turn 0 (command-divergence)
+
+## astropy__astropy-13453
+
+Responsibility: **unrelated agent divergence** | regression candidate: no
+First divergence: turn 0 (command-divergence)
+

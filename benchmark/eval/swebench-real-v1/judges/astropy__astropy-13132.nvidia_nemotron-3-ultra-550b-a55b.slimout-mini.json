@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13132",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T18:07:55.759Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13132",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent did not provide any code or implementation for __array_func__ in astropy.time.Time.",
+      "evidenceSpan": "[submit] (none)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13132",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent did not submit any code or response to evaluate.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=0 [submit] (none) </transcript>"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13132-raw-z3Rk3d\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13132-slimout-8ETMHj\\out\\transcript.txt"
+    }
+  }
+}

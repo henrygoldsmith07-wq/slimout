@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13417",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:48:15.018Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13417",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent demonstrated that astropy.io.fits fails to handle multi-dimensional VLA columns correctly, causing index errors and data corruption during read/write operations.",
+      "evidenceSpan": "IndexError: index 1 is out of bounds for axis 1 with size 1"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13417",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "Agent identified the IndexError in _convert_p due to field shape mismatch, aligning with the user's error when accessing VLA columns.",
+      "evidenceSpan": "offset = field[idx, 1] + self._heapoffset"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13417-raw-KUSoDE\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13417-slimout-Xr7xAc\\out\\transcript.txt"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13306",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T18:00:44.936Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13306",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "No agent code or output provided in transcript to verify fix",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=4 [submit] (none) </transcript>"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13306",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent did not execute code or verify the issue; no evidence of testing provided",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=0 [submit] (none) </transcript>"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13306-raw-zg34WM\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13306-slimout-VxpX78\\out\\transcript.txt"
+    }
+  }
+}

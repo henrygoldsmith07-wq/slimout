@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13075",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:59:02.180Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13075",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent submitted no code or output to accomplish the task of registering an HTML export method for Cosmology.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=2 [submit] (none) </transcript>"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13075",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent provided no code or implementation to register the HTML export method for Cosmology.write.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=2 [submit] (none) </transcript>"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13075-raw-EqMLrE\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13075-slimout-kK1TQt\\out\\transcript.txt"
+    }
+  }
+}

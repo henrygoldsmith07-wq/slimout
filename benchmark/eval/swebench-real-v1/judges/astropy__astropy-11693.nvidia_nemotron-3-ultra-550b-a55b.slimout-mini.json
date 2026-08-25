@@ -1,0 +1,38 @@
+{
+  "taskId": "astropy__astropy-11693",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T18:12:35.336Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-11693",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "The provided code reproduces the NoConvergence error when plotting WCS with non-linear distortions, confirming the issue.",
+      "evidenceSpan": "The call to plotting the grid fails with the following error [...] NoConvergence: 'WCS.all_world2pix' failed to converge"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-11693",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "judge returned unparsable output"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-11693-raw-D3tybH\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-11693-slimout-dMHAO4\\out\\transcript.txt"
+    }
+  }
+}

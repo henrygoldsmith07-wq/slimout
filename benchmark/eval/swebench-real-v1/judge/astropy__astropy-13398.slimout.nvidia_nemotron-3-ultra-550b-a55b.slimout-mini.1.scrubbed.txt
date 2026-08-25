@@ -1,0 +1,762 @@
+model=[AGENT] arm=[AGENT] turns=14
+
+$ findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS" *.py
+(exit 1)
+Command failed: findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS" *.py
+
+$ dir /s /b *itrs*.py *altaz*.py *hadec*.py
+(exit 0)
+[0.1s] exit 0
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\itrs.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\altaz.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\hadec.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\accuracy\test_altaz_icrs.py
+
+$ type C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\itrs.py
+(exit 1)
+[0s] exit 1
+The system cannot find the file specified.
+Error occurred while processing: C:\Users\henry\OneDrive\Documents\Default.
+The system cannot find the path specified.
+
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\itrs.py"
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from astropy.utils.decorators import format_doc
+from astropy.coordinates.representation import CartesianRepresentation, CartesianDifferential
+from astropy.coordinates.baseframe import BaseCoordinateFrame, base_doc
+from astropy.coordinates.attributes import TimeAttribute
+from .utils import DEFAULT_OBSTIME
+
+__all__ = ['ITRS']
+
+
+@format_doc(base_doc, components="", footer="")
+class ITRS(BaseCoordinateFrame):
+    """
+    A coordinate or frame in the International Terrestrial Reference System
+    (ITRS).  This is approximately a geocentric system, although strictly it is
+    defined by a series of reference locations near the surface of the Earth.
+    For more background on the ITRS, see the references provided in the
+    :ref:`astropy:astropy-coordinates-seealso` section of the documentation.
+    """
+
+    default_representation = CartesianRepresentation
+    default_differential = CartesianDifferential
+
+    obstime = TimeAttribute(default=DEFAULT_OBSTIME)
+
+    @property
+    def earth_location(self):
+        """
+        The data in this frame as an `~astropy.coordinates.EarthLocation` class.
+        """
+        from astropy.coordinates.earth import EarthLocation
+
+        cart = self.represent_as(CartesianRepresentation)
+        return EarthLocation(x=cart.x, y=cart.y, z=cart.z)
+
+# Self-transform is in intermediate_rotation_transforms.py with all the other
+# ITRS transforms
+
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\altaz.py"
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+
+from astropy import units as u
+from astropy.utils.decorators import format_doc
+from astropy.coordinates import representation as r
+from astropy.coordinates.baseframe import BaseCoordinateFrame, RepresentationMapping, base_doc
+from astropy.coordinates.attributes import (TimeAttribute,
+                                            QuantityAttribute,
+                                            EarthLocationAttribute)
+
+__all__ = ['AltAz']
+
+
+_90DEG = 90*u.deg
+
+doc_components = """
+    az : `~astropy.coordinates.Angle`, optional, keyword-only
+        The Azimuth for this object (``alt`` must also be given and
+        ``representation`` must be None).
+    alt : `~astropy.coordinates.Angle`, optional, keyword-only
+        The Altitude for this object (``az`` must also be given and
+        ``representation`` must be None).
+    distance : `~astropy.units.Quantity` ['length'], optional, keyword-only
+        The Distance for this object along the line-of-sight.
+
+    pm_az_cosalt : `~astropy.units.Quantity` ['angular speed'], optional, keyword-only
+        The proper motion in azimuth (including the ``cos(alt)`` factor) for
+        this object (``pm_alt`` must also be given).
+    pm_alt : `~astropy.units.Quantity` ['angular speed'], optional, keyword-only
+        The proper motion in altitude for this object (``pm_az_cosalt`` must
+        also be given).
+    radial_velocity : `~astropy.units.Quantity` ['speed'], optional, keyword-only
+        The radial velocity of this object."""
+
+doc_footer = """
+    Other parameters
+    ----------------
+    obstime : `~astropy.time.Time`
+        The time at which the observation is taken.  Used for determining the
+        position and orientation of the Earth.
+    location : `~astropy.coordinates.EarthLocation`
+        The location on the Earth.  This can be specified either as an
+        `~astropy.coordinates.EarthLocation` object or as anything that can be
+        transformed to an `~astropy.coordinates.ITRS` frame.
+    pressure : `~astropy.units.Quantity` ['pressure']
+        The atmospheric pressure as an `~astropy.units.Quantity` with pressure
+        units.  This is necessary for performing refraction corrections.
+        Setting this to 0 (the default) will disable refraction calculations
+        when transforming to/from this frame.
+    temperature : `~astropy.units.Quantity` ['temperature']
+        The ground-level temperature as an `~astropy.units.Quantity` in
+        deg C.  This is necessary for performing refraction corrections.
+    relative_humidity : `~astropy.units.Quantity` ['dimensionless'] or number
+        The relative humidity as a dimensionless quantity between 0 to 1.
+        This is necessary for performing refraction corrections.
+    obswl : `~astropy.units.Quantity` ['length']
+        The average wavelength of observations as an `~astropy.units.Quantity`
+         with length units.  This is necessary for performing refraction
+         corrections.
+
+    Notes
+    -----
+    The refraction model is based on that implemented in ERFA, which is fast
+    but becomes inaccurate for altitudes below about 5 degrees.  Near and below
+    altitudes of 0, it can even give meaningless answers, and in this case
+    transforming to AltAz and back to another frame can give highly discrepant
+    results.  For much better numerical stability, leave the ``pressure`` at
+    ``0`` (the default), thereby disabling the refraction correction and
+    yielding "topocentric" horizontal coordinates.
+    """
+
+
+@format_doc(base_doc, components=doc_components, footer=doc_footer)
+class AltAz(BaseCoordinateFrame):
+    """
+    A coordinate or frame in the Altitude-Azimuth system (Horizontal
+    coordinates) with respect to the WGS84 ellipsoid.  Azimuth is oriented
+    East of North (i.e., N=0, E=90 degrees).  Altitude is also known as
+    elevation angle, so this frame is also in the Azimuth-Elevation system.
+
+    This frame is assumed to *include* refraction effects if the ``pressure``
+    frame attribute is non-zero.
+
+    The frame attributes are listed under **Other Parameters**, which are
+    necessary for transforming from AltAz to some other system.
+    """
+
+    frame_specific_representation_info = {
+        r.SphericalRepresentation: [
+            RepresentationMapping('lon', 'az'),
+            RepresentationMapping('lat', 'alt')
+        ]
+    }
+
+    default_representation = r.SphericalRepresentation
+    default_differential = r.SphericalCosLatDifferential
+
+    obstime = TimeAttribute(default=None)
+    location = EarthLocationAttribute(default=None)
+    pressure = QuantityAttribute(default=0, unit=u.hPa)
+    temperature = QuantityAttribute(default=0, unit=u.deg_C)
+    relative_humidity = QuantityAttribute(default=0, unit=u.dimensionless_unscaled)
+    obswl = QuantityAttribute(default=1*u.micron, unit=u.micron)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    @property
+    def secz(self):
+        """
+        Secant of the zenith angle for this coordinate, a common estimate of
+        the airmass.
+        """
+        return 1/np.sin(self.alt)
+
+    @property
+    def zen(self):
+        """
+        The zenith angle (or zenith distance / co-altitude) for this coordinate.
+        """
+        return _90DEG.to(self.alt.unit) - self.alt
+
+
+# self-transform defined in icrs_observed_transforms.py
+
+
+$ findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" *.py
+(exit 1)
+Command failed: findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" *.py
+
+$ findstr /s /n "itrs_to_altaz\|altaz_to_itrs\|ITRS.*AltAz\|AltAz.*ITRS" astropy\coordinates\*.py
+(exit 1)
+Command failed: findstr /s /n "itrs_to_altaz\|altaz_to_itrs\|ITRS.*AltAz\|AltAz.*ITRS" astropy\coordinates\*.py
+
+$ findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\transformations\*.py
+(exit 1)
+Command failed: findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\transformations\*.py
+
+$ findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\*.py
+(exit 1)
+Command failed: findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\*.py
+
+$ findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\transformations\*.py
+(exit 1)
+Command failed: findstr /s /n "ITRS.*AltAz\|AltAz.*ITRS\|itrs_to_altaz\|altaz_to_itrs" astropy\coordinates\transformations\*.py
+
+$ dir /s /b astropy\coordinates\*transform*.py
+(exit 0)
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\transformations.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\cirs_observed_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\ecliptic_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\fk4_fk5_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\galactic_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\icrs_cirs_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\icrs_fk5_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\icrs_observed_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\intermediate_rotation_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\supergalactic_transforms.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\test_celestial_transformations.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\test_icrs_observed_transformations.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\test_intermediate_transformations.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\test_skyoffset_transformations.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\tests\test_transformations.py
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\icrs_observed_transforms.py"
+(exit 0)
+[0.1s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+Contains the transformation functions for getting to "observed" systems from ICRS.
+"""
+import erfa
+
+from astropy import units as u
+from astropy.coordinates.builtin_frames.utils import atciqz, aticq
+from astropy.coordinates.baseframe import frame_transform_graph
+from astropy.coordinates.transformations import FunctionTransformWithFiniteDifference
+from astropy.coordinates.representation import (SphericalRepresentation,
+                                                CartesianRepresentation,
+                                                UnitSphericalRepresentation)
+
+from .icrs import ICRS
+from .altaz import AltAz
+from .hadec import HADec
+from .utils import PIOVER2
+from ..erfa_astrom import erfa_astrom
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, ICRS, AltAz)
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, ICRS, HADec)
+def icrs_to_observed(icrs_coo, observed_frame):
+    # if the data are UnitSphericalRepresentation, we can skip the distance calculations
+    is_unitspherical = (isinstance(icrs_coo.data, UnitSphericalRepresentation) or
+                        icrs_coo.cartesian.x.unit == u.one)
+    # first set up the astrometry context for ICRS<->observed
+    astrom = erfa_astrom.get().apco(observed_frame)
+
+    # correct for parallax to find BCRS direction from observer (as in erfa.pmpx)
+    if is_unitspherical:
+        srepr = icrs_coo.spherical
+    else:
+        observer_icrs = CartesianRepresentation(astrom['eb'], unit=u.au, xyz_axis=-1, copy=False)
+        srepr = (icrs_coo.cartesian - observer_icrs).represent_as(
+            SphericalRepresentation)
+
+    # convert to topocentric CIRS
+    cirs_ra, cirs_dec = atciqz(srepr, astrom)
+
+    # now perform observed conversion
+    if isinstance(observed_frame, AltAz):
+        lon, zen, _, _, _ = erfa.atioq(cirs_ra, cirs_dec, astrom)
+        lat = PIOVER2 - zen
+    else:
+        _, _, lon, lat, _ = erfa.atioq(cirs_ra, cirs_dec, astrom)
+
+    if is_unitspherical:
+        obs_srepr = UnitSphericalRepresentation(lon << u.radian, lat << u.radian, copy=False)
+    else:
+        obs_srepr = SphericalRepresentation(lon << u.radian, lat << u.radian, srepr.distance, copy=False)
+    return observed_frame.realize_frame(obs_srepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, AltAz, ICRS)
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, HADec, ICRS)
+def observed_to_icrs(observed_coo, icrs_frame):
+    # if the data are UnitSphericalRepresentation, we can skip the distance calculations
+    is_unitspherical = (isinstance(observed_coo.data, UnitSphericalRepresentation) or
+                        observed_coo.cartesian.x.unit == u.one)
+
+    usrepr = observed_coo.represent_as(UnitSphericalRepresentation)
+    lon = usrepr.lon.to_value(u.radian)
+    lat = usrepr.lat.to_value(u.radian)
+
+    if isinstance(observed_coo, AltAz):
+        # the 'A' indicates zen/az inputs
+        coord_type = 'A'
+        lat = PIOVER2 - lat
+    else:
+        coord_type = 'H'
+
+    # first set up the astrometry context for ICRS<->CIRS at the observed_coo time
+    astrom = erfa_astrom.get().apco(observed_coo)
+
+    # Topocentric CIRS
+    cirs_ra, cirs_dec = erfa.atoiq(coord_type, lon, lat, astrom) << u.radian
+    if is_unitspherical:
+        srepr = SphericalRepresentation(cirs_ra, cirs_dec, 1, copy=False)
+    else:
+        srepr = SphericalRepresentation(lon=cirs_ra, lat=cirs_dec,
+                                        distance=observed_coo.distance, copy=False)
+
+    # BCRS (Astrometric) direction to source
+    bcrs_ra, bcrs_dec = aticq(srepr, astrom) << u.radian
+
+    # Correct for parallax to get ICRS representation
+    if is_unitspherical:
+        icrs_srepr = UnitSphericalRepresentation(bcrs_ra, bcrs_dec, copy=False)
+    else:
+        icrs_srepr = SphericalRepresentation(lon=bcrs_ra, lat=bcrs_dec,
+                                             distance=observed_coo.distance, copy=False)
+        observer_icrs = CartesianRepresentation(astrom['eb'], unit=u.au, xyz_axis=-1, copy=False)
+        newrepr = icrs_srepr.to_cartesian() + observer_icrs
+        icrs_srepr = newrepr.represent_as(SphericalRepresentation)
+
+    return icrs_frame.realize_frame(icrs_srepr)
+
+
+# Create loopback transformations
+frame_transform_graph._add_merged_transform(AltAz, ICRS, AltAz)
+frame_transform_graph._add_merged_transform(HADec, ICRS, HADec)
+# for now we just implement this through ICRS to make sure we get everything
+# covered
+# Before, this was using CIRS as intermediate frame, however this is much
+# slower than the direct observed<->ICRS transform added in 4.3
+# due to how the frame attribute broadcasting works, see
+# https://github.com/astropy/astropy/pull/10994#issuecomment-722617041
+
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\intermediate_rotation_transforms.py"
+(exit 0)
+[0.1s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+Contains the transformation functions for getting to/from ITRS, TEME, GCRS, and CIRS.
+These are distinct from the ICRS and AltAz functions because they are just
+rotations without aberration corrections or offsets.
+"""
+
+import numpy as np
+import erfa
+
+from astropy.coordinates.baseframe import frame_transform_graph
+from astropy.coordinates.transformations import FunctionTransformWithFiniteDifference
+from astropy.coordinates.matrix_utilities import matrix_transpose
+
+from .icrs import ICRS
+from .gcrs import GCRS, PrecessedGeocentric
+from .cirs import CIRS
+from .itrs import ITRS
+from .equatorial import TEME, TETE
+from .utils import get_polar_motion, get_jd12, EARTH_CENTER
+
+# # first define helper functions
+
+
+def teme_to_itrs_mat(time):
+    # Sidereal time, rotates from ITRS to mean equinox
+    # Use 1982 model for consistency with Vallado et al (2006)
+    # http://www.celestrak.com/publications/aiaa/2006-6753/AIAA-2006-6753.pdf
+    gst = erfa.gmst82(*get_jd12(time, 'ut1'))
+
+    # Polar Motion
+    # Do not include TIO locator s' because it is not used in Vallado 2006
+    xp, yp = get_polar_motion(time)
+    pmmat = erfa.pom00(xp, yp, 0)
+
+    # rotation matrix
+    # c2tcio expects a GCRS->CIRS matrix as it's first argument.
+    # Here, we just set that to an I-matrix, because we're already
+    # in TEME and the difference between TEME and CIRS is just the
+    # rotation by the sidereal time rather than the Earth Rotation Angle
+    return erfa.c2tcio(np.eye(3), gst, pmmat)
+
+
+def gcrs_to_cirs_mat(time):
+    # celestial-to-intermediate matrix
+    return erfa.c2i06a(*get_jd12(time, 'tt'))
+
+
+def cirs_to_itrs_mat(time):
+    # compute the polar motion p-matrix
+    xp, yp = get_polar_motion(time)
+    sp = erfa.sp00(*get_jd12(time, 'tt'))
+    pmmat = erfa.pom00(xp, yp, sp)
+
+    # now determine the Earth Rotation Angle for the input obstime
+    # era00 accepts UT1, so we convert if need be
+    era = erfa.era00(*get_jd12(time, 'ut1'))
+
+    # c2tcio expects a GCRS->CIRS matrix, but we just set that to an I-matrix
+    # because we're already in CIRS
+    return erfa.c2tcio(np.eye(3), era, pmmat)
+
+
+def tete_to_itrs_mat(time, rbpn=None):
+    """Compute the polar motion p-matrix at the given time.
+
+    If the nutation-precession matrix is already known, it should be passed in,
+    as this is by far the most expensive calculation.
+    """
+    xp, yp = get_polar_motion(time)
+    sp = erfa.sp00(*get_jd12(time, 'tt'))
+    pmmat = erfa.pom00(xp, yp, sp)
+
+    # now determine the greenwich apparent siderial time for the input obstime
+    # we use the 2006A model for consistency with RBPN matrix use in GCRS <-> TETE
+    ujd1, ujd2 = get_jd12(time, 'ut1')
+    jd1, jd2 = get_jd12(time, 'tt')
+    if rbpn is None:
+        # erfa.gst06a calls pnm06a to calculate rbpn and then gst06. Use it in
+        # favour of getting rbpn with erfa.pnm06a to avoid a possibly large array.
+        gast = erfa.gst06a(ujd1, ujd2, jd1, jd2)
+    else:
+        gast = erfa.gst06(ujd1, ujd2, jd1, jd2, rbpn)
+
+    # c2tcio expects a GCRS->CIRS matrix, but we just set that to an I-matrix
+    # because we're already in CIRS equivalent frame
+    return erfa.c2tcio(np.eye(3), gast, pmmat)
+
+
+def gcrs_precession_mat(equinox):
+    gamb, phib, psib, epsa = erfa.pfw06(*get_jd12(equinox, 'tt'))
+    return erfa.fw2m(gamb, phib, psib, epsa)
+
+
+def get_location_gcrs(location, obstime, ref_to_itrs, gcrs_to_ref):
+    """Create a GCRS frame at the location and obstime.
+
+    The reference frame z axis must point to the Celestial Intermediate Pole
+    (as is the case for CIRS and TETE).
+
+    This function is here to avoid location.get_gcrs(obstime), which would
+    recalculate matrices that are already available below (and return a GCRS
+    coordinate, rather than a frame with obsgeoloc and obsgeovel).  Instead,
+    it uses the private method that allows passing in the matrices.
+
+    """
+    obsgeoloc, obsgeovel = location._get_gcrs_posvel(obstime,
+                                                     ref_to_itrs, gcrs_to_ref)
+    return GCRS(obstime=obstime, obsgeoloc=obsgeoloc, obsgeovel=obsgeovel)
+
+
+# now the actual transforms
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, GCRS, TETE)
+def gcrs_to_tete(gcrs_coo, tete_frame):
+    # Classical NPB matrix, IAU 2006/2000A
+    # (same as in builtin_frames.utils.get_cip).
+    rbpn = erfa.pnm06a(*get_jd12(tete_frame.obstime, 'tt'))
+    # Get GCRS coordinates for the target observer location and time.
+    loc_gcrs = get_location_gcrs(tete_frame.location, tete_frame.obstime,
+                                 tete_to_itrs_mat(tete_frame.obstime, rbpn=rbpn),
+                                 rbpn)
+    gcrs_coo2 = gcrs_coo.transform_to(loc_gcrs)
+    # Now we are relative to the correct observer, do the transform to TETE.
+    # These rotations are defined at the geocenter, but can be applied to
+    # topocentric positions as well, assuming rigid Earth. See p57 of
+    # https://www.usno.navy.mil/USNO/astronomical-applications/publications/Circular_179.pdf
+    crepr = gcrs_coo2.cartesian.transform(rbpn)
+    return tete_frame.realize_frame(crepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, TETE, GCRS)
+def tete_to_gcrs(tete_coo, gcrs_frame):
+    # Compute the pn matrix, and then multiply by its transpose.
+    rbpn = erfa.pnm06a(*get_jd12(tete_coo.obstime, 'tt'))
+    newrepr = tete_coo.cartesian.transform(matrix_transpose(rbpn))
+    # We now have a GCRS vector for the input location and obstime.
+    # Turn it into a GCRS frame instance.
+    loc_gcrs = get_location_gcrs(tete_coo.location, tete_coo.obstime,
+                                 tete_to_itrs_mat(tete_coo.obstime, rbpn=rbpn),
+                                 rbpn)
+    gcrs = loc_gcrs.realize_frame(newrepr)
+    # Finally, do any needed offsets (no-op if same obstime and location)
+    return gcrs.transform_to(gcrs_frame)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, TETE, ITRS)
+def tete_to_itrs(tete_coo, itrs_frame):
+    # first get us to TETE at the target obstime, and geocentric position
+    tete_coo2 = tete_coo.transform_to(TETE(obstime=itrs_frame.obstime,
+                                           location=EARTH_CENTER))
+
+    # now get the pmatrix
+    pmat = tete_to_itrs_mat(itrs_frame.obstime)
+    crepr = tete_coo2.cartesian.transform(pmat)
+    return itrs_frame.realize_frame(crepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, ITRS, TETE)
+def itrs_to_tete(itrs_coo, tete_frame):
+    # compute the pmatrix, and then multiply by its transpose
+    pmat = tete_to_itrs_mat(itrs_coo.obstime)
+    newrepr = itrs_coo.cartesian.transform(matrix_transpose(pmat))
+    tete = TETE(newrepr, obstime=itrs_coo.obstime)
+
+    # now do any needed offsets (no-op if same obstime)
+    return tete.transform_to(tete_frame)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, GCRS, CIRS)
+def gcrs_to_cirs(gcrs_coo, cirs_frame):
+    # first get the pmatrix
+    pmat = gcrs_to_cirs_mat(cirs_frame.obstime)
+    # Get GCRS coordinates for the target observer location and time.
+    loc_gcrs = get_location_gcrs(cirs_frame.location, cirs_frame.obstime,
+                                 cirs_to_itrs_mat(cirs_frame.obstime), pmat)
+    gcrs_coo2 = gcrs_coo.transform_to(loc_gcrs)
+    # Now we are relative to the correct observer, do the transform to CIRS.
+    crepr = gcrs_coo2.cartesian.transform(pmat)
+    return cirs_frame.realize_frame(crepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, CIRS, GCRS)
+def cirs_to_gcrs(cirs_coo, gcrs_frame):
+    # Compute the pmatrix, and then multiply by its transpose,
+    pmat = gcrs_to_cirs_mat(cirs_coo.obstime)
+    newrepr = cirs_coo.cartesian.transform(matrix_transpose(pmat))
+    # We now have a GCRS vector for the input location and obstime.
+    # Turn it into a GCRS frame instance.
+    loc_gcrs = get_location_gcrs(cirs_coo.location, cirs_coo.obstime,
+                                 cirs_to_itrs_mat(cirs_coo.obstime), pmat)
+    gcrs = loc_gcrs.realize_frame(newrepr)
+    # Finally, do any needed offsets (no-op if same obstime and location)
+    return gcrs.transform_to(gcrs_frame)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, CIRS, ITRS)
+def cirs_to_itrs(cirs_coo, itrs_frame):
+    # first get us to geocentric CIRS at the target obstime
+    cirs_coo2 = cirs_coo.transform_to(CIRS(obstime=itrs_frame.obstime,
+                                           location=EARTH_CENTER))
+
+    # now get the pmatrix
+    pmat = cirs_to_itrs_mat(itrs_frame.obstime)
+    crepr = cirs_coo2.cartesian.transform(pmat)
+    return itrs_frame.realize_frame(crepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, ITRS, CIRS)
+def itrs_to_cirs(itrs_coo, cirs_frame):
+    # compute the pmatrix, and then multiply by its transpose
+    pmat = cirs_to_itrs_mat(itrs_coo.obstime)
+    newrepr = itrs_coo.cartesian.transform(matrix_transpose(pmat))
+    cirs = CIRS(newrepr, obstime=itrs_coo.obstime)
+
+    # now do any needed offsets (no-op if same obstime)
+    return cirs.transform_to(cirs_frame)
+
+
+# TODO: implement GCRS<->CIRS if there's call for it.  The thing that's awkward
+# is that they both have obstimes, so an extra set of transformations are necessary.
+# so unless there's a specific need for that, better to just have it go through the above
+# two steps anyway
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, GCRS, PrecessedGeocentric)
+def gcrs_to_precessedgeo(from_coo, to_frame):
+    # first get us to GCRS with the right attributes (might be a no-op)
+    gcrs_coo = from_coo.transform_to(GCRS(obstime=to_frame.obstime,
+                                          obsgeoloc=to_frame.obsgeoloc,
+                                          obsgeovel=to_frame.obsgeovel))
+
+    # now precess to the requested equinox
+    pmat = gcrs_precession_mat(to_frame.equinox)
+    crepr = gcrs_coo.cartesian.transform(pmat)
+    return to_frame.realize_frame(crepr)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, PrecessedGeocentric, GCRS)
+def precessedgeo_to_gcrs(from_coo, to_frame):
+    # first un-precess
+    pmat = gcrs_precession_mat(from_coo.equinox)
+    crepr = from_coo.cartesian.transform(matrix_transpose(pmat))
+    gcrs_coo = GCRS(crepr,
+                    obstime=from_coo.obstime,
+                    obsgeoloc=from_coo.obsgeoloc,
+                    obsgeovel=from_coo.obsgeovel)
+
+    # then move to the GCRS that's actually desired
+    return gcrs_coo.transform_to(to_frame)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, TEME, ITRS)
+def teme_to_itrs(teme_coo, itrs_frame):
+    # use the pmatrix to transform to ITRS in the source obstime
+    pmat = teme_to_itrs_mat(teme_coo.obstime)
+    crepr = teme_coo.cartesian.transform(pmat)
+    itrs = ITRS(crepr, obstime=teme_coo.obstime)
+
+    # transform the ITRS coordinate to the target obstime
+    return itrs.transform_to(itrs_frame)
+
+
+@frame_transform_graph.transform(FunctionTransformWithFiniteDifference, ITRS, TEME)
+def itrs_to_teme(itrs_coo, teme_frame):
+    # transform the ITRS coordinate to the target obstime
+    itrs_coo2 = itrs_coo.transform_to(ITRS(obstime=teme_frame.obstime))
+
+    # compute the pmatrix, and then multiply by its transpose
+    pmat = teme_to_itrs_mat(teme_frame.obstime)
+    newrepr = itrs_coo2.cartesian.transform(matrix_transpose(pmat))
+    return teme_frame.realize_frame(newrepr)
+
+
+# Create loopback transformations
+frame_transform_graph._add_merged_transform(ITRS, CIRS, ITRS)
+frame_transform_graph._add_merged_transform(PrecessedGeocentric, GCRS, PrecessedGeocentric)
+frame_transform_graph._add_merged_transform(TEME, ITRS, TEME)
+frame_transform_graph._add_merged_transform(TETE, ICRS, TETE)
+
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-djXtMC\astropy\coordinates\builtin_frames\hadec.py"
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from astropy import units as u
+from astropy.utils.decorators import format_doc
+from astropy.coordinates import representation as r
+from astropy.coordinates.baseframe import BaseCoordinateFrame, RepresentationMapping, base_doc
+from astropy.coordinates.attributes import (TimeAttribute,
+                                            QuantityAttribute,
+                                            EarthLocationAttribute)
+
+__all__ = ['HADec']
+
+
+doc_components = """
+    ha : `~astropy.coordinates.Angle`, optional, keyword-only
+        The Hour Angle for this object (``dec`` must also be given and
+        ``representation`` must be None).
+    dec : `~astropy.coordinates.Angle`, optional, keyword-only
+        The Declination for this object (``ha`` must also be given and
+        ``representation`` must be None).
+    distance : `~astropy.units.Quantity` ['length'], optional, keyword-only
+        The Distance for this object along the line-of-sight.
+
+    pm_ha_cosdec : `~astropy.units.Quantity` ['angular speed'], optional, keyword-only
+        The proper motion in hour angle (including the ``cos(dec)`` factor) for
+        this object (``pm_dec`` must also be given).
+    pm_dec : `~astropy.units.Quantity` ['angular speed'], optional, keyword-only
+        The proper motion in declination for this object (``pm_ha_cosdec`` must
+        also be given).
+    radial_velocity : `~astropy.units.Quantity` ['speed'], optional, keyword-only
+        The radial velocity of this object."""
+
+doc_footer = """
+    Other parameters
+    ----------------
+    obstime : `~astropy.time.Time`
+        The time at which the observation is taken.  Used for determining the
+        position and orientation of the Earth.
+    location : `~astropy.coordinates.EarthLocation`
+        The location on the Earth.  This can be specified either as an
+        `~astropy.coordinates.EarthLocation` object or as anything that can be
+        transformed to an `~astropy.coordinates.ITRS` frame.
+    pressure : `~astropy.units.Quantity` ['pressure']
+        The atmospheric pressure as an `~astropy.units.Quantity` with pressure
+        units.  This is necessary for performing refraction corrections.
+        Setting this to 0 (the default) will disable refraction calculations
+        when transforming to/from this frame.
+    temperature : `~astropy.units.Quantity` ['temperature']
+        The ground-level temperature as an `~astropy.units.Quantity` in
+        deg C.  This is necessary for performing refraction corrections.
+    relative_humidity : `~astropy.units.Quantity` ['dimensionless'] or number.
+        The relative humidity as a dimensionless quantity between 0 to 1.
+        This is necessary for performing refraction corrections.
+    obswl : `~astropy.units.Quantity` ['length']
+        The average wavelength of observations as an `~astropy.units.Quantity`
+         with length units.  This is necessary for performing refraction
+         corrections.
+
+    Notes
+    -----
+    The refraction model is based on that implemented in ERFA, which is fast
+    but becomes inaccurate for altitudes below about 5 degrees.  Near and below
+    altitudes of 0, it can even give meaningless answers, and in this case
+    transforming to HADec and back to another frame can give highly discrepant
+    results.  For much better numerical stability, leave the ``pressure`` at
+    ``0`` (the default), thereby disabling the refraction correction and
+    yielding "topocentric" equatorial coordinates.
+    """
+
+
+@format_doc(base_doc, components=doc_components, footer=doc_footer)
+class HADec(BaseCoordinateFrame):
+    """
+    A coordinate or frame in the Hour Angle-Declination system (Equatorial
+    coordinates) with respect to the WGS84 ellipsoid.  Hour Angle is oriented
+    with respect to upper culmination such that the hour angle is negative to
+    the East and positive to the West.
+
+    This frame is assumed to *include* refraction effects if the ``pressure``
+    frame attribute is non-zero.
+
+    The frame attributes are listed under **Other Parameters**, which are
+    necessary for transforming from HADec to some other system.
+    """
+
+    frame_specific_representation_info = {
+        r.SphericalRepresentation: [
+            RepresentationMapping('lon', 'ha', u.hourangle),
+            RepresentationMapping('lat', 'dec')
+        ]
+    }
+
+    default_representation = r.SphericalRepresentation
+    default_differential = r.SphericalCosLatDifferential
+
+    obstime = TimeAttribute(default=None)
+    location = EarthLocationAttribute(default=None)
+    pressure = QuantityAttribute(default=0, unit=u.hPa)
+    temperature = QuantityAttribute(default=0, unit=u.deg_C)
+    relative_humidity = QuantityAttribute(default=0, unit=u.dimensionless_unscaled)
+    obswl = QuantityAttribute(default=1*u.micron, unit=u.micron)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.has_data:
+            self._set_data_lon_wrap_angle(self.data)
+
+    @staticmethod
+    def _set_data_lon_wrap_angle(data):
+        if hasattr(data, 'lon'):
+            data.lon.wrap_angle = 180. * u.deg
+        return data
+
+    def represent_as(self, base, s='base', in_frame_units=False):
+        """
+        Ensure the wrap angle for any spherical
+        representations.
+        """
+        data = super().represent_as(base, s, in_frame_units=in_frame_units)
+        self._set_data_lon_wrap_angle(data)
+        return data
+
+
+# self-transform defined in icrs_observed_transforms.py
+
+
+[submit] (none)

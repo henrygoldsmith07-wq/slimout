@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13032",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:57:16.709Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13032",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "ModelBoundingBox fails to correctly apply ignored='x' by setting y's interval and not tracking ignored inputs, unlike when ignoring 'y'.",
+      "evidenceSpan": "print(bbox) print(bbox.ignored_inputs) Produces: ModelBoundingBox( intervals={ x: Interval(lower=9, upper=10) } model=Polynomial2D(inputs=('x', 'y')) order='C' ) []"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13032",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent provided no solution or explanation; the issue remains unaddressed.",
+      "evidenceSpan": "<transcript> model=[AGENT] arm=[AGENT] turns=0 [submit] (none) </transcript>"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13032-raw-Pl2JSa\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13032-slimout-j1ue5N\\out\\transcript.txt"
+    }
+  }
+}

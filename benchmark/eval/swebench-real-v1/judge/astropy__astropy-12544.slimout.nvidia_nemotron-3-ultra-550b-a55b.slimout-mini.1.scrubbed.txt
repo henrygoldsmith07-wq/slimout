@@ -1,0 +1,2262 @@
+model=[AGENT] arm=[AGENT] turns=14
+
+$ findstr /s /n "def read" astropy\table\*.py
+(exit 0)
+[0s] exit 0
+astropy\table\bst.py:13:    def __gt__(self, other):
+astropy\table\bst.py:16:    def __ge__(self, other):
+astropy\table\bst.py:19:    def __lt__(self, other):
+astropy\table\bst.py:22:    def __le__(self, other):
+astropy\table\bst.py:25:    def __repr__(self):
+astropy\table\bst.py:37:    def __lt__(self, other):
+astropy\table\bst.py:40:    def __le__(self, other):
+astropy\table\bst.py:43:    def __gt__(self, other):
+astropy\table\bst.py:46:    def __ge__(self, other):
+astropy\table\bst.py:49:    def __repr__(self):
+astropy\table\bst.py:69:    def __init__(self, val):
+astropy\table\bst.py:72:    def __lt__(self, other):
+astropy\table\bst.py:77:    def __gt__(self, other):
+astropy\table\bst.py:82:    def __eq__(self, other):
+astropy\table\bst.py:85:    def __repr__(self):
+astropy\table\bst.py:111:    def __init__(self, key, data):
+astropy\table\bst.py:117:    def replace(self, child, new_child):
+astropy\table\bst.py:128:    def remove(self, child):
+astropy\table\bst.py:134:    def set(self, other):
+astropy\table\bst.py:141:    def __str__(self):
+astropy\table\bst.py:144:    def __repr__(self):
+astropy\table\bst.py:165:    def __init__(self, data, row_index, unique=False):
+astropy\table\bst.py:172:    def add(self, key, data=None):
+astropy\table\bst.py:203:    def find(self, key):
+astropy\table\bst.py:220:    def find_node(self, key):
+astropy\table\bst.py:228:    def shift_left(self, row):
+astropy\table\bst.py:235:    def shift_right(self, row):
+astropy\table\bst.py:242:    def _find_recursive(self, key, node, parent):
+astropy\table\bst.py:257:    def traverse(self, order='inorder'):
+astropy\table\bst.py:278:    def items(self):
+astropy\table\bst.py:284:    def sort(self):
+astropy\table\bst.py:294:    def sorted_data(self):
+astropy\table\bst.py:300:    def _preorder(self, node, lst):
+astropy\table\bst.py:308:    def _inorder(self, node, lst):
+astropy\table\bst.py:316:    def _postorder(self, node, lst):
+astropy\table\bst.py:324:    def _substitute(self, node, parent, new_node):
+astropy\table\bst.py:330:    def remove(self, key, data=None):
+astropy\table\bst.py:374:    def is_valid(self):
+astropy\table\bst.py:380:    def _is_valid(self, node):
+astropy\table\bst.py:387:    def range(self, lower, upper, bounds=(True, True)):
+astropy\table\bst.py:406:    def range_nodes(self, lower, upper, bounds=(True, True)):
+astropy\table\bst.py:417:    def same_prefix(self, val):
+astropy\table\bst.py:427:    def _range(self, lower, upper, op1, op2, node, lst):
+astropy\table\bst.py:436:    def _same_prefix(self, val, node, lst):
+astropy\table\bst.py:446:    def __repr__(self):
+astropy\table\bst.py:449:    def _print(self, node, level):
+astropy\table\bst.py:458:    def height(self):
+astropy\table\bst.py:464:    def _height(self, node):
+astropy\table\bst.py:470:    def replace_rows(self, row_map):
+astropy\table\column.py:44:def _auto_names(n_cols):
+astropy\table\column.py:58:def col_copy(col, copy_indices=True):
+astropy\table\column.py:77:    # If the column has info defined, we copy it and adjust any indices
+astropy\table\column.py:79:    # we avoid side effects (of creating the default info instance).
+astropy\table\column.py:95:    ``False`` used by default for mixin columns and corresponding to the mixin
+astropy\table\column.py:106:    def __new__(cls, shape):
+astropy\table\column.py:110:    def __setitem__(self, item, val):
+astropy\table\column.py:117:def _expand_string_array_for_values(arr, values):
+astropy\table\column.py:149:def _convert_sequence_data_to_array(data, dtype=None):
+astropy\table\column.py:290:def _make_compare(oper):
+astropy\table\column.py:307:    def _compare(self, other):
+astropy\table\column.py:349:    def _represent_as_dict(self):
+astropy\table\column.py:409:    def _construct_from_dict(self, map):
+astropy\table\column.py:434:    def new_like(self, cols, length, metadata_conflicts='warn', name=None):
+astropy\table\column.py:464:    def get_sortable_arrays(self):
+astropy\table\column.py:482:    def __new__(cls, data=None, name=None,
+astropy\table\column.py:510:            # If 'info' has been defined, copy basic properties (if needed).
+astropy\table\column.py:538:    def data(self):
+astropy\table\column.py:542:    def value(self):
+astropy\table\column.py:546:    def parent_table(self):
+astropy\table\column.py:556:    def parent_table(self, table):
+astropy\table\column.py:564:    def copy(self, order='C', data=None, copy_data=True):
+astropy\table\column.py:578:            similar, but have different default values for their order=
+astropy\table\column.py:601:        # implies complete independence from original).  __array_finalize__ will have already
+astropy\table\column.py:615:    def __setstate__(self, state):
+astropy\table\column.py:641:    def __reduce__(self):
+astropy\table\column.py:657:    def __array_finalize__(self, obj):
+astropy\table\column.py:675:    def __array_wrap__(self, out_arr, context=None):
+astropy\table\column.py:705:    def name(self):
+astropy\table\column.py:712:    def name(self, val):
+astropy\table\column.py:723:    def format(self):
+astropy\table\column.py:731:    def format(self, format_string):
+astropy\table\column.py:749:    def descr(self):
+astropy\table\column.py:753:        used in a structured array dtype definition.
+astropy\table\column.py:757:    def iter_str_vals(self):
+astropy\table\column.py:774:    def attrs_equal(self, col):
+astropy\table\column.py:800:    def _formatter(self):
+astropy\table\column.py:803:    def pformat(self, max_lines=None, show_name=True, show_unit=False, show_dtype=False,
+astropy\table\column.py:809:        height cannot be determined then the default will be
+astropy\table\column.py:843:    def pprint(self, max_lines=None, show_name=True, show_unit=False, show_dtype=False):
+astropy\table\column.py:848:        height cannot be determined then the default will be
+astropy\table\column.py:878:    def more(self, max_lines=None, show_name=True, show_unit=False):
+astropy\table\column.py:910:    def unit(self):
+astropy\table\column.py:921:    def unit(self, unit):
+astropy\table\column.py:928:    def unit(self):
+astropy\table\column.py:931:    def searchsorted(self, v, side='left', sorter=None):
+astropy\table\column.py:943:    def convert_unit_to(self, new_unit, equivalencies=[]):
+astropy\table\column.py:973:    def groups(self):
+astropy\table\column.py:978:    def group_by(self, keys):
+astropy\table\column.py:1002:    def _copy_groups(self, out):
+astropy\table\column.py:1015:    def __repr__(self):
+astropy\table\column.py:1019:    def quantity(self):
+astropy\table\column.py:1029:    def to(self, unit, equivalencies=[], **kwargs):
+astropy\table\column.py:1051:    def _copy_attrs(self, obj):
+astropy\table\column.py:1065:    def _encode_str(value):
+astropy\table\column.py:1084:    def tolist(self):
+astropy\table\column.py:1152:      The default ``dtype`` is ``np.float64``.  The ``shape`` argument is the
+astropy\table\column.py:1156:    def __new__(cls, data=None, name=None,
+astropy\table\column.py:1170:    def __setattr__(self, item, value):
+astropy\table\column.py:1184:    def _base_repr_(self, html=False):
+astropy\table\column.py:1216:    def _repr_html_(self):
+astropy\table\column.py:1219:    def __repr__(self):
+astropy\table\column.py:1222:    def __str__(self):
+astropy\table\column.py:1230:    def __bytes__(self):
+astropy\table\column.py:1233:    def _check_string_truncate(self, value):
+astropy\table\column.py:1256:    def __setitem__(self, index, value):
+astropy\table\column.py:1278:    def insert(self, obj, values, axis=0):
+astropy\table\column.py:1286:            Object that defines the index or indices before which ``values`` is
+astropy\table\column.py:1339:    # get written to file depending on format.  The default is to use whatever
+astropy\table\column.py:1348:    # of default encoding as <name>.data and <name>.mask).
+astropy\table\column.py:1353:    def __init__(self, bound=False):
+astropy\table\column.py:1366:    def _represent_as_dict(self):
+astropy\table\column.py:1369:        # ColumnInfo, will already have set up a dict with masked parts,
+astropy\table\column.py:1384:            # explicitly define this as a serialized column and use col.data.data (ndarray)
+astropy\table\column.py:1469:      The default ``dtype`` is ``np.float64``.  The ``shape`` argument is the
+astropy\table\column.py:1474:    def __new__(cls, data=None, name=None, mask=None, fill_value=None,
+astropy\table\column.py:1533:    def fill_value(self):
+astropy\table\column.py:1534:        return self.get_fill_value()  # defer to native ma.MaskedArray method
+astropy\table\column.py:1537:    def fill_value(self, val):
+astropy\table\column.py:1557:        self.set_fill_value(val)  # defer to native ma.MaskedArray method
+astropy\table\column.py:1560:    def data(self):
+astropy\table\column.py:1563:        # By default, a MaskedArray view will set the _baseclass to be the
+astropy\table\column.py:1569:    def filled(self, fill_value=None):
+astropy\table\column.py:1575:            The value to use for invalid entries (`None` by default).  If
+astropy\table\column.py:1589:        # Use parent table definition of Column if available
+astropy\table\column.py:1597:    def insert(self, obj, values, mask=None, axis=0):
+astropy\table\column.py:1605:            Object that defines the index or indices before which ``values`` is
+astropy\table\column.py:1656:    def _copy_attrs_slice(self, out):
+astropy\table\column.py:1672:    def __setitem__(self, index, value):
+astropy\table\connect.py:15:    layer.  This allows easily reading a file in many supported data formats
+astropy\table\connect.py:19:      >>> dat = Table.read('table.dat', format='ascii')
+astropy\table\connect.py:20:      >>> events = Table.read('events.fits', format='fits')
+astropy\table\connect.py:22:    Get help on the available readers for ``Table`` using the``help()`` method::
+astropy\table\connect.py:24:      >>> Table.read.help()  # Get help reading Table and list supported formats
+astropy\table\connect.py:25:      >>> Table.read.help('fits')  # Get detailed help on Table FITS reader
+astropy\table\connect.py:26:      >>> Table.read.list_formats()  # Print list of available formats
+astropy\table\connect.py:33:        Positional arguments passed through to data reader. If supplied the
+astropy\table\connect.py:42:        Keyword arguments passed through to data reader.
+astropy\table\connect.py:53:    def __init__(self, instance, cls):
+astropy\table\connect.py:54:        super().__init__(instance, cls, 'read', registry=None)
+astropy\table\connect.py:55:        # uses default global registry
+astropy\table\connect.py:57:    def __call__(self, *args, **kwargs):
+astropy\table\connect.py:62:        out = self.registry.read(cls, *args, **kwargs)
+astropy\table\connect.py:64:        # For some readers (e.g., ascii.ecsv), the returned `out` class is not
+astropy\table\connect.py:66:        # try coercing to desired class without copying (io.registry.read
+astropy\table\connect.py:73:                raise TypeError('could not convert reader output to {} '
+astropy\table\connect.py:122:    def __init__(self, instance, cls):
+astropy\table\connect.py:124:        # uses default global registry
+astropy\table\connect.py:126:    def __call__(self, *args, serialize_method=None, **kwargs):
+astropy\table\groups.py:15:def table_group_by(table, keys):
+astropy\table\groups.py:21:def _table_group_by(table, keys):
+astropy\table\groups.py:69:    # If there is not already an available index and table_keys is a Table then ensure
+astropy\table\groups.py:85:        # sort by default, nor does Windows, while Linux does (or appears to).
+astropy\table\groups.py:113:def column_group_by(column, keys):
+astropy\table\groups.py:166:    def parent(self):
+astropy\table\groups.py:169:    def __iter__(self):
+astropy\table\groups.py:173:    def next(self):
+astropy\table\groups.py:183:    def __getitem__(self, item):
+astropy\table\groups.py:207:    def __repr__(self):
+astropy\table\groups.py:210:    def __len__(self):
+astropy\table\groups.py:215:    def __init__(self, parent_column, indices=None, keys=None):
+astropy\table\groups.py:222:    def indices(self):
+astropy\table\groups.py:233:    def keys(self):
+astropy\table\groups.py:240:    def aggregate(self, func):
+astropy\table\groups.py:272:    def filter(self, func):
+astropy\table\groups.py:284:          def all_positive(column):
+astropy\table\groups.py:307:    def __init__(self, parent_table, indices=None, keys=None):
+astropy\table\groups.py:313:    def key_colnames(self):
+astropy\table\groups.py:325:    def indices(self):
+astropy\table\groups.py:331:    def aggregate(self, func):
+astropy\table\groups.py:366:    def filter(self, func):
+astropy\table\groups.py:379:          def all_positive(table, key_colnames):
+astropy\table\groups.py:404:    def keys(self):
+astropy\table\index.py:62:        If the supplied argument is None (by default), use SortedArray.
+astropy\table\index.py:63:    unique : bool (defaults to False)
+astropy\table\index.py:66:    def __init__(self, columns, engine=None, unique=False):
+astropy\table\index.py:81:        # by default, use SortedArray
+astropy\table\index.py:120:    def __len__(self):
+astropy\table\index.py:126:    def replace_col(self, prev_col, new_col):
+astropy\table\index.py:139:    def reload(self):
+astropy\table\index.py:145:    def col_position(self, col_name):
+astropy\table\index.py:159:    def insert_row(self, pos, vals, columns):
+astropy\table\index.py:184:    def get_row_specifier(self, row_specifier):
+astropy\table\index.py:204:    def remove_rows(self, row_specifier):
+astropy\table\index.py:225:    def remove_row(self, row, reorder=True):
+astropy\table\index.py:243:    def find(self, key):
+astropy\table\index.py:254:    def same_prefix(self, key):
+astropy\table\index.py:265:    def same_prefix_range(self, lower, upper, bounds=(True, True)):
+astropy\table\index.py:291:    def range(self, lower, upper, bounds=(True, True)):
+astropy\table\index.py:309:    def replace(self, row, col_name, val):
+astropy\table\index.py:327:    def replace_rows(self, col_slice):
+astropy\table\index.py:343:    def sort(self):
+astropy\table\index.py:350:    def sorted_data(self):
+astropy\table\index.py:357:    def __getitem__(self, item):
+astropy\table\index.py:373:    def __repr__(self):
+astropy\table\index.py:377:    def __deepcopy__(self, memo):
+astropy\table\index.py:383:        The default deep copy must be overridden to perform
+astropy\table\index.py:420:    def __init__(self, index, index_slice, original=False):
+astropy\table\index.py:434:    def length(self):
+astropy\table\index.py:438:    def stop(self):
+astropy\table\index.py:445:    def __getitem__(self, item):
+astropy\table\index.py:463:    def sliced_coords(self, rows):
+astropy\table\index.py:491:    def orig_coords(self, row):
+astropy\table\index.py:508:    def find(self, key):
+astropy\table\index.py:511:    def where(self, col_map):
+astropy\table\index.py:514:    def range(self, lower, upper):
+astropy\table\index.py:517:    def same_prefix(self, key):
+astropy\table\index.py:520:    def sorted_data(self):
+astropy\table\index.py:523:    def replace(self, row, col, val):
+astropy\table\index.py:527:    def get_index_or_copy(self):
+astropy\table\index.py:533:    def insert_row(self, pos, vals, columns):
+astropy\table\index.py:537:    def get_row_specifier(self, row_specifier):
+astropy\table\index.py:541:    def remove_rows(self, row_specifier):
+astropy\table\index.py:545:    def replace_rows(self, col_slice):
+astropy\table\index.py:549:    def sort(self):
+astropy\table\index.py:553:    def __repr__(self):
+astropy\table\index.py:558:    def replace_col(self, prev_col, new_col):
+astropy\table\index.py:561:    def reload(self):
+astropy\table\index.py:564:    def col_position(self, col_name):
+astropy\table\index.py:567:    def get_slice(self, col_slice, item):
+astropy\table\index.py:574:            Already existing slice of a single column
+astropy\table\index.py:590:    def columns(self):
+astropy\table\index.py:594:    def data(self):
+astropy\table\index.py:598:def get_index(table, table_copy=None, names=None):
+astropy\table\index.py:642:def get_index_by_names(table, names):
+astropy\table\index.py:675:    def __init__(self, table, mode):
+astropy\table\index.py:703:    def __enter__(self):
+astropy\table\index.py:714:    def __exit__(self, exc_type, exc_value, traceback):
+astropy\table\index.py:725:    def _get_copy_on_getitem_shim(self, cls):
+astropy\table\index.py:742:        def __getitem__(self, item):
+astropy\table\index.py:769:    def __init__(self, lst):
+astropy\table\index.py:772:    def __getitem__(self, item):
+astropy\table\index.py:810:    def __init__(self, table):
+astropy\table\index.py:816:    def _get_rows(self, item):
+astropy\table\index.py:848:    def __getitem__(self, item):
+astropy\table\index.py:869:    def __setitem__(self, key, value):
+astropy\table\index.py:900:    def __getitem__(self, item):
+astropy\table\index.py:932:    def __init__(self, table):
+astropy\table\index.py:935:    def __getitem__(self, item):
+astropy\table\info.py:16:def table_info(tbl, option='attributes', out=''):
+astropy\table\info.py:19:    By default this prints to standard output via sys.stdout.
+astropy\table\info.py:57:        Info option, defaults to 'attributes'.
+astropy\table\info.py:59:        Output destination, default is sys.stdout.  If None then a
+astropy\table\info.py:95:        # and they are the default column class for that table.
+astropy\table\info.py:120:    def __call__(self, option='attributes', out=''):
+astropy\table\info.py:127:def serialize_method_as(tbl, serialize_method):
+astropy\table\info.py:156:    def get_override_sm(col):
+astropy\table\jsviewer.py:79:$(document).ready(function() {{
+astropy\table\jsviewer.py:125:    def __init__(self, use_local_files=False, display_length=50):
+astropy\table\jsviewer.py:135:    def jquery_urls(self):
+astropy\table\jsviewer.py:143:    def css_urls(self):
+astropy\table\jsviewer.py:150:    def _jstable_file(self):
+astropy\table\jsviewer.py:156:    def ipynb(self, table_id, css=None, sort_columns='[]'):
+astropy\table\jsviewer.py:165:    def html_js(self, table_id='table0', sort_columns='[]'):
+astropy\table\jsviewer.py:172:def write_table_jsviewer(table, filename, table_id=None, max_lines=5000,
+astropy\table\meta.py:18:    def sort(self, *args, **kwargs):
+astropy\table\meta.py:45:    def items(self):
+astropy\table\meta.py:53:def _construct_odict(load, node):
+astropy\table\meta.py:105:def _repr_pairs(dump, tag, sequence, flow_style=None):
+astropy\table\meta.py:125:        if dump.default_flow_style is not None:
+astropy\table\meta.py:126:            node.flow_style = dump.default_flow_style
+astropy\table\meta.py:132:def _repr_odict(dumper, data):
+astropy\table\meta.py:140:    >>> yaml.dump(data, default_flow_style=False)  # doctest: +SKIP
+astropy\table\meta.py:142:    >>> yaml.dump(data, default_flow_style=True)  # doctest: +SKIP
+astropy\table\meta.py:148:def _repr_column_dict(dumper, data):
+astropy\table\meta.py:159:def _get_variable_length_array_shape(col):
+astropy\table\meta.py:211:def _get_datatype_from_dtype(dtype):
+astropy\table\meta.py:221:def _get_col_attributes(col):
+astropy\table\meta.py:279:def get_yaml_from_table(table):
+astropy\table\meta.py:301:def get_yaml_from_header(header):
+astropy\table\meta.py:330:        def represent_mapping(self, tag, mapping, flow_style=None):
+astropy\table\meta.py:363:                if self.default_flow_style is not None:
+astropy\table\meta.py:364:                    node.flow_style = self.default_flow_style
+astropy\table\meta.py:376:    lines = yaml.dump(header, default_flow_style=None,
+astropy\table\meta.py:385:def get_header_from_yaml(lines):
+astropy\table\mixins\dask.py:10:    def default_format(val):
+astropy\table\mixins\dask.py:18:    def copy(self):
+astropy\table\mixins\dask.py:23:    def __getitem__(self, item):
+astropy\table\mixins\dask.py:30:    def insert(self, obj, values, axis=0):
+astropy\table\mixins\dask.py:35:def as_dask_column(array, info=None):
+astropy\table\mixins\registry.py:1:# This module handles the definition of mixin 'handlers' which are functions
+astropy\table\mixins\registry.py:18:def register_mixin_handler(fully_qualified_name, handler, force=False):
+astropy\table\mixins\registry.py:38:        Whether to overwrite any previous handler if there is already one for
+astropy\table\mixins\registry.py:44:        raise MixinRegistryError(f"Handler for class {fully_qualified_name} is already defined")
+astropy\table\mixins\registry.py:47:def get_mixin_handler(obj):
+astropy\table\mixins\registry.py:71:def dask_handler(arr):
+astropy\table\mixins\tests\test_dask.py:12:    def setup_method(self, method):
+astropy\table\mixins\tests\test_dask.py:16:    def test_add_row(self):
+astropy\table\mixins\tests\test_dask.py:20:    def test_get_column(self):
+astropy\table\mixins\tests\test_dask.py:24:    def test_slicing_row_single(self):
+astropy\table\mixins\tests\test_dask.py:30:    def test_slicing_row_range(self):
+astropy\table\mixins\tests\test_dask.py:36:    def test_slicing_column_range(self):
+astropy\table\mixins\tests\test_dask.py:42:    def test_pformat(self):
+astropy\table\mixins\tests\test_dask.py:47:    def test_info_preserved(self):
+astropy\table\mixins\tests\test_registry.py:16:def setup_function(function):
+astropy\table\mixins\tests\test_registry.py:21:def teardown_function(function):
+astropy\table\mixins\tests\test_registry.py:31:    def __init__(self):
+astropy\table\mixins\tests\test_registry.py:38:def handle_spam(obj):
+astropy\table\mixins\tests\test_registry.py:42:def handle_spam_alt(obj):
+astropy\table\mixins\tests\test_registry.py:46:def test_no_handler():
+astropy\table\mixins\tests\test_registry.py:51:def test_register_handler():
+astropy\table\mixins\tests\test_registry.py:56:def test_register_handler_override():
+astropy\table\mixins\tests\test_registry.py:60:    assert exc.value.args[0] == 'Handler for class astropy.table.mixins.tests.test_registry.SpamData is already defined'
+astropy\table\mixins\tests\test_registry.py:65:def test_get_mixin_handler_str():
+astropy\table\mixins\tests\test_registry.py:71:def test_add_column():
+astropy\table\mixins\tests\test_registry.py:86:def invalid_handler(obj):
+astropy\table\mixins\tests\test_registry.py:90:def test_invalid_handler():
+astropy\table\ndarray_mixin.py:11:    def _represent_as_dict(self):
+astropy\table\ndarray_mixin.py:17:    def _construct_from_dict(self, map):
+astropy\table\ndarray_mixin.py:32:    def __new__(cls, obj, *args, **kwargs):
+astropy\table\ndarray_mixin.py:38:    def __array_finalize__(self, obj):
+astropy\table\ndarray_mixin.py:51:    def __reduce__(self):
+astropy\table\ndarray_mixin.py:59:    def __setstate__(self, state):
+astropy\table\np_utils.py:21:def get_col_name_map(arrays, common_names, uniq_col_name='{col_name}_{table_name}',
+astropy\table\np_utils.py:36:    col_name_map = collections.defaultdict(lambda: [None] * len(arrays))
+astropy\table\np_utils.py:77:def get_descrs(arrays, col_name_map):
+astropy\table\np_utils.py:116:def common_dtype(cols):
+astropy\table\np_utils.py:145:def _check_for_sequence_of_structured_arrays(arrays):
+astropy\table\operations.py:34:def _merge_table_meta(out, tables, metadata_conflicts='warn'):
+astropy\table\operations.py:41:def _get_list_of_tables(tables):
+astropy\table\operations.py:73:def _get_out_class(objs):
+astropy\table\operations.py:94:def join_skycoord(distance, distance_func='search_around_sky'):
+astropy\table\operations.py:105:    ``distance_func``.  The default is ``'search_around_sky'``.
+astropy\table\operations.py:170:    def join_func(sc1, sc2):
+astropy\table\operations.py:211:def join_distance(distance, kdtree_args=None, query_args=None):
+astropy\table\operations.py:221:    necessary you can tweak the default behavior by providing ``dict`` values
+astropy\table\operations.py:271:    def join_func(col1, col2):
+astropy\table\operations.py:339:def join(left, right, keys=None, join_type='inner', *,
+astropy\table\operations.py:357:        Join type ('inner' | 'outer' | 'left' | 'right' | 'cartesian'), default is 'inner'
+astropy\table\operations.py:366:        The default is '{col_name}_{table_name}'.
+astropy\table\operations.py:369:        column names.  The default is ['1', '2'].
+astropy\table\operations.py:373:            * ``'warn'``: pick the last conflicting meta-data value, but emit a warning (default)
+astropy\table\operations.py:404:def setdiff(table1, table2, keys=None):
+astropy\table\operations.py:409:    present in ``table2``. If the keys parameter is not defined, all columns in
+astropy\table\operations.py:498:def dstack(tables, join_type='outer', metadata_conflicts='warn'):
+astropy\table\operations.py:505:    A value of 'outer' (default) means the output will have the union of
+astropy\table\operations.py:515:        Join type ('inner' | 'exact' | 'outer'), default is 'outer'
+astropy\table\operations.py:519:            * ``'warn'``: pick the last conflicting meta-data value, but emit a warning (default)
+astropy\table\operations.py:591:def vstack(tables, join_type='outer', metadata_conflicts='warn'):
+astropy\table\operations.py:598:    A value of 'outer' (default) means the output will have the union of
+astropy\table\operations.py:607:        Join type ('inner' | 'exact' | 'outer'), default is 'outer'
+astropy\table\operations.py:611:            * ``'warn'``: pick the last conflicting meta-data value, but emit a warning (default)
+astropy\table\operations.py:659:def hstack(tables, join_type='outer',
+astropy\table\operations.py:667:    the intersection of rows will be the output.  A value of 'outer' (default)
+astropy\table\operations.py:676:        Join type ('inner' | 'exact' | 'outer'), default is 'outer'
+astropy\table\operations.py:679:        The default is '{col_name}_{table_name}'.
+astropy\table\operations.py:682:        column names.  The default is ['1', '2', ..].
+astropy\table\operations.py:687:              but emit a warning (default)
+astropy\table\operations.py:737:def unique(input_table, keys=None, silent=False, keep='first'):
+astropy\table\operations.py:750:        removed, leaving only rows that are already unique in
+astropy\table\operations.py:866:def get_col_name_map(arrays, common_names, uniq_col_name='{col_name}_{table_name}',
+astropy\table\operations.py:881:    col_name_map = collections.defaultdict(lambda: [None] * len(arrays))
+astropy\table\operations.py:922:def get_descrs(arrays, col_name_map):
+astropy\table\operations.py:961:def common_dtype(cols):
+astropy\table\operations.py:976:def _get_join_sort_idxs(keys, left, right):
+astropy\table\operations.py:1037:def _apply_join_funcs(left, right, keys, join_funcs):
+astropy\table\operations.py:1058:def _join(left, right, keys=None, join_type='inner',
+astropy\table\operations.py:1077:        Join type ('inner' | 'outer' | 'left' | 'right' | 'cartesian'), default is 'inner'
+astropy\table\operations.py:1080:        The default is '{col_name}_{table_name}'.
+astropy\table\operations.py:1083:        column names.  The default is ['1', '2'].
+astropy\table\operations.py:1090:            * ``'warn'``: pick the last conflicting meta-data value, but emit a warning (default)
+astropy\table\operations.py:1260:def _join_keys_left_right(left, right, keys, keys_left, keys_right, join_funcs):
+astropy\table\operations.py:1268:    def _keys_to_cols(keys, table, label):
+astropy\table\operations.py:1312:def _check_join_type(join_type, func_name):
+astropy\table\operations.py:1331:def _vstack(arrays, join_type='outer', col_name_map=None, metadata_conflicts='warn'):
+astropy\table\operations.py:1335:    A ``join_type`` of 'exact' (default) means that the arrays must all
+astropy\table\operations.py:1347:        Join type ('inner' | 'exact' | 'outer'), default is 'outer'
+astropy\table\operations.py:1437:def _hstack(arrays, join_type='outer', uniq_col_name='{col_name}_{table_name}',
+astropy\table\operations.py:1442:    A ``join_type`` of 'exact' (default) means that the arrays must all
+astropy\table\operations.py:1453:        Join type ('inner' | 'exact' | 'outer'), default is 'outer'
+astropy\table\operations.py:1456:        The default is '{col_name}_{table_name}'.
+astropy\table\operations.py:1459:        column names.  The default is ['1', '2', ..].
+astropy\table\pandas.py:18:        def __init__(self, data, backup_text):
+astropy\table\pandas.py:22:        def __repr__(self):
+astropy\table\pprint.py:17:def default_format_func(format_, val):
+astropy\table\pprint.py:26:def _use_str_for_masked_values(format_func):
+astropy\table\pprint.py:36:def _possible_string_format_functions(format_):
+astropy\table\pprint.py:47:def get_auto_format_func(
+astropy\table\pprint.py:62:        (defaults to internal function to do this).
+astropy\table\pprint.py:69:    def _auto_format_func(format_, val):
+astropy\table\pprint.py:79:            return default_format_func(format_, val)
+astropy\table\pprint.py:139:def _get_pprint_include_names(table):
+astropy\table\pprint.py:145:    def get_matches(name_globs, default):
+astropy\table\pprint.py:147:        if name_globs:  # For None or () use the default
+astropy\table\pprint.py:154:            match_names.update(default)
+astropy\table\pprint.py:165:    def _get_pprint_size(max_lines=None, max_width=None):
+astropy\table\pprint.py:171:        height cannot be determined then the default will be determined
+astropy\table\pprint.py:221:    def _pformat_col(self, col, max_lines=None, show_name=True, show_unit=None,
+astropy\table\pprint.py:235:            for units only if one or more columns has a defined value
+astropy\table\pprint.py:260:            defined within the iterator.
+astropy\table\pprint.py:346:    def _name_and_structure(self, name, dtype, sep=" "):
+astropy\table\pprint.py:360:    def _pformat_col_iter(self, col, max_lines, show_name, show_unit, outs,
+astropy\table\pprint.py:374:            for units only if one or more columns has a defined value
+astropy\table\pprint.py:379:            defined within the iterator.
+astropy\table\pprint.py:448:        #    value.  There is a default, but Mixin methods can override this.
+astropy\table\pprint.py:454:        col_format = col.info.format or getattr(col.info, 'default_format',
+astropy\table\pprint.py:472:        def format_col_str(idx):
+astropy\table\pprint.py:504:    def _pformat_table(self, table, max_lines=None, max_width=None,
+astropy\table\pprint.py:523:            for units only if one or more columns has a defined value
+astropy\table\pprint.py:554:            defined within the iterator.
+astropy\table\pprint.py:603:        def outwidth(cols):
+astropy\table\pprint.py:619:        # Now "print" the (already-stringified) column values into a
+astropy\table\pprint.py:654:    def _more_tabcol(self, tabcol, max_lines=None, max_width=None,
+astropy\table\pprint.py:671:            for units only if one or more columns has a defined value
+astropy\table\pprint.py:717:                colors = ('red' if i < n_header else 'default'
+astropy\table\row.py:32:    def __init__(self, table, index):
+astropy\table\row.py:46:    def __getitem__(self, item):
+astropy\table\row.py:61:    def __setitem__(self, item, val):
+astropy\table\row.py:67:    def _ipython_key_completions_(self):
+astropy\table\row.py:70:    def __eq__(self, other):
+astropy\table\row.py:78:    def __ne__(self, other):
+astropy\table\row.py:83:    def __array__(self, dtype=None):
+astropy\table\row.py:96:    def __len__(self):
+astropy\table\row.py:99:    def __iter__(self):
+astropy\table\row.py:104:    def keys(self):
+astropy\table\row.py:107:    def values(self):
+astropy\table\row.py:111:    def table(self):
+astropy\table\row.py:115:    def index(self):
+astropy\table\row.py:118:    def as_void(self):
+astropy\table\row.py:120:        Returns a *read-only* copy of the row values in the form of np.void or
+astropy\table\row.py:143:    def meta(self):
+astropy\table\row.py:147:    def columns(self):
+astropy\table\row.py:151:    def colnames(self):
+astropy\table\row.py:155:    def dtype(self):
+astropy\table\row.py:158:    def _base_repr_(self, html=False):
+astropy\table\row.py:172:    def _repr_html_(self):
+astropy\table\row.py:175:    def __repr__(self):
+astropy\table\row.py:178:    def __str__(self):
+astropy\table\row.py:182:    def __bytes__(self):
+astropy\table\scripts\showtable.py:53:def showtable(filename, args):
+astropy\table\scripts\showtable.py:71:    # these parameters are passed to Table.read if they are specified in the
+astropy\table\scripts\showtable.py:73:    read_kwargs = ('hdu', 'format', 'table_id', 'delimiter')
+astropy\table\scripts\showtable.py:75:              if k in read_kwargs and v is not None}
+astropy\table\scripts\showtable.py:77:        table = Table.read(filename, **kwargs)
+astropy\table\scripts\showtable.py:91:def main(args=None):
+astropy\table\scripts\showtable.py:96:            are read with 'astropy.table.Table.read' and are printed with
+astropy\table\scripts\showtable.py:97:            'astropy.table.Table.pprint'. The default behavior is to make the
+astropy\table\scripts\showtable.py:103:            http://astropy.readthedocs.io/en/latest/io/unified.html#built-in-table-readers-writers
+astropy\table\scripts\showtable.py:122:           help='maximum number of lines in table output (default=screen '
+astropy\table\scripts\showtable.py:125:           help='maximum width in table output (default=screen width, '
+astropy\table\scripts\showtable.py:147:    addarg('--path', help='the path from which to read the table')
+astropy\table\scripts\showtable.py:152:    addarg('--table-id', help='the table to read in')
+astropy\table\serialize.py:21:# However, to avoid very hard to track import issues, the definition
+astropy\table\serialize.py:66:    def _represent_as_dict(self):
+astropy\table\serialize.py:67:        # SerializedColumn is already a `dict`, so we can return it directly.
+astropy\table\serialize.py:82:    def shape(self):
+astropy\table\serialize.py:92:def _represent_mixin_as_column(col, name, new_cols, mixin_cols,
+astropy\table\serialize.py:176:        # stored, etc.), it will define obj_attrs[new_name]. Otherwise, it will
+astropy\table\serialize.py:182:    # Strip out from info any attributes defined by the parent,
+astropy\table\serialize.py:192:        obj_attrs.setdefault('__class__',
+astropy\table\serialize.py:198:def represent_mixins_as_columns(tbl, exclude_classes=()):
+astropy\table\serialize.py:290:def _construct_mixin_from_obj_attrs_and_info(obj_attrs, info):
+astropy\table\serialize.py:326:    def add_column(self, col, index=0):
+astropy\table\serialize.py:334:    def colnames(self):
+astropy\table\serialize.py:337:    def itercols(self):
+astropy\table\serialize.py:341:def _construct_mixin_from_columns(new_name, obj_attrs, out):
+astropy\table\serialize.py:388:def _construct_mixins_from_columns(tbl):
+astropy\table\serialize.py:401:    # For instance ascii.read(file, format='ecsv') doesn't specify an
+astropy\table\setup_package.py:11:def get_extensions():
+astropy\table\soco.py:19:    def __init__(self, key, value):
+astropy\table\soco.py:23:    def __lt__(self, other):
+astropy\table\soco.py:28:    def __le__(self, other):
+astropy\table\soco.py:33:    def __eq__(self, other):
+astropy\table\soco.py:38:    def __ne__(self, other):
+astropy\table\soco.py:43:    def __gt__(self, other):
+astropy\table\soco.py:48:    def __ge__(self, other):
+astropy\table\soco.py:55:    def __repr__(self):
+astropy\table\soco.py:75:    def __init__(self, data, row_index, unique=False):
+astropy\table\soco.py:80:    def add(self, key, value):
+astropy\table\soco.py:89:    def find(self, key):
+astropy\table\soco.py:95:    def remove(self, key, data=None):
+astropy\table\soco.py:111:    def shift_left(self, row):
+astropy\table\soco.py:119:    def shift_right(self, row):
+astropy\table\soco.py:127:    def items(self):
+astropy\table\soco.py:139:    def sort(self):
+astropy\table\soco.py:146:    def sorted_data(self):
+astropy\table\soco.py:152:    def range(self, lower, upper, bounds=(True, True)):
+astropy\table\soco.py:159:    def replace_rows(self, row_map):
+astropy\table\soco.py:169:    def __repr__(self):
+astropy\table\sorted_array.py:5:def _searchsorted(array, val, side='left'):
+astropy\table\sorted_array.py:44:    def __init__(self, data, row_index, unique=False):
+astropy\table\sorted_array.py:51:    def cols(self):
+astropy\table\sorted_array.py:54:    def add(self, key, row):
+astropy\table\sorted_array.py:69:            # already exists
+astropy\table\sorted_array.py:74:    def _get_key_slice(self, i, begin, end):
+astropy\table\sorted_array.py:84:    def find_pos(self, key, data, exact=False):
+astropy\table\sorted_array.py:126:    def find(self, key):
+astropy\table\sorted_array.py:161:    def range(self, lower, upper, bounds):
+astropy\table\sorted_array.py:196:    def remove(self, key, data):
+astropy\table\sorted_array.py:222:    def shift_left(self, row):
+astropy\table\sorted_array.py:233:    def shift_right(self, row):
+astropy\table\sorted_array.py:244:    def replace_rows(self, row_map):
+astropy\table\sorted_array.py:269:    def items(self):
+astropy\table\sorted_array.py:285:    def sort(self):
+astropy\table\sorted_array.py:291:    def sorted_data(self):
+astropy\table\sorted_array.py:297:    def __getitem__(self, item):
+astropy\table\sorted_array.py:308:    def __repr__(self):
+astropy\table\table.py:5:from collections import OrderedDict, defaultdict
+astropy\table\table.py:47:  but in theory they can be different.  Table.ColumnClass is the default
+astropy\table\table.py:70:__doctest_skip__ = ['Table.read', 'Table.write', 'Table._read',
+astropy\table\table.py:93:        for units only if one or more columns has a defined value
+astropy\table\table.py:123:        for units only if one or more columns has a defined value
+astropy\table\table.py:166:def descr(col):
+astropy\table\table.py:170:    used in a structured array dtype definition.
+astropy\table\table.py:177:def has_info_class(obj, cls):
+astropy\table\table.py:181:    # obj.__dict__['info'] if it does not exist already.
+astropy\table\table.py:185:def _get_names_from_list_of_dict(rows):
+astropy\table\table.py:187:    defines table data.
+astropy\table\table.py:222:    def __init__(self, cols={}):
+astropy\table\table.py:235:    def __getitem__(self, item):
+astropy\table\table.py:259:    def __setitem__(self, item, value, validated=False):
+astropy\table\table.py:262:        existing column unless it is already validated (and thus is certain to
+astropy\table\table.py:275:    def __repr__(self):
+astropy\table\table.py:279:    def _rename_column(self, name, new_name):
+astropy\table\table.py:284:            raise KeyError(f"Column {new_name} already exists")
+astropy\table\table.py:298:    def __delitem__(self, name):
+astropy\table\table.py:308:    def isinstance(self, cls):
+astropy\table\table.py:325:    def not_isinstance(self, cls):
+astropy\table\table.py:345:    Descriptor to define a custom attribute for a Table subclass.
+astropy\table\table.py:360:    default : object
+astropy\table\table.py:367:      ...     identifier = TableAttribute(default=1)
+astropy\table\table.py:385:    def __get__(self, instance, owner_cls):
+astropy\table\table.py:395:        # If not already stored on `instance`, make a copy of the class
+astropy\table\table.py:408:    def __set__(self, instance, names):
+astropy\table\table.py:428:    def __call__(self):
+astropy\table\table.py:440:    def __repr__(self):
+astropy\table\table.py:447:    def _add_remove_setup(self, names):
+astropy\table\table.py:461:    def add(self, names):
+astropy\table\table.py:473:    def remove(self, names):
+astropy\table\table.py:483:    def _remove(self, names, raise_exc=False):
+astropy\table\table.py:502:    def _rename(self, name, new_name):
+astropy\table\table.py:510:    def set(self, names):
+astropy\table\table.py:519:            def __init__(self, descriptor_self):
+astropy\table\table.py:523:            def __enter__(self):
+astropy\table\table.py:526:            def __exit__(self, type, value, tb):
+astropy\table\table.py:531:            def __repr__(self):
+astropy\table\table.py:596:    # Unified I/O read and write methods from .connect
+astropy\table\table.py:597:    read = UnifiedReadWriteMethod(TableRead)
+astropy\table\table.py:603:    def as_array(self, keep_byteorder=False, names=None):
+astropy\table\table.py:611:            By default the returned array has all columns in native byte
+astropy\table\table.py:659:    def __init__(self, data=None, masked=False, names=None, dtype=None,
+astropy\table\table.py:668:        self._copy_indices = True  # copy indices from this Table by default
+astropy\table\table.py:700:        # function, number of columns, and potentially the default col names
+astropy\table\table.py:702:        default_names = None
+astropy\table\table.py:705:        # These are defined as class attributes using the TableAttribute
+astropy\table\table.py:738:            # This might be previously defined if `rows` was supplied as an init arg.
+astropy\table\table.py:752:                default_names = data.dtype.names
+astropy\table\table.py:763:            default_names = list(data)
+astropy\table\table.py:764:            n_cols = len(default_names)
+astropy\table\table.py:780:            # Extract default names, n_cols, and then overwrite ``data`` to be the
+astropy\table\table.py:782:            default_names = data.colnames
+astropy\table\table.py:783:            n_cols = len(default_names)
+astropy\table\table.py:814:        # Set up defaults if names and/or dtype are not specified.
+astropy\table\table.py:822:            if default_names is None:
+astropy\table\table.py:823:                default_names = dtype.names
+astropy\table\table.py:828:            names = default_names or [None] * n_cols
+astropy\table\table.py:843:        # This takes precedence over previously-defined meta.
+astropy\table\table.py:855:    def _set_column_attribute(self, attr, values):
+astropy\table\table.py:885:    def __getstate__(self):
+astropy\table\table.py:890:    def __setstate__(self, state):
+astropy\table\table.py:895:    def mask(self):
+astropy\table\table.py:912:    def mask(self, val):
+astropy\table\table.py:916:    def _mask(self):
+astropy\table\table.py:922:    def filled(self, fill_value=None):
+astropy\table\table.py:927:        ``fill_value`` defined for each table column is used.
+astropy\table\table.py:951:    def indices(self):
+astropy\table\table.py:964:    def loc(self):
+astropy\table\table.py:973:    def loc_indices(self):
+astropy\table\table.py:981:    def iloc(self):
+astropy\table\table.py:988:    def add_index(self, colnames, engine=None, unique=False):
+astropy\table\table.py:1001:            (by default), use SortedArray.
+astropy\table\table.py:1023:    def remove_indices(self, colname):
+astropy\table\table.py:1045:    def index_mode(self, mode):
+astropy\table\table.py:1066:    def __array__(self, dtype=None):
+astropy\table\table.py:1086:    def _check_names_dtype(self, names, dtype, n_cols):
+astropy\table\table.py:1098:    def _init_from_list_of_dicts(self, data, names, dtype, n_cols, copy):
+astropy\table\table.py:1120:        missing_indexes = defaultdict(list)
+astropy\table\table.py:1160:    def _init_from_list(self, data, names, dtype, n_cols, copy):
+astropy\table\table.py:1170:        default_names = _auto_names(n_cols)
+astropy\table\table.py:1172:        for col, name, default_name, dtype in zip(data, names, default_names, dtype):
+astropy\table\table.py:1173:            col = self._convert_data_to_col(col, copy, default_name, dtype, name)
+astropy\table\table.py:1179:    def _convert_data_to_col(self, data, copy=True, default_name=None, dtype=None, name=None):
+astropy\table\table.py:1187:            name or data.info.name or def_name
+astropy\table\table.py:1189:        If ``data`` has no ``info`` then ``name = name or def_name``.
+astropy\table\table.py:1205:        default_name : str
+astropy\table\table.py:1242:        # Structured ndarray gets viewed as a mixin unless already a valid
+astropy\table\table.py:1253:                name = data.name or default_name
+astropy\table\table.py:1255:                name = data.info.name or default_name
+astropy\table\table.py:1257:                name = default_name
+astropy\table\table.py:1288:            # that ColumnClass could be a user-defined subclass (though more-likely
+astropy\table\table.py:1309:            copy = False  # Already made a copy above
+astropy\table\table.py:1326:    def _init_from_ndarray(self, data, names, dtype, n_cols, copy):
+astropy\table\table.py:1338:    def _init_from_dict(self, data, names, dtype, n_cols, copy):
+astropy\table\table.py:1344:    def _get_col_cls_for_table(self, col):
+astropy\table\table.py:1369:    def _convert_col_for_table(self, col):
+astropy\table\table.py:1383:    def _init_from_cols(self, cols):
+astropy\table\table.py:1409:    def _new_from_slice(self, slice_):
+astropy\table\table.py:1443:    def _make_table_from_cols(table, cols, verify=True, names=None):
+astropy\table\table.py:1465:    def _set_col_parent_table_and_mask(self, col):
+astropy\table\table.py:1479:    def itercols(self):
+astropy\table\table.py:1504:    def _base_repr_(self, html=False, descr_vals=None, max_width=None,
+astropy\table\table.py:1532:    def _repr_html_(self):
+astropy\table\table.py:1534:                               tableclass=conf.default_notebook_table_class)
+astropy\table\table.py:1540:    def __repr__(self):
+astropy\table\table.py:1543:    def __str__(self):
+astropy\table\table.py:1546:    def __bytes__(self):
+astropy\table\table.py:1550:    def has_mixin_columns(self):
+astropy\table\table.py:1552:        True if table has any mixin columns (defined as columns that are not Column
+astropy\table\table.py:1558:    def has_masked_columns(self):
+astropy\table\table.py:1568:    def has_masked_values(self):
+astropy\table\table.py:1580:    def _is_mixin_for_table(self, col):
+astropy\table\table.py:1593:    def pprint(self, max_lines=None, max_width=None, show_name=True,
+astropy\table\table.py:1599:        height cannot be determined then the default is taken from the
+astropy\table\table.py:1623:    def pprint_all(self, max_lines=-1, max_width=-1, show_name=True,
+astropy\table\table.py:1628:        the default ``max_lines`` and ``max_width`` are both -1 so that by
+astropy\table\table.py:1629:        default the entire table is printed instead of restricting to the size
+astropy\table\table.py:1636:    def _make_index_row_display_table(self, index_row_name):
+astropy\table\table.py:1644:    def show_in_notebook(self, tableid=None, css=None, display_length=50,
+astropy\table\table.py:1645:                         table_class='astropy-default', show_row_index='idx'):
+astropy\table\table.py:1657:            The special default string ('astropy-default') means that the string
+astropy\table\table.py:1659:            ``astropy.table.default_notebook_table_class``. Note that these
+astropy\table\table.py:1673:            that if a column with this name already exists, this option will be
+astropy\table\table.py:1696:        if table_class == 'astropy-default':
+astropy\table\table.py:1697:            table_class = conf.default_notebook_table_class
+astropy\table\table.py:1708:    def show_in_browser(self, max_lines=5000, jsviewer=False,
+astropy\table\table.py:1709:                        browser='default', jskwargs={'use_local_files': True},
+astropy\table\table.py:1717:            Maximum number of rows to export to the table (set low by default
+astropy\table\table.py:1729:            ``'default'``, will use the system default browser.
+astropy\table\table.py:1749:            that if a column with this name already exists, this option will be
+astropy\table\table.py:1781:            br = webbrowser.get(None if browser == 'default' else browser)
+astropy\table\table.py:1788:    def pformat(self, max_lines=None, max_width=None, show_name=True,
+astropy\table\table.py:1796:        height cannot be determined then the default is taken from the
+astropy\table\table.py:1817:    def pformat_all(self, max_lines=-1, max_width=-1, show_name=True,
+astropy\table\table.py:1825:        height cannot be determined then the default is taken from the
+astropy\table\table.py:1839:    def more(self, max_lines=None, max_width=None, show_name=True,
+astropy\table\table.py:1868:            for units only if one or more columns has a defined value
+astropy\table\table.py:1877:    def __getitem__(self, item):
+astropy\table\table.py:1907:    def __setitem__(self, item, value):
+astropy\table\table.py:1909:        # If that column doesn't already exist then create it now.
+astropy\table\table.py:1918:                # this fails do an in-place update.  See definition of mask
+astropy\table\table.py:1959:    def __delitem__(self, item):
+astropy\table\table.py:1975:    def _ipython_key_completions_(self):
+astropy\table\table.py:1978:    def field(self, item):
+astropy\table\table.py:1983:    def masked(self):
+astropy\table\table.py:1987:    def masked(self, masked):
+astropy\table\table.py:1988:        raise Exception('Masked attribute is read-only (use t = Table(t, masked=True)'
+astropy\table\table.py:1991:    def _set_masked(self, masked):
+astropy\table\table.py:2008:    def ColumnClass(self):
+astropy\table\table.py:2015:    def dtype(self):
+astropy\table\table.py:2019:    def colnames(self):
+astropy\table\table.py:2023:    def _is_list_or_tuple_of_str(names):
+astropy\table\table.py:2028:    def keys(self):
+astropy\table\table.py:2031:    def values(self):
+astropy\table\table.py:2034:    def items(self):
+astropy\table\table.py:2037:    def __len__(self):
+astropy\table\table.py:2052:    def index_column(self, name):
+astropy\table\table.py:2089:    def add_column(self, col, index=None, name=None, rename_duplicate=False, copy=True,
+astropy\table\table.py:2090:                   default_name=None):
+astropy\table\table.py:2111:            Insert column before this position or at end (default).
+astropy\table\table.py:2115:            Uniquify column name if it already exist. Default is False.
+astropy\table\table.py:2118:        default_name : str or None
+astropy\table\table.py:2156:        Add an unnamed column or mixin object in the table using a default name
+astropy\table\table.py:2168:        if default_name is None:
+astropy\table\table.py:2169:            default_name = f'col{len(self.columns)}'
+astropy\table\table.py:2175:                                        default_name=default_name)
+astropy\table\table.py:2192:            # broadcast_to() results in a read-only array.  Apparently it only changes
+astropy\table\table.py:2223:    def add_columns(self, cols, indexes=None, names=None, copy=True, rename_duplicate=False):
+astropy\table\table.py:2244:            Insert column before this position or at end (default).
+astropy\table\table.py:2295:        Add unnamed columns or mixin objects in the table using default names
+astropy\table\table.py:2318:        default_names = [f'col{ii + len(self.columns)}'
+astropy\table\table.py:2323:                            default_name=default_names[ii],
+astropy\table\table.py:2326:    def _replace_column_warnings(self, name, col):
+astropy\table\table.py:2383:    def replace_column(self, name, col, copy=True):
+astropy\table\table.py:2402:            Make copy of the input ``col``, default=True
+astropy\table\table.py:2432:    def remove_row(self, index):
+astropy\table\table.py:2470:    def remove_rows(self, row_specifier):
+astropy\table\table.py:2529:        # Revert groups to default (ungrouped) state
+astropy\table\table.py:2533:    def iterrows(self, *names):
+astropy\table\table.py:2547:            List of column names (default to all columns if no names provided)
+astropy\table\table.py:2582:    def _set_of_names_in_colnames(self, names):
+astropy\table\table.py:2597:    def remove_column(self, name):
+astropy\table\table.py:2638:    def remove_columns(self, names):
+astropy\table\table.py:2687:    def _convert_string_dtype(self, in_kind, out_kind, encode_decode_func):
+astropy\table\table.py:2717:    def convert_bytestring_to_unicode(self):
+astropy\table\table.py:2729:    def convert_unicode_to_bytestring(self):
+astropy\table\table.py:2739:    def keep_columns(self, names):
+astropy\table\table.py:2788:    def rename_column(self, name, new_name):
+astropy\table\table.py:2832:    def rename_columns(self, names, new_names):
+astropy\table\table.py:2878:    def _set_row(self, idx, colnames, vals):
+astropy\table\table.py:2899:    def add_row(self, vals=None, mask=None):
+astropy\table\table.py:2952:    def insert_row(self, index, vals=None, mask=None):
+astropy\table\table.py:3016:                        # For masked table any unsupplied values are masked by default.
+astropy\table\table.py:3046:                # default ColumnClass or else MaskedColumn.
+astropy\table\table.py:3080:        # Revert groups to default (ungrouped) state
+astropy\table\table.py:3084:    def _replace_cols(self, columns):
+astropy\table\table.py:3093:    def update(self, other, copy=True):
+astropy\table\table.py:3154:    def argsort(self, keys=None, kind=None, reverse=False):
+astropy\table\table.py:3167:            Sort in reverse order (default=False)
+astropy\table\table.py:3211:    def sort(self, keys=None, *, kind=None, reverse=False):
+astropy\table\table.py:3224:            Sort in reverse order (default=False)
+astropy\table\table.py:3287:    def reverse(self):
+astropy\table\table.py:3331:    def round(self, decimals=0):
+astropy\table\table.py:3395:    def copy(self, copy_data=True):
+astropy\table\table.py:3402:            If `True` (the default), copy the underlying data array.
+astropy\table\table.py:3414:    def __deepcopy__(self, memo=None):
+astropy\table\table.py:3417:    def __copy__(self):
+astropy\table\table.py:3420:    def __lt__(self, other):
+astropy\table\table.py:3423:    def __gt__(self, other):
+astropy\table\table.py:3426:    def __le__(self, other):
+astropy\table\table.py:3429:    def __ge__(self, other):
+astropy\table\table.py:3432:    def __eq__(self, other):
+astropy\table\table.py:3435:    def __ne__(self, other):
+astropy\table\table.py:3438:    def _rows_equal(self, other):
+astropy\table\table.py:3470:                # If mask is True, then by definition the row doesn't match
+astropy\table\table.py:3476:                # If mask is True, then by definition the row doesn't match
+astropy\table\table.py:3485:    def values_equal(self, other):
+astropy\table\table.py:3561:    def groups(self):
+astropy\table\table.py:3566:    def group_by(self, keys):
+astropy\table\table.py:3593:    def to_pandas(self, index=None, use_nullable_int=True):
+astropy\table\table.py:3598:        argument.  For ``index=True`` or the default ``None``, an index will be
+astropy\table\table.py:3616:        use_nullable_int : bool, default=True
+astropy\table\table.py:3675:        def _encode_mixins(tbl):
+astropy\table\table.py:3757:            # its default RangeIndex, see #11432
+astropy\table\table.py:3771:    def from_pandas(cls, dataframe, index=False, units=None):
+astropy\table\table.py:3784:            Include the index column in the returned table (default=False)
+astropy\table\table.py:3946:    def _is_mixin_for_table(self, col):
+astropy\table\table.py:3953:    def _convert_col_for_table(self, col):
+astropy\table\table_helpers.py:23:    def __init__(self, size=1000, masked=False):
+astropy\table\table_helpers.py:56:def simple_table(size=3, cols=None, kinds='ifS', masked=False):
+astropy\table\table_helpers.py:121:def complex_table():
+astropy\table\table_helpers.py:143:    def _represent_as_dict(self):
+astropy\table\table_helpers.py:149:    def _construct_from_dict(self, map):
+astropy\table\table_helpers.py:168:    def __init__(self, data):
+astropy\table\table_helpers.py:173:    def __getitem__(self, item):
+astropy\table\table_helpers.py:182:    def __setitem__(self, item, value):
+astropy\table\table_helpers.py:185:    def __len__(self):
+astropy\table\table_helpers.py:188:    def __eq__(self, other):
+astropy\table\table_helpers.py:196:    def dtype(self):
+astropy\table\table_helpers.py:200:    def shape(self):
+astropy\table\table_helpers.py:203:    def __repr__(self):
+astropy\table\tests\conftest.py:3:All of the pytest fixtures used by astropy.table are defined here.
+astropy\table\tests\conftest.py:8:can not be defined in a module by a different name and still be shared
+astropy\table\tests\conftest.py:29:def Column(request):
+astropy\table\tests\conftest.py:36:    def __init__(self, *args, **kwargs):
+astropy\table\tests\conftest.py:73:def table_types(request):
+astropy\table\tests\conftest.py:75:        def __init__(self, request):
+astropy\table\tests\conftest.py:91:def table_data(request):
+astropy\table\tests\conftest.py:93:        def __init__(self, request):
+astropy\table\tests\conftest.py:112:def tableclass(request):
+astropy\table\tests\conftest.py:117:def protocol(request):
+astropy\table\tests\conftest.py:127:def table_type(request):
+astropy\table\tests\conftest.py:163:def mixin_cols(request):
+astropy\table\tests\conftest.py:180:def T1(request):
+astropy\table\tests\conftest.py:181:    T = Table.read([' a b c d',
+astropy\table\tests\conftest.py:200:def operation_table_type(request):
+astropy\table\tests\test_array.py:11:def array():
+astropy\table\tests\test_array.py:21:def wide_array():
+astropy\table\tests\test_array.py:27:def test_array_find(array):
+astropy\table\tests\test_array.py:34:def test_array_range(array):
+astropy\table\tests\test_array.py:40:def test_wide_array(wide_array):
+astropy\table\tests\test_bst.py:8:def get_tree(TreeType):
+astropy\table\tests\test_bst.py:16:def tree():
+astropy\table\tests\test_bst.py:32:def bst(tree):
+astropy\table\tests\test_bst.py:36:def test_bst_add(bst):
+astropy\table\tests\test_bst.py:50:def test_bst_dimensions(bst):
+astropy\table\tests\test_bst.py:55:def test_bst_find(tree):
+astropy\table\tests\test_bst.py:65:def test_bst_traverse(bst):
+astropy\table\tests\test_bst.py:77:def test_bst_remove(bst):
+astropy\table\tests\test_bst.py:89:def test_bst_duplicate(bst):
+astropy\table\tests\test_bst.py:100:def test_bst_range(tree):
+astropy\table\tests\test_column.py:19:    def test_subclass(self, Column):
+astropy\table\tests\test_column.py:26:    def test_numpy_ops(self, Column):
+astropy\table\tests\test_column.py:51:    def test_numpy_boolean_ufuncs(self, Column):
+astropy\table\tests\test_column.py:72:    def test_view(self, Column):
+astropy\table\tests\test_column.py:76:    def test_format(self, Column):
+astropy\table\tests\test_column.py:91:    def test_convert_numpy_array(self, Column):
+astropy\table\tests\test_column.py:101:    def test_convert_unit(self, Column):
+astropy\table\tests\test_column.py:106:    def test_array_wrap(self):
+astropy\table\tests\test_column.py:141:    def test_name_none(self, Column):
+astropy\table\tests\test_column.py:142:        """Can create a column without supplying name, which defaults to None"""
+astropy\table\tests\test_column.py:147:    def test_quantity_init(self, Column):
+astropy\table\tests\test_column.py:157:    def test_quantity_comparison(self, Column):
+astropy\table\tests\test_column.py:163:        # This already worked, but just in case.
+astropy\table\tests\test_column.py:167:    def test_attrs_survive_getitem_after_change(self, Column):
+astropy\table\tests\test_column.py:195:    def test_to_quantity(self, Column):
+astropy\table\tests\test_column.py:239:    def test_to_funcunit_quantity(self, Column):
+astropy\table\tests\test_column.py:254:    def test_item_access_type(self, Column):
+astropy\table\tests\test_column.py:284:    def test_insert_basic(self, Column):
+astropy\table\tests\test_column.py:315:    def test_insert_axis(self, Column):
+astropy\table\tests\test_column.py:316:        """Insert with non-default axis kwarg"""
+astropy\table\tests\test_column.py:325:    def test_insert_string_expand(self, Column):
+astropy\table\tests\test_column.py:331:        c1 = c.insert(0, ['c', 'def'])
+astropy\table\tests\test_column.py:332:        assert np.all(c1 == ['c', 'def', 'a', 'b'])
+astropy\table\tests\test_column.py:334:    def test_insert_string_masked_values(self):
+astropy\table\tests\test_column.py:345:    def test_insert_string_type_error(self, Column):
+astropy\table\tests\test_column.py:354:    def test_insert_multidim(self, Column):
+astropy\table\tests\test_column.py:370:    def test_insert_object(self, Column):
+astropy\table\tests\test_column.py:378:    def test_insert_masked(self):
+astropy\table\tests\test_column.py:394:    def test_masked_multidim_as_list(self):
+astropy\table\tests\test_column.py:400:    def test_insert_masked_multidim(self):
+astropy\table\tests\test_column.py:415:    def test_mask_on_non_masked_table(self):
+astropy\table\tests\test_column.py:430:    def test_5(self, Column):
+astropy\table\tests\test_column.py:435:    def test_6(self, Column):
+astropy\table\tests\test_column.py:442:    def test_7(self, Column):
+astropy\table\tests\test_column.py:449:    def test_8(self, Column):
+astropy\table\tests\test_column.py:456:    def test_9(self, Column):
+astropy\table\tests\test_column.py:463:    def test_10(self, Column):
+astropy\table\tests\test_column.py:470:    def test_11(self, Column):
+astropy\table\tests\test_column.py:477:    def test_12(self, Column):
+astropy\table\tests\test_column.py:484:    def test_13(self, Column):
+astropy\table\tests\test_column.py:491:    def test_col_and_masked_col(self):
+astropy\table\tests\test_column.py:500:# takes care of defining all the tests, and we simply have to define the class
+astropy\table\tests\test_column.py:514:def test_getitem_metadata_regression():
+astropy\table\tests\test_column.py:571:def test_unicode_guidelines():
+astropy\table\tests\test_column.py:578:def test_scalar_column():
+astropy\table\tests\test_column.py:590:def test_qtable_column_conversion():
+astropy\table\tests\test_column.py:616:def test_string_truncation_warning(masked):
+astropy\table\tests\test_column.py:653:def test_string_truncation_warning_masked():
+astropy\table\tests\test_column.py:685:def test_col_unicode_sandwich_create_from_str(Column):
+astropy\table\tests\test_column.py:692:    c = Column([uba, 'def'], dtype='S')
+astropy\table\tests\test_column.py:697:    assert np.all(c[:2] == np.array([uba, 'def']))
+astropy\table\tests\test_column.py:701:def test_col_unicode_sandwich_bytes_obj(Column):
+astropy\table\tests\test_column.py:706:    c = Column([None, b'def'])
+astropy\table\tests\test_column.py:709:    assert c[1] == b'def'
+astropy\table\tests\test_column.py:713:    assert np.all(c[:2] == np.array([None, b'def']))
+astropy\table\tests\test_column.py:714:    assert not np.all(c[:2] == np.array([None, 'def']))
+astropy\table\tests\test_column.py:718:def test_col_unicode_sandwich_bytes(Column):
+astropy\table\tests\test_column.py:727:    c = Column([uba8, b'def'])
+astropy\table\tests\test_column.py:732:    assert np.all(c[:2] == np.array([uba, 'def']))
+astropy\table\tests\test_column.py:738:    assert np.all(c == [uba, 'def'])
+astropy\table\tests\test_column.py:740:    ok = c == [uba8, b'def']
+astropy\table\tests\test_column.py:745:    assert np.all(c == np.array([uba, 'def']))
+astropy\table\tests\test_column.py:746:    assert np.all(c == np.array([uba8, b'def']))
+astropy\table\tests\test_column.py:756:def test_col_unicode_sandwich_unicode():
+astropy\table\tests\test_column.py:763:    c = table.Column([uba, 'def'], dtype='U')
+astropy\table\tests\test_column.py:767:    assert np.all(c[:2] == np.array([uba, 'def']))
+astropy\table\tests\test_column.py:772:    ok = c == [uba, 'def']
+astropy\table\tests\test_column.py:777:    assert np.all(c != [uba8, b'def'])
+astropy\table\tests\test_column.py:780:def test_masked_col_unicode_sandwich():
+astropy\table\tests\test_column.py:785:    c = table.MaskedColumn([b'abc', b'def'])
+astropy\table\tests\test_column.py:796:    ok = c == ['abc', 'def']
+astropy\table\tests\test_column.py:799:    assert np.all(c == [b'abc', b'def'])
+astropy\table\tests\test_column.py:800:    assert np.all(c == np.array(['abc', 'def']))
+astropy\table\tests\test_column.py:801:    assert np.all(c == np.array([b'abc', b'def']))
+astropy\table\tests\test_column.py:811:def test_unicode_sandwich_set(Column):
+astropy\table\tests\test_column.py:817:    c = Column([b'abc', b'def'])
+astropy\table\tests\test_column.py:820:    assert np.all(c == ['aa', 'def'])
+astropy\table\tests\test_column.py:823:    assert np.all(c == [uba, 'def'])
+astropy\table\tests\test_column.py:824:    assert c.pformat() == ['None', '----', '  ' + uba, ' def']
+astropy\table\tests\test_column.py:833:    c[:] = [uba, b'def']
+astropy\table\tests\test_column.py:834:    assert np.all(c == [uba, b'def'])
+astropy\table\tests\test_column.py:839:def test_unicode_sandwich_compare(class1, class2):
+astropy\table\tests\test_column.py:870:def test_unicode_sandwich_masked_compare():
+astropy\table\tests\test_column.py:893:def test_structured_masked_column_roundtrip():
+astropy\table\tests\test_column.py:902:def test_structured_empty_column_init(dtype):
+astropy\table\tests\test_column.py:909:def test_column_value_access():
+astropy\table\tests\test_column.py:923:def test_masked_column_serialize_method_propagation():
+astropy\table\tests\test_column.py:939:def test_searchsorted(Column, dtype):
+astropy\table\tests\test_groups.py:14:def sort_eq(list1, list2):
+astropy\table\tests\test_groups.py:18:def test_column_group_by(T1):
+astropy\table\tests\test_groups.py:36:def test_table_group_by(T1):
+astropy\table\tests\test_groups.py:107:def test_groups_keys(T1):
+astropy\table\tests\test_groups.py:125:def test_groups_iterator(T1):
+astropy\table\tests\test_groups.py:132:def test_grouped_copy(T1):
+astropy\table\tests\test_groups.py:152:def test_grouped_slicing(T1):
+astropy\table\tests\test_groups.py:167:def test_group_column_from_table(T1):
+astropy\table\tests\test_groups.py:176:def test_table_groups_mask_index(T1):
+astropy\table\tests\test_groups.py:190:def test_table_groups_array_index(T1):
+astropy\table\tests\test_groups.py:204:def test_table_groups_slicing(T1):
+astropy\table\tests\test_groups.py:233:def test_grouped_item_access(T1):
+astropy\table\tests\test_groups.py:263:def test_mutable_operations(T1):
+astropy\table\tests\test_groups.py:314:def test_group_by_masked(T1):
+astropy\table\tests\test_groups.py:330:def test_group_by_errors(T1):
+astropy\table\tests\test_groups.py:357:def test_groups_keys_meta(T1):
+astropy\table\tests\test_groups.py:386:def test_table_aggregate(T1):
+astropy\table\tests\test_groups.py:399:    # Reverts to default groups
+astropy\table\tests\test_groups.py:450:def test_table_aggregate_reduceat(T1):
+astropy\table\tests\test_groups.py:455:    def np_mean(x):
+astropy\table\tests\test_groups.py:458:    def np_sum(x):
+astropy\table\tests\test_groups.py:461:    def np_add(x):
+astropy\table\tests\test_groups.py:502:def test_column_aggregate(T1):
+astropy\table\tests\test_groups.py:518:def test_column_aggregate_f8():
+astropy\table\tests\test_groups.py:530:def test_table_filter():
+astropy\table\tests\test_groups.py:534:    def all_positive(table, key_colnames):
+astropy\table\tests\test_groups.py:542:    t = Table.read([' a c d',
+astropy\table\tests\test_groups.py:564:def test_column_filter():
+astropy\table\tests\test_groups.py:568:    def all_positive(column):
+astropy\table\tests\test_groups.py:574:    t = Table.read([' a c d',
+astropy\table\tests\test_groups.py:593:def test_group_mixins():
+astropy\table\tests\test_index.py:26:def engine(request):
+astropy\table\tests\test_index.py:38:def main_col(request):
+astropy\table\tests\test_index.py:42:def assert_col_equal(col, array):
+astropy\table\tests\test_index.py:51:    def _setup(self, main_col, table_types):
+astropy\table\tests\test_index.py:60:    def make_col(self, name, lst):
+astropy\table\tests\test_index.py:63:    def make_val(self, val):
+astropy\table\tests\test_index.py:69:    def t(self):
+astropy\table\tests\test_index.py:82:    def test_table_index(self, main_col, table_types, composite, engine):
+astropy\table\tests\test_index.py:120:    def test_table_slicing(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:137:    def test_remove_rows(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:160:    def test_col_get_slice(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:197:    def test_col_set_slice(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:228:    def test_multiple_slices(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:277:    def test_sort(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:299:    def test_insert_row(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:314:    def test_index_modes(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:367:    def test_index_retrieval(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:379:    def test_col_rename(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:390:    def test_table_loc(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:422:    def test_table_loc_indices(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:437:    def test_invalid_search(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:448:    def test_copy_index_references(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:460:    def test_unique_index(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:471:    def test_copy_indexed_table(self, table_types):
+astropy\table\tests\test_index.py:482:    def test_updating_row_byindex(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:500:    def test_invalid_updates(self, main_col, table_types, engine):
+astropy\table\tests\test_index.py:517:def test_get_index():
+astropy\table\tests\test_index.py:543:def test_table_index_time_warning(engine):
+astropy\table\tests\test_index.py:545:    # a Time column with a non-default time scale
+astropy\table\tests\test_index.py:558:def test_table_index_does_not_propagate_to_column_slices(col):
+astropy\table\tests\test_index.py:574:def test_hstack_qtable_table():
+astropy\table\tests\test_index.py:585:def test_index_slice_exception():
+astropy\table\tests\test_info.py:22:def test_table_info_attributes(table_types):
+astropy\table\tests\test_info.py:66:def test_table_info_stats(table_types):
+astropy\table\tests\test_info.py:123:def test_data_info():
+astropy\table\tests\test_info.py:171:def test_data_info_subclass():
+astropy\table\tests\test_info.py:190:def test_scalar_info():
+astropy\table\tests\test_info.py:200:def test_empty_table():
+astropy\table\tests\test_info.py:208:def test_class_attribute():
+astropy\table\tests\test_info.py:235:def test_ignore_warnings():
+astropy\table\tests\test_info.py:242:def test_no_deprecation_warning():
+astropy\table\tests\test_info.py:251:def test_lost_parent_error():
+astropy\table\tests\test_info.py:258:def test_info_serialize_method():
+astropy\table\tests\test_info.py:311:def test_info_serialize_method_exception():
+astropy\table\tests\test_init_table.py:19:    def __init__(self, *args, **kwargs):
+astropy\table\tests\test_init_table.py:22:    def __getitem__(self, item):
+astropy\table\tests\test_init_table.py:25:    def __setitem__(self, item, value):
+astropy\table\tests\test_init_table.py:28:    def __iter__(self):
+astropy\table\tests\test_init_table.py:31:    def __len__(self):
+astropy\table\tests\test_init_table.py:36:    def test_init(self):
+astropy\table\tests\test_init_table.py:69:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:72:    def test_basic_init(self, table_type):
+astropy\table\tests\test_init_table.py:81:    def test_set_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:93:    def test_names_dtype_mismatch(self, table_type):
+astropy\table\tests\test_init_table.py:98:    def test_names_cols_mismatch(self, table_type):
+astropy\table\tests\test_init_table.py:107:    def test_names_cols_mismatch(self, table_type):
+astropy\table\tests\test_init_table.py:112:    def test_names_copy_false(self, table_type):
+astropy\table\tests\test_init_table.py:126:    def setup_method(self, method):
+astropy\table\tests\test_init_table.py:131:    def test_default_names(self, table_type):
+astropy\table\tests\test_init_table.py:136:    def test_ndarray_ref(self, table_type):
+astropy\table\tests\test_init_table.py:146:    def test_partial_names_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:155:    def test_partial_names_ref(self, table_type):
+astropy\table\tests\test_init_table.py:168:    def setup_method(self, table_type):
+astropy\table\tests\test_init_table.py:174:    def test_default_names(self, table_type):
+astropy\table\tests\test_init_table.py:180:    def test_partial_names_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:190:    def test_bad_data(self, table_type):
+astropy\table\tests\test_init_table.py:200:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:206:    def test_names(self, table_type):
+astropy\table\tests\test_init_table.py:211:    def test_names_ordered(self, table_type):
+astropy\table\tests\test_init_table.py:216:    def test_missing_data_init_from_dict(self, table_type):
+astropy\table\tests\test_init_table.py:235:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:247:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:252:    def test_default_names(self, table_type):
+astropy\table\tests\test_init_table.py:258:    def test_partial_names_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:267:    def test_ref(self, table_type):
+astropy\table\tests\test_init_table.py:278:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:283:    def test_ndarray_ref(self, table_type):
+astropy\table\tests\test_init_table.py:296:    def test_partial_names_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:305:    def test_partial_names_ref(self, table_type):
+astropy\table\tests\test_init_table.py:318:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:327:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:338:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:343:    def test_col_order(self, table_type):
+astropy\table\tests\test_init_table.py:352:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:358:    def test_init_from_row(self, table_type):
+astropy\table\tests\test_init_table.py:379:    def _setup(self, table_type):
+astropy\table\tests\test_init_table.py:385:    def test_data_meta_copy(self, table_type):
+astropy\table\tests\test_init_table.py:397:    def test_table_ref(self, table_type):
+astropy\table\tests\test_init_table.py:406:    def test_partial_names_dtype(self, table_type):
+astropy\table\tests\test_init_table.py:415:    def test_partial_names_ref(self, table_type):
+astropy\table\tests\test_init_table.py:424:    def test_init_from_columns(self, table_type):
+astropy\table\tests\test_init_table.py:431:    def test_init_from_columns_slice(self, table_type):
+astropy\table\tests\test_init_table.py:438:    def test_init_from_columns_mix(self, table_type):
+astropy\table\tests\test_init_table.py:451:    def test_data_none_with_cols(self, table_type):
+astropy\table\tests\test_init_table.py:474:    def test_init_with_rows(self, table_type):
+astropy\table\tests\test_init_table.py:498:    def test_init_with_rows_and_data(self, table_type):
+astropy\table\tests\test_init_table.py:505:def test_init_table_with_names_and_structured_dtype(has_data):
+astropy\table\tests\test_init_table.py:517:def test_init_and_ref_from_multidim_ndarray(table_type):
+astropy\table\tests\test_init_table.py:543:def test_init_and_ref_from_dict(table_type, copy):
+astropy\table\tests\test_init_table.py:565:def test_add_none_object_column():
+astropy\table\tests\test_init_table.py:576:def test_init_from_row_OrderedDict(table_type):
+astropy\table\tests\test_init_table.py:591:def test_init_from_rows_as_generator():
+astropy\table\tests\test_init_table.py:599:def test_init_bad_dtype_in_empty_table(dtype):
+astropy\table\tests\test_init_table.py:605:def test_init_data_type_not_allowed_to_init_table():
+astropy\table\tests\test_init_table.py:611:def test_init_Table_from_list_of_quantity():
+astropy\table\tests\test_item_access.py:5:https://github.com/astropy/astropy/wiki/Table-item-access-definition
+astropy\table\tests\test_item_access.py:20:    def test_by_name(self, table_data):
+astropy\table\tests\test_item_access.py:38:    def test_by_position(self, table_data):
+astropy\table\tests\test_item_access.py:58:    def test_mult_columns(self, table_data):
+astropy\table\tests\test_item_access.py:74:    def test_column_slice(self, table_data):
+astropy\table\tests\test_item_access.py:95:    def test_column(self, table_data, idx):
+astropy\table\tests\test_item_access.py:106:    def test_row(self, table_data, idx):
+astropy\table\tests\test_item_access.py:132:    def test_empty_iterable_item(self, table_data):
+astropy\table\tests\test_item_access.py:146:    def test_table_slice(self, table_data):
+astropy\table\tests\test_item_access.py:162:    def test_fancy_index_slice(self, table_data):
+astropy\table\tests\test_item_access.py:181:    def test_list_index_slice(self, table_data):
+astropy\table\tests\test_item_access.py:200:    def test_select_columns(self, table_data):
+astropy\table\tests\test_item_access.py:219:    def test_select_columns_fail(self, table_data):
+astropy\table\tests\test_item_access.py:231:    def test_np_where(self, table_data):
+astropy\table\tests\test_item_access.py:247:    def test_np_integers(self, table_data):
+astropy\table\tests\test_item_access.py:256:    def test_select_bad_column(self, table_data):
+astropy\table\tests\test_jsviewer.py:52:$(document).ready(function() {
+astropy\table\tests\test_jsviewer.py:80:def format_lines(col1, col2):
+astropy\table\tests\test_jsviewer.py:81:    col1_format = getattr(col1.info, 'default_format', lambda x: x)
+astropy\table\tests\test_jsviewer.py:82:    col2_format = getattr(col2.info, 'default_format', lambda x: x)
+astropy\table\tests\test_jsviewer.py:87:def test_write_jsviewer_default(tmpdir):
+astropy\table\tests\test_jsviewer.py:107:        assert f.read().strip() == ref.strip()
+astropy\table\tests\test_jsviewer.py:110:def test_write_jsviewer_overwrite(tmpdir):
+astropy\table\tests\test_jsviewer.py:130:def test_write_jsviewer_mixin(tmpdir, mixin):
+astropy\table\tests\test_jsviewer.py:150:        assert f.read().strip() == ref.strip()
+astropy\table\tests\test_jsviewer.py:154:def test_write_jsviewer_options(tmpdir):
+astropy\table\tests\test_jsviewer.py:176:        assert f.read().strip() == ref.strip()
+astropy\table\tests\test_jsviewer.py:179:def test_write_jsviewer_local(tmpdir):
+astropy\table\tests\test_jsviewer.py:200:        assert f.read().strip() == ref.strip()
+astropy\table\tests\test_jsviewer.py:204:def test_show_in_notebook():
+astropy\table\tests\test_jsviewer.py:209:    htmlstr_windx = t.show_in_notebook().data  # should default to 'idx'
+astropy\table\tests\test_masked.py:16:    def setup_method(self, method):
+astropy\table\tests\test_masked.py:29:    def test_pformat(self):
+astropy\table\tests\test_masked.py:36:    def setup_method(self, method):
+astropy\table\tests\test_masked.py:43:    def test_filled_column(self):
+astropy\table\tests\test_masked.py:68:    def test_filled_masked_table(self, tableclass):
+astropy\table\tests\test_masked.py:85:    def test_filled_unmasked_table(self, tableclass):
+astropy\table\tests\test_masked.py:104:    def test_init_set_fill_value(self):
+astropy\table\tests\test_masked.py:110:    def test_set_get_fill_value_for_bare_column(self):
+astropy\table\tests\test_masked.py:116:    def test_set_get_fill_value_for_str_column(self):
+astropy\table\tests\test_masked.py:124:    def test_set_get_fill_value_for_structured_column(self):
+astropy\table\tests\test_masked.py:133:    def test_table_column_mask_not_ref(self):
+astropy\table\tests\test_masked.py:138:    def test_set_get_fill_value_for_table_column(self):
+astropy\table\tests\test_masked.py:144:    def test_data_attribute_fill_and_mask(self):
+astropy\table\tests\test_masked.py:155:    def test_set_mask_and_not_ref(self):
+astropy\table\tests\test_masked.py:164:    def test_set_mask_from_list(self):
+astropy\table\tests\test_masked.py:170:    def test_override_existing_mask(self):
+astropy\table\tests\test_masked.py:176:    def test_incomplete_mask_spec(self):
+astropy\table\tests\test_masked.py:188:    def test_init_from_sequence_data_numeric_typed(self, type_str, shape):
+astropy\table\tests\test_masked.py:220:    def test_init_from_sequence_data_numeric_untyped(self, type_str, shape):
+astropy\table\tests\test_masked.py:248:    def test_initialization_with_all_columns(self):
+astropy\table\tests\test_masked.py:261:    def test_mask_false_if_input_mask_not_true(self):
+astropy\table\tests\test_masked.py:270:    def test_mask_false_if_no_input_masked(self):
+astropy\table\tests\test_masked.py:279:    def test_mask_property(self):
+astropy\table\tests\test_masked.py:299:    def test_add_masked_column_to_masked_table(self):
+astropy\table\tests\test_masked.py:313:    def test_add_masked_column_to_non_masked_table(self):
+astropy\table\tests\test_masked.py:327:    def test_add_non_masked_column_to_masked_table(self):
+astropy\table\tests\test_masked.py:341:    def test_convert_to_masked_table_only_if_necessary(self):
+astropy\table\tests\test_masked.py:356:    def test_rename_masked_column(self):
+astropy\table\tests\test_masked.py:370:    def test_remove_masked_column(self):
+astropy\table\tests\test_masked.py:385:    def test_add_masked_row_to_masked_table_iterable(self):
+astropy\table\tests\test_masked.py:397:    def test_add_masked_row_to_masked_table_mapping1(self):
+astropy\table\tests\test_masked.py:409:    def test_add_masked_row_to_masked_table_mapping2(self):
+astropy\table\tests\test_masked.py:423:    def test_add_masked_row_to_masked_table_mapping3(self):
+astropy\table\tests\test_masked.py:438:    def test_add_masked_row_to_masked_table_mapping4(self):
+astropy\table\tests\test_masked.py:448:    def test_add_masked_row_to_masked_table_mismatch(self):
+astropy\table\tests\test_masked.py:459:    def test_add_masked_row_to_non_masked_table_iterable(self):
+astropy\table\tests\test_masked.py:482:    def test_add_row_cannot_mask_column_raises_typeerror(self):
+astropy\table\tests\test_masked.py:493:def test_setting_from_masked_column():
+astropy\table\tests\test_masked.py:515:def test_coercing_fill_value_type():
+astropy\table\tests\test_masked.py:532:def test_mask_copy():
+astropy\table\tests\test_masked.py:542:def test_masked_as_array_with_mixin():
+astropy\table\tests\test_masked.py:569:def test_masked_column_with_unit_in_qtable():
+astropy\table\tests\test_masked.py:586:def test_masked_quantity_in_table():
+astropy\table\tests\test_masked.py:598:def test_masked_column_data_attribute_is_plain_masked_array():
+astropy\table\tests\test_masked.py:605:def test_mask_slicing_count_array_finalize():
+astropy\table\tests\test_masked.py:615:        def __array_finalize__(self, obj):
+astropy\table\tests\test_masked.py:622:        def __new__(cls, *args, **kwargs):
+astropy\table\tests\test_mixin.py:31:def test_attributes(mixin_cols):
+astropy\table\tests\test_mixin.py:64:def check_mixin_type(table, table_col, in_col):
+astropy\table\tests\test_mixin.py:78:def test_make_table(table_types, mixin_cols):
+astropy\table\tests\test_mixin.py:94:def test_io_ascii_write():
+astropy\table\tests\test_mixin.py:108:def test_votable_quantity_write(tmpdir):
+astropy\table\tests\test_mixin.py:120:    qt = QTable.read(filename, format='votable')
+astropy\table\tests\test_mixin.py:127:def test_io_time_write_fits_standard(tmpdir, table_types):
+astropy\table\tests\test_mixin.py:157:        tm = table_types.read(filename, format='fits', astropy_native=True)
+astropy\table\tests\test_mixin.py:163:            # Assert that the time columns are read as Time
+astropy\table\tests\test_mixin.py:179:        # Assert that the non-time columns are read as Column
+astropy\table\tests\test_mixin.py:185:    # Test for conversion of time data to its value, as defined by its format
+astropy\table\tests\test_mixin.py:192:    tm = table_types.read(filename, format='fits')
+astropy\table\tests\test_mixin.py:203:def test_io_time_write_fits_local(tmpdir, table_types):
+astropy\table\tests\test_mixin.py:229:        tm = table_types.read(filename, format='fits', astropy_native=True)
+astropy\table\tests\test_mixin.py:234:        # Assert that the time columns are read as Time
+astropy\table\tests\test_mixin.py:250:        # Assert that the non-time columns are read as Column
+astropy\table\tests\test_mixin.py:256:    # Test for conversion of time data to its value, as defined by its format.
+astropy\table\tests\test_mixin.py:262:    tm = table_types.read(filename, format='fits')
+astropy\table\tests\test_mixin.py:271:def test_votable_mixin_write_fail(mixin_cols):
+astropy\table\tests\test_mixin.py:290:def test_join(table_types):
+astropy\table\tests\test_mixin.py:337:def test_hstack(table_types):
+astropy\table\tests\test_mixin.py:373:def assert_table_name_col_equal(t, name, col):
+astropy\table\tests\test_mixin.py:391:def test_get_items(mixin_cols):
+astropy\table\tests\test_mixin.py:411:def test_info_preserved_pickle_copy_init(mixin_cols):
+astropy\table\tests\test_mixin.py:416:    def pickle_roundtrip(c):
+astropy\table\tests\test_mixin.py:419:    def init_from_class(c):
+astropy\table\tests\test_mixin.py:444:def test_add_column(mixin_cols):
+astropy\table\tests\test_mixin.py:497:def test_vstack():
+astropy\table\tests\test_mixin.py:507:def test_insert_row(mixin_cols):
+astropy\table\tests\test_mixin.py:532:def test_insert_row_bad_unit():
+astropy\table\tests\test_mixin.py:542:def test_convert_np_array(mixin_cols):
+astropy\table\tests\test_mixin.py:554:def test_assignment_and_copy():
+astropy\table\tests\test_mixin.py:577:def test_conversion_qtable_table():
+astropy\table\tests\test_mixin.py:602:def test_setitem_as_column_name():
+astropy\table\tests\test_mixin.py:613:def test_quantity_representation():
+astropy\table\tests\test_mixin.py:625:def test_representation_representation():
+astropy\table\tests\test_mixin.py:666:def test_skycoord_representation():
+astropy\table\tests\test_mixin.py:700:def test_ndarray_mixin():
+astropy\table\tests\test_mixin.py:762:def test_possible_string_format_functions():
+astropy\table\tests\test_mixin.py:792:def test_rename_mixin_columns(mixin_cols):
+astropy\table\tests\test_mixin.py:811:def test_represent_mixins_as_columns_unit_fix():
+astropy\table\tests\test_mixin.py:822:def test_primary_data_column_gets_description():
+astropy\table\tests\test_mixin.py:824:    If the mixin defines a primary data column, that should get the
+astropy\table\tests\test_mixin.py:836:def test_skycoord_with_velocity():
+astropy\table\tests\test_mixin.py:843:    t2 = Table.read(s.read(), format='ascii.ecsv')
+astropy\table\tests\test_mixin.py:848:def test_ensure_input_info_is_unchanged(table_cls):
+astropy\table\tests\test_mixin.py:869:def test_bad_info_class():
+astropy\table\tests\test_np_utils.py:6:def test_common_dtype():
+astropy\table\tests\test_operations.py:29:def sort_eq(list1, list2):
+astropy\table\tests\test_operations.py:33:def check_mask(col, exp_mask):
+astropy\table\tests\test_operations.py:51:    def _setup(self, t_cls=Table):
+astropy\table\tests\test_operations.py:62:        self.t1 = t_cls.read(lines1, format='ascii')
+astropy\table\tests\test_operations.py:63:        self.t2 = t_cls.read(lines2, format='ascii')
+astropy\table\tests\test_operations.py:75:    def test_table_meta_merge(self, operation_table_type):
+astropy\table\tests\test_operations.py:80:    def test_table_meta_merge_conflict(self, operation_table_type):
+astropy\table\tests\test_operations.py:105:    def test_both_unmasked_inner(self, operation_table_type):
+astropy\table\tests\test_operations.py:110:        # Basic join with default parameters (inner join on common keys)
+astropy\table\tests\test_operations.py:126:    def test_both_unmasked_left_right_outer(self, operation_table_type):
+astropy\table\tests\test_operations.py:177:    def test_both_unmasked_single_key_inner(self, operation_table_type):
+astropy\table\tests\test_operations.py:199:    def test_both_unmasked_single_key_left_right_outer(self, operation_table_type):
+astropy\table\tests\test_operations.py:243:    def test_masked_unmasked(self, operation_table_type):
+astropy\table\tests\test_operations.py:280:    def test_masked_masked(self, operation_table_type):
+astropy\table\tests\test_operations.py:313:    def test_classes(self):
+astropy\table\tests\test_operations.py:343:    def test_col_rename(self, operation_table_type):
+astropy\table\tests\test_operations.py:347:        non-default values of uniq_col_name and table_names.
+astropy\table\tests\test_operations.py:355:    def test_rename_conflict(self, operation_table_type):
+astropy\table\tests\test_operations.py:367:    def test_missing_keys(self, operation_table_type):
+astropy\table\tests\test_operations.py:375:    def test_bad_join_type(self, operation_table_type):
+astropy\table\tests\test_operations.py:383:    def test_no_common_keys(self, operation_table_type):
+astropy\table\tests\test_operations.py:395:    def test_masked_key_column(self, operation_table_type):
+astropy\table\tests\test_operations.py:407:    def test_col_meta_merge(self, operation_table_type):
+astropy\table\tests\test_operations.py:453:    def test_join_multidimensional(self, operation_table_type):
+astropy\table\tests\test_operations.py:473:    def test_join_multidimensional_masked(self, operation_table_type):
+astropy\table\tests\test_operations.py:513:    def test_mixin_functionality(self, mixin_cols):
+astropy\table\tests\test_operations.py:574:    def test_cartesian_join(self, operation_table_type):
+astropy\table\tests\test_operations.py:596:    def test_join_with_join_skycoord_sky(self):
+astropy\table\tests\test_operations.py:612:    def test_join_with_join_skycoord_3d(self, distance_func):
+astropy\table\tests\test_operations.py:628:    def test_join_with_join_distance_1d(self):
+astropy\table\tests\test_operations.py:647:    def test_join_with_join_distance_1d_multikey(self):
+astropy\table\tests\test_operations.py:676:    def test_join_with_join_distance_1d_quantity(self):
+astropy\table\tests\test_operations.py:704:    def test_join_with_join_distance_2d(self):
+astropy\table\tests\test_operations.py:725:    def test_keys_left_right_basic(self):
+astropy\table\tests\test_operations.py:760:    def test_keys_left_right_exceptions(self):
+astropy\table\tests\test_operations.py:795:    def _setup(self, t_cls=Table):
+astropy\table\tests\test_operations.py:811:        self.t1 = t_cls.read(lines1, format='ascii')
+astropy\table\tests\test_operations.py:812:        self.t2 = t_cls.read(lines2, format='ascii')
+astropy\table\tests\test_operations.py:813:        self.t3 = t_cls.read(lines3, format='ascii')
+astropy\table\tests\test_operations.py:815:    def test_default_same_columns(self, operation_table_type):
+astropy\table\tests\test_operations.py:825:    def test_default_same_tables(self, operation_table_type):
+astropy\table\tests\test_operations.py:834:    def test_extra_col_left_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:840:    def test_extra_col_right_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:851:    def test_keys(self, operation_table_type):
+astropy\table\tests\test_operations.py:862:    def test_missing_key(self, operation_table_type):
+astropy\table\tests\test_operations.py:871:    def _setup(self, t_cls=Table):
+astropy\table\tests\test_operations.py:872:        self.t1 = t_cls.read([' a   b',
+astropy\table\tests\test_operations.py:876:        self.t2 = t_cls.read([' a    b   c',
+astropy\table\tests\test_operations.py:880:        self.t3 = t_cls.read([' a    b',
+astropy\table\tests\test_operations.py:899:    def test_validate_join_type(self):
+astropy\table\tests\test_operations.py:904:    def test_stack_rows(self, operation_table_type):
+astropy\table\tests\test_operations.py:917:    def test_stack_table_column(self, operation_table_type):
+astropy\table\tests\test_operations.py:930:    def test_table_meta_merge(self, operation_table_type):
+astropy\table\tests\test_operations.py:935:    def test_table_meta_merge_conflict(self, operation_table_type):
+astropy\table\tests\test_operations.py:960:    def test_bad_input_type(self, operation_table_type):
+astropy\table\tests\test_operations.py:971:    def test_stack_basic_inner(self, operation_table_type):
+astropy\table\tests\test_operations.py:1002:    def test_stack_basic_outer(self, operation_table_type):
+astropy\table\tests\test_operations.py:1029:    def test_stack_incompatible(self, operation_table_type):
+astropy\table\tests\test_operations.py:1050:    def test_vstack_one_masked(self, operation_table_type):
+astropy\table\tests\test_operations.py:1066:    def test_col_meta_merge_inner(self, operation_table_type):
+astropy\table\tests\test_operations.py:1138:    def test_col_meta_merge_outer(self, operation_table_type):
+astropy\table\tests\test_operations.py:1193:    def test_vstack_one_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:1199:    def test_mixin_functionality(self, mixin_cols):
+astropy\table\tests\test_operations.py:1246:    def test_vstack_different_representation(self):
+astropy\table\tests\test_operations.py:1266:    def _setup(self, t_cls=Table):
+astropy\table\tests\test_operations.py:1267:        self.t1 = t_cls.read([' a   b',
+astropy\table\tests\test_operations.py:1271:        self.t2 = t_cls.read([' a    b   c',
+astropy\table\tests\test_operations.py:1285:        self.t6 = t_cls.read([' a    b   c',
+astropy\table\tests\test_operations.py:1290:    def test_validate_join_type(self):
+astropy\table\tests\test_operations.py:1296:    def compare_dstack(tables, out):
+astropy\table\tests\test_operations.py:1316:    def test_dstack_table_column(self, operation_table_type):
+astropy\table\tests\test_operations.py:1324:    def test_dstack_basic_outer(self, operation_table_type):
+astropy\table\tests\test_operations.py:1346:    def test_dstack_basic_inner(self, operation_table_type):
+astropy\table\tests\test_operations.py:1359:    def test_dstack_multi_dimension_column(self, operation_table_type):
+astropy\table\tests\test_operations.py:1373:    def test_dstack_different_length_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:1380:    def test_dstack_single_table(self):
+astropy\table\tests\test_operations.py:1385:    def test_dstack_representation(self):
+astropy\table\tests\test_operations.py:1394:    def test_dstack_skycoord(self):
+astropy\table\tests\test_operations.py:1406:    def _setup(self, t_cls=Table):
+astropy\table\tests\test_operations.py:1407:        self.t1 = t_cls.read([' a    b',
+astropy\table\tests\test_operations.py:1411:        self.t2 = t_cls.read([' a    b   c',
+astropy\table\tests\test_operations.py:1415:        self.t3 = t_cls.read([' d    e',
+astropy\table\tests\test_operations.py:1436:    def test_validate_join_type(self):
+astropy\table\tests\test_operations.py:1441:    def test_stack_same_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:1454:    def test_stack_rows(self, operation_table_type):
+astropy\table\tests\test_operations.py:1462:    def test_stack_columns(self, operation_table_type):
+astropy\table\tests\test_operations.py:1473:    def test_table_meta_merge(self, operation_table_type):
+astropy\table\tests\test_operations.py:1478:    def test_table_meta_merge_conflict(self, operation_table_type):
+astropy\table\tests\test_operations.py:1503:    def test_bad_input_type(self, operation_table_type):
+astropy\table\tests\test_operations.py:1514:    def test_stack_basic(self, operation_table_type):
+astropy\table\tests\test_operations.py:1555:    def test_stack_incompatible(self, operation_table_type):
+astropy\table\tests\test_operations.py:1562:    def test_hstack_one_masked(self, operation_table_type):
+astropy\table\tests\test_operations.py:1576:    def test_table_col_rename(self, operation_table_type):
+astropy\table\tests\test_operations.py:1587:    def test_col_meta_merge(self, operation_table_type):
+astropy\table\tests\test_operations.py:1617:    def test_hstack_one_table(self, operation_table_type):
+astropy\table\tests\test_operations.py:1623:    def test_mixin_functionality(self, mixin_cols):
+astropy\table\tests\test_operations.py:1664:def test_unique(operation_table_type):
+astropy\table\tests\test_operations.py:1665:    t = operation_table_type.read(
+astropy\table\tests\test_operations.py:1778:def test_vstack_bytes(operation_table_type):
+astropy\table\tests\test_operations.py:1791:def test_vstack_unicode():
+astropy\table\tests\test_operations.py:1804:def test_join_mixins_time_quantity():
+astropy\table\tests\test_operations.py:1836:def test_join_mixins_not_sortable():
+astropy\table\tests\test_operations.py:1848:def test_join_non_1d_key_column():
+astropy\table\tests\test_operations.py:1857:def test_argsort_time_column():
+astropy\table\tests\test_operations.py:1865:def test_sort_indexed_table():
+astropy\table\tests\test_operations.py:1897:def test_get_out_class():
+astropy\table\tests\test_operations.py:1914:def test_masking_required_exception():
+astropy\table\tests\test_operations.py:1936:def test_stack_columns():
+astropy\table\tests\test_operations.py:1979:def test_mixin_join_regression():
+astropy\table\tests\test_pickle.py:12:def test_pickle_column(protocol):
+astropy\table\tests\test_pickle.py:22:def test_pickle_masked_column(protocol):
+astropy\table\tests\test_pickle.py:39:def test_pickle_multidimensional_column(protocol):
+astropy\table\tests\test_pickle.py:53:def test_pickle_table(protocol):
+astropy\table\tests\test_pickle.py:85:def test_pickle_masked_table(protocol):
+astropy\table\tests\test_pickle.py:105:def test_pickle_indexed_table(protocol):
+astropy\table\tests\test_pprint.py:23:    def test_multidim(self, table_type):
+astropy\table\tests\test_pprint.py:47:        nbclass = table.conf.default_notebook_table_class
+astropy\table\tests\test_pprint.py:67:    def test_fake_multidim(self, table_type):
+astropy\table\tests\test_pprint.py:92:        nbclass = table.conf.default_notebook_table_class
+astropy\table\tests\test_pprint.py:113:def test_html_escaping():
+astropy\table\tests\test_pprint.py:115:    nbclass = table.conf.default_notebook_table_class
+astropy\table\tests\test_pprint.py:130:    def _setup(self, table_type):
+astropy\table\tests\test_pprint.py:139:    def test_empty_table(self, table_type):
+astropy\table\tests\test_pprint.py:148:    def test_format0(self, table_type):
+astropy\table\tests\test_pprint.py:149:        """Try getting screen size but fail to defaults because testing doesn't
+astropy\table\tests\test_pprint.py:160:    def test_format1(self, table_type):
+astropy\table\tests\test_pprint.py:173:    def test_format2(self, table_type):
+astropy\table\tests\test_pprint.py:186:    def test_format3(self, table_type):
+astropy\table\tests\test_pprint.py:200:    def test_format4(self, table_type):
+astropy\table\tests\test_pprint.py:213:    def test_noclip(self, table_type):
+astropy\table\tests\test_pprint.py:226:    def test_clip1(self, table_type):
+astropy\table\tests\test_pprint.py:240:    def test_clip2(self, table_type):
+astropy\table\tests\test_pprint.py:254:    def test_clip3(self, table_type):
+astropy\table\tests\test_pprint.py:269:    def test_clip4(self, table_type):
+astropy\table\tests\test_pprint.py:276:    def test_pformat_all(self, table_type):
+astropy\table\tests\test_pprint.py:277:        """Test that all rows are printed by default"""
+astropy\table\tests\test_pprint.py:284:    def test_pprint_all(self, table_type, capsys):
+astropy\table\tests\test_pprint.py:285:        """Test that all rows are printed by default"""
+astropy\table\tests\test_pprint.py:288:        (out, err) = capsys.readouterr()
+astropy\table\tests\test_pprint.py:296:    def test_column_format(self, table_type):
+astropy\table\tests\test_pprint.py:298:        # default (format=None)
+astropy\table\tests\test_pprint.py:326:    def test_column_format_with_threshold(self, table_type):
+astropy\table\tests\test_pprint.py:349:    def test_column_format_func(self, table_type):
+astropy\table\tests\test_pprint.py:361:    def test_column_format_callable(self, table_type):
+astropy\table\tests\test_pprint.py:370:            def __call__(self, x):
+astropy\table\tests\test_pprint.py:376:    def test_column_format_func_wrong_number_args(self, table_type):
+astropy\table\tests\test_pprint.py:380:        def func(a, b):
+astropy\table\tests\test_pprint.py:386:    def test_column_format_func_multiD(self, table_type):
+astropy\table\tests\test_pprint.py:399:    def test_column_format_func_not_str(self, table_type):
+astropy\table\tests\test_pprint.py:406:    def test_column_alignment(self, table_type):
+astropy\table\tests\test_pprint.py:422:    def test_column_format(self):
+astropy\table\tests\test_pprint.py:425:        # default (format=None)
+astropy\table\tests\test_pprint.py:448:    def test_column_format_with_threshold_masked_table(self):
+astropy\table\tests\test_pprint.py:473:    def test_column_format_func(self):
+astropy\table\tests\test_pprint.py:485:    def test_column_format_func_with_special_masked(self):
+astropy\table\tests\test_pprint.py:494:        def format_func(x):
+astropy\table\tests\test_pprint.py:503:    def test_column_format_callable(self):
+astropy\table\tests\test_pprint.py:513:            def __call__(self, x):
+astropy\table\tests\test_pprint.py:519:    def test_column_format_func_wrong_number_args(self):
+astropy\table\tests\test_pprint.py:524:        def func(a, b):
+astropy\table\tests\test_pprint.py:534:    def test_column_format_func_multiD(self):
+astropy\table\tests\test_pprint.py:550:def test_pprint_npfloat32():
+astropy\table\tests\test_pprint.py:561:def test_pprint_py3_bytes():
+astropy\table\tests\test_pprint.py:573:def test_pprint_structured():
+astropy\table\tests\test_pprint.py:595:def test_pprint_nameless_col():
+astropy\table\tests\test_pprint.py:603:def test_html():
+astropy\table\tests\test_pprint.py:632:def test_align():
+astropy\table\tests\test_pprint.py:731:def test_auto_format_func():
+astropy\table\tests\test_pprint.py:741:def test_decode_replace():
+astropy\table\tests\test_pprint.py:753:    def setup_method(self):
+astropy\table\tests\test_pprint.py:757:    def test_basic(self, attr):
+astropy\table\tests\test_pprint.py:759:        assert repr(getattr(Table, attr)) == f'<PprintIncludeExclude name={attr} default=None>'
+astropy\table\tests\test_pprint.py:767:    def test_slice(self):
+astropy\table\tests\test_pprint.py:775:    def test_copy(self):
+astropy\table\tests\test_pprint.py:793:    def test_setting(self, attr, value):
+astropy\table\tests\test_pprint.py:828:    def test_add_remove(self, attr, value):
+astropy\table\tests\test_pprint.py:859:    def test_rename(self, attr):
+astropy\table\tests\test_pprint.py:867:    def test_remove(self, attr):
+astropy\table\tests\test_pprint.py:874:    def test_serialization(self):
+astropy\table\tests\test_pprint.py:883:        t2 = ascii.read(out.getvalue(), format='ecsv')
+astropy\table\tests\test_pprint.py:888:    def test_output(self):
+astropy\table\tests\test_pprint.py:919:    def test_output_globs(self):
+astropy\table\tests\test_pprint.py:950:def test_embedded_newline_tab():
+astropy\table\tests\test_row.py:14:def test_masked_row_with_object_col():
+astropy\table\tests\test_row.py:28:    def _setup(self, table_types):
+astropy\table\tests\test_row.py:33:    def t(self):
+astropy\table\tests\test_row.py:45:    def test_subclass(self, table_types):
+astropy\table\tests\test_row.py:51:    def test_values(self, table_types):
+astropy\table\tests\test_row.py:70:    def test_ref(self, table_types):
+astropy\table\tests\test_row.py:79:    def test_left_equal(self, table_types):
+astropy\table\tests\test_row.py:90:    def test_left_not_equal(self, table_types):
+astropy\table\tests\test_row.py:102:    def test_right_equal(self, table_types):
+astropy\table\tests\test_row.py:113:    def test_convert_numpy_array(self, table_types):
+astropy\table\tests\test_row.py:132:    def test_format_row(self, table_types):
+astropy\table\tests\test_row.py:160:    def test_as_void(self, table_types):
+astropy\table\tests\test_row.py:190:    def test_row_and_as_void_with_objects(self, table_types):
+astropy\table\tests\test_row.py:198:    def test_bounds_checking(self, table_types):
+astropy\table\tests\test_row.py:205:    def test_create_rows_from_list(self, table_types):
+astropy\table\tests\test_row.py:212:    def test_row_keys_values(self, table_types):
+astropy\table\tests\test_row.py:221:    def test_row_as_mapping(self, table_types):
+astropy\table\tests\test_row.py:228:        def f(**kwargs):
+astropy\table\tests\test_row.py:235:    def test_row_as_sequence(self, table_types):
+astropy\table\tests\test_row.py:243:        def f(*args):
+astropy\table\tests\test_row.py:251:def test_row_tuple_column_slice():
+astropy\table\tests\test_row.py:313:def test_row_tuple_column_slice_transaction():
+astropy\table\tests\test_row.py:329:def test_uint_indexing():
+astropy\table\tests\test_showtable.py:13:def test_missing_file(capsys):
+astropy\table\tests\test_showtable.py:15:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:20:def test_info(capsys):
+astropy\table\tests\test_showtable.py:22:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:30:def test_stats(capsys):
+astropy\table\tests\test_showtable.py:32:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:46:def test_fits(capsys):
+astropy\table\tests\test_showtable.py:48:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:56:def test_fits_hdu(capsys):
+astropy\table\tests\test_showtable.py:64:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:72:def test_csv(capsys):
+astropy\table\tests\test_showtable.py:74:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:81:def test_ascii_format(capsys):
+astropy\table\tests\test_showtable.py:84:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:91:def test_ascii_delimiter(capsys):
+astropy\table\tests\test_showtable.py:94:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:104:def test_votable(capsys):
+astropy\table\tests\test_showtable.py:107:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:118:def test_max_lines(capsys):
+astropy\table\tests\test_showtable.py:122:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:135:def test_show_dtype(capsys):
+astropy\table\tests\test_showtable.py:138:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:149:def test_hide_unit(capsys):
+astropy\table\tests\test_showtable.py:152:    out, err = capsys.readouterr()
+astropy\table\tests\test_showtable.py:162:    out, err = capsys.readouterr()
+astropy\table\tests\test_subclass.py:10:    def __str__(self):
+astropy\table\tests\test_subclass.py:38:def test_simple_subclass():
+astropy\table\tests\test_subclass.py:70:    def __getitem__(self, item):
+astropy\table\tests\test_subclass.py:76:    def keys(self):
+astropy\table\tests\test_subclass.py:81:    def values(self):
+astropy\table\tests\test_subclass.py:89:def test_params_table():
+astropy\table\tests\test_table.py:33:    def _setup(self, table_types):
+astropy\table\tests\test_table.py:38:    def a(self):
+astropy\table\tests\test_table.py:47:    def b(self):
+astropy\table\tests\test_table.py:55:    def c(self):
+astropy\table\tests\test_table.py:62:    def d(self):
+astropy\table\tests\test_table.py:69:    def obj(self):
+astropy\table\tests\test_table.py:76:    def t(self):
+astropy\table\tests\test_table.py:86:    def test_set_row(self, table_types):
+astropy\table\tests\test_table.py:98:    def test_set_row_existing(self, table_types):
+astropy\table\tests\test_table.py:106:    def test_set_row_fail_1(self, table_types):
+astropy\table\tests\test_table.py:115:    def test_set_row_fail_2(self, table_types):
+astropy\table\tests\test_table.py:120:            t[1] = ('abc', 'def')
+astropy\table\tests\test_table.py:122:    def test_set_new_col_new_table(self, table_types):
+astropy\table\tests\test_table.py:131:    def test_set_new_col_new_table_quantity(self, table_types):
+astropy\table\tests\test_table.py:144:    def test_set_new_col_existing_table(self, table_types):
+astropy\table\tests\test_table.py:190:    def test_set_new_unmasked_col_existing_table(self, table_types):
+astropy\table\tests\test_table.py:198:    def test_set_new_masked_col_existing_table(self, table_types):
+astropy\table\tests\test_table.py:206:    def test_set_new_col_existing_table_fail(self, table_types):
+astropy\table\tests\test_table.py:218:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:223:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:228:    def test_3(self, table_types):
+astropy\table\tests\test_table.py:233:    def test_4(self, table_types):
+astropy\table\tests\test_table.py:238:    def test_5(self, table_types):
+astropy\table\tests\test_table.py:243:    def test_scalar(self, table_types):
+astropy\table\tests\test_table.py:251:    def test_add_via_setitem_and_slice(self, table_types):
+astropy\table\tests\test_table.py:264:    def test_simple(self, table_types):
+astropy\table\tests\test_table.py:272:    def test_from_np_array(self, table_types):
+astropy\table\tests\test_table.py:282:    def test_size_mismatch(self, table_types):
+astropy\table\tests\test_table.py:288:    def test_name_none(self, table_types):
+astropy\table\tests\test_table.py:301:    def test_reverse(self, table_types):
+astropy\table\tests\test_table.py:320:    def test_reverse_big(self, table_types):
+astropy\table\tests\test_table.py:328:    def test_reverse_mixin(self):
+astropy\table\tests\test_table.py:340:    def test_round_int(self, table_types):
+astropy\table\tests\test_table.py:349:    def test_round_dict(self, table_types):
+astropy\table\tests\test_table.py:359:    def test_round_invalid(self, table_types):
+astropy\table\tests\test_table.py:364:    def test_round_kind(self, table_types):
+astropy\table\tests\test_table.py:377:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:382:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:389:    def test_itercols(self, table_types):
+astropy\table\tests\test_table.py:400:    def test_right_length(self, table_types):
+astropy\table\tests\test_table.py:405:    def test_too_long(self, table_types):
+astropy\table\tests\test_table.py:411:    def test_too_short(self, table_types):
+astropy\table\tests\test_table.py:421:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:426:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:431:    def test_3(self, table_types):
+astropy\table\tests\test_table.py:436:    def test_5(self, table_types):
+astropy\table\tests\test_table.py:442:    def test_6(self, table_types):
+astropy\table\tests\test_table.py:449:    def test_7(self, table_types):
+astropy\table\tests\test_table.py:455:    def test_8(self, table_types):
+astropy\table\tests\test_table.py:461:    def test_9(self, table_types):
+astropy\table\tests\test_table.py:469:    def test_10(self, table_types):
+astropy\table\tests\test_table.py:482:    def test_override_name(self, table_types):
+astropy\table\tests\test_table.py:506:    def test_default_name(self, table_types):
+astropy\table\tests\test_table.py:516:    def test_from_table_cols(self, table_types):
+astropy\table\tests\test_table.py:552:    def test_add_columns1(self, table_types):
+astropy\table\tests\test_table.py:558:    def test_add_columns2(self, table_types):
+astropy\table\tests\test_table.py:565:    def test_add_columns3(self, table_types):
+astropy\table\tests\test_table.py:571:    def test_add_columns4(self, table_types):
+astropy\table\tests\test_table.py:577:    def test_add_columns5(self, table_types):
+astropy\table\tests\test_table.py:583:    def test_add_columns6(self, table_types):
+astropy\table\tests\test_table.py:590:    def test_add_columns7(self, table_types):
+astropy\table\tests\test_table.py:591:        """Check that default names are used when appropriate."""
+astropy\table\tests\test_table.py:598:    def test_add_duplicate_column(self, table_types):
+astropy\table\tests\test_table.py:632:    def test_add_duplicate_columns(self, table_types):
+astropy\table\tests\test_table.py:649:    def b(self):
+astropy\table\tests\test_table.py:656:    def c(self):
+astropy\table\tests\test_table.py:663:    def d(self):
+astropy\table\tests\test_table.py:670:    def t(self):
+astropy\table\tests\test_table.py:676:    def test_add_none_to_empty_table(self, table_types):
+astropy\table\tests\test_table.py:688:    def test_add_stuff_to_empty_table(self, table_types):
+astropy\table\tests\test_table.py:702:    def test_add_table_row(self, table_types):
+astropy\table\tests\test_table.py:714:    def test_add_table_row_obj(self, table_types):
+astropy\table\tests\test_table.py:723:    def test_add_qtable_row_multidimensional(self):
+astropy\table\tests\test_table.py:729:    def test_add_with_tuple(self, table_types):
+astropy\table\tests\test_table.py:738:    def test_add_with_list(self, table_types):
+astropy\table\tests\test_table.py:747:    def test_add_with_dict(self, table_types):
+astropy\table\tests\test_table.py:759:    def test_add_with_none(self, table_types):
+astropy\table\tests\test_table.py:768:    def test_add_missing_column(self, table_types):
+astropy\table\tests\test_table.py:774:    def test_wrong_size_tuple(self, table_types):
+astropy\table\tests\test_table.py:780:    def test_wrong_vals_type(self, table_types):
+astropy\table\tests\test_table.py:786:    def test_add_row_failures(self, table_types):
+astropy\table\tests\test_table.py:805:    def test_insert_table_row(self, table_types):
+astropy\table\tests\test_table.py:834:    def test_column_view(self, table_types):
+astropy\table\tests\test_table.py:845:    def test_1d(self, table_types):
+astropy\table\tests\test_table.py:853:    def test_2d(self, table_types):
+astropy\table\tests\test_table.py:861:    def test_3d(self, table_types):
+astropy\table\tests\test_table.py:874:    def t(self):
+astropy\table\tests\test_table.py:881:    def t2(self):
+astropy\table\tests\test_table.py:887:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:897:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:905:    def test_3(self, table_types):
+astropy\table\tests\test_table.py:914:    def test_remove_nonexistent_row(self, table_types):
+astropy\table\tests\test_table.py:919:    def test_remove_row_0(self, table_types):
+astropy\table\tests\test_table.py:927:    def test_remove_row_1(self, table_types):
+astropy\table\tests\test_table.py:935:    def test_remove_row_2(self, table_types):
+astropy\table\tests\test_table.py:943:    def test_remove_row_slice(self, table_types):
+astropy\table\tests\test_table.py:951:    def test_remove_row_list(self, table_types):
+astropy\table\tests\test_table.py:959:    def test_remove_row_preserves_meta(self, table_types):
+astropy\table\tests\test_table.py:967:    def test_delitem_row(self, table_types):
+astropy\table\tests\test_table.py:976:    def test_delitem_row_list(self, table_types, idx):
+astropy\table\tests\test_table.py:984:    def test_delitem_row_slice(self, table_types):
+astropy\table\tests\test_table.py:992:    def test_delitem_row_fail(self, table_types):
+astropy\table\tests\test_table.py:997:    def test_delitem_row_float(self, table_types):
+astropy\table\tests\test_table.py:1002:    def test_delitem1(self, table_types):
+astropy\table\tests\test_table.py:1012:    def test_delitem2(self, table_types):
+astropy\table\tests\test_table.py:1017:    def test_delitems(self, table_types):
+astropy\table\tests\test_table.py:1022:    def test_delitem_fail(self, table_types):
+astropy\table\tests\test_table.py:1031:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:1042:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:1054:    def test_1(self, table_types):
+astropy\table\tests\test_table.py:1062:    def test_2(self, table_types):
+astropy\table\tests\test_table.py:1074:    def test_rename_by_attr(self, table_types):
+astropy\table\tests\test_table.py:1084:    def test_rename_columns(self, table_types):
+astropy\table\tests\test_table.py:1100:    def test_single(self, table_types):
+astropy\table\tests\test_table.py:1121:    def test_single_reverse(self, table_types, create_index):
+astropy\table\tests\test_table.py:1141:    def test_single_big(self, table_types):
+astropy\table\tests\test_table.py:1152:    def test_empty_reverse(self, table_types, reverse):
+astropy\table\tests\test_table.py:1156:    def test_multiple(self, table_types):
+astropy\table\tests\test_table.py:1172:    def test_multiple_reverse(self, table_types):
+astropy\table\tests\test_table.py:1188:    def test_multiple_with_bytes(self, table_types):
+astropy\table\tests\test_table.py:1198:    def test_multiple_with_unicode(self, table_types):
+astropy\table\tests\test_table.py:1216:    def test_argsort(self, table_types):
+astropy\table\tests\test_table.py:1230:    def test_argsort_reverse(self, table_types, add_index):
+astropy\table\tests\test_table.py:1245:    def test_argsort_bytes(self, table_types):
+astropy\table\tests\test_table.py:1252:    def test_argsort_unicode(self, table_types):
+astropy\table\tests\test_table.py:1265:    def test_rebuild_column_view_then_rename(self, table_types):
+astropy\table\tests\test_table.py:1292:def test_sort_kind(kwargs):
+astropy\table\tests\test_table.py:1305:    def test_iterator(self, table_types):
+astropy\table\tests\test_table.py:1321:    def test_set_meta(self, table_types):
+astropy\table\tests\test_table.py:1333:    def test_convert_numpy_array(self, table_types):
+astropy\table\tests\test_table.py:1350:    def test_as_array_byteswap(self, table_types):
+astropy\table\tests\test_table.py:1367:    def test_byteswap_fits_array(self, table_types):
+astropy\table\tests\test_table.py:1377:        t = table_types.Table.read(filename)
+astropy\table\tests\test_table.py:1394:def _assert_copies(t, t2, deep=True):
+astropy\table\tests\test_table.py:1406:def test_copy():
+astropy\table\tests\test_table.py:1412:def test_copy_masked():
+astropy\table\tests\test_table.py:1420:def test_copy_protocol():
+astropy\table\tests\test_table.py:1430:def test_disallow_inequality_comparisons():
+astropy\table\tests\test_table.py:1450:def test_values_equal_part1():
+astropy\table\tests\test_table.py:1514:def test_rows_equal():
+astropy\table\tests\test_table.py:1516:    t = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1539:    t2 = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1560:def test_equality_masked():
+astropy\table\tests\test_table.py:1562:    t = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1588:    t2 = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1614:def test_equality_masked_bug():
+astropy\table\tests\test_table.py:1622:    t = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1635:    t2 = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1650:# takes care of defining all the tests, and we simply have to define the class
+astropy\table\tests\test_table.py:1659:def test_unicode_content():
+astropy\table\tests\test_table.py:1675:    # matches the default encoding of Table.__str__
+astropy\table\tests\test_table.py:1679:def test_unicode_policy():
+astropy\table\tests\test_table.py:1680:    t = table.Table.read([' a b  c  d',
+astropy\table\tests\test_table.py:1694:def test_unicode_bytestring_conversion(table_types, uni):
+astropy\table\tests\test_table.py:1750:def test_table_deletion():
+astropy\table\tests\test_table.py:1760:        def __del__(self):
+astropy\table\tests\test_table.py:1775:def test_nested_iteration():
+astropy\table\tests\test_table.py:1787:def test_table_init_from_degenerate_arrays(table_types):
+astropy\table\tests\test_table.py:1801:    def test_simple(self):
+astropy\table\tests\test_table.py:1855:    def test_nullable_int(self, unsigned, bits):
+astropy\table\tests\test_table.py:1867:    def test_2d(self):
+astropy\table\tests\test_table.py:1877:    def test_mixin_pandas(self):
+astropy\table\tests\test_table.py:1912:    def test_to_pandas_index(self, use_IndexedTable):
+astropy\table\tests\test_table.py:1922:            def __init__(self, *args, **kwargs):
+astropy\table\tests\test_table.py:1958:    def test_mixin_pandas_masked(self):
+astropy\table\tests\test_table.py:1977:    def test_from_pandas_index(self):
+astropy\table\tests\test_table.py:1991:    def test_masking(self, use_nullable_int):
+astropy\table\tests\test_table.py:2013:            # No warning with the default use_nullable_int=True
+astropy\table\tests\test_table.py:2041:    def test_units(self):
+astropy\table\tests\test_table.py:2061:    def test_to_pandas_masked_int_data_with__index(self):
+astropy\table\tests\test_table.py:2075:    def test_fail_replace_column(self, table_types):
+astropy\table\tests\test_table.py:2091:    def test_replace_column(self, table_types):
+astropy\table\tests\test_table.py:2117:    def test_replace_index_column(self, table_types):
+astropy\table\tests\test_table.py:2127:    def test_replace_column_no_copy(self):
+astropy\table\tests\test_table.py:2137:    def test_replace_with_masked_col_with_units_in_qtable(self):
+astropy\table\tests\test_table.py:2143:    def test_do_not_replace_string_column_with_units_in_qtable(self):
+astropy\table\tests\test_table.py:2157:        def __init__(self):
+astropy\table\tests\test_table.py:2164:        def __astropy_table__(self, cls, copy, **kwargs):
+astropy\table\tests\test_table.py:2173:    def test_simple_1(self):
+astropy\table\tests\test_table.py:2198:    def test_simple_2(self):
+astropy\table\tests\test_table.py:2213:    def test_kwargs_exception(self):
+astropy\table\tests\test_table.py:2223:    def _setup(self):
+astropy\table\tests\test_table.py:2229:    def test_different_lengths(self):
+astropy\table\tests\test_table.py:2242:    def test_invalid_inputs(self):
+astropy\table\tests\test_table.py:2254:    def test_metadata_conflict(self):
+astropy\table\tests\test_table.py:2264:    def test_update(self):
+astropy\table\tests\test_table.py:2295:    def test_update_without_copy(self):
+astropy\table\tests\test_table.py:2315:def test_table_meta_copy():
+astropy\table\tests\test_table.py:2346:def test_table_meta_copy_with_meta_arg():
+astropy\table\tests\test_table.py:2356:    t = table.Table([[1]], meta=meta)  # default copy=True
+astropy\table\tests\test_table.py:2365:    # Test initializing from existing table with meta with default copy=True
+astropy\table\tests\test_table.py:2386:    # Test initializing empty table with meta with default copy=True (deepcopy meta)
+astropy\table\tests\test_table.py:2393:def test_replace_column_qtable():
+astropy\table\tests\test_table.py:2413:def test_replace_update_column_via_setitem():
+astropy\table\tests\test_table.py:2416:    already well-tested ``replace_column`` and in-place update
+astropy\table\tests\test_table.py:2437:def test_replace_update_column_via_setitem_warnings_normal():
+astropy\table\tests\test_table.py:2449:def test_replace_update_column_via_setitem_warnings_slice():
+astropy\table\tests\test_table.py:2468:def test_replace_update_column_via_setitem_warnings_attributes():
+astropy\table\tests\test_table.py:2484:def test_replace_update_column_via_setitem_warnings_refcount():
+astropy\table\tests\test_table.py:2500:def test_replace_update_column_via_setitem_warnings_always():
+astropy\table\tests\test_table.py:2522:def test_replace_update_column_via_setitem_replace_inplace():
+astropy\table\tests\test_table.py:2542:def test_primary_key_is_inherited():
+astropy\table\tests\test_table.py:2568:def test_qtable_read_for_ipac_table_with_char_columns():
+astropy\table\tests\test_table.py:2570:    a dimensionless unit, otherwise conversion of reader output to
+astropy\table\tests\test_table.py:2575:    t2 = table.QTable.read(out.getvalue(), format="ascii.ipac", guess=False)
+astropy\table\tests\test_table.py:2579:def test_create_table_from_final_row():
+astropy\table\tests\test_table.py:2588:def test_key_values_in_as_array():
+astropy\table\tests\test_table.py:2607:def test_tolist():
+astropy\table\tests\test_table.py:2630:    bar = TableAttribute(default=[])
+astropy\table\tests\test_table.py:2631:    baz = TableAttribute(default=1)
+astropy\table\tests\test_table.py:2634:def test_table_attribute():
+astropy\table\tests\test_table.py:2635:    assert repr(MyTable.baz) == '<TableAttribute name=baz default=1>'
+astropy\table\tests\test_table.py:2639:    # that has a non-None default.
+astropy\table\tests\test_table.py:2683:def test_table_attribute_ecsv():
+astropy\table\tests\test_table.py:2688:    t2 = MyTable.read(out.getvalue(), format='ascii.ecsv')
+astropy\table\tests\test_table.py:2694:def test_table_attribute_fail():
+astropy\table\tests\test_table.py:2696:    # context it gets re-raised as a RuntimeError during class definition.
+astropy\table\tests\test_table.py:2706:def test_set_units_fail():
+astropy\table\tests\test_table.py:2714:def test_set_units():
+astropy\table\tests\test_table.py:2728:def test_set_descriptions():
+astropy\table\tests\test_table.py:2738:def test_set_units_from_row():
+astropy\table\tests\test_table.py:2743:    units = Table.read(text, format='ascii', data_start=1, data_end=2)[0]
+astropy\table\tests\test_table.py:2744:    t = Table.read(text, format='ascii', data_start=2, units=units)
+astropy\table\tests\test_table.py:2750:def test_set_units_descriptions_read():
+astropy\table\tests\test_table.py:2751:    """Test setting units and descriptions via Table.read.  The test here
+astropy\table\tests\test_table.py:2755:        t = cls.read(['a b', '1 2'],
+astropy\table\tests\test_table.py:2765:def test_broadcasting_8933():
+astropy\table\tests\test_table.py:2780:def test_custom_masked_column_in_nonmasked_table():
+astropy\table\tests\test_table.py:2823:def test_sort_with_mutable_skycoord():
+astropy\table\tests\test_table.py:2846:def test_sort_with_non_mutable():
+astropy\table\tests\test_table.py:2867:def test_init_with_list_of_masked_arrays():
+astropy\table\tests\test_table.py:2892:def test_data_to_col_convert_strategy():
+astropy\table\tests\test_table.py:2903:def test_rows_with_mixins():
+astropy\table\tests\test_table.py:2943:def test_iterrows():
+astropy\table\tests\test_table.py:2963:def test_values_and_types():
+astropy\table\tests\test_table.py:2975:def test_items():
+astropy\table\tests\test_table.py:2987:def test_read_write_not_replaceable():
+astropy\table\tests\test_table.py:2990:        t.read = 'fake_read'
+astropy\table\tests\test_table.py:2996:def test_keep_columns_with_generator():
+astropy\table\tests\test_table.py:3003:def test_remove_columns_with_generator():
+astropy\table\tests\test_table.py:3010:def test_keep_columns_invalid_names_messages():
+astropy\table\tests\test_table.py:3019:def test_remove_columns_invalid_names_messages():
+astropy\table\__init__.py:27:    default_notebook_table_class = _config.ConfigItem(
+astropy\table\__init__.py:41:        "e.g. t['a'] = value.  This overrides the default behavior of "
+astropy\table\__init__.py:61:# Finally import the formats for the read and write method but delay building
+astropy\table\__init__.py:66:    # Import routines that connect readers/writers to astropy.table
+
+
+$ findstr /n "def read" astropy\table\table.py
+(exit 0)
+[0.1s] exit 0
+5:from collections import OrderedDict, defaultdict
+47:  but in theory they can be different.  Table.ColumnClass is the default
+70:__doctest_skip__ = ['Table.read', 'Table.write', 'Table._read',
+93:        for units only if one or more columns has a defined value
+123:        for units only if one or more columns has a defined value
+166:def descr(col):
+170:    used in a structured array dtype definition.
+177:def has_info_class(obj, cls):
+181:    # obj.__dict__['info'] if it does not exist already.
+185:def _get_names_from_list_of_dict(rows):
+187:    defines table data.
+222:    def __init__(self, cols={}):
+235:    def __getitem__(self, item):
+259:    def __setitem__(self, item, value, validated=False):
+262:        existing column unless it is already validated (and thus is certain to
+275:    def __repr__(self):
+279:    def _rename_column(self, name, new_name):
+284:            raise KeyError(f"Column {new_name} already exists")
+298:    def __delitem__(self, name):
+308:    def isinstance(self, cls):
+325:    def not_isinstance(self, cls):
+345:    Descriptor to define a custom attribute for a Table subclass.
+360:    default : object
+367:      ...     identifier = TableAttribute(default=1)
+385:    def __get__(self, instance, owner_cls):
+395:        # If not already stored on `instance`, make a copy of the class
+408:    def __set__(self, instance, names):
+428:    def __call__(self):
+440:    def __repr__(self):
+447:    def _add_remove_setup(self, names):
+461:    def add(self, names):
+473:    def remove(self, names):
+483:    def _remove(self, names, raise_exc=False):
+502:    def _rename(self, name, new_name):
+510:    def set(self, names):
+519:            def __init__(self, descriptor_self):
+523:            def __enter__(self):
+526:            def __exit__(self, type, value, tb):
+531:            def __repr__(self):
+596:    # Unified I/O read and write methods from .connect
+597:    read = UnifiedReadWriteMethod(TableRead)
+603:    def as_array(self, keep_byteorder=False, names=None):
+611:            By default the returned array has all columns in native byte
+659:    def __init__(self, data=None, masked=False, names=None, dtype=None,
+668:        self._copy_indices = True  # copy indices from this Table by default
+700:        # function, number of columns, and potentially the default col names
+702:        default_names = None
+705:        # These are defined as class attributes using the TableAttribute
+738:            # This might be previously defined if `rows` was supplied as an init arg.
+752:                default_names = data.dtype.names
+763:            default_names = list(data)
+764:            n_cols = len(default_names)
+780:            # Extract default names, n_cols, and then overwrite ``data`` to be the
+782:            default_names = data.colnames
+783:            n_cols = len(default_names)
+814:        # Set up defaults if names and/or dtype are not specified.
+822:            if default_names is None:
+823:                default_names = dtype.names
+828:            names = default_names or [None] * n_cols
+843:        # This takes precedence over previously-defined meta.
+855:    def _set_column_attribute(self, attr, values):
+885:    def __getstate__(self):
+890:    def __setstate__(self, state):
+895:    def mask(self):
+912:    def mask(self, val):
+916:    def _mask(self):
+922:    def filled(self, fill_value=None):
+927:        ``fill_value`` defined for each table column is used.
+951:    def indices(self):
+964:    def loc(self):
+973:    def loc_indices(self):
+981:    def iloc(self):
+988:    def add_index(self, colnames, engine=None, unique=False):
+1001:            (by default), use SortedArray.
+1023:    def remove_indices(self, colname):
+1045:    def index_mode(self, mode):
+1066:    def __array__(self, dtype=None):
+1086:    def _check_names_dtype(self, names, dtype, n_cols):
+1098:    def _init_from_list_of_dicts(self, data, names, dtype, n_cols, copy):
+1120:        missing_indexes = defaultdict(list)
+1160:    def _init_from_list(self, data, names, dtype, n_cols, copy):
+1170:        default_names = _auto_names(n_cols)
+1172:        for col, name, default_name, dtype in zip(data, names, default_names, dtype):
+1173:            col = self._convert_data_to_col(col, copy, default_name, dtype, name)
+1179:    def _convert_data_to_col(self, data, copy=True, default_name=None, dtype=None, name=None):
+1187:            name or data.info.name or def_name
+1189:        If ``data`` has no ``info`` then ``name = name or def_name``.
+1205:        default_name : str
+1242:        # Structured ndarray gets viewed as a mixin unless already a valid
+1253:                name = data.name or default_name
+1255:                name = data.info.name or default_name
+1257:                name = default_name
+1288:            # that ColumnClass could be a user-defined subclass (though more-likely
+1309:            copy = False  # Already made a copy above
+1326:    def _init_from_ndarray(self, data, names, dtype, n_cols, copy):
+1338:    def _init_from_dict(self, data, names, dtype, n_cols, copy):
+1344:    def _get_col_cls_for_table(self, col):
+1369:    def _convert_col_for_table(self, col):
+1383:    def _init_from_cols(self, cols):
+1409:    def _new_from_slice(self, slice_):
+1443:    def _make_table_from_cols(table, cols, verify=True, names=None):
+1465:    def _set_col_parent_table_and_mask(self, col):
+1479:    def itercols(self):
+1504:    def _base_repr_(self, html=False, descr_vals=None, max_width=None,
+1532:    def _repr_html_(self):
+1534:                               tableclass=conf.default_notebook_table_class)
+1540:    def __repr__(self):
+1543:    def __str__(self):
+1546:    def __bytes__(self):
+1550:    def has_mixin_columns(self):
+1552:        True if table has any mixin columns (defined as columns that are not Column
+1558:    def has_masked_columns(self):
+1568:    def has_masked_values(self):
+1580:    def _is_mixin_for_table(self, col):
+1593:    def pprint(self, max_lines=None, max_width=None, show_name=True,
+1599:        height cannot be determined then the default is taken from the
+1623:    def pprint_all(self, max_lines=-1, max_width=-1, show_name=True,
+1628:        the default ``max_lines`` and ``max_width`` are both -1 so that by
+1629:        default the entire table is printed instead of restricting to the size
+1636:    def _make_index_row_display_table(self, index_row_name):
+1644:    def show_in_notebook(self, tableid=None, css=None, display_length=50,
+1645:                         table_class='astropy-default', show_row_index='idx'):
+1657:            The special default string ('astropy-default') means that the string
+1659:            ``astropy.table.default_notebook_table_class``. Note that these
+1673:            that if a column with this name already exists, this option will be
+1696:        if table_class == 'astropy-default':
+1697:            table_class = conf.default_notebook_table_class
+1708:    def show_in_browser(self, max_lines=5000, jsviewer=False,
+1709:                        browser='default', jskwargs={'use_local_files': True},
+1717:            Maximum number of rows to export to the table (set low by default
+1729:            ``'default'``, will use the system default browser.
+1749:            that if a column with this name already exists, this option will be
+1781:            br = webbrowser.get(None if browser == 'default' else browser)
+1788:    def pformat(self, max_lines=None, max_width=None, show_name=True,
+1796:        height cannot be determined then the default is taken from the
+1817:    def pformat_all(self, max_lines=-1, max_width=-1, show_name=True,
+1825:        height cannot be determined then the default is taken from the
+1839:    def more(self, max_lines=None, max_width=None, show_name=True,
+1868:            for units only if one or more columns has a defined value
+1877:    def __getitem__(self, item):
+1907:    def __setitem__(self, item, value):
+1909:        # If that column doesn't already exist then create it now.
+1918:                # this fails do an in-place update.  See definition of mask
+1959:    def __delitem__(self, item):
+1975:    def _ipython_key_completions_(self):
+1978:    def field(self, item):
+1983:    def masked(self):
+1987:    def masked(self, masked):
+1988:        raise Exception('Masked attribute is read-only (use t = Table(t, masked=True)'
+1991:    def _set_masked(self, masked):
+2008:    def ColumnClass(self):
+2015:    def dtype(self):
+2019:    def colnames(self):
+2023:    def _is_list_or_tuple_of_str(names):
+2028:    def keys(self):
+2031:    def values(self):
+2034:    def items(self):
+2037:    def __len__(self):
+2052:    def index_column(self, name):
+2089:    def add_column(self, col, index=None, name=None, rename_duplicate=False, copy=True,
+2090:                   default_name=None):
+2111:            Insert column before this position or at end (default).
+2115:            Uniquify column name if it already exist. Default is False.
+2118:        default_name : str or None
+2156:        Add an unnamed column or mixin object in the table using a default name
+2168:        if default_name is None:
+2169:            default_name = f'col{len(self.columns)}'
+2175:                                        default_name=default_name)
+2192:            # broadcast_to() results in a read-only array.  Apparently it only changes
+2223:    def add_columns(self, cols, indexes=None, names=None, copy=True, rename_duplicate=False):
+2244:            Insert column before this position or at end (default).
+2295:        Add unnamed columns or mixin objects in the table using default names
+2318:        default_names = [f'col{ii + len(self.columns)}'
+2323:                            default_name=default_names[ii],
+2326:    def _replace_column_warnings(self, name, col):
+2383:    def replace_column(self, name, col, copy=True):
+2402:            Make copy of the input ``col``, default=True
+2432:    def remove_row(self, index):
+2470:    def remove_rows(self, row_specifier):
+2529:        # Revert groups to default (ungrouped) state
+2533:    def iterrows(self, *names):
+2547:            List of column names (default to all columns if no names provided)
+2582:    def _set_of_names_in_colnames(self, names):
+2597:    def remove_column(self, name):
+2638:    def remove_columns(self, names):
+2687:    def _convert_string_dtype(self, in_kind, out_kind, encode_decode_func):
+2717:    def convert_bytestring_to_unicode(self):
+2729:    def convert_unicode_to_bytestring(self):
+2739:    def keep_columns(self, names):
+2788:    def rename_column(self, name, new_name):
+2832:    def rename_columns(self, names, new_names):
+2878:    def _set_row(self, idx, colnames, vals):
+2899:    def add_row(self, vals=None, mask=None):
+2952:    def insert_row(self, index, vals=None, mask=None):
+3016:                        # For masked table any unsupplied values are masked by default.
+3046:                # default ColumnClass or else MaskedColumn.
+3080:        # Revert groups to default (ungrouped) state
+3084:    def _replace_cols(self, columns):
+3093:    def update(self, other, copy=True):
+3154:    def argsort(self, keys=None, kind=None, reverse=False):
+3167:            Sort in reverse order (default=False)
+3211:    def sort(self, keys=None, *, kind=None, reverse=False):
+3224:            Sort in reverse order (default=False)
+3287:    def reverse(self):
+3331:    def round(self, decimals=0):
+3395:    def copy(self, copy_data=True):
+3402:            If `True` (the default), copy the underlying data array.
+3414:    def __deepcopy__(self, memo=None):
+3417:    def __copy__(self):
+3420:    def __lt__(self, other):
+3423:    def __gt__(self, other):
+3426:    def __le__(self, other):
+3429:    def __ge__(self, other):
+3432:    def __eq__(self, other):
+3435:    def __ne__(self, other):
+3438:    def _rows_equal(self, other):
+3470:                # If mask is True, then by definition the row doesn't match
+3476:                # If mask is True, then by definition the row doesn't match
+3485:    def values_equal(self, other):
+3561:    def groups(self):
+3566:    def group_by(self, keys):
+3593:    def to_pandas(self, index=None, use_nullable_int=True):
+3598:        argument.  For ``index=True`` or the default ``None``, an index will be
+3616:        use_nullable_int : bool, default=True
+3675:        def _encode_mixins(tbl):
+3757:            # its default RangeIndex, see #11432
+3771:    def from_pandas(cls, dataframe, index=False, units=None):
+3784:            Include the index column in the returned table (default=False)
+3946:    def _is_mixin_for_table(self, col):
+3953:    def _convert_col_for_table(self, col):
+
+
+$ type astropy\table\connect.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from astropy.io import registry
+
+from .info import serialize_method_as
+
+__all__ = ['TableRead', 'TableWrite']
+__doctest_skip__ = ['TableRead', 'TableWrite']
+
+
+class TableRead(registry.UnifiedReadWrite):
+    """Read and parse a data table and return as a Table.
+
+    This function provides the Table interface to the astropy unified I/O
+    layer.  This allows easily reading a file in many supported data formats
+    using syntax such as::
+
+      >>> from astropy.table import Table
+      >>> dat = Table.read('table.dat', format='ascii')
+      >>> events = Table.read('events.fits', format='fits')
+
+    Get help on the available readers for ``Table`` using the``help()`` method::
+
+      >>> Table.read.help()  # Get help reading Table and list supported formats
+      >>> Table.read.help('fits')  # Get detailed help on Table FITS reader
+      >>> Table.read.list_formats()  # Print list of available formats
+
+    See also: https://docs.astropy.org/en/stable/io/unified.html
+
+    Parameters
+    ----------
+    *args : tuple, optional
+        Positional arguments passed through to data reader. If supplied the
+        first argument is typically the input filename.
+    format : str
+        File format specifier.
+    units : list, dict, optional
+        List or dict of units to apply to columns
+    descriptions : list, dict, optional
+        List or dict of descriptions to apply to columns
+    **kwargs : dict, optional
+        Keyword arguments passed through to data reader.
+
+    Returns
+    -------
+    out : `~astropy.table.Table`
+        Table corresponding to file contents
+
+    Notes
+    -----
+    """
+
+    def __init__(self, instance, cls):
+        super().__init__(instance, cls, 'read', registry=None)
+        # uses default global registry
+
+    def __call__(self, *args, **kwargs):
+        cls = self._cls
+        units = kwargs.pop('units', None)
+        descriptions = kwargs.pop('descriptions', None)
+
+        out = self.registry.read(cls, *args, **kwargs)
+
+        # For some readers (e.g., ascii.ecsv), the returned `out` class is not
+        # guaranteed to be the same as the desired output `cls`.  If so,
+        # try coercing to desired class without copying (io.registry.read
+        # would normally do a copy).  The normal case here is swapping
+        # Table <=> QTable.
+        if cls is not out.__class__:
+            try:
+                out = cls(out, copy=False)
+            except Exception:
+                raise TypeError('could not convert reader output to {} '
+                                'class.'.format(cls.__name__))
+
+        out._set_column_attribute('unit', units)
+        out._set_column_attribute('description', descriptions)
+
+        return out
+
+
+class TableWrite(registry.UnifiedReadWrite):
+    """
+    Write this Table object out in the specified format.
+
+    This function provides the Table interface to the astropy unified I/O
+    layer.  This allows easily writing a file in many supported data formats
+    using syntax such as::
+
+      >>> from astropy.table import Table
+      >>> dat = Table([[1, 2], [3, 4]], names=('a', 'b'))
+      >>> dat.write('table.dat', format='ascii')
+
+    Get help on the available writers for ``Table`` using the``help()`` method::
+
+      >>> Table.write.help()  # Get help writing Table and list supported formats
+      >>> Table.write.help('fits')  # Get detailed help on Table FITS writer
+      >>> Table.write.list_formats()  # Print list of available formats
+
+    The ``serialize_method`` argument is explained in the section on
+    `Table serialization methods
+    <https://docs.astropy.org/en/latest/io/unified.html#table-serialization-methods>`_.
+
+    See also: https://docs.astropy.org/en/stable/io/unified.html
+
+    Parameters
+    ----------
+    *args : tuple, optional
+        Positional arguments passed through to data writer. If supplied the
+        first argument is the output filename.
+    format : str
+        File format specifier.
+    serialize_method : str, dict, optional
+        Serialization method specifier for columns.
+    **kwargs : dict, optional
+        Keyword arguments passed through to data writer.
+
+    Notes
+    -----
+    """
+
+    def __init__(self, instance, cls):
+        super().__init__(instance, cls, 'write', registry=None)
+        # uses default global registry
+
+    def __call__(self, *args, serialize_method=None, **kwargs):
+        instance = self._instance
+        with serialize_method_as(instance, serialize_method):
+            self.registry.write(instance, *args, **kwargs)
+
+
+$ findstr /s /n "mask" astropy\table\*.py | findstr /i "read\|nan\|maskedcolumn"
+(exit 1)
+Command failed: findstr /s /n "mask" astropy\table\*.py | findstr /i "read\|nan\|maskedcolumn"
+
+$ findstr /s /n "MaskedColumn\|mask.*True\|auto_mask" astropy\table\*.py
+(exit 1)
+Command failed: findstr /s /n "MaskedColumn\|mask.*True\|auto_mask" astropy\table\*.py
+
+$ findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\io\*.py
+(exit 1)
+Command failed: findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\io\*.py
+
+$ findstr /s /n "mask" astropy\io\ascii\*.py
+(exit 0)
+[1.2s] exit 0
+astropy\io\ascii\basic.py:246:    fill_values = [(core.masked, '')]
+astropy\io\ascii\basic.py:256:    The missing entries are marked as masked in the output table.
+astropy\io\ascii\core.py:159:    """A trivial extension of numpy.ma.masked
+astropy\io\ascii\core.py:161:    We want to be able to put the [AGENT] term ``masked`` into a dictionary.
+astropy\io\ascii\core.py:162:    The constant ``numpy.ma.masked`` is not hashable (see
+astropy\io\ascii\core.py:183:masked = MaskedConstant()
+astropy\io\ascii\core.py:767:    fill_values = [(masked, '')]
+astropy\io\ascii\core.py:818:    def masks(self, cols):
+astropy\io\ascii\core.py:827:            self._set_masks(cols)
+astropy\io\ascii\core.py:873:    def _set_masks(self, cols):
+astropy\io\ascii\core.py:874:        """READ: Replace string values in col.str_vals and set masks"""
+astropy\io\ascii\core.py:877:                col.mask = numpy.zeros(len(col.str_vals), dtype=bool)
+astropy\io\ascii\core.py:881:                    col.mask[i] = True
+astropy\io\ascii\core.py:890:                if masked in col.fill_values and hasattr(col, 'mask'):
+astropy\io\ascii\core.py:891:                    mask_val = col.fill_values[masked]
+astropy\io\ascii\core.py:892:                    for i in col.mask.nonzero()[0]:
+astropy\io\ascii\core.py:893:                        col.str_vals[i] = mask_val
+astropy\io\ascii\core.py:1141:        t_cols = [numpy.ma.MaskedArray(x.data, mask=x.mask)
+astropy\io\ascii\core.py:1142:                  if hasattr(x, 'mask') and numpy.any(x.mask)
+astropy\io\ascii\core.py:1396:        self.data.masks(cols)
+astropy\io\ascii\core.py:1701:    # representation of masked values (depending on the writer class), but the
+astropy\io\ascii\daophot.py:362:    masked out in the resultant table.
+astropy\io\ascii\ecsv.py:242:        object data and structured values that may contain masked data.
+astropy\io\ascii\ecsv.py:260:                    # in str_vals with corresponding col.mask being created and
+astropy\io\ascii\ecsv.py:262:                    if hasattr(col, 'mask'):
+astropy\io\ascii\ecsv.py:263:                        for idx in np.nonzero(col.mask)[0]:
+astropy\io\ascii\ecsv.py:279:                            mask = (data == None)  # noqa: E711
+astropy\io\ascii\ecsv.py:281:                            data[mask] = {'U': '', 'S': b''}.get(kind, 0)
+astropy\io\ascii\ecsv.py:282:                            arr_val = np.ma.array(data.astype(col.subtype), mask=mask)
+astropy\io\ascii\ecsv.py:293:                # might be masked.
+astropy\io\ascii\ecsv.py:299:                    # decoding works. Delete `col.mask` so that later code in
+astropy\io\ascii\ecsv.py:300:                    # core TableOutputter.__call__() that deals with col.mask
+astropy\io\ascii\ecsv.py:302:                    if hasattr(col, 'mask'):
+astropy\io\ascii\ecsv.py:305:                        for idx in np.nonzero(col.mask)[0]:
+astropy\io\ascii\ecsv.py:307:                        del col.mask
+astropy\io\ascii\ecsv.py:311:                    # (masked values)
+astropy\io\ascii\ecsv.py:313:                    mask = (data == None)  # noqa: E711
+astropy\io\ascii\ecsv.py:314:                    if not np.any(mask):
+astropy\io\ascii\ecsv.py:320:                        data[mask] = {'U': '', 'S': b''}.get(kind, 0)
+astropy\io\ascii\ecsv.py:321:                        # Finally make a MaskedArray with the filled data + mask
+astropy\io\ascii\ecsv.py:322:                        col.data = np.ma.array(data.astype(col.subtype), mask=mask)
+astropy\io\ascii\ecsv.py:348:        the serialize_method='data_mask' option, which writes the full data and
+astropy\io\ascii\ecsv.py:349:        mask directly, AND where that table includes a string column with zero-length
+astropy\io\ascii\ecsv.py:366:        # as a MaskedColumn.  Without 'data_mask', MaskedColumn objects are
+astropy\io\ascii\ecsv.py:381:        - Only replace masked values with "", not the generalized filling
+astropy\io\ascii\ecsv.py:402:            # Replace every masked value in a 1-d column with an empty string.
+astropy\io\ascii\ecsv.py:404:            if hasattr(col, 'mask') and col.ndim == 1:
+astropy\io\ascii\ecsv.py:405:                for idx in col.mask.nonzero()[0]:
+astropy\io\ascii\fastbasic.py:205:        output masked values as empty fields.
+astropy\io\ascii\fastbasic.py:207:        self._write(table, output, {'fill_values': [(core.masked, '')]})
+astropy\io\ascii\html.py:462:        # check if the col is a masked column and has fill values
+astropy\io\ascii\html.py:463:        is_masked_column = hasattr(col, 'mask')
+astropy\io\ascii\html.py:467:            if is_masked_column and has_fill_values:
+astropy\io\ascii\html.py:468:                if col.mask[idx]:
+astropy\io\ascii\html.py:469:                    yield col.fill_values[core.masked]
+astropy\io\ascii\ipac.py:279:            null = col.fill_values[core.masked]
+astropy\io\ascii\ipac.py:317:    fill_values = [(core.masked, 'null')]
+astropy\io\ascii\ipac.py:393:    replace masked values with a string or number of your choice as
+astropy\io\ascii\ipac.py:396:        >>> from astropy.io.ascii import masked
+astropy\io\ascii\ipac.py:397:        >>> fill = [(masked, 'N/A', 'ra'), (masked, -999, 'sptype')]
+astropy\io\ascii\ipac.py:468:        self.data.fill_values.append((core.masked, 'null'))
+astropy\io\ascii\qdp.py:314:                    values.append(np.ma.masked)
+astropy\io\ascii\qdp.py:474:            if not np.ma.is_masked(val):
+astropy\io\ascii\qdp.py:512:    fill_values = [(core.masked, 'NO')]
+astropy\io\ascii\tests\test_cds.py:138:              mask=[False, True, True, False, True])
+astropy\io\ascii\tests\test_cds.py:148:def test_write_byte_by_byte_for_masked_column():
+astropy\io\ascii\tests\test_cds.py:152:    description section for columns whose values are masked.
+astropy\io\ascii\tests\test_cds.py:176:    t['e'] = MaskedColumn(t['e'], mask=[False, True])
+astropy\io\ascii\tests\test_cds.py:177:    t['d'] = MaskedColumn(t['d'], mask=[True, True])
+astropy\io\ascii\tests\test_cds_header_from_readme.py:145:        if val is np.ma.masked:
+astropy\io\ascii\tests\test_c_reader.py:529:    assert table['B'][1] is not ma.masked
+astropy\io\ascii\tests\test_c_reader.py:530:    assert table['C'][1] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:623:    # The empty value in row A should become a masked '0'
+astropy\io\ascii\tests\test_c_reader.py:625:    assert table['A'][0] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:628:    assert table['A'][1] is not ma.masked
+astropy\io\ascii\tests\test_c_reader.py:632:    assert table['A'][0] is not ma.masked  # empty value unaffected
+astropy\io\ascii\tests\test_c_reader.py:633:    assert table['C'][2] is not ma.masked  # -9999 is not an exact match
+astropy\io\ascii\tests\test_c_reader.py:634:    assert table['B'][1] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:637:    assert table['B'][0] is not ma.masked
+astropy\io\ascii\tests\test_c_reader.py:640:    # None of the columns should be masked
+astropy\io\ascii\tests\test_c_reader.py:648:    assert table['B'][3] is not ma.masked  # should skip masking as well as replacing nan
+astropy\io\ascii\tests\test_c_reader.py:649:    assert table['A'][0] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:650:    assert table['A'][2] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:653:    assert table['C'][0] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:671:    assert table['A'][0] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:672:    assert table['B'][1] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:673:    assert table['C'][2] is not ma.masked  # C not in fill_include_names
+astropy\io\ascii\tests\test_c_reader.py:676:    assert table['C'][2] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:677:    assert table['A'][0] is not ma.masked
+astropy\io\ascii\tests\test_c_reader.py:678:    assert table['B'][1] is not ma.masked  # A and B excluded from fill handling
+astropy\io\ascii\tests\test_c_reader.py:682:    assert table['A'][0] is ma.masked
+astropy\io\ascii\tests\test_c_reader.py:683:    assert table['B'][1] is not ma.masked  # fill_exclude_names applies after fill_include_names
+astropy\io\ascii\tests\test_c_reader.py:684:    assert table['C'][2] is not ma.masked
+astropy\io\ascii\tests\test_c_reader.py:761:    assert table['3'][0] is ma.masked    # empty value should be masked
+astropy\io\ascii\tests\test_c_reader.py:906:    assert table['c'][0] == '\n'  # empty value masked by default
+astropy\io\ascii\tests\test_c_reader.py:989:    expected['a'][0] = np.ma.masked
+astropy\io\ascii\tests\test_c_reader.py:990:    expected['c'][0] = np.ma.masked
+astropy\io\ascii\tests\test_ecsv.py:428:def test_round_trip_masked_table_default(tmpdir):
+astropy\io\ascii\tests\test_ecsv.py:432:    >>> simple_table(masked=True)
+astropy\io\ascii\tests\test_ecsv.py:433:    <Table masked=True length=3>
+astropy\io\ascii\tests\test_ecsv.py:443:    t = simple_table(masked=True)  # int, float, and str cols with one masked element
+astropy\io\ascii\tests\test_ecsv.py:447:    assert t2.masked is False
+astropy\io\ascii\tests\test_ecsv.py:451:        assert np.all(t2[name].mask == t[name].mask)
+astropy\io\ascii\tests\test_ecsv.py:454:        # But peeking under the mask shows that the underlying data are changed
+astropy\io\ascii\tests\test_ecsv.py:455:        # because by default ECSV uses "" to represent masked elements.
+astropy\io\ascii\tests\test_ecsv.py:456:        t[name].mask = False
+astropy\io\ascii\tests\test_ecsv.py:457:        t2[name].mask = False
+astropy\io\ascii\tests\test_ecsv.py:461:def test_round_trip_masked_table_serialize_mask(tmpdir):
+astropy\io\ascii\tests\test_ecsv.py:462:    """Same as prev but set the serialize_method to 'data_mask' so mask is written out"""
+astropy\io\ascii\tests\test_ecsv.py:465:    t = simple_table(masked=True)  # int, float, and str cols with one masked element
+astropy\io\ascii\tests\test_ecsv.py:466:    t['c'][0] = ''  # This would come back as masked for default "" NULL marker
+astropy\io\ascii\tests\test_ecsv.py:468:    # MaskedColumn with no masked elements. See table the MaskedColumnInfo class
+astropy\io\ascii\tests\test_ecsv.py:469:    # _represent_as_dict() method for info about how we test a column with no masked elements.
+astropy\io\ascii\tests\test_ecsv.py:472:    t.write(filename, serialize_method='data_mask')
+astropy\io\ascii\tests\test_ecsv.py:475:    assert t2.masked is False
+astropy\io\ascii\tests\test_ecsv.py:478:        assert np.all(t2[name].mask == t[name].mask)
+astropy\io\ascii\tests\test_ecsv.py:481:        # Data under the mask round-trips also (unmask data to show this).
+astropy\io\ascii\tests\test_ecsv.py:482:        t[name].mask = False
+astropy\io\ascii\tests\test_ecsv.py:483:        t2[name].mask = False
+astropy\io\ascii\tests\test_ecsv.py:527:def test_read_masked_bool():
+astropy\io\ascii\tests\test_ecsv.py:544:    assert np.all(col.mask == [False, False, False, True, False])
+astropy\io\ascii\tests\test_ecsv.py:548:@pytest.mark.parametrize('serialize_method', ['null_value', 'data_mask'])
+astropy\io\ascii\tests\test_ecsv.py:551:def test_roundtrip_multidim_masked_array(serialize_method, dtype, delimiter):
+astropy\io\ascii\tests\test_ecsv.py:558:    col.mask[0, 0, 0] = True
+astropy\io\ascii\tests\test_ecsv.py:559:    col.mask[1, 1, 1] = True
+astropy\io\ascii\tests\test_ecsv.py:566:    assert t2.masked is False
+astropy\io\ascii\tests\test_ecsv.py:570:        if hasattr(t[name], 'mask'):
+astropy\io\ascii\tests\test_ecsv.py:571:            assert np.all(t2[name].mask == t[name].mask)
+astropy\io\ascii\tests\test_ecsv.py:912:def test_masked_empty_subtypes():
+astropy\io\ascii\tests\test_ecsv.py:930:    assert np.all(t['o'].mask == [False, True, False])
+astropy\io\ascii\tests\test_ecsv.py:932:    exp = np.ma.array([[0, 1], [-1, -1], [2, 3]], mask=[[0, 0], [1, 1], [0, 0]])
+astropy\io\ascii\tests\test_ecsv.py:934:    assert np.all(t['f'].mask == exp.mask)
+astropy\io\ascii\tests\test_ecsv.py:938:    assert np.all(t['v'].mask == [False, True, False])
+astropy\io\ascii\tests\test_ecsv.py:941:def test_masked_vals_in_array_subtypes():
+astropy\io\ascii\tests\test_ecsv.py:944:    t['f'] = np.ma.array([[1, 2], [3, 4]], mask=[[0, 1], [1, 0]], dtype=np.int64)
+astropy\io\ascii\tests\test_ecsv.py:946:    t['v'][0] = np.ma.array([1, 2], mask=[0, 1], dtype=np.int64)
+astropy\io\ascii\tests\test_ecsv.py:947:    t['v'][1] = np.ma.array([3, 4, 5], mask=[1, 0, 0], dtype=np.int64)
+astropy\io\ascii\tests\test_ecsv.py:974:                assert np.all(val1.mask == val2.mask)
+astropy\io\ascii\tests\test_html.py:100:    assert dat.masked is False
+astropy\io\ascii\tests\test_html.py:101:    assert np.all(dat['A'].mask == [True, False])
+astropy\io\ascii\tests\test_html.py:111:    assert dat.masked is False
+astropy\io\ascii\tests\test_html.py:112:    assert np.all(dat['A'].mask == [True, False])
+astropy\io\ascii\tests\test_html.py:658:def test_write_table_html_fill_values_masked():
+astropy\io\ascii\tests\test_html.py:660:    Test that passing masked values in fill_values should only replace
+astropy\io\ascii\tests\test_html.py:661:    masked columns or values
+astropy\io\ascii\tests\test_html.py:664:    t = Table([[1], [1]], names=('a', 'b'), masked=True, dtype=('i4', 'i8'))
+astropy\io\ascii\tests\test_html.py:665:    t['a'] = np.ma.masked
+astropy\io\ascii\tests\test_html.py:666:    ascii.write(t, buffer_output, fill_values=(ascii.masked, 'TEST'),
+astropy\io\ascii\tests\test_html.py:701:def test_multi_column_write_table_html_fill_values_masked():
+astropy\io\ascii\tests\test_html.py:703:    Test that passing masked values in fill_values should only replace
+astropy\io\ascii\tests\test_html.py:704:    masked columns or values for multidimensional tables
+astropy\io\ascii\tests\test_html.py:707:    t = Table([[1, 2, 3, 4], ['--', 'a', '--', 'b']], names=('a', 'b'), masked=True)
+astropy\io\ascii\tests\test_html.py:708:    t['a'][0:2] = np.ma.masked
+astropy\io\ascii\tests\test_html.py:709:    t['b'][0:2] = np.ma.masked
+astropy\io\ascii\tests\test_html.py:710:    ascii.write(t, buffer_output, fill_values=[(ascii.masked, 'MASKED')],
+astropy\io\ascii\tests\test_ipac_definitions.py:11:from astropy.io.ascii.core import masked
+astropy\io\ascii\tests\test_ipac_definitions.py:121:    Even for an unmasked tables, the fill_value should show up in the
+astropy\io\ascii\tests\test_ipac_definitions.py:124:    table = Table([[3]], masked=True)
+astropy\io\ascii\tests\test_ipac_definitions.py:126:    ascii.write(table, out, Writer=Ipac, fill_values=[(masked, -99999)])
+astropy\io\ascii\tests\test_qdp.py:91:        is_masked = np.array([np.ma.is_masked(val) for val in new_table[col]])
+astropy\io\ascii\tests\test_qdp.py:92:        if np.any(is_masked):
+astropy\io\ascii\tests\test_qdp.py:94:            assert np.ma.is_masked(table[col][is_masked])
+astropy\io\ascii\tests\test_qdp.py:96:        is_nan = np.array([(not np.ma.is_masked(val) and np.isnan(val))
+astropy\io\ascii\tests\test_qdp.py:132:    assert np.ma.is_masked(t['b'][0])
+astropy\io\ascii\tests\test_qdp.py:199:                               mask=[False, False, False, True]))
+astropy\io\ascii\tests\test_read.py:269:        # Four columns have all INDEF values and are masked, rest are normal Column
+astropy\io\ascii\tests\test_read.py:271:            assert np.all(col.mask)
+astropy\io\ascii\tests\test_read.py:273:            assert not hasattr(col, 'mask')
+astropy\io\ascii\tests\test_read.py:488:    assert_true((data['a'].mask == [False, True]).all())
+astropy\io\ascii\tests\test_read.py:490:    assert_true((data['b'].mask == [False, True]).all())
+astropy\io\ascii\tests\test_read.py:523:    assert not hasattr(data['a'], 'mask')
+astropy\io\ascii\tests\test_read.py:525:    assert_true((data['b'].mask == [False, True]).all())
+astropy\io\ascii\tests\test_read.py:526:    # Check that masked value is "do not care" in comparison
+astropy\io\ascii\tests\test_read.py:528:    data['b'].mask = False  # explicitly unmask for comparison
+astropy\io\ascii\tests\test_read.py:538:    data['a'].mask = False  # explicitly unmask for comparison
+astropy\io\ascii\tests\test_read.py:542:def test_masking_Cds_Mrt():
+astropy\io\ascii\tests\test_read.py:547:        assert_true(data['AK'].mask[0])
+astropy\io\ascii\tests\test_read.py:548:        assert not hasattr(data['Fit'], 'mask')
+astropy\io\ascii\tests\test_read.py:555:    mask = np.array([(True, False, True, False, True),
+astropy\io\ascii\tests\test_read.py:562:    assert np.all(data.mask == mask)
+astropy\io\ascii\tests\test_read.py:600:    """Read a table with empty values and ensure that corresponding entries are masked"""
+astropy\io\ascii\tests\test_read.py:605:    assert dat.masked is False
+astropy\io\ascii\tests\test_read.py:625:    assert dat.masked is False
+astropy\io\ascii\tests\test_read.py:632:    assert dat.masked is False
+astropy\io\ascii\tests\test_read.py:639:    assert dat.masked is False
+astropy\io\ascii\tests\test_read.py:1093:    """Read a table with empty values and ensure that corresponding entries are masked"""
+astropy\io\ascii\tests\test_read.py:1372:4 5 6 """)['a'][0] is np.ma.masked
+astropy\io\ascii\tests\test_read.py:1475:@pytest.mark.parametrize('masked', [True, False])
+astropy\io\ascii\tests\test_read.py:1476:def test_read_chunks_formats(masked):
+astropy\io\ascii\tests\test_read.py:1480:    t1 = simple_table(size=102, cols=10, kinds='fS', masked=masked)
+astropy\io\ascii\tests\test_read.py:1655:def test_read_masked_bool():
+astropy\io\ascii\tests\test_read.py:1677:    assert np.all(col.mask == [False, False, False, True, False])
+astropy\io\ascii\tests\test_write.py:360:test_def_masked_fill_value = [
+astropy\io\ascii\tests\test_write.py:368:    dict(kwargs=dict(fill_values=[('1', 'w'), (ascii.masked, 'X')]),
+astropy\io\ascii\tests\test_write.py:375:    dict(kwargs=dict(fill_values=[('1', 'w'), (ascii.masked, 'XXX')],
+astropy\io\ascii\tests\test_write.py:448:def test_write_fill_masked_different(fast_writer):
+astropy\io\ascii\tests\test_write.py:451:    data = table.Table(data, masked=True)
+astropy\io\ascii\tests\test_write.py:452:    data['a'].mask = [True, False]
+astropy\io\ascii\tests\test_write.py:453:    data['c'].mask = [False, True]
+astropy\io\ascii\tests\test_write.py:455:    for test_def in test_def_masked_fill_value:
+astropy\io\ascii\tests\test_write.py:716:def test_roundtrip_masked(fmt_name_class):
+astropy\io\ascii\tests\test_write.py:718:    Round trip a simple masked table through every writable format and confirm
+astropy\io\ascii\tests\test_write.py:733:        t = simple_table(masked=True, kinds=['f', 'i'])
+astropy\io\ascii\tests\test_write.py:735:        t = simple_table(masked=True)
+astropy\io\ascii\tests\test_write.py:849:    # Use masked in case that makes it more difficult.
+astropy\io\ascii\tests\test_write.py:851:    data = table.Table(data, masked=True)
+astropy\io\ascii\tests\test_write.py:852:    data['a'].mask = [True, False]
+astropy\io\ascii\tests\test_write.py:853:    data['c'].mask = [False, True]
+astropy\io\ascii\tests\test_write.py:856:    for test_def in test_def_masked_fill_value:
+astropy\io\ascii\ui.py:633:    masked = tbl0.masked
+astropy\io\ascii\ui.py:640:        masked |= tbl.masked
+astropy\io\ascii\ui.py:655:            # Choose either masked or normal concatenation
+astropy\io\ascii\ui.py:656:            concatenate = np.ma.concatenate if masked else np.concatenate
+astropy\io\ascii\__init__.py:18:                   masked
+
+
+$ findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\table\*.py
+(exit 1)
+Command failed: findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\table\*.py
+
+$ findstr /s /n "auto_mask" astropy\table\*.py
+(exit 1)
+Command failed: findstr /s /n "auto_mask" astropy\table\*.py
+
+$ findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\table\*.py
+(exit 1)
+Command failed: findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\table\*.py
+
+$ findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\io\fits\*.py
+(exit 1)
+Command failed: findstr /s /n "auto_mask\|mask.*nan\|masked.*True" astropy\io\fits\*.py
+
+$ findstr /s /n "nan.*mask\|mask.*nan\|auto_mask" astropy\io\*.py
+(exit 1)
+Command failed: findstr /s /n "nan.*mask\|mask.*nan\|auto_mask" astropy\io\*.py
+
+$ findstr /s /n "nan.*mask\|mask.*nan\|auto_mask\|fill_values" astropy\table\*.py
+(exit 1)
+Command failed: findstr /s /n "nan.*mask\|mask.*nan\|auto_mask\|fill_values" astropy\table\*.py
+
+$ findstr /s /n "nan" astropy\table\*.py
+(exit 0)
+astropy\table\column.py:55:     np.isfinite, np.isinf, np.isnan, np.sign, np.signbit])
+astropy\table\column.py:161:      or float inputs. For those it converts to np.nan and forces float dtype.
+astropy\table\column.py:275:                # [False, np.ma.masked] => array([0.0, np.nan])).
+astropy\table\column.py:1500:        # https://github.com/numpy/numpy/blob/maintenance/1.8.x/numpy/ma/tests/test_subclassing.py
+astropy\table\table.py:3700:                        # Convert to nanoseconds (matches astropy datetime64 support)
+astropy\table\table.py:3747:                    out[name] = column.astype(object).filled(np.nan)
+astropy\table\table.py:3868:                # If all elements of an object array are string-like or np.nan
+astropy\table\table.py:3871:                nan = np.nan
+astropy\table\table.py:3872:                if all(isinstance(x, string_types) or x is nan for x in data):
+astropy\table\tests\test_column.py:59:                                 (np.isnan, False),
+astropy\table\tests\test_groups.py:409:    # in one group with no elements, hence a nan result and conversion
+astropy\table\tests\test_groups.py:415:    with pytest.warns(UserWarning, match="converting a masked element to nan"):
+astropy\table\tests\test_groups.py:420:                             '  0  nan  nan',
+astropy\table\tests\test_info.py:127:    cols = [table.Column([1.0, 2.0, np.nan], name='name',
+astropy\table\tests\test_info.py:236:    t = table.Table([[np.nan, np.nan]])
+
+[submit] (none)

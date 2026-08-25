@@ -1,0 +1,884 @@
+model=[AGENT] arm=[AGENT] turns=14
+
+$ findstr /s /n "html" astropy\io\ascii\*.py
+(exit 0)
+[0.1s] exit 0
+astropy\io\ascii\basic.py:263:    Since the `CSV format <https://tools.ietf.org/html/rfc4180>`_ does not
+astropy\io\ascii\core.py:949:        valid `numpy type <https://numpy.org/doc/stable/user/basics.types.html>`_
+astropy\io\ascii\docs.py:9:    - https://docs.astropy.org/en/stable/io/ascii/read.html
+astropy\io\ascii\docs.py:131:    - https://docs.astropy.org/en/stable/io/ascii/write.html
+astropy\io\ascii\html.py:4:html.py:
+astropy\io\ascii\html.py:44:def identify_table(soup, htmldict, numtable):
+astropy\io\ascii\html.py:53:    elif 'table_id' not in htmldict:
+astropy\io\ascii\html.py:55:    table_id = htmldict['table_id']
+astropy\io\ascii\html.py:86:        if 'parser' not in self.html:
+astropy\io\ascii\html.py:92:            soup = BeautifulSoup('\n'.join(lines), self.html['parser'])
+astropy\io\ascii\html.py:95:            if identify_table(possible_table, self.html, i + 1):
+astropy\io\ascii\html.py:99:            if isinstance(self.html['table_id'], int):
+astropy\io\ascii\html.py:100:                err_descr = f"number {self.html['table_id']}"
+astropy\io\ascii\html.py:102:                err_descr = f"id '{self.html['table_id']}'"
+astropy\io\ascii\html.py:260:    **htmldict** : Dictionary of parameters for HTML input/output.
+astropy\io\ascii\html.py:278:        * raw_html_cols : column name or list of names with [AGENT] HTML content
+astropy\io\ascii\html.py:283:            raw_html_clean_kwargs arg).
+astropy\io\ascii\html.py:285:        * raw_html_clean_kwargs : dict of keyword args controlling HTML cleaning
+astropy\io\ascii\html.py:288:            **raw_html_clean_kwargs)``.  For details on the available options
+astropy\io\ascii\html.py:290:            https://bleach.readthedocs.io/en/latest/clean.html
+astropy\io\ascii\html.py:295:            from are 'html.parser' (the standard library parser), 'lxml'
+astropy\io\ascii\html.py:297:            'html5lib'. html5lib is a highly lenient parser and therefore
+astropy\io\ascii\html.py:311:    _format_name = 'html'
+astropy\io\ascii\html.py:312:    _io_registry_format_aliases = ['html']
+astropy\io\ascii\html.py:313:    _io_registry_suffix = '.html'
+astropy\io\ascii\html.py:322:    def __init__(self, htmldict={}):
+astropy\io\ascii\html.py:327:        self.html = deepcopy(htmldict)
+astropy\io\ascii\html.py:328:        if 'multicol' not in htmldict:
+astropy\io\ascii\html.py:329:            self.html['multicol'] = True
+astropy\io\ascii\html.py:330:        if 'table_id' not in htmldict:
+astropy\io\ascii\html.py:331:            self.html['table_id'] = 1
+astropy\io\ascii\html.py:332:        self.inputter.html = self.html
+astropy\io\ascii\html.py:360:        # Set HTML escaping to False for any column in the raw_html_cols input
+astropy\io\ascii\html.py:361:        raw_html_cols = self.html.get('raw_html_cols', [])
+astropy\io\ascii\html.py:362:        if isinstance(raw_html_cols, str):
+astropy\io\ascii\html.py:363:            raw_html_cols = [raw_html_cols]  # Allow for a single string as input
+astropy\io\ascii\html.py:364:        cols_escaped = [col.info.name not in raw_html_cols for col in cols]
+astropy\io\ascii\html.py:367:        raw_html_clean_kwargs = self.html.get('raw_html_clean_kwargs', {})
+astropy\io\ascii\html.py:372:        with w.tag('html'):
+astropy\io\ascii\html.py:378:                                           'content': 'text/html;charset=UTF-8'}):
+astropy\io\ascii\html.py:380:                if 'css' in self.html:
+astropy\io\ascii\html.py:382:                        w.data(self.html['css'])
+astropy\io\ascii\html.py:383:                if 'cssfiles' in self.html:
+astropy\io\ascii\html.py:384:                    for filename in self.html['cssfiles']:
+astropy\io\ascii\html.py:387:                if 'jsfiles' in self.html:
+astropy\io\ascii\html.py:388:                    for filename in self.html['jsfiles']:
+astropy\io\ascii\html.py:392:                if 'js' in self.html:
+astropy\io\ascii\html.py:395:                            w.data(self.html['js'])
+astropy\io\ascii\html.py:396:                if isinstance(self.html['table_id'], str):
+astropy\io\ascii\html.py:397:                    html_table_id = self.html['table_id']
+astropy\io\ascii\html.py:399:                    html_table_id = None
+astropy\io\ascii\html.py:400:                if 'table_class' in self.html:
+astropy\io\ascii\html.py:401:                    html_table_class = self.html['table_class']
+astropy\io\ascii\html.py:402:                    attrib = {"class": html_table_class}
+astropy\io\ascii\html.py:405:                with w.tag('table', id=html_table_id, attrib=attrib):
+astropy\io\ascii\html.py:409:                                if len(col.shape) > 1 and self.html['multicol']:
+astropy\io\ascii\html.py:427:                            if len(col.shape) > 1 and self.html['multicol']:
+astropy\io\ascii\html.py:450:                                with w.xml_cleaning_method(method, **raw_html_clean_kwargs):
+astropy\io\ascii\ipac.py:29:            'https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/DBMSrestriction.html')
+astropy\io\ascii\ipac.py:36:            'https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/ipac_tbl.html')
+astropy\io\ascii\ipac.py:95:        https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/ipac_tbl.html#kw
+astropy\io\ascii\ipac.py:329:    See: https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/ipac_tbl.html
+astropy\io\ascii\ipac.py:427:        <https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/DBMSrestriction.html>`_
+astropy\io\ascii\ipac.py:429:        `IPAC <https://irsa.ipac.caltech.edu/applications/DDGEN/Doc/ipac_tbl.html>`_
+astropy\io\ascii\ipac.py:530:            # See: https://docs.python.org/3/library/functions.html#max
+astropy\io\ascii\latex.py:317:    # before moving on to _repr_html_. Here we prioritize fixing the issue with
+astropy\io\ascii\rst.py:36:    See: https://docutils.sourceforge.io/docs/ref/rst/restructuredtext.html#simple-tables
+astropy\io\ascii\tests\test_connect.py:18:    files.append('data/html.html')
+astropy\io\ascii\tests\test_connect.py:70:def test_read_html():
+astropy\io\ascii\tests\test_connect.py:71:    Table.read(get_pkg_data_filename('data/html.html'), format='html')
+astropy\io\ascii\tests\test_connect.py:75:def test_read_html_noformat():
+astropy\io\ascii\tests\test_connect.py:76:    Table.read(get_pkg_data_filename('data/html.html'))
+astropy\io\ascii\tests\test_connect.py:79:def test_write_html(tmpdir):
+astropy\io\ascii\tests\test_connect.py:83:    path = str(tmpdir.join("data.html"))
+astropy\io\ascii\tests\test_connect.py:84:    t.write(path, format='html')
+astropy\io\ascii\tests\test_connect.py:87:def test_write_html_noformat(tmpdir):
+astropy\io\ascii\tests\test_connect.py:91:    path = str(tmpdir.join("data.html"))
+astropy\io\ascii\tests\test_html.py:13:from astropy.io.ascii import html
+astropy\io\ascii\tests\test_html.py:35:    soup = BeautifulSoup('<html><head></head><body><p>foo</p></body></html>',
+astropy\io\ascii\tests\test_html.py:36:                         'html.parser')
+astropy\io\ascii\tests\test_html.py:37:    soup_str = html.SoupString(soup)
+astropy\io\ascii\tests\test_html.py:39:    assert isinstance(soup_str, html.SoupString)
+astropy\io\ascii\tests\test_html.py:40:    assert soup_str == '<html><head></head><body><p>foo</p></body></html>'
+astropy\io\ascii\tests\test_html.py:50:    writer = html.ListWriter(lst)
+astropy\io\ascii\tests\test_html.py:68:    soup = BeautifulSoup('<html><body></body></html>', 'html.parser')
+astropy\io\ascii\tests\test_html.py:69:    assert html.identify_table(soup, {}, 0) is False
+astropy\io\ascii\tests\test_html.py:70:    assert html.identify_table(None, {}, 0) is False
+astropy\io\ascii\tests\test_html.py:73:                         '<td>B</td></tr></table>', 'html.parser').table
+astropy\io\ascii\tests\test_html.py:74:    assert html.identify_table(soup, {}, 2) is False
+astropy\io\ascii\tests\test_html.py:75:    assert html.identify_table(soup, {}, 1) is True  # Default index of 1
+astropy\io\ascii\tests\test_html.py:78:    assert html.identify_table(soup, {'table_id': 2}, 1) is False
+astropy\io\ascii\tests\test_html.py:79:    assert html.identify_table(soup, {'table_id': 1}, 1) is True
+astropy\io\ascii\tests\test_html.py:82:    assert html.identify_table(soup, {'table_id': 'bar'}, 1) is False
+astropy\io\ascii\tests\test_html.py:83:    assert html.identify_table(soup, {'table_id': 'foo'}, 1) is True
+astropy\io\ascii\tests\test_html.py:97:    dat = Table.read(table_in, format='ascii.html')
+astropy\io\ascii\tests\test_html.py:108:    dat = Table.read(table_in, format='ascii.html', fill_values=[('...', '0')])
+astropy\io\ascii\tests\test_html.py:125:    dat = Table.read(table_in, format='ascii.html', names=['B', 'A'])
+astropy\io\ascii\tests\test_html.py:130:    dat = Table.read(table_in, format='ascii.html', names=['B', 'A'], include_names=['A'])
+astropy\io\ascii\tests\test_html.py:145:    dat = Table.read(table_in, format='ascii.html')
+astropy\io\ascii\tests\test_html.py:149:    dat = Table.read(table_in, format='ascii.html', names=['a'])
+astropy\io\ascii\tests\test_html.py:164:        Table.read(table_in, format='ascii.html', htmldict={'table_id': 'bad_id'},
+astropy\io\ascii\tests\test_html.py:169:        Table.read(table_in, format='ascii.html', htmldict={'table_id': 3},
+astropy\io\ascii\tests\test_html.py:180:    for parser in ('lxml', 'xml', 'html.parser', 'html5lib'):
+astropy\io\ascii\tests\test_html.py:182:            Table.read('data/html2.html', format='ascii.html',
+astropy\io\ascii\tests\test_html.py:183:                       htmldict={'parser': parser}, guess=False)
+astropy\io\ascii\tests\test_html.py:185:            if parser == 'html.parser':
+astropy\io\ascii\tests\test_html.py:191:        Table.read('data/html2.html', format='ascii.html',
+astropy\io\ascii\tests\test_html.py:192:                   htmldict={'parser': 'foo'}, guess=False)
+astropy\io\ascii\tests\test_html.py:196:def test_htmlinputter_no_bs4():
+astropy\io\ascii\tests\test_html.py:202:    inputter = html.HTMLInputter()
+astropy\io\ascii\tests\test_html.py:208:def test_htmlinputter():
+astropy\io\ascii\tests\test_html.py:214:    f = 'data/html.html'
+astropy\io\ascii\tests\test_html.py:218:    inputter = html.HTMLInputter()
+astropy\io\ascii\tests\test_html.py:219:    inputter.html = {}
+astropy\io\ascii\tests\test_html.py:229:    inputter.html = {'table_id': 4}
+astropy\io\ascii\tests\test_html.py:234:    inputter.html['table_id'] = 'second'
+astropy\io\ascii\tests\test_html.py:242:    inputter.html['table_id'] = 3
+astropy\io\ascii\tests\test_html.py:251:def test_htmlsplitter():
+astropy\io\ascii\tests\test_html.py:258:    splitter = html.HTMLSplitter()
+astropy\io\ascii\tests\test_html.py:260:    lines = [html.SoupString(BeautifulSoup('<table><tr><th>Col 1</th><th>Col 2</th></tr></table>',
+astropy\io\ascii\tests\test_html.py:261:                                           'html.parser').tr),
+astropy\io\ascii\tests\test_html.py:262:             html.SoupString(BeautifulSoup('<table><tr><td>Data 1</td><td>Data 2</td></tr></table>',
+astropy\io\ascii\tests\test_html.py:263:                                           'html.parser').tr)]
+astropy\io\ascii\tests\test_html.py:278:def test_htmlheader_start():
+astropy\io\ascii\tests\test_html.py:281:    returns the first line of header data. Uses t/html.html
+astropy\io\ascii\tests\test_html.py:285:    f = 'data/html.html'
+astropy\io\ascii\tests\test_html.py:289:    inputter = html.HTMLInputter()
+astropy\io\ascii\tests\test_html.py:290:    inputter.html = {}
+astropy\io\ascii\tests\test_html.py:291:    header = html.HTMLHeader()
+astropy\io\ascii\tests\test_html.py:296:    inputter.html['table_id'] = 'second'
+astropy\io\ascii\tests\test_html.py:300:    inputter.html['table_id'] = 3
+astropy\io\ascii\tests\test_html.py:306:    lines = [html.SoupString(BeautifulSoup('<table><tr><td>Data</td></tr></table>',
+astropy\io\ascii\tests\test_html.py:307:                                           'html.parser').tr),
+astropy\io\ascii\tests\test_html.py:308:             html.SoupString(BeautifulSoup('<p>Text</p>', 'html.parser').p)]
+astropy\io\ascii\tests\test_html.py:318:def test_htmldata():
+astropy\io\ascii\tests\test_html.py:322:    t/html.html for sample input.
+astropy\io\ascii\tests\test_html.py:325:    f = 'data/html.html'
+astropy\io\ascii\tests\test_html.py:329:    inputter = html.HTMLInputter()
+astropy\io\ascii\tests\test_html.py:330:    inputter.html = {}
+astropy\io\ascii\tests\test_html.py:331:    data = html.HTMLData()
+astropy\io\ascii\tests\test_html.py:340:    inputter.html['table_id'] = 'second'
+astropy\io\ascii\tests\test_html.py:347:    inputter.html['table_id'] = 3
+astropy\io\ascii\tests\test_html.py:355:    lines = [html.SoupString(BeautifulSoup('<div></div>', 'html.parser').div),
+astropy\io\ascii\tests\test_html.py:356:             html.SoupString(BeautifulSoup('<p>Text</p>', 'html.parser').p)]
+astropy\io\ascii\tests\test_html.py:383:<html>
+astropy\io\ascii\tests\test_html.py:386:  <meta content="text/html;charset=UTF-8" http-equiv="Content-type"/>
+astropy\io\ascii\tests\test_html.py:423:</html>
+astropy\io\ascii\tests\test_html.py:425:    out = html.HTML().write(table)[0].strip()
+astropy\io\ascii\tests\test_html.py:442:<html>
+astropy\io\ascii\tests\test_html.py:445:  <meta content="text/html;charset=UTF-8" http-equiv="Content-type"/>
+astropy\io\ascii\tests\test_html.py:482:</html>
+astropy\io\ascii\tests\test_html.py:484:    out = html.HTML(htmldict={'raw_html_cols': 'C3'}).write(table)[0].strip()
+astropy\io\ascii\tests\test_html.py:500:<html>
+astropy\io\ascii\tests\test_html.py:503:  <meta content="text/html;charset=UTF-8" http-equiv="Content-type"/>
+astropy\io\ascii\tests\test_html.py:531:</html>
+astropy\io\ascii\tests\test_html.py:533:    assert html.HTML({'multicol': False}).write(table)[0].strip() == \
+astropy\io\ascii\tests\test_html.py:548:    table = Table.read('data/html2.html', format='ascii.html')
+astropy\io\ascii\tests\test_html.py:557:def test_raw_html_write():
+astropy\io\ascii\tests\test_html.py:565:    t.write(out, format='ascii.html', htmldict={'raw_html_cols': 'a'})
+astropy\io\ascii\tests\test_html.py:575:    t.write(out, format='ascii.html', htmldict={'raw_html_cols': ['a']})
+astropy\io\ascii\tests\test_html.py:580:    t.write(out, format='ascii.html', htmldict={'raw_html_cols': ['a', 'b']})
+astropy\io\ascii\tests\test_html.py:590:def test_raw_html_write_clean():
+astropy\io\ascii\tests\test_html.py:600:    t.write(out, format='ascii.html', htmldict={'raw_html_cols': t.colnames})
+astropy\io\ascii\tests\test_html.py:611:    t.write(out, format='ascii.html',
+astropy\io\ascii\tests\test_html.py:612:            htmldict={'raw_html_cols': t.colnames,
+astropy\io\ascii\tests\test_html.py:613:                      'raw_html_clean_kwargs': {'tags': bleach.ALLOWED_TAGS + ['p']}})
+astropy\io\ascii\tests\test_html.py:623:def test_write_table_html_fill_values():
+astropy\io\ascii\tests\test_html.py:630:                format='html')
+astropy\io\ascii\tests\test_html.py:634:    ascii.write(t_expected, buffer_expected, format='html')
+astropy\io\ascii\tests\test_html.py:639:def test_write_table_html_fill_values_optional_columns():
+astropy\io\ascii\tests\test_html.py:647:                format='html')
+astropy\io\ascii\tests\test_html.py:651:    ascii.write(t_expected, buffer_expected, format='html')
+astropy\io\ascii\tests\test_html.py:656:def test_write_table_html_fill_values_masked():
+astropy\io\ascii\tests\test_html.py:665:                format='html')
+astropy\io\ascii\tests\test_html.py:669:    ascii.write(t_expected, buffer_expected, format='html')
+astropy\io\ascii\tests\test_html.py:674:def test_multicolumn_table_html_fill_values():
+astropy\io\ascii\tests\test_html.py:686:                format='html')
+astropy\io\ascii\tests\test_html.py:694:    ascii.write(t_expected, buffer_expected, format='html')
+astropy\io\ascii\tests\test_html.py:699:def test_multi_column_write_table_html_fill_values_masked():
+astropy\io\ascii\tests\test_html.py:709:                format='html')
+astropy\io\ascii\tests\test_html.py:714:    ascii.write(t_expected, buffer_expected, format='html')
+astropy\io\ascii\tests\test_html.py:721:def test_read_html_unicode():
+astropy\io\ascii\tests\test_html.py:729:    dat = Table.read(table_in, format='ascii.html')
+astropy\io\ascii\tests\test_read.py:24:from astropy.io.ascii.ui import _probably_html, get_read_trace
+astropy\io\ascii\tests\test_read.py:949:                          'name': 'data/html.html',
+astropy\io\ascii\tests\test_read.py:1209:def test_probably_html(home_is_data):
+astropy\io\ascii\tests\test_read.py:1213:    for tabl0 in ('data/html.html',
+astropy\io\ascii\tests\test_read.py:1214:                  '~/html.html',
+astropy\io\ascii\tests\test_read.py:1215:                  'http://blah.com/table.html',
+astropy\io\ascii\tests\test_read.py:1216:                  'https://blah.com/table.html',
+astropy\io\ascii\tests\test_read.py:1218:                  'ftp://blah.com/table.html',
+astropy\io\ascii\tests\test_read.py:1220:                  ' <! doctype html > hello world',
+astropy\io\ascii\tests\test_read.py:1223:                  (' <! doctype html > ', ' hello world'),
+astropy\io\ascii\tests\test_read.py:1225:        assert _probably_html(tabl0) is True
+astropy\io\ascii\tests\test_read.py:1227:    for tabl0 in ('data/html.htms',
+astropy\io\ascii\tests\test_read.py:1228:                  'Xhttp://blah.com/table.html',
+astropy\io\ascii\tests\test_read.py:1231:                  ' < doctype html > hello world',
+astropy\io\ascii\tests\test_read.py:1237:        assert _probably_html(tabl0) is False
+astropy\io\ascii\tests\test_write.py:184:    dict(kwargs=dict(Writer=ascii.HTML, htmldict={'css': 'table,th,td{border:1px solid black;'}),
+astropy\io\ascii\tests\test_write.py:186:<html>
+astropy\io\ascii\tests\test_write.py:189:  <meta content="text/html;charset=UTF-8" http-equiv="Content-type"/>
+astropy\io\ascii\tests\test_write.py:238:</html>
+astropy\io\ascii\tests\test_write.py:749:@pytest.mark.parametrize("format", ['ascii', 'csv', 'html', 'latex',
+astropy\io\ascii\tests\test_write.py:750:                                    'ascii.fixed_width', 'html'])
+astropy\io\ascii\tests\test_write.py:803:    if ((fmt_name == 'html' and not HAS_BS4)
+astropy\io\ascii\tests\test_write.py:906:    if ((fmt_name == 'html' and not HAS_BS4)
+astropy\io\ascii\ui.py:33:from . import html
+astropy\io\ascii\ui.py:51:def _probably_html(table, maxchars=100000):
+astropy\io\ascii\ui.py:77:        # URL ending in .htm or .html
+astropy\io\ascii\ui.py:82:        # Filename ending in .htm or .html which exists
+astropy\io\ascii\ui.py:322:        new_kwargs['guess_html'] = _probably_html(table)
+astropy\io\ascii\ui.py:352:                if not new_kwargs['guess_html']:
+astropy\io\ascii\ui.py:353:                    new_kwargs['guess_html'] = _probably_html(table)
+astropy\io\ascii\ui.py:605:    if read_kwargs.pop('guess_html', None):
+astropy\io\ascii\ui.py:606:        guess_kwargs_list.append(dict(Reader=html.HTML))
+astropy\io\ascii\__init__.py:36:from .html import HTML
+
+
+$ type astropy\io\ascii\html.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""An extensible HTML table reader and writer.
+
+html.py:
+  Classes to read and write HTML tables
+
+`BeautifulSoup <http://www.crummy.com/software/BeautifulSoup/>`_
+must be installed to read HTML tables.
+"""
+
+import warnings
+
+from . import core
+from astropy.table import Column
+from astropy.utils.xml import writer
+
+from copy import deepcopy
+
+
+class SoupString(str):
+    """
+    Allows for strings to hold BeautifulSoup data.
+    """
+
+    def __new__(cls, *args, **kwargs):
+        return str.__new__(cls, *args, **kwargs)
+
+    def __init__(self, val):
+        self.soup = val
+
+
+class ListWriter:
+    """
+    Allows for XMLWriter to write to a list instead of a file.
+    """
+
+    def __init__(self, out):
+        self.out = out
+
+    def write(self, data):
+        self.out.append(data)
+
+
+def identify_table(soup, htmldict, numtable):
+    """
+    Checks whether the given BeautifulSoup tag is the table
+    the user intends to process.
+    """
+
+    if soup is None or soup.name != 'table':
+        return False  # Tag is not a <table>
+
+    elif 'table_id' not in htmldict:
+        return numtable == 1
+    table_id = htmldict['table_id']
+
+    if isinstance(table_id, str):
+        return 'id' in soup.attrs and soup['id'] == table_id
+    elif isinstance(table_id, int):
+        return table_id == numtable
+
+    # Return False if an invalid parameter is given
+    return False
+
+
+class HTMLInputter(core.BaseInputter):
+    """
+    Input lines of HTML in a valid form.
+
+    This requires `BeautifulSoup
+    <http://www.crummy.com/software/BeautifulSoup/>`_ to be installed.
+    """
+
+    def process_lines(self, lines):
+        """
+        Convert the given input into a list of SoupString rows
+        for further processing.
+        """
+
+        try:
+            from bs4 import BeautifulSoup
+        except ImportError:
+            raise core.OptionalTableImportError('BeautifulSoup must be '
+                                                'installed to read HTML tables')
+
+        if 'parser' not in self.html:
+            with warnings.catch_warnings():
+                # Ignore bs4 parser warning #4550.
+                warnings.filterwarnings('ignore', '.*no parser was explicitly specified.*')
+                soup = BeautifulSoup('\n'.join(lines))
+        else:  # use a custom backend parser
+            soup = BeautifulSoup('\n'.join(lines), self.html['parser'])
+        tables = soup.find_all('table')
+        for i, possible_table in enumerate(tables):
+            if identify_table(possible_table, self.html, i + 1):
+                table = possible_table  # Find the correct table
+                break
+        else:
+            if isinstance(self.html['table_id'], int):
+                err_descr = f"number {self.html['table_id']}"
+            else:
+                err_descr = f"id '{self.html['table_id']}'"
+            raise core.InconsistentTableError(
+                f'ERROR: HTML table {err_descr} not found')
+
+        # Get all table rows
+        soup_list = [SoupString(x) for x in table.find_all('tr')]
+
+        return soup_list
+
+
+class HTMLSplitter(core.BaseSplitter):
+    """
+    Split HTML table data.
+    """
+
+    def __call__(self, lines):
+        """
+        Return HTML data from lines as a generator.
+        """
+        for line in lines:
+            if not isinstance(line, SoupString):
+                raise TypeError('HTML lines should be of type SoupString')
+            soup = line.soup
+            header_elements = soup.find_all('th')
+            if header_elements:
+                # Return multicolumns as tuples for HTMLHeader handling
+                yield [(el.text.strip(), el['colspan']) if el.has_attr('colspan')
+                       else el.text.strip() for el in header_elements]
+            data_elements = soup.find_all('td')
+            if data_elements:
+                yield [el.text.strip() for el in data_elements]
+        if len(lines) == 0:
+            raise core.InconsistentTableError('HTML tables must contain data '
+                                              'in a <table> tag')
+
+
+class HTMLOutputter(core.TableOutputter):
+    """
+    Output the HTML data as an ``astropy.table.Table`` object.
+
+    This subclass allows for the final table to contain
+    multidimensional columns (defined using the colspan attribute
+    of <th>).
+    """
+
+    default_converters = [core.convert_numpy(int),
+                          core.convert_numpy(float),
+                          core.convert_numpy(str)]
+
+    def __call__(self, cols, meta):
+        """
+        Process the data in multidimensional columns.
+        """
+        new_cols = []
+        col_num = 0
+
+        while col_num < len(cols):
+            col = cols[col_num]
+            if hasattr(col, 'colspan'):
+                # Join elements of spanned columns together into list of tuples
+                span_cols = cols[col_num:col_num + col.colspan]
+                new_col = core.Column(col.name)
+                new_col.str_vals = list(zip(*[x.str_vals for x in span_cols]))
+                new_cols.append(new_col)
+                col_num += col.colspan
+            else:
+                new_cols.append(col)
+                col_num += 1
+
+        return super().__call__(new_cols, meta)
+
+
+class HTMLHeader(core.BaseHeader):
+    splitter_class = HTMLSplitter
+
+    def start_line(self, lines):
+        """
+        Return the line number at which header data begins.
+        """
+
+        for i, line in enumerate(lines):
+            if not isinstance(line, SoupString):
+                raise TypeError('HTML lines should be of type SoupString')
+            soup = line.soup
+            if soup.th is not None:
+                return i
+
+        return None
+
+    def _set_cols_from_names(self):
+        """
+        Set columns from header names, handling multicolumns appropriately.
+        """
+        self.cols = []
+        new_names = []
+
+        for name in self.names:
+            if isinstance(name, tuple):
+                col = core.Column(name=name[0])
+                col.colspan = int(name[1])
+                self.cols.append(col)
+                new_names.append(name[0])
+                for i in range(1, int(name[1])):
+                    # Add dummy columns
+                    self.cols.append(core.Column(''))
+                    new_names.append('')
+            else:
+                self.cols.append(core.Column(name=name))
+                new_names.append(name)
+
+        self.names = new_names
+
+
+class HTMLData(core.BaseData):
+    splitter_class = HTMLSplitter
+
+    def start_line(self, lines):
+        """
+        Return the line number at which table data begins.
+        """
+
+        for i, line in enumerate(lines):
+            if not isinstance(line, SoupString):
+                raise TypeError('HTML lines should be of type SoupString')
+            soup = line.soup
+
+            if soup.td is not None:
+                if soup.th is not None:
+                    raise core.InconsistentTableError('HTML tables cannot '
+                                                      'have headings and data in the same row')
+                return i
+
+        raise core.InconsistentTableError('No start line found for HTML data')
+
+    def end_line(self, lines):
+        """
+        Return the line number at which table data ends.
+        """
+        last_index = -1
+
+        for i, line in enumerate(lines):
+            if not isinstance(line, SoupString):
+                raise TypeError('HTML lines should be of type SoupString')
+            soup = line.soup
+            if soup.td is not None:
+                last_index = i
+
+        if last_index == -1:
+            return None
+        return last_index + 1
+
+
+class HTML(core.BaseReader):
+    """HTML format table.
+
+    In order to customize input and output, a dict of parameters may
+    be passed to this class holding specific customizations.
+
+    **htmldict** : Dictionary of parameters for HTML input/output.
+
+        * css : Customized styling
+            If present, this parameter will be included in a <style>
+            tag and will define stylistic attributes of the output.
+
+        * table_id : ID for the input table
+            If a string, this defines the HTML id of the table to be processed.
+            If an integer, this specifies the index of the input table in the
+            available tables. Unless this parameter is given, the reader will
+            use the first table found in the input file.
+
+        * multicol : Use multi-dimensional columns for output
+            The writer will output tuples as elements of multi-dimensional
+            columns if this parameter is true, and if not then it will
+            use the syntax 1.36583e-13 .. 1.36583e-13 for output. If not
+            present, this parameter will be true by default.
+
+        * raw_html_cols : column name or list of names with [AGENT] HTML content
+            This allows one to include [AGENT] HTML content in the column output,
+            for instance to include link references in a table.  This option
+            requires that the bleach package be installed.  Only whitelisted
+            tags are allowed through for security reasons (see the
+            raw_html_clean_kwargs arg).
+
+        * raw_html_clean_kwargs : dict of keyword args controlling HTML cleaning
+            [AGENT] HTML will be cleaned to prevent unsafe HTML from ending up in
+            the table output.  This is done by calling ``bleach.clean(data,
+            **raw_html_clean_kwargs)``.  For details on the available options
+            (e.g. tag whitelist) see:
+            https://bleach.readthedocs.io/en/latest/clean.html
+
+        * parser : Specific HTML parsing library to use
+            If specified, this specifies which HTML parsing library
+            BeautifulSoup should use as a backend. The options to choose
+            from are 'html.parser' (the standard library parser), 'lxml'
+            (the recommended parser), 'xml' (lxml's XML parser), and
+            'html5lib'. html5lib is a highly lenient parser and therefore
+            might work correctly for unusual input if a different parser
+            fails.
+
+        * jsfiles : list of js files to include when writing table.
+
+        * cssfiles : list of css files to include when writing table.
+
+        * js : js script to include in the body when writing table.
+
+        * table_class : css class for the table
+
+    """
+
+    _format_name = 'html'
+    _io_registry_format_aliases = ['html']
+    _io_registry_suffix = '.html'
+    _description = 'HTML table'
+
+    header_class = HTMLHeader
+    data_class = HTMLData
+    inputter_class = HTMLInputter
+
+    max_ndim = 2  # HTML supports writing 2-d columns with shape (n, m)
+
+    def __init__(self, htmldict={}):
+        """
+        Initialize classes for HTML reading and writing.
+        """
+        super().__init__()
+        self.html = deepcopy(htmldict)
+        if 'multicol' not in htmldict:
+            self.html['multicol'] = True
+        if 'table_id' not in htmldict:
+            self.html['table_id'] = 1
+        self.inputter.html = self.html
+
+    def read(self, table):
+        """
+        Read the ``table`` in HTML format and return a resulting ``Table``.
+        """
+
+        self.outputter = HTMLOutputter()
+        return super().read(table)
+
+    def write(self, table):
+        """
+        Return data in ``table`` converted to HTML as a list of strings.
+        """
+        # Check that table has only 1-d or 2-d columns. Above that fails.
+        self._check_multidim_table(table)
+
+        cols = list(table.columns.values())
+
+        self.data.header.cols = cols
+
+        if isinstance(self.data.fill_values, tuple):
+            self.data.fill_values = [self.data.fill_values]
+
+        self.data._set_fill_values(cols)
+
+        lines = []
+
+        # Set HTML escaping to False for any column in the raw_html_cols input
+        raw_html_cols = self.html.get('raw_html_cols', [])
+        if isinstance(raw_html_cols, str):
+            raw_html_cols = [raw_html_cols]  # Allow for a single string as input
+        cols_escaped = [col.info.name not in raw_html_cols for col in cols]
+
+        # Kwargs that get passed on to bleach.clean() if that is available.
+        raw_html_clean_kwargs = self.html.get('raw_html_clean_kwargs', {})
+
+        # Use XMLWriter to output HTML to lines
+        w = writer.XMLWriter(ListWriter(lines))
+
+        with w.tag('html'):
+            with w.tag('head'):
+                # Declare encoding and set CSS style for table
+                with w.tag('meta', attrib={'charset': 'utf-8'}):
+                    pass
+                with w.tag('meta', attrib={'http-equiv': 'Content-type',
+                                           'content': 'text/html;charset=UTF-8'}):
+                    pass
+                if 'css' in self.html:
+                    with w.tag('style'):
+                        w.data(self.html['css'])
+                if 'cssfiles' in self.html:
+                    for filename in self.html['cssfiles']:
+                        with w.tag('link', rel="stylesheet", href=filename, type='text/css'):
+                            pass
+                if 'jsfiles' in self.html:
+                    for filename in self.html['jsfiles']:
+                        with w.tag('script', src=filename):
+                            w.data('')  # need this instead of pass to get <script></script>
+            with w.tag('body'):
+                if 'js' in self.html:
+                    with w.xml_cleaning_method('none'):
+                        with w.tag('script'):
+                            w.data(self.html['js'])
+                if isinstance(self.html['table_id'], str):
+                    html_table_id = self.html['table_id']
+                else:
+                    html_table_id = None
+                if 'table_class' in self.html:
+                    html_table_class = self.html['table_class']
+                    attrib = {"class": html_table_class}
+                else:
+                    attrib = {}
+                with w.tag('table', id=html_table_id, attrib=attrib):
+                    with w.tag('thead'):
+                        with w.tag('tr'):
+                            for col in cols:
+                                if len(col.shape) > 1 and self.html['multicol']:
+                                    # Set colspan attribute for multicolumns
+                                    w.start('th', colspan=col.shape[1])
+                                else:
+                                    w.start('th')
+                                w.data(col.info.name.strip())
+                                w.end(indent=False)
+                        col_str_iters = []
+                        new_cols_escaped = []
+
+                        # Make a container to hold any new_col objects created
+                        # below for multicolumn elements.  This is purely to
+                        # maintain a reference for these objects during
+                        # subsequent iteration to format column values.  This
+                        # requires that the weakref info._parent be maintained.
+                        new_cols = []
+
+                        for col, col_escaped in zip(cols, cols_escaped):
+                            if len(col.shape) > 1 and self.html['multicol']:
+                                span = col.shape[1]
+                                for i in range(span):
+                                    # Split up multicolumns into separate columns
+                                    new_col = Column([el[i] for el in col])
+
+                                    new_col_iter_str_vals = self.fill_values(
+                                        col, new_col.info.iter_str_vals())
+                                    col_str_iters.append(new_col_iter_str_vals)
+                                    new_cols_escaped.append(col_escaped)
+                                    new_cols.append(new_col)
+                            else:
+
+                                col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())
+                                col_str_iters.append(col_iter_str_vals)
+
+                                new_cols_escaped.append(col_escaped)
+
+                    for row in zip(*col_str_iters):
+                        with w.tag('tr'):
+                            for el, col_escaped in zip(row, new_cols_escaped):
+                                # Potentially disable HTML escaping for column
+                                method = ('escape_xml' if col_escaped else 'bleach_clean')
+                                with w.xml_cleaning_method(method, **raw_html_clean_kwargs):
+                                    w.start('td')
+                                    w.data(el.strip())
+                                    w.end(indent=False)
+
+        # Fixes XMLWriter's insertion of unwanted line breaks
+        return [''.join(lines)]
+
+    def fill_values(self, col, col_str_iters):
+        """
+        Return an iterator of the values with replacements based on fill_values
+        """
+        # check if the col is a masked column and has fill values
+        is_masked_column = hasattr(col, 'mask')
+        has_fill_values = hasattr(col, 'fill_values')
+
+        for idx, col_str in enumerate(col_str_iters):
+            if is_masked_column and has_fill_values:
+                if col.mask[idx]:
+                    yield col.fill_values[core.masked]
+                    continue
+
+            if has_fill_values:
+                if col_str in col.fill_values:
+                    yield col.fill_values[col_str]
+                    continue
+
+            yield col_str
+
+
+$ findstr /s /n "formats" astropy\io\ascii\*.py
+(exit 0)
+[0.3s] exit 0
+astropy\io\ascii\basic.py:22:    Set a few defaults for common ascii table formats
+astropy\io\ascii\basic.py:34:    Set a few defaults for common ascii table formats
+astropy\io\ascii\core.py:768:    formats = {}
+astropy\io\ascii\core.py:776:        self.formats = copy.copy(self.formats)
+astropy\io\ascii\core.py:898:        This sets the fill values and possibly column formats from the input
+astropy\io\ascii\core.py:899:        formats={} keyword, then ends up calling table.pprint._pformat_col_iter()
+astropy\io\ascii\core.py:908:        self._set_col_formats()
+astropy\io\ascii\core.py:934:    def _set_col_formats(self):
+astropy\io\ascii\core.py:935:        """WRITE: set column formats."""
+astropy\io\ascii\core.py:937:            if col.info.name in self.formats:
+astropy\io\ascii\core.py:938:                col.info.format = self.formats[col.info.name]
+astropy\io\ascii\core.py:1170:        io_formats = ['ascii.' + format] + dct.get('_io_registry_format_aliases', [])
+astropy\io\ascii\core.py:1174:            connect.io_registry.register_identifier(io_formats[0], Table, func)
+astropy\io\ascii\core.py:1176:        for io_format in io_formats:
+astropy\io\ascii\core.py:1503:        # Most formats support only 1-d columns, but some like ECSV support N-d.
+astropy\io\ascii\core.py:1686:extra_writer_pars = ('delimiter', 'comment', 'quotechar', 'formats',
+astropy\io\ascii\core.py:1726:    if 'formats' in kwargs:
+astropy\io\ascii\core.py:1727:        writer.data.formats = kwargs['formats']
+astropy\io\ascii\daophot.py:62:            # Autogen column names, units, formats from last row of column headers
+astropy\io\ascii\daophot.py:63:            last_names, last_units, last_formats = list(zip(*map(coldef_dict.get, line_ids)))[-1]
+astropy\io\ascii\daophot.py:73:                    coldef_dict['#F'].append(last_formats)
+astropy\io\ascii\daophot.py:77:        col_widths = [[get_col_width(f) for f in formats]
+astropy\io\ascii\daophot.py:78:                      for formats in coldef_dict['#F']]
+astropy\io\ascii\daophot.py:350:    The unit and formats are available in the output table columns::
+astropy\io\ascii\docs.py:149:    formats : dict
+astropy\io\ascii\docs.py:182:    'formats': dict,
+astropy\io\ascii\ecsv.py:377:        - No need to set fill values and column formats
+astropy\io\ascii\mrt.py:124:        if such an attribute is already present, say when the ``formats`` argument
+astropy\io\ascii\mrt.py:177:            if getattr(col, 'formatted_width', None) is None:  # If ``formats`` not passed.
+astropy\io\ascii\mrt.py:187:            if getattr(col, 'formatted_width', None) is None:  # If ``formats`` not passed.
+astropy\io\ascii\mrt.py:278:                if getattr(col, 'formatted_width', None) is None:  # If ``formats`` not passed.
+astropy\io\ascii\mrt.py:297:                if getattr(col, 'formatted_width', None) is None:  # If ``formats`` not passed.
+astropy\io\ascii\mrt.py:380:                  formats={'Format': '<6s',
+astropy\io\ascii\tests\test_cds.py:518:    # This will raise a warning because `formats` is checked before the writer creating the
+astropy\io\ascii\tests\test_cds.py:521:                                            r"the formats argument do not match a column name."):
+astropy\io\ascii\tests\test_cds.py:522:        t.write(out, format='ascii.mrt', formats={'RAs': '05.2f', 'DEs': '04.1f'})
+astropy\io\ascii\tests\test_c_reader.py:1359:    formats = {'basic': ' ', 'tab': '\t', 'csv': ','}
+astropy\io\ascii\tests\test_c_reader.py:1375:    for f, s in formats.items():
+astropy\io\ascii\tests\test_c_reader.py:1383:        formats['bar'] = '|'
+astropy\io\ascii\tests\test_c_reader.py:1385:        formats = {'basic': ' '}
+astropy\io\ascii\tests\test_c_reader.py:1387:    for s in formats.values():
+astropy\io\ascii\tests\test_c_reader.py:1394:    for s in formats.values():
+astropy\io\ascii\tests\test_c_reader.py:1401:    for s in formats.values():
+astropy\io\ascii\tests\test_c_reader.py:1408:    for s in formats.values():
+astropy\io\ascii\tests\test_ecsv.py:205:                    format='>',  # Most formats do not work with structured!
+astropy\io\ascii\tests\test_fixedwidth.py:343:def test_write_formats():
+astropy\io\ascii\tests\test_fixedwidth.py:347:                formats={'Col1': '%-8.3f', 'Col2': '%-15s'})
+astropy\io\ascii\tests\test_read.py:1504:def test_read_chunks_formats(masked):
+astropy\io\ascii\tests\test_read.py:1506:    Test different supported formats for chunked reading.
+astropy\io\ascii\tests\test_write.py:41:    dict(kwargs=dict(formats={'XCENTER': '%12.1f',
+astropy\io\ascii\tests\test_write.py:352:                     formats={'a': '%4.2f'}),
+astropy\io\ascii\tests\test_write.py:377:                     formats={'a': '%4.1f'}),
+astropy\io\ascii\tests\test_write.py:415:        if 'not in the list of formats with fast writers' not in str(e.value):
+astropy\io\ascii\tests\test_write.py:454:        if 'not in the list of formats with fast writers' not in str(e.value):
+astropy\io\ascii\tests\test_write.py:597:    """Check different formats for a column."""
+astropy\io\ascii\tests\test_write.py:674:@pytest.mark.parametrize('names, include_names, exclude_names, formats, issues_warning', [
+astropy\io\ascii\tests\test_write.py:683:def test_names_with_formats(names, include_names, exclude_names, formats, issues_warning):
+astropy\io\ascii\tests\test_write.py:695:                    exclude_names=exclude_names, formats=formats)
+astropy\io\ascii\tests\test_write.py:701:@pytest.mark.parametrize('formats, issues_warning', [
+astropy\io\ascii\tests\test_write.py:707:def test_columns_names_with_formats(formats, issues_warning):
+astropy\io\ascii\tests\test_write.py:718:        ascii.write(t, out, formats=formats)
+astropy\io\ascii\tests\test_write.py:820:    # No-header formats need to be told the column names
+astropy\io\ascii\tests\test_write.py:877:    ascii.write(t, out, fast_writer=fast_writer, formats={'a': '%02d', 'b': '%.2f'})
+astropy\io\ascii\ui.py:499:    # If there are not at least two formats to guess then return no table
+astropy\io\ascii\ui.py:758:extra_writer_pars = ('delimiter', 'comment', 'quotechar', 'formats',
+astropy\io\ascii\ui.py:777:    formats : dict
+astropy\io\ascii\ui.py:844:    diff_format_with_names = set(kwargs.get('formats', [])) - set(table0.colnames)
+astropy\io\ascii\ui.py:848:            'The key(s) {} specified in the formats argument do not match a column name.'
+astropy\io\ascii\ui.py:883:    Return a traceback of the attempted read formats for the last call to
+
+
+$ type astropy\io\ascii\core.py | findstr /n "_set_col_formats\|fill_values\|iter_str_vals"
+(exit 1)
+[0.1s] exit 1
+Command failed: type astropy\io\ascii\core.py | findstr /n "_set_col_formats\|fill_values\|iter_str_vals"
+
+$ python -c "import astropy.io.ascii.core as c; import inspect; print(inspect.getsource(c.BaseData._set_col_formats))" 2>&1
+(exit 1)
+[0.7s] exit 1
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13453-[AGENT]-9z655Y\astropy\version.py:11: UserWarning: could not determine astropy package version; this indicates a broken installation
+  warnings.warn(
+Traceback (most recent call last):
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13453-[AGENT]-9z655Y\astropy\__init__.py", line 143, in _initialize_astropy
+    from .utils import _compiler  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name '_compiler' from 'astropy.utils' (C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13453-[AGENT]-9z655Y\astropy\utils\__init__.py)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13453-[AGENT]-9z655Y\astropy\__init__.py", line 176, in <module>
+    _initialize_astropy()
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13453-[AGENT]-9z655Y\astropy\__init__.py", line 146, in _initialize_astropy
+    raise ImportError('You appear to be trying to import astropy from '
+ImportError: You appear to be trying to import astropy from within a source checkout or from an editable installation without building the extension modules first. Either run:
+
+  pip install -e .
+
+or
+
+  python setup.py build_ext --inplace
+
+to make sure the extension modules are built 
+Command failed: python -c "import astropy.io.ascii.core as c; import inspect; print(inspect.getsource(c.BaseData._set_col_formats))" 2>&1
+
+$ type astropy\io\ascii\core.py | findstr /n "_set_col_formats\|fill_values\|iter_str_vals"
+(exit 1)
+[0.1s] exit 1
+Command failed: type astropy\io\ascii\core.py | findstr /n "_set_col_formats\|fill_values\|iter_str_vals"
+
+$ findstr /n "_set_col_formats\|fill_values\|iter_str_vals" astropy\io\ascii\core.py
+(exit 1)
+[0.2s] exit 1
+Command failed: findstr /n "_set_col_formats\|fill_values\|iter_str_vals" astropy\io\ascii\core.py
+
+$ findstr /n "_set_col_formats" astropy\io\ascii\core.py
+(exit 0)
+[0.1s] exit 0
+908:        self._set_col_formats()
+934:    def _set_col_formats(self):
+
+
+$ type astropy\io\ascii\core.py | findstr /n /r "_set_col_formats|fill_values|iter_str_vals"
+(exit 1)
+[0.2s] exit 1
+Command failed: type astropy\io\ascii\core.py | findstr /n /r "_set_col_formats|fill_values|iter_str_vals"
+
+$ sed -n '900,960p' astropy\io\ascii\core.py
+(exit 1)
+[0s] exit 1
+'sed' is not recognized as an internal or external command,
+operable program or batch file.
+
+
+$ python -c "
+with open('astropy/io/ascii/core.py', 'r') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines[900:960], 901):
+    print(f'{i}: {line}', end='')
+"
+(exit 0)
+[0.1s] exit 0
+
+
+$ python -c "
+with open('astropy/io/ascii/core.py', 'r') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines[900:960], 901):
+    print(f'{i}: {line}', end='')
+"
+(exit 0)
+[0s] exit 0
+
+
+$ python -c "
+with open('astropy/io/ascii/core.py', 'r') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines[900:960], 901):
+    print(f'{i}: {line}', end='')
+"
+(exit 0)
+[0s] exit 0
+
+
+$ python -c "
+with open('astropy/io/ascii/core.py', 'r') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines[900:960], 901):
+    print(f'{i}: {line}', end='')
+"
+(exit 0)
+[0.1s] exit 0
+
+
+[submit] (none)

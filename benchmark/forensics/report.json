@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-25T08:04:05.273Z",
+  "generatedAt": "2026-08-25T18:14:20.689Z",
   "taxonomy": [
     "infrastructure error",
     "judge error",
@@ -18,5 +18,62 @@
     "malformed transformation",
     "unknown"
   ],
-  "reports": []
+  "reports": [
+    {
+      "taskId": "astropy__astropy-13417",
+      "causes": [
+        {
+          "cause": "model randomness",
+          "evidence": "arms issued different commands with byte-identical prior context (temperature>0 / sampling)"
+        }
+      ],
+      "responsibility": "unrelated agent divergence",
+      "firstDivergence": {
+        "index": 0,
+        "kind": "command-divergence",
+        "detail": {
+          "rawCommand": "findstr /s /n \"_convert_p\\|variable.length\\|VLA\" astropy\\io\\fits\\*.py",
+          "slimCommand": "findstr /s /n \"_convert_p\\|variable.length\\|VLA\\|heap\" astropy\\io\\fits\\*.py"
+        },
+        "lastFilteredLoss": null
+      },
+      "removalAttribution": null,
+      "confidenceSignal": null,
+      "regressionCandidate": false,
+      "notes": [],
+      "disagreement": {
+        "raw": "incorrect",
+        "slimout": "correct"
+      },
+      "judgeModel": "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+    },
+    {
+      "taskId": "astropy__astropy-13453",
+      "causes": [
+        {
+          "cause": "model randomness",
+          "evidence": "arms issued different commands with byte-identical prior context (temperature>0 / sampling)"
+        }
+      ],
+      "responsibility": "unrelated agent divergence",
+      "firstDivergence": {
+        "index": 0,
+        "kind": "command-divergence",
+        "detail": {
+          "rawCommand": "findstr /s /n \"html\" astropy\\io\\ascii\\*.py",
+          "slimCommand": "findstr /s /n \"class.*HTML\" astropy\\io\\ascii\\*.py"
+        },
+        "lastFilteredLoss": null
+      },
+      "removalAttribution": null,
+      "confidenceSignal": null,
+      "regressionCandidate": false,
+      "notes": [],
+      "disagreement": {
+        "raw": "correct",
+        "slimout": "incorrect"
+      },
+      "judgeModel": "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+    }
+  ]
 }

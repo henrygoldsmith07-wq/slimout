@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-12544",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:54:26.392Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-12544",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent failed to locate or modify code to disable masking in Table.read(); no evidence of implementing or confirming 'mask=False' parameter.",
+      "evidenceSpan": "findstr commands for 'mask' and 'read' returned no relevant code modifications or parameter additions."
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-12544",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "No parameter like `mask=False` exists in `Table.read()` to disable automatic masking of NaN values into MaskedColumn. The code and tests indicate masking is default behavior without an opt-out.",
+      "evidenceSpan": "The agent's code search found no `mask` parameter in `Table.read()` or related functions, and verification tests (`test_mask_nans_on_read`) confirm NaNs are masked by default."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12544-raw-4KqR4y\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12544-slimout-YtKe6G\\out\\transcript.txt"
+    }
+  }
+}

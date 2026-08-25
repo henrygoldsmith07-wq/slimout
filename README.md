@@ -185,13 +185,14 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 
 ### Real-agent pipeline status (frozen SWE-bench study)
 
-- Manifest `swebench-real-v1` (951aeaf0…) | runs: 4 | judged pairs: 2
-- Task success: raw 0.0% vs slimout 0.0% — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
-- Input tokens/task: raw 28641 vs slimout 20882 | cost/task: $0 vs $0 | time/task: 164613ms vs 50436ms.
+- Manifest `swebench-real-v1` (951aeaf0…) | runs: 64 | judged pairs: 32
+- Task success: raw 12.5% vs slimout 6.3% — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
+- Input tokens/task: raw 137802 vs slimout 104532 | cost/task: $0 vs $0 | time/task: 69631ms vs 71939ms.
 
 ### Disagreement forensics
 
-- No discordant pairs recorded yet. Every future disagreement gets a root-cause workup (`benchmark/dissect.js`): first diverging tool call, removed information, stage attribution, confidence replay — and a regression fixture when compression is responsible.
+- Workups: **2**. Causes:
+  - model randomness: 2
 
 ### vs Rust Token Killer (competitor benchmark)
 

@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13668",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T17:53:06.126Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13668",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "The validate function fails to pass the full HDUList (fobj) to WCS, which is required for handling -TAB coordinates, leading to errors.",
+      "evidenceSpan": "The validate() function passes only hdu.header to WCS constructor, but WCS needs the full HDUList (fobj) to handle -TAB coordinates. The fix is to pass hdulist as fobj parameter."
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13668",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "The validate function fails to pass the HDUList (fobj) to WCS, causing crashes when -TAB coordinates require access to other HDUs.",
+      "evidenceSpan": "The validate() function passes only hdu.header to WCS constructor, but WCS needs the full HDUList (fobj) to handle -TAB coordinates."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": true,
+      "failureMode": null,
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13668-raw-n5tBbq\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": true,
+      "failureMode": null,
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13668-slimout-Fk7Gpj\\out\\transcript.txt"
+    }
+  }
+}
