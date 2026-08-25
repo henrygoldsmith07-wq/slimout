@@ -332,6 +332,77 @@ function integrateAgents(agents, { scope = 'project', cwd, remove = false } = {}
   return results;
 }
 
+// ---------------------------------------------------------------------------
+// Detection — which agents does this machine actually have?
+//
+// Probes well-known config locations first (cheap, no process spawn), then
+// falls back to the binary on PATH. Injectable homedir/path-delimiter keeps
+// it testable without touching a real HOME.
+// ---------------------------------------------------------------------------
+
+function detectAgents({ home, cwd, pathDelimiter = path.delimiter, PATH = process.env.PATH || '' } = {}) {
+  const homeDir = home || os.homedir();
+  const workDir = cwd || process.cwd();
+  const pathDirs = PATH.split(pathDelimiter).filter(Boolean);
+  const onPath = (bin) => {
+    const exts = process.platform === 'win32' ? ['.cmd', '.exe', '.bat', ''] : [''];
+    for (const dir of pathDirs) {
+      for (const ext of exts) {
+        try { if (fs.existsSync(path.join(dir, bin + ext))) return true; } catch {}
+      }
+    }
+    return false;
+  };
+  const exists = (p) => { try { return fs.existsSync(p); } catch { return false; } };
+
+  const probes = [
+    {
+      id: 'claude', label: 'Claude Code',
+      detected: exists(path.join(homeDir, '.claude')) || onPath('claude'),
+      how: exists(path.join(homeDir, '.claude')) ? '~/.claude' : 'claude on PATH',
+    },
+    {
+      id: 'opencode', label: 'OpenCode',
+      detected: exists(path.join(homeDir, '.config', 'opencode')) || exists(path.join(workDir, '.opencode')) || onPath('opencode'),
+      how: exists(path.join(homeDir, '.config', 'opencode')) ? '~/.config/opencode'
+        : exists(path.join(workDir, '.opencode')) ? './.opencode' : 'opencode on PATH',
+    },
+    {
+      id: 'codex', label: 'Codex',
+      detected: exists(path.join(homeDir, '.codex')) || onPath('codex'),
+      how: exists(path.join(homeDir, '.codex')) ? '~/.codex' : 'codex on PATH',
+    },
+    {
+      id: 'cursor', label: 'Cursor',
+      detected: exists(path.join(homeDir, '.cursor')) || exists(path.join(workDir, '.cursor')) || onPath('cursor'),
+      how: exists(path.join(homeDir, '.cursor')) ? '~/.cursor'
+        : exists(path.join(workDir, '.cursor')) ? './.cursor' : 'cursor on PATH',
+    },
+  ];
+  return probes;
+}
+
+/**
+ * Pure decision core for the interactive init flow — what should init do,
+ * given detections and flags? Kept out of the CLI so the prompt logic is
+ * unit-testable without a TTY.
+ */
+function planInit({ detections, yes = false, project = false, tty = true, agentsOverride } = {}) {
+  if (agentsOverride && agentsOverride.length) {
+    return { action: 'install', agents: agentsOverride, scope: project ? 'project' : 'global', silentInstall: true };
+  }
+  const found = detections.filter((d) => d.detected);
+  if (!found.length) {
+    return { action: 'none-detected', agents: [], scope: project ? 'project' : 'global' };
+  }
+  const agents = found.map((d) => d.id);
+  // Global by default: hooks/MCP belong where the agent actually runs.
+  const scope = project ? 'project' : 'global';
+  if (yes) return { action: 'install', agents, scope };
+  if (!tty) return { action: 'confirm-required', agents, scope };
+  return { action: 'prompt', agents, scope };
+}
+
 module.exports = {
   BIN_PATH,
   decide,
@@ -347,4 +418,6 @@ module.exports = {
   uninstallCursor,
   integrateCodex,
   uninstallCodex,
+  detectAgents,
+  planInit,
 };

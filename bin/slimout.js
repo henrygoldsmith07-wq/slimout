@@ -6,4 +6,7 @@ if (process.argv[2] === 'mcp') {
   return;
 }
 
-require('../src/cli').main(process.argv.slice(2));
+require('../src/cli').main(process.argv.slice(2)).catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

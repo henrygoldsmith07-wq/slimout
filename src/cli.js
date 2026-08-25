@@ -95,6 +95,9 @@ function parseFlags(argv) {
       else if (a === '--global') flags.global = true;
       else if (a === '--uninstall') flags.uninstall = true;
       else if (a === '--show') flags.show = true;
+      else if (a === '--yes' || a === '-y') flags.yes = true;
+      else if (a === '--project') flags.project = true;
+      else if (a === '--legacy') flags.legacy = true;
       i++;
       continue;
     }
@@ -109,8 +112,8 @@ function printHelp() {
   console.log(`slimout v${VERSION} — cut tool-call tokens, keep the signal
 
 Usage:
-  slimout init [--agents=claude,opencode,cursor,codex] [-g] [--uninstall] [--show]
-                                    install invisible integrations (hooks/MCP) that auto-compress agent commands
+  slimout init [--agents=...] [-g|--project] [--yes] [--show] [--uninstall] [--legacy]
+                                    invisible setup: detect agents, one prompt, done (legacy = CLAUDE.md block)
   slimout hook <claude|opencode>    internal: PreToolUse/plugin adapter (JSON on stdin)
   slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
                                     run <command>; one-line summary on success, only failing details on failure
@@ -184,7 +187,7 @@ function resolveLevel(flags, cfg) {
   return cfg.aggressiveness;
 }
 
-function main(argv) {
+async function main(argv) {
   const { flags: globalFlags, rest: afterGlobal } = parseFlags(argv);
   const [sub, ...restRaw] = afterGlobal;
 
@@ -267,7 +270,67 @@ function main(argv) {
       if (!uninstall) console.log('[ok] restart your agent session so hooks/MCP servers reload');
       return;
     }
-    init(process.cwd());
+
+    // ── Invisible setup: detect → one prompt → done. ────────────────────────
+    // No lengthy configuration: the default `slimout init` finds the agents
+    // this machine actually has and installs the integrations after a single
+    // confirmation. The legacy CLAUDE.md-injection flow remains available via
+    // `--legacy` for setups that want instructions in-repo instead of hooks.
+    const { detectAgents, planInit } = require('./integrations');
+    const legacy = restRaw.includes('--legacy') || !!globalFlags.legacy;
+    const yesFlag = restRaw.includes('--yes') || restRaw.includes('-y') || !!globalFlags.yes;
+    const projectScope = restRaw.includes('--project') || !!globalFlags.project;
+    const detections = detectAgents({});
+    const plan = planInit({
+      detections,
+      yes: yesFlag,
+      project: projectScope,
+      tty: process.stdin.isTTY === true,
+    });
+
+    if (legacy) { init(process.cwd()); return; }
+
+    console.log('Detected:');
+    for (const d of detections) {
+      console.log(`${d.detected ? '\u2713' : '\u2717'} ${d.label}${d.detected ? '' : ' (not found)'}`);
+    }
+    console.log('');
+
+    if (plan.action === 'none-detected') {
+      console.log('No supported coding agents found.');
+      console.log('slimout still works standalone: slimout err <command>   |   MCP: node ' + require('./integrations').BIN_PATH + ' mcp');
+      return;
+    }
+
+    const agentList = plan.agents.join(', ');
+    if (plan.action === 'confirm-required') {
+      console.log(`Non-interactive session — nothing installed.`);
+      console.log(`Run to install for: ${agentList}`);
+      console.log(`  slimout init --yes${plan.scope === 'project' ? ' --project' : ''}`);
+      return;
+    }
+    if (plan.action === 'prompt') {
+      process.stdout.write(`\nInstall integration? [Y/n] `);
+      let answer = '';
+      try {
+        const readline = require('readline');
+        const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+        answer = await new Promise((resolve) => rl.question('', (a) => { rl.close(); resolve(String(a || '').trim().toLowerCase()); }));
+      } catch { answer = 'y'; }
+      if (answer && !['y', 'yes'].includes(answer)) {
+        console.log('Skipped. Re-run anytime with: slimout init');
+        return;
+      }
+    }
+
+    const { integrateAgents } = require('./integrations');
+    for (const r of integrateAgents(plan.agents, { scope: plan.scope })) {
+      if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+      console.log(`[ok] ${r.agent}: ${r.path}${r.note ? ` (${r.note})` : ''}`);
+    }
+    console.log('');
+    console.log('Done. Commands are now compressed automatically - use your agent normally.');
+    console.log('(restart the agent session once so hooks/MCP servers reload)');
     return;
   }
 

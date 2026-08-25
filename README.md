@@ -23,10 +23,26 @@ becomes: **agent → slimout → npm test → compressed result → agent**, wit
 codes passed through untouched.
 
 ```bash
-slimout init --agents=claude,opencode,cursor,codex   # project scope
-slimout init --agents=claude -g                      # global (~/.claude)
-slimout init --show                                  # what's installed
-slimout init --agents=claude,cursor --uninstall      # clean removal
+npx slimout init        # that's it: detect agents, one prompt, done
+```
+
+```
+Detected:
+✓ Claude Code
+✓ OpenCode
+✗ Cursor (not found)
+
+Install integration? [Y/n] y
+
+Done. Commands are now compressed automatically.
+```
+
+Flags for explicit control:
+
+```bash
+slimout init --agents=claude,opencode,cursor,codex   # specific agents only
+slimout init --project                               # scope to this repo instead of global
+slimout init --show / --uninstall / --legacy         # inspect · remove · old CLAUDE.md flow
 ```
 
 | Agent | Mechanism | Installed to |
