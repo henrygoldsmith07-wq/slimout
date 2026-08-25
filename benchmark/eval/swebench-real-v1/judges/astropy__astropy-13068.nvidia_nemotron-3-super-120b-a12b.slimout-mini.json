@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13068",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T13:01:44.804Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13068",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent failed to execute the verification command and instead performed unrelated file searches, not addressing the precision issue or test case.",
+      "evidenceSpan": "The process tried to write to a nonexistent pipe. [submit] (none)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13068",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent inspected code structure but did not address the precision loss in Time conversions or provide a solution.",
+      "evidenceSpan": "findstr /s /n \"class Time\" astropy\\time\\*.py (exit 0) [0s] exit 0 astropy\\time\\core.py:30: TimeJD, TimeUnique, TimeAstropyTime, TimeDatetime)"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13068-raw-KJLxVP\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13068-slimout-ws4hhJ\\out\\transcript.txt"
+    }
+  }
+}

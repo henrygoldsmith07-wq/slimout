@@ -1,0 +1,291 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ type astropy\table\column.py | findstr /n "_compare"
+(exit 0)
+[0.1s] exit 0
+290:def _make_compare(oper):
+307:    def _compare(self, other):
+311:        # see tests.test_column.test_unicode_sandwich_compare().  In this
+333:    return _compare
+1281:    __eq__ = _make_compare('__eq__')
+1282:    __ne__ = _make_compare('__ne__')
+1283:    __gt__ = _make_compare('__gt__')
+1284:    __lt__ = _make_compare('__lt__')
+1285:    __ge__ = _make_compare('__ge__')
+1286:    __le__ = _make_compare('__le__')
+
+
+$ type astropy\table\column.py | findstr /n /c:"_compare" /c:"dtype.char" /c:"_encode_str"
+(exit 0)
+[0s] exit 0
+290:def _make_compare(oper):
+307:    def _compare(self, other):
+311:        # see tests.test_column.test_unicode_sandwich_compare().  In this
+325:        if self.dtype.char == 'S':
+326:            other = self._encode_str(other)
+333:    return _compare
+523:                data = cls._encode_str(data)
+1069:    def _encode_str(value):
+1080:            if arr.dtype.char == 'U':
+1267:        if self.dtype.char == 'S':
+1268:            value = self._encode_str(value)
+1281:    __eq__ = _make_compare('__eq__')
+1282:    __ne__ = _make_compare('__ne__')
+1283:    __gt__ = _make_compare('__gt__')
+1284:    __lt__ = _make_compare('__lt__')
+1285:    __ge__ = _make_compare('__ge__')
+1286:    __le__ = _make_compare('__le__')
+1690:        if self.dtype.char == 'S':
+1691:            value = self._encode_str(value)
+
+
+$ type astropy\table\column.py | findstr /n /c:"if self.dtype.char" /c:"_encode_str" /c:"def _compare"
+(exit 0)
+[0s] exit 0
+307:    def _compare(self, other):
+325:        if self.dtype.char == 'S':
+326:            other = self._encode_str(other)
+523:                data = cls._encode_str(data)
+1069:    def _encode_str(value):
+1267:        if self.dtype.char == 'S':
+1268:            value = self._encode_str(value)
+1690:        if self.dtype.char == 'S':
+1691:            value = self._encode_str(value)
+
+
+$ type astropy\table\column.py | findstr /n /c:"def _compare" -A 10
+(exit 1)
+[0s] exit 1
+FINDSTR: /A ignored
+FINDSTR: Cannot open 10
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\table\column.py | findstr /n /c:"def _compare" -A 20
+(exit 1)
+[0.1s] exit 1
+FINDSTR: /A ignored
+FINDSTR: Cannot open 20
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\table\column.py | findstr /n /c:"def _compare" /c:"op =" /c:"result =" /c:"return"
+(exit 0)
+[0s] exit 0
+46:    return [str(conf.auto_colname).format(i) for i in range(n_cols)]
+49:# list of one and two-dimensional comparison functions, which sometimes return
+51:# they only return plain (masked) arrays (see #1446 and #1685)
+74:        return col.copy()
+87:    return newcol
+108:        return obj
+119:    For string-dtype return a version of ``arr`` that is wide enough for ``values``.
+120:    If ``arr`` is not string-dtype or does not need expansion then return ``arr``.
+146:    return arr
+189:        return np_data
+222:        return data
+229:        return np_data
+287:    return np_data
+307:    def _compare(self, other):
+308:        op = oper  # copy enclosed ref to allow swap below
+323:            op = swapped_oper
+329:        result = getattr(super(Column, self), op)(other)
+330:        # But we should not return Column instances for this case.
+331:        return result.data if isinstance(result, Column) else result
+333:    return _compare
+352:        result = super()._represent_as_dict()
+357:            return result
+409:        return result
+413:            return super()._construct_from_dict(map)
+430:        result = super()._construct_from_dict(map)
+434:        return result
+464:        return self._parent_cls(length=length, **attrs)
+477:        return [self._parent]
+537:        return self
+541:        return self.view(np.ndarray)
+548:        return self.data
+556:            return None
+558:            return self._parent_table()
+618:        return out
+660:        return reconstruct_func, reconstruct_func_args, state
+665:            return
+689:           makes little sense, so we return the output viewed as the
+693:           returns a zero rank scalar array while np.mean() returns a scalar;
+696:        2) When the output is created by any function that returns a boolean
+697:           we also want to consistently return an array rather than a column
+705:            return out_arr.data[()]
+707:            return out_arr
+714:        return self._name
+733:        return self._format
+757:        This returns a 3-tuple (name, type, shape) that can always be
+760:        return (self.name, self.dtype.str, self.shape[1:])
+773:        # name, no unit, and ignoring the returned header info in outs.
+801:        return equal
+805:        return FORMATTER if (self.parent_table is None) else self.parent_table.formatter
+845:        return lines
+922:        return self._unit
+944:        return np.searchsorted(a, v, side=side, sorter=sorter)
+980:        return self._groups
+1004:        return groups.column_group_by(self, keys)
+1020:        return np.asarray(self).__repr__()
+1030:        # will happily return a quantity with gibberish for numerical values
+1031:        return Quantity(self, self.unit, copy=False, dtype=self.dtype, order='A', subok=True)
+1053:        return self.quantity.to(unit, equivalencies)
+1086:        return value
+1090:            return np.chararray.decode(self, encoding='utf-8').tolist()
+1092:            return super().tolist()
+1118:        accepts a single value and returns a string.
+1178:        return self
+1197:            return repr(self.item())
+1224:        return out
+1227:        return self._base_repr_(html=True)
+1230:        return self._base_repr_(html=False)
+1235:            return str(self.item())
+1238:        return '\n'.join(lines)
+1241:        return str(self).encode('utf-8')
+1252:            return
+1290:        Insert values before the given indices in the column and return
+1311:            insertion does not occur in-place: a new column is returned.
+1325:        return out
+1382:            return out
+1408:        return out
+1438:        accepts a single value and returns a string.
+1546:        return self
+1550:        return self.get_fill_value()  # defer to native ma.MaskedArray method
+1581:        # to return a plain MaskedArray, we reset the baseclass accordingly.
+1583:        return out
+1611:        return out
+1615:        Insert values along the given axis before the given indices and return
+1639:            insertion does not occur in-place: a new masked column is returned.
+1670:        return out
+1686:        return out
+
+
+$ type astropy\table\column.py | findstr /n /c:"def _compare" /c:"op =" /c:"result =" /c:"return" /c:"if self.dtype.char" /c:"_encode_str" /c:"swapped_oper" /c:"isinstance
+(exit 0)
+[0.1s] exit 0
+46:    return [str(conf.auto_colname).format(i) for i in range(n_cols)]
+49:# list of one and two-dimensional comparison functions, which sometimes return
+51:# they only return plain (masked) arrays (see #1446 and #1685)
+73:    if isinstance(col, BaseColumn):
+74:        return col.copy()
+87:    return newcol
+108:        return obj
+119:    For string-dtype return a version of ``arr`` that is wide enough for ``values``.
+120:    If ``arr`` is not string-dtype or does not need expansion then return ``arr``.
+146:    return arr
+186:        and all(isinstance(val, np.ma.MaskedArray)
+189:        return np_data
+222:        return data
+229:        return np_data
+271:            elif isinstance(val, bool) and dtype is None:
+287:    return np_data
+300:    swapped_oper = {'__eq__': '__eq__',
+307:    def _compare(self, other):
+308:        op = oper  # copy enclosed ref to allow swap below
+320:        if (isinstance(self, MaskedColumn) and self.dtype.kind == 'U'
+321:                and isinstance(other, MaskedColumn) and other.dtype.kind == 'S'):
+323:            op = swapped_oper
+325:        if self.dtype.char == 'S':
+326:            other = self._encode_str(other)
+329:        result = getattr(super(Column, self), op)(other)
+330:        # But we should not return Column instances for this case.
+331:        return result.data if isinstance(result, Column) else result
+333:    return _compare
+352:        result = super()._represent_as_dict()
+357:            return result
+373:        if isinstance(unit, StructuredUnit) and len(unit) == len(names):
+409:        return result
+412:        if not isinstance(map.get('data'), dict):
+413:            return super()._construct_from_dict(map)
+430:        result = super()._construct_from_dict(map)
+434:        return result
+464:        return self._parent_cls(length=length, **attrs)
+477:        return [self._parent]
+490:        elif isinstance(data, BaseColumn) and hasattr(data, '_name'):
+506:        elif isinstance(data, Quantity):
+523:                data = cls._encode_str(data)
+537:        return self
+541:        return self.view(np.ndarray)
+548:        return self.data
+556:            return None
+558:            return self._parent_table()
+613:        if isinstance(self, MaskedColumn):
+618:        return out
+638:        super_class = ma.MaskedArray if isinstance(self, ma.MaskedArray) else np.ndarray
+652:        super_class = ma.MaskedArray if isinstance(self, ma.MaskedArray) else np.ndarray
+660:        return reconstruct_func, reconstruct_func_args, state
+665:            return
+689:           makes little sense, so we return the output viewed as the
+693:           returns a zero rank scalar array while np.mean() returns a scalar;
+696:        2) When the output is created by any function that returns a boolean
+697:           we also want to consistently return an array rather than a column
+702:            or (isinstance(out_arr, BaseColumn)
+705:            return out_arr.data[()]
+707:            return out_arr
+714:        return self._name
+733:        return self._format
+757:        This returns a 3-tuple (name, type, shape) that can always be
+760:        return (self.name, self.dtype.str, self.shape[1:])
+773:        # name, no unit, and ignoring the returned header info in outs.
+794:        if not isinstance(col, BaseColumn):
+801:        return equal
+805:        return FORMATTER if (self.parent_table is None) else self.parent_table.formatter
+845:        return lines
+922:        return self._unit
+940:        if a.dtype.kind == 'S' and not isinstance(v, bytes):
+944:        return np.searchsorted(a, v, side=side, sorter=sorter)
+980:        return self._groups
+1004:        return groups.column_group_by(self, keys)
+1020:        return np.asarray(self).__repr__()
+1030:        # will happily return a quantity with gibberish for numerical values
+1031:        return Quantity(self, self.unit, copy=False, dtype=self.dtype, order='A', subok=True)
+1053:        return self.quantity.to(unit, equivalencies)
+1069:    def _encode_str(value):
+1074:        if isinstance(value, str):
+1076:        elif isinstance(value, bytes) or value is np.ma.masked:
+1082:                if isinstance(value, np.ma.MaskedArray):
+1086:        return value
+1090:            return np.chararray.decode(self, encoding='utf-8').tolist()
+1092:            return super().tolist()
+1118:        accepts a single value and returns a string.
+1171:        if isinstance(data, MaskedColumn) and np.any(data.mask):
+1178:        return self
+1181:        if not isinstance(self, MaskedColumn) and item == "mask":
+1197:            return repr(self.item())
+1224:        return out
+1227:        return self._base_repr_(html=True)
+1230:        return self._base_repr_(html=False)
+1235:            return str(self.item())
+1238:        return '\n'.join(lines)
+1241:        return str(self).encode('utf-8')
+1252:            return
+1267:        if self.dtype.char == 'S':
+1268:            value = self._encode_str(value)
+1290:        Insert values before the given indices in the column and return
+1311:            insertion does not occur in-place: a new column is returned.
+1325:        return out
+1382:            return out
+1408:        return out
+1438:        accepts a single value and returns a string.
+1546:        return self
+1550:        return self.get_fill_value()  # defer to native ma.MaskedArray method
+1581:        # to return a plain MaskedArray, we reset the baseclass accordingly.
+1583:        return out
+1611:        return out
+1615:        Insert values along the given axis before the given indices and return
+1639:            insertion does not occur in-place: a new masked column is returned.
+1670:        return out
+1686:        return out
+1690:        if self.dtype.char == 'S':
+1691:            value = self._encode_str(value)
+
+
+$ type astropy\table\column.py | findstr /n /c:"def _compare" -A 25
+(exit 1)
+[0.1s] exit 1
+FINDSTR: /A ignored
+FINDSTR: Cannot open 25
+The process tried to write to a nonexistent pipe.
+
+
+[submit] (none)

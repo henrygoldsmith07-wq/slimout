@@ -1,0 +1,2087 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "def write" astropy\cosmology\*.py
+(exit 0)
+[0.1s] exit 0
+astropy\cosmology\connect.py:15:readwrite_registry = io_registry.UnifiedIORegistry()
+astropy\cosmology\connect.py:31:    indicated in the file, and sets parameters' default values from the class'
+astropy\cosmology\connect.py:61:    def __init__(self, instance, cosmo_cls):
+astropy\cosmology\connect.py:62:        super().__init__(instance, cosmo_cls, "read", registry=readwrite_registry)
+astropy\cosmology\connect.py:64:    def __call__(self, *args, **kwargs):
+astropy\cosmology\connect.py:71:            kwargs.setdefault("cosmology", self._cls)  # set, if not present
+astropy\cosmology\connect.py:94:      >>> Planck18.write('<file name>')
+astropy\cosmology\connect.py:96:    Get help on the available writers for ``Cosmology`` using the ``help()``
+astropy\cosmology\connect.py:99:      >>> Cosmology.write.help()  # Get help writing and list supported formats
+astropy\cosmology\connect.py:100:      >>> Cosmology.write.help(format='<format>')  # Get detailed help on format
+astropy\cosmology\connect.py:101:      >>> Cosmology.write.list_formats()  # Print list of available formats
+astropy\cosmology\connect.py:106:        Positional arguments passed through to data writer. If supplied the
+astropy\cosmology\connect.py:111:        Keyword arguments passed through to data writer.
+astropy\cosmology\connect.py:117:    def __init__(self, instance, cls):
+astropy\cosmology\connect.py:118:        super().__init__(instance, cls, "write", registry=readwrite_registry)
+astropy\cosmology\connect.py:120:    def __call__(self, *args, **kwargs):
+astropy\cosmology\connect.py:121:        self.registry.write(self._instance, *args, **kwargs)
+astropy\cosmology\connect.py:144:    the data, and sets parameters' default values from the class' signature.
+astropy\cosmology\connect.py:161:        Object format specifier. For `None` (default) CosmologyFromFormat tries
+astropy\cosmology\connect.py:177:    def __init__(self, instance, cosmo_cls):
+astropy\cosmology\connect.py:180:    def __call__(self, obj, *args, format=None, **kwargs):
+astropy\cosmology\connect.py:187:            kwargs.setdefault("cosmology", self._cls)  # set, if not present
+astropy\cosmology\connect.py:229:        Positional arguments passed through to data writer. If supplied the
+astropy\cosmology\connect.py:232:        Keyword arguments passed through to data writer.
+astropy\cosmology\connect.py:236:    def __init__(self, instance, cls):
+astropy\cosmology\connect.py:237:        super().__init__(instance, cls, "write", registry=convert_registry)
+astropy\cosmology\connect.py:239:    def __call__(self, format, *args, **kwargs):
+astropy\cosmology\connect.py:240:        return self.registry.write(self._instance, None, *args, format=format, **kwargs)
+astropy\cosmology\core.py:80:    # Unified I/O read and write methods
+astropy\cosmology\core.py:82:    write = UnifiedReadWriteMethod(CosmologyWrite)
+astropy\cosmology\core.py:90:    def __init_subclass__(cls):
+astropy\cosmology\core.py:104:        # Add new parameter definitions
+astropy\cosmology\core.py:123:    def _init_signature(cls):
+astropy\cosmology\core.py:132:    def __init__(self, name=None, meta=None):
+astropy\cosmology\core.py:137:    def name(self):
+astropy\cosmology\core.py:143:    def is_flat(self):
+astropy\cosmology\core.py:146:        This is abstract and must be defined in subclasses.
+astropy\cosmology\core.py:150:    def clone(self, *, meta=None, **kwargs):
+astropy\cosmology\core.py:194:        kwargs.setdefault("name", (_modname if self.name is not None else None))
+astropy\cosmology\core.py:215:    def _init_arguments(self):
+astropy\cosmology\core.py:228:    def is_equivalent(self, other: Any, /, *, format: _FormatType = False) -> bool:
+astropy\cosmology\core.py:243:            `False` (default) will not allow conversion. `True` or `None` will,
+astropy\cosmology\core.py:305:    def __equiv__(self, other: Any, /) -> bool:
+astropy\cosmology\core.py:331:    def __eq__(self, other: Any, /) -> bool:
+astropy\cosmology\core.py:364:    def __repr__(self):
+astropy\cosmology\core.py:373:    def __astropy_table__(self, cls, copy, **kwargs):
+astropy\cosmology\core.py:406:    def __init_subclass__(cls: type[_FlatCosmoT]) -> None:
+astropy\cosmology\core.py:416:    def _get_nonflat_cls(cls, kls: type[_CosmoT] | None = None) -> type[Cosmology] | None:
+astropy\cosmology\core.py:424:            If `None` (default) this class is searched instead of `kls`.
+astropy\cosmology\core.py:465:    def is_flat(self):
+astropy\cosmology\core.py:470:    def nonflat(self: _FlatCosmoT) -> _CosmoT:
+astropy\cosmology\core.py:473:    def clone(self, *, meta: Mapping | None = None, to_nonflat: bool = False, **kwargs):
+astropy\cosmology\core.py:527:    def __equiv__(self, other):
+astropy\cosmology\core.py:573:def __getattr__(attr):
+astropy\cosmology\flrw\base.py:27:    def quad(*args, **kwargs):
+astropy\cosmology\flrw\base.py:103:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\base.py:134:    def __init__(self, H0, Om0, Ode0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+astropy\cosmology\flrw\base.py:228:    def Ob0(self, param, value):
+astropy\cosmology\flrw\base.py:239:    def m_nu(self, param, value):
+astropy\cosmology\flrw\base.py:270:    def is_flat(self):
+astropy\cosmology\flrw\base.py:275:    def Otot0(self):
+astropy\cosmology\flrw\base.py:280:    def Odm0(self):
+astropy\cosmology\flrw\base.py:285:    def Ok0(self):
+astropy\cosmology\flrw\base.py:290:    def Tnu0(self):
+astropy\cosmology\flrw\base.py:295:    def has_massive_nu(self):
+astropy\cosmology\flrw\base.py:302:    def h(self):
+astropy\cosmology\flrw\base.py:307:    def hubble_time(self):
+astropy\cosmology\flrw\base.py:312:    def hubble_distance(self):
+astropy\cosmology\flrw\base.py:317:    def critical_density0(self):
+astropy\cosmology\flrw\base.py:322:    def Ogamma0(self):
+astropy\cosmology\flrw\base.py:327:    def Onu0(self):
+astropy\cosmology\flrw\base.py:334:    def w(self, z):
+astropy\cosmology\flrw\base.py:350:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\base.py:359:    def Otot(self, z):
+astropy\cosmology\flrw\base.py:375:    def Om(self, z):
+astropy\cosmology\flrw\base.py:400:    def Ob(self, z):
+astropy\cosmology\flrw\base.py:425:    def Odm(self, z):
+astropy\cosmology\flrw\base.py:456:    def Ok(self, z):
+astropy\cosmology\flrw\base.py:476:    def Ode(self, z):
+astropy\cosmology\flrw\base.py:496:    def Ogamma(self, z):
+astropy\cosmology\flrw\base.py:514:    def Onu(self, z):
+astropy\cosmology\flrw\base.py:537:    def Tcmb(self, z):
+astropy\cosmology\flrw\base.py:552:    def Tnu(self, z):
+astropy\cosmology\flrw\base.py:567:    def nu_relative_density(self, z):
+astropy\cosmology\flrw\base.py:633:    def _w_integrand(self, ln1pz):
+astropy\cosmology\flrw\base.py:649:    def de_density_scale(self, z):
+astropy\cosmology\flrw\base.py:665:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\base.py:699:    def efunc(self, z):
+astropy\cosmology\flrw\base.py:726:    def inv_efunc(self, z):
+astropy\cosmology\flrw\base.py:748:    def _lookback_time_integrand_scalar(self, z):
+astropy\cosmology\flrw\base.py:768:    def lookback_time_integrand(self, z):
+astropy\cosmology\flrw\base.py:789:    def _abs_distance_integrand_scalar(self, z):
+astropy\cosmology\flrw\base.py:810:    def abs_distance_integrand(self, z):
+astropy\cosmology\flrw\base.py:831:    def H(self, z):
+astropy\cosmology\flrw\base.py:846:    def scale_factor(self, z):
+astropy\cosmology\flrw\base.py:849:        The scale factor is defined as :math:`a = 1 / (1 + z)`.
+astropy\cosmology\flrw\base.py:864:    def lookback_time(self, z):
+astropy\cosmology\flrw\base.py:886:    def _lookback_time(self, z):
+astropy\cosmology\flrw\base.py:905:    def _integral_lookback_time(self, z, /):
+astropy\cosmology\flrw\base.py:924:    def lookback_distance(self, z):
+astropy\cosmology\flrw\base.py:943:    def age(self, z):
+astropy\cosmology\flrw\base.py:962:    def _age(self, z):
+astropy\cosmology\flrw\base.py:965:        This internal function exists to be re-defined for optimizations.
+astropy\cosmology\flrw\base.py:980:    def _integral_age(self, z, /):
+astropy\cosmology\flrw\base.py:1002:    def critical_density(self, z):
+astropy\cosmology\flrw\base.py:1018:    def comoving_distance(self, z):
+astropy\cosmology\flrw\base.py:1036:    def _comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\base.py:1057:    def _integral_comoving_distance_z1z2_scalar(self, z1, z2, /):
+astropy\cosmology\flrw\base.py:1078:    def _integral_comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\base.py:1097:    def comoving_transverse_distance(self, z):
+astropy\cosmology\flrw\base.py:1121:    def _comoving_transverse_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\base.py:1154:    def angular_diameter_distance(self, z):
+astropy\cosmology\flrw\base.py:1180:    def luminosity_distance(self, z):
+astropy\cosmology\flrw\base.py:1207:    def angular_diameter_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\base.py:1234:    def absorption_distance(self, z, /):
+astropy\cosmology\flrw\base.py:1260:    def distmod(self, z):
+astropy\cosmology\flrw\base.py:1263:        The distance modulus is defined as the (apparent magnitude - absolute
+astropy\cosmology\flrw\base.py:1287:    def comoving_volume(self, z):
+astropy\cosmology\flrw\base.py:1319:    def differential_comoving_volume(self, z):
+astropy\cosmology\flrw\base.py:1342:    def kpc_comoving_per_arcmin(self, z):
+astropy\cosmology\flrw\base.py:1360:    def kpc_proper_per_arcmin(self, z):
+astropy\cosmology\flrw\base.py:1378:    def arcsec_per_kpc_comoving(self, z):
+astropy\cosmology\flrw\base.py:1396:    def arcsec_per_kpc_proper(self, z):
+astropy\cosmology\flrw\base.py:1428:    def __init_subclass__(cls):
+astropy\cosmology\flrw\base.py:1433:    def __init__(self, *args, **kw):
+astropy\cosmology\flrw\base.py:1440:    def nonflat(self: _FlatFLRWMixinT) -> _FLRWT:
+astropy\cosmology\flrw\base.py:1453:    def clone(self, *, meta: Mapping | None = None, to_nonflat: bool = None, **kwargs: Any):
+astropy\cosmology\flrw\base.py:1510:    def Otot0(self):
+astropy\cosmology\flrw\base.py:1514:    def Otot(self, z):
+astropy\cosmology\flrw\lambdacdm.py:20:    def ellipkinc(*args, **kwargs):
+astropy\cosmology\flrw\lambdacdm.py:23:    def hyp2f1(*args, **kwargs):
+astropy\cosmology\flrw\lambdacdm.py:69:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\lambdacdm.py:89:    def __init__(self, H0, Om0, Ode0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+astropy\cosmology\flrw\lambdacdm.py:114:    def _optimize_flat_norad(self):
+astropy\cosmology\flrw\lambdacdm.py:133:    def w(self, z):
+astropy\cosmology\flrw\lambdacdm.py:149:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\lambdacdm.py:157:    def de_density_scale(self, z):
+astropy\cosmology\flrw\lambdacdm.py:173:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\lambdacdm.py:179:    def _elliptic_comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\lambdacdm.py:219:            def phi_z(Om0, Ok0, kappa, y1, A, z):
+astropy\cosmology\flrw\lambdacdm.py:234:            def phi_z(Om0, Ok0, y1, y2, z):
+astropy\cosmology\flrw\lambdacdm.py:253:    def _dS_comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\lambdacdm.py:281:    def _EdS_comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\lambdacdm.py:311:    def _hypergeometric_comoving_distance_z1z2(self, z1, z2):
+astropy\cosmology\flrw\lambdacdm.py:349:    def _T_hypergeometric(self, x):
+astropy\cosmology\flrw\lambdacdm.py:371:    def _dS_age(self, z):
+astropy\cosmology\flrw\lambdacdm.py:389:    def _EdS_age(self, z):
+astropy\cosmology\flrw\lambdacdm.py:412:    def _flat_age(self, z):
+astropy\cosmology\flrw\lambdacdm.py:439:    def _EdS_lookback_time(self, z):
+astropy\cosmology\flrw\lambdacdm.py:461:    def _dS_lookback_time(self, z):
+astropy\cosmology\flrw\lambdacdm.py:488:    def _flat_lookback_time(self, z):
+astropy\cosmology\flrw\lambdacdm.py:510:    def efunc(self, z):
+astropy\cosmology\flrw\lambdacdm.py:533:    def inv_efunc(self, z):
+astropy\cosmology\flrw\lambdacdm.py:588:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\lambdacdm.py:614:    def __init__(self, H0, Om0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+astropy\cosmology\flrw\lambdacdm.py:639:    def efunc(self, z):
+astropy\cosmology\flrw\lambdacdm.py:662:    def inv_efunc(self, z):
+astropy\cosmology\flrw\tests\test_base.py:34:    def w(self, z):
+astropy\cosmology\flrw\tests\test_base.py:44:def test_optional_deps_functions():
+astropy\cosmology\flrw\tests\test_base.py:60:    def test_H0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:80:    def test_init_H0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:105:    def test_Om0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:122:    def test_init_Om0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:148:    def test_Parameter_Ode0(self, cosmo_cls):
+astropy\cosmology\flrw\tests\test_base.py:153:    def test_Parameter_Ode0_validation(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:160:    def test_Ode0(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:167:    def test_init_Ode0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:199:    def test_Tcmb0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:217:    def test_init_Tcmb0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:242:    def test_Neff(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:259:    def test_init_Neff(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:284:    def test_m_nu(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:307:    def test_init_m_nu(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:330:    def test_init_m_nu_and_Neff(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:361:    def test_init_m_nu_override_by_Tcmb0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:390:    def test_Ob0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:409:    def test_init_Ob0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:447:        # also means DM fraction is undefined
+astropy\cosmology\flrw\tests\test_base.py:451:        # The default value is None
+astropy\cosmology\flrw\tests\test_base.py:452:        assert cosmo_cls._init_signature.parameters["Ob0"].default is None
+astropy\cosmology\flrw\tests\test_base.py:463:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_base.py:476:    def teardown_class(self):
+astropy\cosmology\flrw\tests\test_base.py:481:    def nonflatcosmo(self):
+astropy\cosmology\flrw\tests\test_base.py:488:    def test_init(self, cosmo_cls):
+astropy\cosmology\flrw\tests\test_base.py:495:    def test_init_Tcmb0_zeroing(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:515:    def test_Odm0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:529:    def test_Ok0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:539:    def test_is_flat(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:549:    def test_Tnu0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:560:    def test_has_massive_nu(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:572:    def test_h(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:582:    def test_hubble_time(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:592:    def test_hubble_distance(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:602:    def test_critical_density0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:615:    def test_Ogamma0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:630:    def test_Onu0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:654:    def test_Otot0(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:661:    def test_w(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:666:    def test_Otot(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:672:    def test_efunc_vs_invefunc(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:688:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:732:    def test_is_equivalent(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:756:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_base.py:768:    def test_redshift_method_bad_input(self, cosmo, method, z, exc):
+astropy\cosmology\flrw\tests\test_base.py:775:    def test_w(self, cosmo, z):
+astropy\cosmology\flrw\tests\test_base.py:778:        Since ``w`` is abstract, each test class needs to define further tests.
+astropy\cosmology\flrw\tests\test_base.py:788:    def test_Otot(self, cosmo, z):
+astropy\cosmology\flrw\tests\test_base.py:797:    def test_efunc_vs_invefunc(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:823:    def test_Parameter_Ode0(self, cosmo_cls):
+astropy\cosmology\flrw\tests\test_base.py:828:    def test_Ode0(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:833:    def test_init_Ode0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_base.py:852:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_base.py:868:    def test_init_subclass(self, cosmo_cls):
+astropy\cosmology\flrw\tests\test_base.py:875:                def __init__(self, Ode0):
+astropy\cosmology\flrw\tests\test_base.py:883:    def test_init(self, cosmo_cls):
+astropy\cosmology\flrw\tests\test_base.py:890:    def test_Ok0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:897:    def test_Otot0(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:905:    def test_Otot(self, cosmo, z):
+astropy\cosmology\flrw\tests\test_base.py:915:    def test_redshift_method_bad_input(self, cosmo, method, z, exc):
+astropy\cosmology\flrw\tests\test_base.py:921:    def test_clone_to_nonflat_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_base.py:940:    def test_is_equivalent(self, cosmo, nonflatcosmo):
+astropy\cosmology\flrw\tests\test_base.py:965:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_init.py:33:def test_deprecated_private_variables(attr):
+astropy\cosmology\flrw\tests\test_init.py:39:def test_getattr_error_attr_not_found():
+astropy\cosmology\flrw\tests\test_lambdacdm.py:29:def test_optional_deps_functions():
+astropy\cosmology\flrw\tests\test_lambdacdm.py:44:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:61:    def test_redshift_method_bad_input(self, cosmo, method, z, exc):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:66:    def test_w(self, cosmo, z):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:73:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:89:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:97:    def test_redshift_method_bad_input(self, cosmo, method, z, exc):
+astropy\cosmology\flrw\tests\test_lambdacdm.py:104:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0cdm.py:34:    def test_w0(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0cdm.py:45:    def test_init_w0(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_w0cdm.py:66:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_w0cdm.py:76:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_w0cdm.py:91:    def test_w(self, cosmo, z):
+astropy\cosmology\flrw\tests\test_w0cdm.py:98:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0cdm.py:114:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_w0cdm.py:120:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:35:    def test_wa(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:46:    def test_init_wa(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:67:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:76:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:92:    def test_w(self, cosmo):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:100:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:116:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_w0wacdm.py:122:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:35:    def test_wz(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:46:    def test_init_wz(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:68:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:77:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:93:    def test_w(self, cosmo):
+astropy\cosmology\flrw\tests\test_w0wzcdm.py:101:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:36:    def test_wp(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:47:    def test_init_wp(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:73:    def test_zp(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:84:    def test_init_zp(self, cosmo_cls, ba):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:106:    def setup_class(self):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:115:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:132:    def test_w(self, cosmo):
+astropy\cosmology\flrw\tests\test_wpwazpcdm.py:141:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\flrw\w0cdm.py:61:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\w0cdm.py:83:    def __init__(self, H0, Om0, Ode0, w0=-1.0, Tcmb0=0.0*u.K, Neff=3.04,
+astropy\cosmology\flrw\w0cdm.py:107:    def w(self, z):
+astropy\cosmology\flrw\w0cdm.py:123:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\w0cdm.py:131:    def de_density_scale(self, z):
+astropy\cosmology\flrw\w0cdm.py:147:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\w0cdm.py:153:    def efunc(self, z):
+astropy\cosmology\flrw\w0cdm.py:175:    def inv_efunc(self, z):
+astropy\cosmology\flrw\w0cdm.py:238:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\w0cdm.py:264:    def __init__(self, H0, Om0, w0=-1.0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+astropy\cosmology\flrw\w0cdm.py:287:    def efunc(self, z):
+astropy\cosmology\flrw\w0cdm.py:308:    def inv_efunc(self, z):
+astropy\cosmology\flrw\w0wacdm.py:64:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\w0wacdm.py:96:    def __init__(self, H0, Om0, Ode0, w0=-1.0, wa=0.0, Tcmb0=0.0*u.K, Neff=3.04,
+astropy\cosmology\flrw\w0wacdm.py:122:    def w(self, z):
+astropy\cosmology\flrw\w0wacdm.py:138:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\w0wacdm.py:147:    def de_density_scale(self, z):
+astropy\cosmology\flrw\w0wacdm.py:163:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\w0wacdm.py:220:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\w0wacdm.py:254:    def __init__(self, H0, Om0, w0=-1.0, wa=0.0, Tcmb0=0.0*u.K, Neff=3.04,
+astropy\cosmology\flrw\w0wzcdm.py:66:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\w0wzcdm.py:90:    def __init__(self, H0, Om0, Ode0, w0=-1.0, wz=0.0, Tcmb0=0.0*u.K, Neff=3.04,
+astropy\cosmology\flrw\w0wzcdm.py:116:    def w(self, z):
+astropy\cosmology\flrw\w0wzcdm.py:132:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\w0wzcdm.py:139:    def de_density_scale(self, z):
+astropy\cosmology\flrw\w0wzcdm.py:155:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\wpwazpcdm.py:71:        density at z=0.  If this is set to None (the default), any computation
+astropy\cosmology\flrw\wpwazpcdm.py:108:    def __init__(self, H0, Om0, Ode0, wp=-1.0, wa=0.0, zp=0.0 * cu.redshift,
+astropy\cosmology\flrw\wpwazpcdm.py:137:    def w(self, z):
+astropy\cosmology\flrw\wpwazpcdm.py:153:        The dark energy equation of state is defined as
+astropy\cosmology\flrw\wpwazpcdm.py:162:    def de_density_scale(self, z):
+astropy\cosmology\flrw\wpwazpcdm.py:178:        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+astropy\cosmology\flrw\__init__.py:16:def __getattr__(attr):
+astropy\cosmology\funcs\comparison.py:58:    def __init__(self, wrapped: Any) -> None:
+astropy\cosmology\funcs\comparison.py:65:def _wrap_to_ufunc(nin: int, nout: int) -> Callable[[_CompFnT], np.ufunc]:
+astropy\cosmology\funcs\comparison.py:66:    def wrapper(pyfunc: _CompFnT) -> np.ufunc:
+astropy\cosmology\funcs\comparison.py:73:def _parse_format(cosmo: Any, format: _FormatType, /) -> Cosmology:
+astropy\cosmology\funcs\comparison.py:83:        to a |Cosmology|. `False` (default) will not allow conversion. `True` or
+astropy\cosmology\funcs\comparison.py:120:def _parse_formats(*cosmos: object, format: _FormatsT) -> ndarray:
+astropy\cosmology\funcs\comparison.py:136:        to a |Cosmology|. `False` (default) will not allow conversion. `True` or
+astropy\cosmology\funcs\comparison.py:160:def _comparison_decorator(pyfunc: Callable[..., Any]) -> Callable[..., Any]:
+astropy\cosmology\funcs\comparison.py:180:        (default) will not allow conversion. `True` or `None` will, and will use
+astropy\cosmology\funcs\comparison.py:191:    def wrapper(*cosmos: Any, format: _FormatsT = False, **kwargs: Any) -> bool:
+astropy\cosmology\funcs\comparison.py:210:def cosmology_equal(cosmo1: Any, cosmo2: Any, /, *, allow_equivalent: bool = False) -> bool:
+astropy\cosmology\funcs\comparison.py:226:        (default) will not allow conversion. `True` or `None` will, and will use
+astropy\cosmology\funcs\comparison.py:325:def _cosmology_not_equal(cosmo1: Any, cosmo2: Any, /, *, allow_equivalent: bool = False) -> bool:
+astropy\cosmology\funcs\comparison.py:346:        (default) will not allow conversion. `True` or `None` will, and will use
+astropy\cosmology\funcs\optimize.py:20:def _z_at_scalar_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
+astropy\cosmology\funcs\optimize.py:29:    # Assume custom methods support the same options as default; otherwise user
+astropy\cosmology\funcs\optimize.py:68:    def f(z):
+astropy\cosmology\funcs\optimize.py:103:def z_at_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
+astropy\cosmology\funcs\optimize.py:130:        at z=0 (default 1e-8).
+astropy\cosmology\funcs\optimize.py:133:        The upper search limit for ``z`` (default 1000).
+astropy\cosmology\funcs\optimize.py:140:        optimization routine (default 500).
+astropy\cosmology\funcs\optimize.py:144:        by :func:`~scipy.optimize.minimize_scalar` are 'Brent' (default),
+astropy\cosmology\funcs\optimize.py:155:        For methods 'Brent' and 'Golden', ``bracket`` defines the bracketing
+astropy\cosmology\funcs\optimize.py:166:        Print diagnostic output from solver (default `False`).
+astropy\cosmology\funcs\optimize.py:254:    a redshift of 1.6 in this cosmology, defining a bracket on either side
+astropy\cosmology\funcs\optimize.py:352:                  ['writeonly', 'allocate', 'no_subtype']],
+astropy\cosmology\funcs\tests\test_comparison.py:31:    def cosmo(self):
+astropy\cosmology\funcs\tests\test_comparison.py:35:    def cosmo_eqvxflat(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:44:    def format(self, request):
+astropy\cosmology\funcs\tests\test_comparison.py:48:    def xfail_cant_autoidentify(self, format):
+astropy\cosmology\funcs\tests\test_comparison.py:54:    def converted(self, to_format, format):
+astropy\cosmology\funcs\tests\test_comparison.py:60:    def pert_cosmo(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:68:    def pert_cosmo_eqvxflat(self, pert_cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:76:    def pert_converted(self, pert_cosmo, format):
+astropy\cosmology\funcs\tests\test_comparison.py:86:    def converted(self, to_format, format):
+astropy\cosmology\funcs\tests\test_comparison.py:100:    def test_shortcut(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:109:    def test_convert(self, converted, format, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:116:    def test_parse_format_error_wrong_format(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:124:    def test_parse_format_error_noncosmology_cant_convert(self):
+astropy\cosmology\funcs\tests\test_comparison.py:134:    def test_parse_format_vectorized(self, cosmo, format, converted):
+astropy\cosmology\funcs\tests\test_comparison.py:151:    def test_parse_formats_vectorized(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:165:    def test_cosmology_equal_simple(self, cosmo, pert_cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:172:    def test_cosmology_equal_equivalent(self, cosmo, cosmo_eqvxflat,
+astropy\cosmology\funcs\tests\test_comparison.py:181:    def test_cosmology_equal_too_many_cosmo(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:185:    def test_cosmology_equal_format_error(self, cosmo, converted):
+astropy\cosmology\funcs\tests\test_comparison.py:193:    def test_cosmology_equal_format_auto(self, cosmo, converted, xfail_cant_autoidentify):
+astropy\cosmology\funcs\tests\test_comparison.py:198:    def test_cosmology_equal_format_specify(self, cosmo, format, converted, pert_converted):
+astropy\cosmology\funcs\tests\test_comparison.py:206:    def test_cosmology_equal_equivalent_format_specify(self, cosmo, format, converted,
+astropy\cosmology\funcs\tests\test_comparison.py:218:    def test_cosmology_not_equal_simple(self, cosmo, pert_cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:225:    def test_cosmology_not_equal_too_many_cosmo(self, cosmo):
+astropy\cosmology\funcs\tests\test_comparison.py:229:    def test_cosmology_not_equal_equivalent(self, cosmo, cosmo_eqvxflat,
+astropy\cosmology\funcs\tests\test_comparison.py:238:    def test_cosmology_not_equal_format_error(self, cosmo, converted):
+astropy\cosmology\funcs\tests\test_comparison.py:246:    def test_cosmology_not_equal_format_auto(self, cosmo, pert_converted, xfail_cant_autoidentify):
+astropy\cosmology\funcs\tests\test_comparison.py:250:    def test_cosmology_not_equal_format_specify(self, cosmo, format, converted, pert_converted):
+astropy\cosmology\funcs\tests\test_comparison.py:258:    def test_cosmology_not_equal_equivalent_format_specify(self, cosmo, format, converted,
+astropy\cosmology\funcs\tests\test_funcs.py:21:def test_z_at_value_scalar():
+astropy\cosmology\funcs\tests\test_funcs.py:54:    def setup_class(self):
+astropy\cosmology\funcs\tests\test_funcs.py:57:    def test_broadcast_arguments(self):
+astropy\cosmology\funcs\tests\test_funcs.py:76:    def test_broadcast_bracket(self):
+astropy\cosmology\funcs\tests\test_funcs.py:102:    def test_bad_broadcast(self):
+astropy\cosmology\funcs\tests\test_funcs.py:108:    def test_scalar_input_to_output(self):
+astropy\cosmology\funcs\tests\test_funcs.py:118:def test_z_at_value_numpyvectorize():
+astropy\cosmology\funcs\tests\test_funcs.py:131:def test_z_at_value_verbose(monkeypatch):
+astropy\cosmology\funcs\tests\test_funcs.py:144:def test_z_at_value_bracketed(method):
+astropy\cosmology\funcs\tests\test_funcs.py:191:def test_z_at_value_unconverged(method):
+astropy\cosmology\funcs\tests\test_funcs.py:218:def test_z_at_value_roundtrip(cosmo):
+astropy\cosmology\funcs\tests\test_funcs.py:246:        # Be slightly more generous with rtol than the default 1e-8
+astropy\cosmology\io\cosmology.py:16:def from_cosmology(cosmo, /, **kwargs):
+astropy\cosmology\io\cosmology.py:50:def to_cosmology(cosmo, *args):
+astropy\cosmology\io\cosmology.py:68:def cosmology_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\cosmology.py:85:convert_registry.register_writer("astropy.cosmology", Cosmology, to_cosmology)
+astropy\cosmology\io\ecsv.py:5:from astropy.cosmology.connect import readwrite_registry
+astropy\cosmology\io\ecsv.py:12:def read_ecsv(filename, index=None, *, move_to_meta=False, cosmology=None, **kwargs):
+astropy\cosmology\io\ecsv.py:36:        the cosmology instance. The class also provides default parameter values,
+astropy\cosmology\io\ecsv.py:54:def write_ecsv(cosmology, file, *, overwrite=False, cls=QTable, cosmology_in_meta=True, **kwargs):
+astropy\cosmology\io\ecsv.py:63:    overwrite : bool
+astropy\cosmology\io\ecsv.py:64:        Whether to overwrite the file, if it exists.
+astropy\cosmology\io\ecsv.py:70:        default) or as the first column (if `False`).
+astropy\cosmology\io\ecsv.py:72:        Passed to ``cls.write``
+astropy\cosmology\io\ecsv.py:82:    table.write(file, overwrite=overwrite, **kwargs)
+astropy\cosmology\io\ecsv.py:85:def ecsv_identify(origin, filepath, fileobj, *args, **kwargs):
+astropy\cosmology\io\ecsv.py:98:readwrite_registry.register_reader("ascii.ecsv", Cosmology, read_ecsv)
+astropy\cosmology\io\ecsv.py:99:readwrite_registry.register_writer("ascii.ecsv", Cosmology, write_ecsv)
+astropy\cosmology\io\ecsv.py:100:readwrite_registry.register_identifier("ascii.ecsv", Cosmology, ecsv_identify)
+astropy\cosmology\io\mapping.py:20:def from_mapping(map, *, move_to_meta=False, cosmology=None):
+astropy\cosmology\io\mapping.py:42:        the cosmology instance. The class also provides default parameter values,
+astropy\cosmology\io\mapping.py:73:    default parameter values are used to fill in any information missing in the
+astropy\cosmology\io\mapping.py:77:        >>> del cm["Tcmb0"]  # show FlatLambdaCDM provides default
+astropy\cosmology\io\mapping.py:97:    ba.apply_defaults()  # fill in the defaults
+astropy\cosmology\io\mapping.py:117:def to_mapping(cosmology, *args, cls=dict, cosmology_as_str=False, move_from_meta=False):
+astropy\cosmology\io\mapping.py:130:        Whether the cosmology value is the class (if `False`, default) or
+astropy\cosmology\io\mapping.py:134:        `False`, default) or to merge with the rest of the mapping, preferring
+astropy\cosmology\io\mapping.py:214:def mapping_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\mapping.py:231:convert_registry.register_writer("mapping", Cosmology, to_mapping)
+astropy\cosmology\io\model.py:48:    def _cosmology_class(self):
+astropy\cosmology\io\model.py:52:    def _method_name(self):
+astropy\cosmology\io\model.py:56:    def cosmology_class(cls):
+astropy\cosmology\io\model.py:61:    def cosmology(self):
+astropy\cosmology\io\model.py:70:    def method_name(self):
+astropy\cosmology\io\model.py:76:    def evaluate(self, *args, **kwargs):
+astropy\cosmology\io\model.py:129:def from_model(model):
+astropy\cosmology\io\model.py:165:def to_model(cosmology, *_, method):
+astropy\cosmology\io\model.py:234:    # instantiate class using default values
+astropy\cosmology\io\model.py:241:def model_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\model.py:259:convert_registry.register_writer("astropy.model", Cosmology, to_model)
+astropy\cosmology\io\row.py:4:from collections import defaultdict
+astropy\cosmology\io\row.py:13:def from_row(row, *, move_to_meta=False, cosmology=None):
+astropy\cosmology\io\row.py:31:        the cosmology instance. The class also provides default parameter values,
+astropy\cosmology\io\row.py:65:    meta = defaultdict(dict, copy.deepcopy(row.meta))
+astropy\cosmology\io\row.py:76:    mapping.setdefault("cosmology", meta.pop("cosmology", None))
+astropy\cosmology\io\row.py:83:def to_row(cosmology, *args, cosmology_in_meta=False, table_cls=QTable):
+astropy\cosmology\io\row.py:97:        as the first column (if `False`, default).
+astropy\cosmology\io\row.py:130:def row_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\row.py:147:convert_registry.register_writer("astropy.row", Cosmology, to_row)
+astropy\cosmology\io\table.py:14:def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
+astropy\cosmology\io\table.py:38:        the cosmology instance. The class also provides default parameter values,
+astropy\cosmology\io\table.py:70:    default parameter values are used to fill in any information missing in the
+astropy\cosmology\io\table.py:74:        >>> del ct["Tcmb0"]  # show FlatLambdaCDM provides default
+astropy\cosmology\io\table.py:139:def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+astropy\cosmology\io\table.py:153:        default) or as the first column (if `False`).
+astropy\cosmology\io\table.py:236:def table_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\table.py:253:convert_registry.register_writer("astropy.table", Cosmology, to_table)
+astropy\cosmology\io\tests\base.py:24:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\base.py:35:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\base.py:41:    def from_format(self):
+astropy\cosmology\io\tests\base.py:46:    def to_format(self, cosmo):
+astropy\cosmology\io\tests\base.py:50:    def can_autodentify(self, format):
+astropy\cosmology\io\tests\base.py:60:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\base.py:66:    def read(self):
+astropy\cosmology\io\tests\base.py:71:    def write(self, cosmo):
+astropy\cosmology\io\tests\base.py:72:        """Write Cosmology using ``.write()``."""
+astropy\cosmology\io\tests\base.py:73:        return cosmo.write
+astropy\cosmology\io\tests\base.py:76:    def add_cu(self):
+astropy\cosmology\io\tests\base.py:100:    def setup(self):
+astropy\cosmology\io\tests\base.py:106:            def __init__(self, Tcmb0=0, name="cosmology with kwargs", meta=None, **kwargs):
+astropy\cosmology\io\tests\base.py:117:    def cosmo(self, request):
+astropy\cosmology\io\tests\base.py:124:    def cosmo_cls(self, cosmo):
+astropy\cosmology\io\tests\base.py:148:    def from_format(self):
+astropy\cosmology\io\tests\base.py:150:        def use_from_format(*args, **kwargs):
+astropy\cosmology\io\tests\base.py:157:    def to_format(self, cosmo):
+astropy\cosmology\io\tests\base.py:159:        def use_to_format(*args, **kwargs):
+astropy\cosmology\io\tests\base.py:166:    """Directly test ``read/write_<format>``.
+astropy\cosmology\io\tests\base.py:169:    favor of ``Cosmology.read/write(..., format="<format>")``. They are tested
+astropy\cosmology\io\tests\base.py:180:    ``"write"=<function for write>``.
+astropy\cosmology\io\tests\base.py:184:    def read(self):
+astropy\cosmology\io\tests\base.py:186:        def use_read(*args, **kwargs):
+astropy\cosmology\io\tests\base.py:193:    def write(self, cosmo):
+astropy\cosmology\io\tests\base.py:194:        """Write Cosmology to file using function ``write``."""
+astropy\cosmology\io\tests\base.py:195:        def use_write(*args, **kwargs):
+astropy\cosmology\io\tests\base.py:196:            return self.functions["write"](cosmo, *args, **kwargs)
+astropy\cosmology\io\tests\base.py:198:        return use_write
+astropy\cosmology\io\tests\test_.py:8:from astropy.cosmology.connect import convert_registry, readwrite_registry
+astropy\cosmology\io\tests\test_.py:11:def test_expected_readwrite_io():
+astropy\cosmology\io\tests\test_.py:14:    got = {k for k, _ in readwrite_registry._readers.keys()}
+astropy\cosmology\io\tests\test_.py:20:def test_expected_convert_io():
+astropy\cosmology\io\tests\test_cosmology.py:19:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_cosmology.py:24:    def test_to_cosmology_default(self, cosmo, to_format):
+astropy\cosmology\io\tests\test_cosmology.py:29:    def test_from_not_cosmology(self, cosmo, from_format):
+astropy\cosmology\io\tests\test_cosmology.py:34:    def test_from_cosmology_default(self, cosmo, from_format):
+astropy\cosmology\io\tests\test_cosmology.py:40:    def test_is_equivalent_to_cosmology(self, cosmo, to_format, format):
+astropy\cosmology\io\tests\test_cosmology.py:58:    def setup_class(self):
+astropy\cosmology\io\tests\test_ecsv.py:8:from astropy.cosmology.io.ecsv import read_ecsv, write_ecsv
+astropy\cosmology\io\tests\test_ecsv.py:26:    def test_to_ecsv_bad_index(self, read, write, tmp_path):
+astropy\cosmology\io\tests\test_ecsv.py:30:        write(fp, format="ascii.ecsv")
+astropy\cosmology\io\tests\test_ecsv.py:42:    def test_to_ecsv_failed_cls(self, write, tmp_path):
+astropy\cosmology\io\tests\test_ecsv.py:47:            write(fp, format='ascii.ecsv', cls=list)
+astropy\cosmology\io\tests\test_ecsv.py:50:    def test_to_ecsv_cls(self, write, tbl_cls, tmp_path):
+astropy\cosmology\io\tests\test_ecsv.py:52:        write(fp, format='ascii.ecsv', cls=tbl_cls)
+astropy\cosmology\io\tests\test_ecsv.py:57:    def test_to_ecsv_in_meta(self, cosmo_cls, write, in_meta, tmp_path, add_cu):
+astropy\cosmology\io\tests\test_ecsv.py:60:        write(fp, format='ascii.ecsv', cosmology_in_meta=in_meta)
+astropy\cosmology\io\tests\test_ecsv.py:73:    def test_readwrite_ecsv_instance(self, cosmo_cls, cosmo, read, write, tmp_path, add_cu):
+astropy\cosmology\io\tests\test_ecsv.py:75:        fp = tmp_path / "test_readwrite_ecsv_instance.ecsv"
+astropy\cosmology\io\tests\test_ecsv.py:80:        write(fp, format="ascii.ecsv")
+astropy\cosmology\io\tests\test_ecsv.py:91:        tbl.write(fp, format="ascii.ecsv", overwrite=True)
+astropy\cosmology\io\tests\test_ecsv.py:114:        tbl.write(fp, format="ascii.ecsv", overwrite=True)
+astropy\cosmology\io\tests\test_ecsv.py:119:        # Note this is not the default output of ``write``.
+astropy\cosmology\io\tests\test_ecsv.py:128:    def test_readwrite_ecsv_subclass_partial_info(self, cosmo_cls, cosmo, read,
+astropy\cosmology\io\tests\test_ecsv.py:129:                                                  write, tmp_path, add_cu):
+astropy\cosmology\io\tests\test_ecsv.py:136:        # test write
+astropy\cosmology\io\tests\test_ecsv.py:137:        write(fp, format="ascii.ecsv")
+astropy\cosmology\io\tests\test_ecsv.py:143:        tbl.write(fp, overwrite=True)
+astropy\cosmology\io\tests\test_ecsv.py:146:        # the default value
+astropy\cosmology\io\tests\test_ecsv.py:155:        assert got.Tcmb0 == cosmo_cls._init_signature.parameters["Tcmb0"].default
+astropy\cosmology\io\tests\test_ecsv.py:160:    def test_readwrite_ecsv_mutlirow(self, cosmo, read, write, tmp_path, add_cu):
+astropy\cosmology\io\tests\test_ecsv.py:162:        fp = tmp_path / "test_readwrite_ecsv_mutlirow.ecsv"
+astropy\cosmology\io\tests\test_ecsv.py:169:        tbl.write(fp, format="ascii.ecsv")
+astropy\cosmology\io\tests\test_ecsv.py:195:    Directly test ``read/write_ecsv``.
+astropy\cosmology\io\tests\test_ecsv.py:197:    ``Cosmology.read/write(..., format="ascii.ecsv")``, but should be
+astropy\cosmology\io\tests\test_ecsv.py:201:    def setup_class(self):
+astropy\cosmology\io\tests\test_ecsv.py:202:        self.functions = {"read": read_ecsv, "write": write_ecsv}
+astropy\cosmology\io\tests\test_json.py:13:from astropy.cosmology.connect import readwrite_registry
+astropy\cosmology\io\tests\test_json.py:21:def read_json(filename, **kwargs):
+astropy\cosmology\io\tests\test_json.py:55:def write_json(cosmology, file, *, overwrite=False):
+astropy\cosmology\io\tests\test_json.py:62:    overwrite : bool (optional, keyword-only)
+astropy\cosmology\io\tests\test_json.py:75:    # check that file exists and whether to overwrite.
+astropy\cosmology\io\tests\test_json.py:76:    if os.path.exists(file) and not overwrite:
+astropy\cosmology\io\tests\test_json.py:77:        raise OSError(f"{file} exists. Set 'overwrite' to write over.")
+astropy\cosmology\io\tests\test_json.py:78:    with open(file, "w") as write_file:
+astropy\cosmology\io\tests\test_json.py:79:        json.dump(data, write_file)
+astropy\cosmology\io\tests\test_json.py:82:def json_identify(origin, filepath, fileobj, *args, **kwargs):
+astropy\cosmology\io\tests\test_json.py:100:    def register_and_unregister_json(self):
+astropy\cosmology\io\tests\test_json.py:101:        """Setup & teardown for JSON read/write tests."""
+astropy\cosmology\io\tests\test_json.py:103:        readwrite_registry.register_reader("json", Cosmology, read_json, force=True)
+astropy\cosmology\io\tests\test_json.py:104:        readwrite_registry.register_writer("json", Cosmology, write_json, force=True)
+astropy\cosmology\io\tests\test_json.py:105:        readwrite_registry.register_identifier("json", Cosmology, json_identify, force=True)
+astropy\cosmology\io\tests\test_json.py:110:        readwrite_registry.unregister_reader("json", Cosmology)
+astropy\cosmology\io\tests\test_json.py:111:        readwrite_registry.unregister_writer("json", Cosmology)
+astropy\cosmology\io\tests\test_json.py:112:        readwrite_registry.unregister_identifier("json", Cosmology)
+astropy\cosmology\io\tests\test_json.py:116:    def test_readwrite_json_subclass_partial_info(self, cosmo_cls, cosmo, read,
+astropy\cosmology\io\tests\test_json.py:117:                                                  write, tmp_path, add_cu):
+astropy\cosmology\io\tests\test_json.py:122:        fp = tmp_path / "test_readwrite_json_subclass_partial_info.json"
+astropy\cosmology\io\tests\test_json.py:124:        # test write
+astropy\cosmology\io\tests\test_json.py:125:        cosmo.write(fp, format="json")
+astropy\cosmology\io\tests\test_json.py:136:            file.writelines([L])
+astropy\cosmology\io\tests\test_json.py:139:        # the default value
+astropy\cosmology\io\tests\test_json.py:148:        assert got.Tcmb0 == cosmo_cls._init_signature.parameters["Tcmb0"].default
+astropy\cosmology\io\tests\test_json.py:156:    Directly test ``read/write_json``.
+astropy\cosmology\io\tests\test_json.py:158:    ``Cosmology.read/write(..., format="json")``, but should be
+astropy\cosmology\io\tests\test_json.py:162:    def setup_class(self):
+astropy\cosmology\io\tests\test_json.py:163:        self.functions = {"read": read_json, "write": write_json}
+astropy\cosmology\io\tests\test_mapping.py:25:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_mapping.py:30:    def test_to_mapping_default(self, cosmo, to_format):
+astropy\cosmology\io\tests\test_mapping.py:31:        """Test default usage of Cosmology -> mapping."""
+astropy\cosmology\io\tests\test_mapping.py:50:    def test_to_mapping_wrong_cls(self, to_format):
+astropy\cosmology\io\tests\test_mapping.py:56:    def test_to_mapping_cls(self, to_format, map_cls):
+astropy\cosmology\io\tests\test_mapping.py:61:    def test_to_mapping_cosmology_as_str(self, cosmo_cls, to_format):
+astropy\cosmology\io\tests\test_mapping.py:63:        default = to_format('mapping')
+astropy\cosmology\io\tests\test_mapping.py:70:        assert m == default  # False is the default option
+astropy\cosmology\io\tests\test_mapping.py:78:    def test_tofrom_mapping_cosmology_as_str(self, cosmo, to_format, from_format):
+astropy\cosmology\io\tests\test_mapping.py:81:        The test for the default option (`False`) is in ``test_tofrom_mapping_instance``.
+astropy\cosmology\io\tests\test_mapping.py:89:    def test_to_mapping_move_from_meta(self, to_format):
+astropy\cosmology\io\tests\test_mapping.py:91:        default = to_format('mapping')
+astropy\cosmology\io\tests\test_mapping.py:98:        assert m == default  # False is the default option
+astropy\cosmology\io\tests\test_mapping.py:103:        assert all([k in m for k in default["meta"]])  # All added to main
+astropy\cosmology\io\tests\test_mapping.py:105:        assert all([np.array_equal(v, m[k]) for k, v in default.items() if k != "meta"])
+astropy\cosmology\io\tests\test_mapping.py:107:    def test_tofrom_mapping_move_tofrom_meta(self, cosmo, to_format, from_format):
+astropy\cosmology\io\tests\test_mapping.py:134:    def test_from_not_mapping(self, cosmo, from_format):
+astropy\cosmology\io\tests\test_mapping.py:139:    def test_from_mapping_default(self, cosmo, to_format, from_format):
+astropy\cosmology\io\tests\test_mapping.py:153:    def test_fromformat_subclass_partial_info_mapping(self, cosmo):
+astropy\cosmology\io\tests\test_mapping.py:165:        # the default value
+astropy\cosmology\io\tests\test_mapping.py:174:        assert got.Tcmb0 == cosmo.__class__._init_signature.parameters["Tcmb0"].default
+astropy\cosmology\io\tests\test_mapping.py:180:    def test_is_equivalent_to_mapping(self, cosmo, to_format, format):
+astropy\cosmology\io\tests\test_mapping.py:197:    def setup_class(self):
+astropy\cosmology\io\tests\test_mapping.py:201:    def test_fromformat_subclass_partial_info_mapping(self):
+astropy\cosmology\io\tests\test_model.py:28:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_model.py:34:    def method_name(self, cosmo):
+astropy\cosmology\io\tests\test_model.py:60:    def test_fromformat_model_wrong_cls(self, from_format):
+astropy\cosmology\io\tests\test_model.py:67:    def test_toformat_model_not_method(self, to_format):
+astropy\cosmology\io\tests\test_model.py:70:            to_format("astropy.model", method="this is definitely not a method.")
+astropy\cosmology\io\tests\test_model.py:72:    def test_toformat_model_not_callable(self, to_format):
+astropy\cosmology\io\tests\test_model.py:77:    def test_toformat_model(self, cosmo, to_format, method_name):
+astropy\cosmology\io\tests\test_model.py:113:    def test_tofromformat_model_instance(self, cosmo_cls, cosmo, method_name,
+astropy\cosmology\io\tests\test_model.py:145:    def test_fromformat_model_subclass_partial_info(self):
+astropy\cosmology\io\tests\test_model.py:153:    def test_is_equivalent_to_model(self, cosmo, method_name, to_format, format):
+astropy\cosmology\io\tests\test_model.py:173:    def setup_class(self):
+astropy\cosmology\io\tests\test_row.py:21:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_row.py:27:    def test_to_row_in_meta(self, cosmo_cls, cosmo, in_meta):
+astropy\cosmology\io\tests\test_row.py:41:    def test_from_not_row(self, cosmo, from_format):
+astropy\cosmology\io\tests\test_row.py:46:    def test_tofrom_row_instance(self, cosmo, to_format, from_format):
+astropy\cosmology\io\tests\test_row.py:86:        # Note this is not the default output of ``to_format``.
+astropy\cosmology\io\tests\test_row.py:97:    def test_fromformat_row_subclass_partial_info(self, cosmo):
+astropy\cosmology\io\tests\test_row.py:105:    def test_is_equivalent_to_row(self, cosmo, to_format, format):
+astropy\cosmology\io\tests\test_row.py:128:    def setup_class(self):
+astropy\cosmology\io\tests\test_table.py:22:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_table.py:27:    def test_to_table_bad_index(self, from_format, to_format):
+astropy\cosmology\io\tests\test_table.py:41:    def test_to_table_failed_cls(self, to_format):
+astropy\cosmology\io\tests\test_table.py:47:    def test_to_table_cls(self, to_format, tbl_cls):
+astropy\cosmology\io\tests\test_table.py:54:    def test_to_table_in_meta(self, cosmo_cls, to_format, in_meta):
+astropy\cosmology\io\tests\test_table.py:68:    def test_to_table(self, cosmo_cls, cosmo, to_format):
+astropy\cosmology\io\tests\test_table.py:90:    def test_from_not_table(self, cosmo, from_format):
+astropy\cosmology\io\tests\test_table.py:95:    def test_tofrom_table_instance(self, cosmo_cls, cosmo, from_format, to_format):
+astropy\cosmology\io\tests\test_table.py:127:        # Note this is not the default output of ``to_format``.
+astropy\cosmology\io\tests\test_table.py:136:    def test_fromformat_table_subclass_partial_info(self, cosmo_cls, cosmo,
+astropy\cosmology\io\tests\test_table.py:151:        # the default value
+astropy\cosmology\io\tests\test_table.py:160:        assert got.Tcmb0 == cosmo_cls._init_signature.parameters["Tcmb0"].default
+astropy\cosmology\io\tests\test_table.py:166:    def test_tofrom_table_mutlirow(self, cosmo_cls, cosmo, from_format, add_index):
+astropy\cosmology\io\tests\test_table.py:205:    def test_is_equivalent_to_table(self, cosmo, to_format, format):
+astropy\cosmology\io\tests\test_table.py:222:    def setup_class(self):
+astropy\cosmology\io\tests\test_yaml.py:21:def test_yaml_representer():
+astropy\cosmology\io\tests\test_yaml.py:33:def test_yaml_constructor():
+astropy\cosmology\io\tests\test_yaml.py:58:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\io\tests\test_yaml.py:64:    def xfail_if_not_registered_with_yaml(self, cosmo_cls):
+astropy\cosmology\io\tests\test_yaml.py:68:        Some of the tests define custom cosmologies. They are not registered.
+astropy\cosmology\io\tests\test_yaml.py:75:    def test_to_yaml(self, cosmo, to_format, xfail_if_not_registered_with_yaml):
+astropy\cosmology\io\tests\test_yaml.py:82:    def test_from_yaml_default(self, cosmo, to_format, from_format,
+astropy\cosmology\io\tests\test_yaml.py:100:    def test_from_yaml_autoidentify(self, cosmo, to_format, from_format,
+astropy\cosmology\io\tests\test_yaml.py:115:    # # TODO! this is a challenging test to write. It's also unlikely to happen.
+astropy\cosmology\io\tests\test_yaml.py:116:    # def test_fromformat_subclass_partial_info_yaml(self, cosmo):
+astropy\cosmology\io\tests\test_yaml.py:125:    def test_is_equivalent_to_yaml(self, cosmo, to_format, format,
+astropy\cosmology\io\tests\test_yaml.py:139:    def test_is_equivalent_to_yaml_specify_format(self, cosmo, to_format,
+astropy\cosmology\io\tests\test_yaml.py:157:    def setup_class(self):
+astropy\cosmology\io\tests\test_yaml.py:162:    def setup(self):
+astropy\cosmology\io\tests\test_yaml.py:170:    def test_from_yaml_autoidentify(self, cosmo, to_format, from_format):
+astropy\cosmology\io\utils.py:22:def convert_parameter_to_column(parameter, value, meta=None):
+astropy\cosmology\io\utils.py:48:def convert_parameter_to_model_parameter(parameter, value, meta=None):
+astropy\cosmology\io\utils.py:70:                          default=value,
+astropy\cosmology\io\yaml.py:30:def yaml_representer(tag):
+astropy\cosmology\io\yaml.py:43:    def representer(dumper, obj):
+astropy\cosmology\io\yaml.py:70:def yaml_constructor(cls):
+astropy\cosmology\io\yaml.py:83:    def constructor(loader, node):
+astropy\cosmology\io\yaml.py:108:def register_cosmology_yaml(cosmo_cls):
+astropy\cosmology\io\yaml.py:126:def from_yaml(yml, *, cosmology=None):
+astropy\cosmology\io\yaml.py:160:def to_yaml(cosmology, *args):
+astropy\cosmology\io\yaml.py:181:# def yaml_identify(origin, format, *args, **kwargs):
+astropy\cosmology\io\yaml.py:203:convert_registry.register_writer("yaml", Cosmology, to_yaml)
+astropy\cosmology\parameter.py:19:        Whether the Parameter is 'derived', default `False`.
+astropy\cosmology\parameter.py:26:        The `~astropy.units.Unit` for the Parameter. If None (default) no
+astropy\cosmology\parameter.py:32:        cosmology class. If "default", uses default validator to assign units
+astropy\cosmology\parameter.py:55:    def __init__(self, *, derived=False, unit=None, equivalencies=[],
+astropy\cosmology\parameter.py:56:                 fvalidate="default", fmt="", doc=None):
+astropy\cosmology\parameter.py:84:    def __set_name__(self, cosmo_cls, name):
+astropy\cosmology\parameter.py:90:    def name(self):
+astropy\cosmology\parameter.py:95:    def unit(self):
+astropy\cosmology\parameter.py:100:    def equivalencies(self):
+astropy\cosmology\parameter.py:107:    def derived(self):
+astropy\cosmology\parameter.py:114:    def __get__(self, cosmology, cosmo_cls=None):
+astropy\cosmology\parameter.py:121:    def __set__(self, cosmology, value):
+astropy\cosmology\parameter.py:132:            value.setflags(write=False)
+astropy\cosmology\parameter.py:141:    def fvalidate(self):
+astropy\cosmology\parameter.py:145:    def validator(self, fvalidate):
+astropy\cosmology\parameter.py:161:    def validate(self, cosmology, value):
+astropy\cosmology\parameter.py:179:    def register_validator(cls, key, fvalidate=None):
+astropy\cosmology\parameter.py:204:        def register(fvalidate):
+astropy\cosmology\parameter.py:223:    def _get_init_arguments(self, processed=False):
+astropy\cosmology\parameter.py:230:            default) or the processed arguments (`True`). The former is better
+astropy\cosmology\parameter.py:246:        # it's not the default.
+astropy\cosmology\parameter.py:251:    def clone(self, **kw):
+astropy\cosmology\parameter.py:258:            used as the default values, so an empty ``**kw`` is an exact copy.
+astropy\cosmology\parameter.py:265:                  fvalidate='default', doc=None)
+astropy\cosmology\parameter.py:269:                  fvalidate='default', doc=None)
+astropy\cosmology\parameter.py:271:        # Start with defaults, update from kw.
+astropy\cosmology\parameter.py:282:    def __eq__(self, other):
+astropy\cosmology\parameter.py:312:    def __repr__(self):
+astropy\cosmology\parameter.py:326:@Parameter.register_validator("default")
+astropy\cosmology\parameter.py:327:def _validate_with_unit(cosmology, param, value):
+astropy\cosmology\parameter.py:339:def _validate_to_float(cosmology, param, value):
+astropy\cosmology\parameter.py:346:def _validate_to_scalar(cosmology, param, value):
+astropy\cosmology\parameter.py:355:def _validate_non_negative(cosmology, param, value):
+astropy\cosmology\parameters.py:5:Each cosmology has the following parameters defined:
+astropy\cosmology\parameters.py:69:def __getattr__(name):
+astropy\cosmology\parameters.py:85:def __dir__():
+astropy\cosmology\realizations.py:19:__all__ = ["available", "default_cosmology"] + list(available)
+astropy\cosmology\realizations.py:24:def __getattr__(name):
+astropy\cosmology\realizations.py:46:def __dir__():
+astropy\cosmology\realizations.py:56:class default_cosmology(ScienceState):
+astropy\cosmology\realizations.py:57:    """The default cosmology to use.
+astropy\cosmology\realizations.py:61:        >>> from astropy.cosmology import default_cosmology, WMAP7
+astropy\cosmology\realizations.py:62:        >>> with default_cosmology.set(WMAP7):
+astropy\cosmology\realizations.py:68:        >>> with default_cosmology.set('WMAP7'):
+astropy\cosmology\realizations.py:72:    To get the default cosmology:
+astropy\cosmology\realizations.py:74:        >>> default_cosmology.get()
+astropy\cosmology\realizations.py:78:    _default_value = "Planck18"
+astropy\cosmology\realizations.py:83:    def get_cosmology_from_string(cls, arg):
+astropy\cosmology\realizations.py:85:        if arg == "no_default":
+astropy\cosmology\realizations.py:92:    def validate(cls, value: Union[Cosmology, str, None]) -> Optional[Cosmology]:
+astropy\cosmology\realizations.py:108:        # None -> default
+astropy\cosmology\realizations.py:110:            value = cls._default_value
+astropy\cosmology\realizations.py:115:            if value == "no_default":
+astropy\cosmology\realizations.py:120:            raise TypeError("default_cosmology must be a string or Cosmology instance, "
+astropy\cosmology\realizations.py:126:    def _get_from_registry(cls, name: str) -> Cosmology:
+astropy\cosmology\tests\helper.py:26:def get_redshift_methods(cosmology, include_private=True, include_z2=True):
+astropy\cosmology\tests\helper.py:85:def clean_registry():
+astropy\cosmology\tests\test_connect.py:10:from astropy.cosmology.connect import readwrite_registry
+astropy\cosmology\tests\test_connect.py:20:# Collect the registered read/write formats.
+astropy\cosmology\tests\test_connect.py:21:readwrite_formats = {"ascii.ecsv", "json"}
+astropy\cosmology\tests\test_connect.py:38:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\tests\test_connect.py:43:    @pytest.mark.parametrize("format", readwrite_formats)
+astropy\cosmology\tests\test_connect.py:44:    def test_readwrite_complete_info(self, cosmo, tmp_path, format):
+astropy\cosmology\tests\test_connect.py:52:        cosmo.write(fname, format=format)
+astropy\cosmology\tests\test_connect.py:54:        # Also test kwarg "overwrite"
+astropy\cosmology\tests\test_connect.py:57:            cosmo.write(fname, format=format, overwrite=False)
+astropy\cosmology\tests\test_connect.py:59:        assert os.path.exists(fname)  # overwrite file existing file
+astropy\cosmology\tests\test_connect.py:60:        cosmo.write(fname, format=format, overwrite=True)
+astropy\cosmology\tests\test_connect.py:68:    @pytest.mark.parametrize("format", readwrite_formats)
+astropy\cosmology\tests\test_connect.py:69:    def test_readwrite_from_subclass_complete_info(self, cosmo_cls, cosmo, tmp_path, format):
+astropy\cosmology\tests\test_connect.py:75:        cosmo.write(fname, format=format)
+astropy\cosmology\tests\test_connect.py:97:    def cosmo(self, request):
+astropy\cosmology\tests\test_connect.py:101:    def cosmo_cls(self, cosmo):
+astropy\cosmology\tests\test_connect.py:106:    @pytest.mark.parametrize("format", readwrite_formats)
+astropy\cosmology\tests\test_connect.py:107:    def test_write_methods_have_explicit_kwarg_overwrite(self, format):
+astropy\cosmology\tests\test_connect.py:108:        writer = readwrite_registry.get_writer(format, Cosmology)
+astropy\cosmology\tests\test_connect.py:110:        sig = inspect.signature(writer)
+astropy\cosmology\tests\test_connect.py:111:        assert "overwrite" in sig.parameters
+astropy\cosmology\tests\test_connect.py:114:        assert "overwrite : bool" in writer.__doc__
+astropy\cosmology\tests\test_connect.py:116:    @pytest.mark.parametrize("format", readwrite_formats)
+astropy\cosmology\tests\test_connect.py:117:    def test_readwrite_reader_class_mismatch(self, cosmo, tmp_path, format):
+astropy\cosmology\tests\test_connect.py:121:        cosmo.write(fname, format=format)
+astropy\cosmology\tests\test_connect.py:148:    be inherited in a subclass. Subclasses must define a :func:`pytest.fixture`
+astropy\cosmology\tests\test_connect.py:154:    def test_tofromformat_complete_info(self, cosmo, format, totype,
+astropy\cosmology\tests\test_connect.py:173:    def test_fromformat_subclass_complete_info(self, cosmo_cls, cosmo, format, totype,
+astropy\cosmology\tests\test_connect.py:209:    def cosmo(self, request):
+astropy\cosmology\tests\test_connect.py:213:    def cosmo_cls(self, cosmo):
+astropy\cosmology\tests\test_connect.py:219:    def test_fromformat_class_mismatch(self, cosmo, format_type):
+astropy\cosmology\tests\test_core.py:65:    def __init__(self, H0, Tcmb0=0*u.K, m_nu=0*u.eV, name=None, meta=None):
+astropy\cosmology\tests\test_core.py:72:    def is_flat(self):
+astropy\cosmology\tests\test_core.py:84:    def test_meta_on_class(self, cosmo_cls):
+astropy\cosmology\tests\test_core.py:87:    def test_meta_on_instance(self, cosmo):
+astropy\cosmology\tests\test_core.py:92:    def test_meta_mutable(self, cosmo):
+astropy\cosmology\tests\test_core.py:103:    Subclasses should define tests for:
+astropy\cosmology\tests\test_core.py:109:    def setup_class(self):
+astropy\cosmology\tests\test_core.py:121:    def teardown_class(self):
+astropy\cosmology\tests\test_core.py:125:    def cls_args(self):
+astropy\cosmology\tests\test_core.py:129:    def cosmo_cls(self):
+astropy\cosmology\tests\test_core.py:134:    def ba(self):
+astropy\cosmology\tests\test_core.py:137:        ba.apply_defaults()
+astropy\cosmology\tests\test_core.py:141:    def cosmo(self, cosmo_cls):
+astropy\cosmology\tests\test_core.py:144:        ba.apply_defaults()
+astropy\cosmology\tests\test_core.py:153:    def test_init_subclass(self, cosmo_cls):
+astropy\cosmology\tests\test_core.py:165:    def test_init_signature(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:177:        assert all(np.all(sig.parameters[k].default == p.default) for k, p in
+astropy\cosmology\tests\test_core.py:183:    def test_init(self, cosmo_cls):
+astropy\cosmology\tests\test_core.py:194:    def test_name(self, cosmo):
+astropy\cosmology\tests\test_core.py:206:    def test_is_flat(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:214:    def test_clone_identical(self, cosmo):
+astropy\cosmology\tests\test_core.py:218:    def test_clone_name(self, cosmo):
+astropy\cosmology\tests\test_core.py:232:    def test_clone_meta(self, cosmo):
+astropy\cosmology\tests\test_core.py:244:    def test_clone_change_param(self, cosmo):
+astropy\cosmology\tests\test_core.py:250:    def test_clone_fail_unexpected_arg(self, cosmo):
+astropy\cosmology\tests\test_core.py:255:    def test_clone_fail_positional_arg(self, cosmo):
+astropy\cosmology\tests\test_core.py:262:    def test_is_equivalent(self, cosmo):
+astropy\cosmology\tests\test_core.py:275:    def test_equality(self, cosmo):
+astropy\cosmology\tests\test_core.py:288:    def test_repr(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:319:    def test_astropy_table(self, cosmo, table_cls, in_meta):
+astropy\cosmology\tests\test_core.py:342:    def test_immutability(self, cosmo):
+astropy\cosmology\tests\test_core.py:351:    def test_pickle_class(self, cosmo_cls, pickle_protocol):
+astropy\cosmology\tests\test_core.py:360:    def test_pickle_instance(self, cosmo, pickle_protocol):
+astropy\cosmology\tests\test_core.py:379:    def setup_class(self):
+astropy\cosmology\tests\test_core.py:389:    def test_is_flat(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:410:    def test_nonflat_class_(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:423:    def test_is_flat(self, cosmo_cls, cosmo):
+astropy\cosmology\tests\test_core.py:430:    def test_nonflat(self, cosmo):
+astropy\cosmology\tests\test_core.py:439:    def test_clone_to_nonflat_equivalent(self, cosmo):
+astropy\cosmology\tests\test_core.py:447:    def test_clone_to_nonflat_change_param(self, cosmo):
+astropy\cosmology\tests\test_core.py:460:    def test_is_equivalent(self, cosmo):
+astropy\cosmology\tests\test_core.py:476:    def test_subclassing(self, cosmo_cls):
+astropy\cosmology\tests\test_core.py:503:def test__nonflatclass__multiple_nonflat_inheritance():
+astropy\cosmology\tests\test_core.py:511:        def __init__(self, H0, Tcmb0=0*u.K, m_nu=0*u.eV, name=None, meta=None):
+astropy\cosmology\tests\test_core.py:515:        def is_flat(self):
+astropy\cosmology\tests\test_core.py:524:            def nonflat(self):
+astropy\cosmology\tests\test_core.py:531:def test_flrw_moved_deprecation():
+astropy\cosmology\tests\test_cosmology.py:20:def test_flat_z1():
+astropy\cosmology\tests\test_cosmology.py:47:def test_varyde_lumdist_mathematica():
+astropy\cosmology\tests\test_cosmology.py:82:def test_units():
+astropy\cosmology\tests\test_cosmology.py:111:def test_distance_broadcast():
+astropy\cosmology\tests\test_cosmology.py:173:def test_equality():
+astropy\cosmology\tests\test_cosmology.py:181:def test_xtfuncs():
+astropy\cosmology\tests\test_cosmology.py:198:    def __init__(self):
+astropy\cosmology\tests\test_cosmology.py:202:    def w(self, z):
+astropy\cosmology\tests\test_cosmology.py:208:    def __init__(self):
+astropy\cosmology\tests\test_cosmology.py:212:    def w(self, z):
+astropy\cosmology\tests\test_cosmology.py:217:def test_de_subclass():
+astropy\cosmology\tests\test_cosmology.py:243:def test_matter():
+astropy\cosmology\tests\test_cosmology.py:263:def test_ocurv():
+astropy\cosmology\tests\test_cosmology.py:286:def test_ode():
+astropy\cosmology\tests\test_cosmology.py:297:def test_ogamma():
+astropy\cosmology\tests\test_cosmology.py:364:def test_tcmb():
+astropy\cosmology\tests\test_cosmology.py:378:def test_tnu():
+astropy\cosmology\tests\test_cosmology.py:392:def test_efunc_vs_invefunc_flrw():
+astropy\cosmology\tests\test_cosmology.py:397:    # FLRW is abstract, so requires test_cos_sub defined earlier
+astropy\cosmology\tests\test_cosmology.py:410:def test_kpc_methods():
+astropy\cosmology\tests\test_cosmology.py:423:def test_comoving_volume():
+astropy\cosmology\tests\test_cosmology.py:448:def test_differential_comoving_volume():
+astropy\cosmology\tests\test_cosmology.py:467:    def ftemp(x):
+astropy\cosmology\tests\test_cosmology.py:470:    def otemp(x):
+astropy\cosmology\tests\test_cosmology.py:473:    def ctemp(x):
+astropy\cosmology\tests\test_cosmology.py:489:def test_flat_open_closed_icosmo():
+astropy\cosmology\tests\test_cosmology.py:628:def test_integral():
+astropy\cosmology\tests\test_cosmology.py:644:def test_de_densityscale():
+astropy\cosmology\tests\test_cosmology.py:694:def test_age():
+astropy\cosmology\tests\test_cosmology.py:716:def test_distmod():
+astropy\cosmology\tests\test_cosmology.py:727:def test_neg_distmod():
+astropy\cosmology\tests\test_cosmology.py:738:def test_critical_density():
+astropy\cosmology\tests\test_cosmology.py:743:    #  units by default; see the comment at the top of core.py.
+astropy\cosmology\tests\test_cosmology.py:760:def test_comoving_distance_z1z2():
+astropy\cosmology\tests\test_cosmology.py:781:def test_age_in_special_cosmologies():
+astropy\cosmology\tests\test_cosmology.py:800:def test_distance_in_special_cosmologies():
+astropy\cosmology\tests\test_cosmology.py:823:def test_comoving_transverse_distance_z1z2():
+astropy\cosmology\tests\test_cosmology.py:887:def test_angular_diameter_distance_z1z2():
+astropy\cosmology\tests\test_cosmology.py:932:def test_absorption_distance():
+astropy\cosmology\tests\test_cosmology.py:943:def test_distances():
+astropy\cosmology\tests\test_cosmology.py:1101:def test_massivenu_density():
+astropy\cosmology\tests\test_cosmology.py:1169:def test_elliptic_comoving_distance_z1z2():
+astropy\cosmology\tests\test_cosmology.py:1197:def test_comoving_distance_iterable_argument(cosmo, z):
+astropy\cosmology\tests\test_cosmology.py:1209:def test_comoving_distance_broadcast(cosmo):
+astropy\cosmology\tests\test_parameter.py:36:    def parameter(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:45:    def all_parameter(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:56:    def test_Parameter_class_attributes(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:64:    def test_Parameter_init(self):
+astropy\cosmology\tests\test_parameter.py:66:        # defaults
+astropy\cosmology\tests\test_parameter.py:82:    def test_Parameter_init_deprecated_fmt(self):
+astropy\cosmology\tests\test_parameter.py:93:    def test_Parameter_instance_attributes(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:110:    def test_Parameter_fvalidate(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:115:    def test_Parameter_name(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:121:    def test_Parameter_unit(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:127:    def test_Parameter_equivalencies(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:133:    def test_Parameter_format_spec(self, all_parameter):
+astropy\cosmology\tests\test_parameter.py:141:    def test_Parameter_derived(self, cosmo_cls, all_parameter):
+astropy\cosmology\tests\test_parameter.py:156:    def test_Parameter_descriptor_get(self, cosmo_cls, cosmo, all_parameter):
+astropy\cosmology\tests\test_parameter.py:167:    def test_Parameter_descriptor_set(self, cosmo, all_parameter):
+astropy\cosmology\tests\test_parameter.py:183:    def test_Parameter_listed(self, cosmo_cls, all_parameter):
+astropy\cosmology\tests\test_parameter.py:194:    def test_parameter_related_attributes_on_Cosmology(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:200:    def test_Parameter_not_unique(self, cosmo_cls, clean_registry):
+astropy\cosmology\tests\test_parameter.py:201:        """Cosmology Parameter not unique to class when subclass defined."""
+astropy\cosmology\tests\test_parameter.py:203:        # define subclass to show param is same
+astropy\cosmology\tests\test_parameter.py:213:    def test_Parameters_reorder_by_signature(self, cosmo_cls, clean_registry):
+astropy\cosmology\tests\test_parameter.py:219:            def __init__(self, param, *, name=None, meta=None):
+astropy\cosmology\tests\test_parameter.py:229:    def test_make_from_Parameter(self, cosmo_cls, clean_registry):
+astropy\cosmology\tests\test_parameter.py:235:            def __init__(self, param, *, name=None, meta=None):
+astropy\cosmology\tests\test_parameter.py:239:            def is_flat(self):
+astropy\cosmology\tests\test_parameter.py:257:    def setup_class(self):
+astropy\cosmology\tests\test_parameter.py:262:            def __init__(self, param=15):
+astropy\cosmology\tests\test_parameter.py:266:            def is_flat(self):
+astropy\cosmology\tests\test_parameter.py:271:            def __init__(self, param=15 * u.m):
+astropy\cosmology\tests\test_parameter.py:275:            def param(self, param, value):
+astropy\cosmology\tests\test_parameter.py:281:    def teardown_class(self):
+astropy\cosmology\tests\test_parameter.py:286:    def cosmo_cls(self, request):
+astropy\cosmology\tests\test_parameter.py:291:    def cosmo(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:296:    def param(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:302:    def test_Parameter_instance_attributes(self, param):
+astropy\cosmology\tests\test_parameter.py:319:    def test_Parameter_fvalidate(self, cosmo, param):
+astropy\cosmology\tests\test_parameter.py:326:    def test_Parameter_name(self, param):
+astropy\cosmology\tests\test_parameter.py:332:    def test_Parameter_unit(self, param):
+astropy\cosmology\tests\test_parameter.py:338:    def test_Parameter_equivalencies(self, param):
+astropy\cosmology\tests\test_parameter.py:344:    def test_Parameter_format_spec(self, param):
+astropy\cosmology\tests\test_parameter.py:351:    def test_Parameter_derived(self, cosmo_cls, param):
+astropy\cosmology\tests\test_parameter.py:360:    def test_Parameter_descriptor_get(self, cosmo_cls, cosmo, param):
+astropy\cosmology\tests\test_parameter.py:371:    def test_Parameter_validator(self, param):
+astropy\cosmology\tests\test_parameter.py:385:    def test_Parameter_validate(self, cosmo, param):
+astropy\cosmology\tests\test_parameter.py:390:        if param.fvalidate is param._registry_validators["default"]:
+astropy\cosmology\tests\test_parameter.py:397:    def test_Parameter_register_validator(self, param):
+astropy\cosmology\tests\test_parameter.py:400:        with pytest.raises(KeyError, match="validator 'default' already"):
+astropy\cosmology\tests\test_parameter.py:401:            param.__class__.register_validator("default", None)
+astropy\cosmology\tests\test_parameter.py:404:        def notnonefunc(x):
+astropy\cosmology\tests\test_parameter.py:417:            def func(cosmology, param, value):
+astropy\cosmology\tests\test_parameter.py:426:    def test_Parameter_clone(self, param):
+astropy\cosmology\tests\test_parameter.py:445:    def test_Parameter_equality(self):
+astropy\cosmology\tests\test_parameter.py:448:        Determined from the processed initialization args (including defaults).
+astropy\cosmology\tests\test_parameter.py:463:    def test_Parameter_repr(self, cosmo_cls, param):
+astropy\cosmology\tests\test_parameter.py:474:            assert "fvalidate='default'" in r
+astropy\cosmology\tests\test_parameter.py:478:    def test_Parameter_repr_roundtrip(self, param):
+astropy\cosmology\tests\test_parameter.py:487:    def test_Parameter_doesnt_change_with_generic_class(self):
+astropy\cosmology\tests\test_parameter.py:491:            def __init__(self, param=15):
+astropy\cosmology\tests\test_parameter.py:504:    def test_Parameter_doesnt_change_with_cosmology(self, cosmo_cls):
+astropy\cosmology\tests\test_parameter.py:505:        """Cosmology reinitializes all descriptors when a subclass is defined."""
+astropy\cosmology\tests\test_parameter.py:507:        # define subclass to show param is same
+astropy\cosmology\tests\test_parameters.py:14:def test_realizations_in_dir():
+astropy\cosmology\tests\test_parameters.py:24:def test_getting_parameters(name):
+astropy\cosmology\tests\test_realizations.py:14:from astropy.cosmology.realizations import Planck13, default_cosmology
+astropy\cosmology\tests\test_realizations.py:17:def test_realizations_in_toplevel_dir():
+astropy\cosmology\tests\test_realizations.py:26:def test_realizations_in_realizations_dir():
+astropy\cosmology\tests\test_realizations.py:35:class Test_default_cosmology:
+astropy\cosmology\tests\test_realizations.py:36:    """Tests for :class:`~astropy.cosmology.realizations.default_cosmology`."""
+astropy\cosmology\tests\test_realizations.py:41:    def test_get_current(self):
+astropy\cosmology\tests\test_realizations.py:42:        """Test :meth:`astropy.cosmology.default_cosmology.get` current value."""
+astropy\cosmology\tests\test_realizations.py:43:        cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_realizations.py:44:        assert cosmo is default_cosmology.validate(default_cosmology._value)
+astropy\cosmology\tests\test_realizations.py:49:    def test_get_cosmology_from_string(self, recwarn):
+astropy\cosmology\tests\test_realizations.py:51:        cosmo = default_cosmology.get_cosmology_from_string("no_default")
+astropy\cosmology\tests\test_realizations.py:54:        cosmo = default_cosmology.get_cosmology_from_string("Planck13")
+astropy\cosmology\tests\test_realizations.py:58:            cosmo = default_cosmology.get_cosmology_from_string("fail!")
+astropy\cosmology\tests\test_realizations.py:63:    def test_validate_fail(self):
+astropy\cosmology\tests\test_realizations.py:64:        """Test :meth:`astropy.cosmology.default_cosmology.validate`."""
+astropy\cosmology\tests\test_realizations.py:67:            default_cosmology.validate(TypeError)
+astropy\cosmology\tests\test_realizations.py:71:            default_cosmology.validate("fail!")
+astropy\cosmology\tests\test_realizations.py:75:            default_cosmology.validate("available")
+astropy\cosmology\tests\test_realizations.py:77:    def test_validate_default(self):
+astropy\cosmology\tests\test_realizations.py:79:        value = default_cosmology.validate(None)
+astropy\cosmology\tests\test_realizations.py:83:    def test_validate_str(self, name):
+astropy\cosmology\tests\test_realizations.py:85:        value = default_cosmology.validate(name)
+astropy\cosmology\tests\test_realizations.py:89:    def test_validate_cosmo(self, name):
+astropy\cosmology\tests\test_realizations.py:92:        value = default_cosmology.validate(cosmo)
+astropy\cosmology\tests\test_realizations.py:95:    def test_validate_no_default(self):
+astropy\cosmology\tests\test_realizations.py:96:        """Test :meth:`astropy.cosmology.default_cosmology.get` to `None`."""
+astropy\cosmology\tests\test_realizations.py:97:        cosmo = default_cosmology.validate("no_default")
+astropy\cosmology\tests\test_realizations.py:102:def test_pickle_builtin_realizations(name, pickle_protocol):
+astropy\cosmology\tests\test_units.py:10:from astropy.cosmology import Planck13, default_cosmology
+astropy\cosmology\tests\test_units.py:20:def test_has_expected_units():
+astropy\cosmology\tests\test_units.py:25:    defined in :mod:`astropy.cosmology` will be tested subsequently.
+astropy\cosmology\tests\test_units.py:31:def test_has_expected_equivalencies():
+astropy\cosmology\tests\test_units.py:36:    that module. Equivalencies defined in :mod:`astropy.cosmology` will be
+astropy\cosmology\tests\test_units.py:43:def test_littleh():
+astropy\cosmology\tests\test_units.py:50:    # make sure using the default cosmology works
+astropy\cosmology\tests\test_units.py:51:    cosmodist = default_cosmology.get().H0.value * u.Mpc / cu.littleh
+astropy\cosmology\tests\test_units.py:67:def test_dimensionless_redshift():
+astropy\cosmology\tests\test_units.py:77:    # test equivalency enabled by default
+astropy\cosmology\tests\test_units.py:87:    with u.set_enabled_equivalencies([]):  # turn off default equivalencies
+astropy\cosmology\tests\test_units.py:99:def test_redshift_temperature():
+astropy\cosmology\tests\test_units.py:102:    default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:107:    with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:113:    # this test uses the default cosmology
+astropy\cosmology\tests\test_units.py:115:    assert_quantity_allclose(z.to(u.K, equivalency), default_cosmo.Tcmb(z))
+astropy\cosmology\tests\test_units.py:116:    assert default_cosmo.Tcmb(z) != Tcmb
+astropy\cosmology\tests\test_units.py:129:def test_redshift_hubble():
+astropy\cosmology\tests\test_units.py:133:    default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:139:    with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:149:    # this test uses the default cosmology
+astropy\cosmology\tests\test_units.py:151:    assert_quantity_allclose(z.to(unit, equivalency), default_cosmo.H(z))
+astropy\cosmology\tests\test_units.py:152:    assert default_cosmo.H(z) != H
+astropy\cosmology\tests\test_units.py:172:    [cu.redshift_distance.__defaults__[-1], "comoving", "lookback", "luminosity"]
+astropy\cosmology\tests\test_units.py:174:def test_redshift_distance(kind):
+astropy\cosmology\tests\test_units.py:191:def test_redshift_distance_wrong_kind():
+astropy\cosmology\tests\test_units.py:202:    def cosmo(self):
+astropy\cosmology\tests\test_units.py:208:    def test_cosmo_different(self, cosmo):
+astropy\cosmology\tests\test_units.py:209:        """The default is different than the test cosmology."""
+astropy\cosmology\tests\test_units.py:210:        default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:211:        assert default_cosmo != cosmo  # shows changing default
+astropy\cosmology\tests\test_units.py:213:    def test_no_equivalency(self, cosmo):
+astropy\cosmology\tests\test_units.py:220:    def test_temperature_off(self, cosmo):
+astropy\cosmology\tests\test_units.py:228:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:238:    def test_temperature(self, cosmo):
+astropy\cosmology\tests\test_units.py:240:        default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:245:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:251:        # this test uses the default cosmology
+astropy\cosmology\tests\test_units.py:253:        assert_quantity_allclose(z.to(u.K, equivalency), default_cosmo.Tcmb(z))
+astropy\cosmology\tests\test_units.py:254:        assert default_cosmo.Tcmb(z) != Tcmb
+astropy\cosmology\tests\test_units.py:268:    def test_hubble_off(self, cosmo):
+astropy\cosmology\tests\test_units.py:278:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:288:    def test_hubble(self, cosmo):
+astropy\cosmology\tests\test_units.py:291:        default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:297:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:307:        # this test uses the default cosmology
+astropy\cosmology\tests\test_units.py:309:        assert_quantity_allclose(z.to(unit, equivalency), default_cosmo.H(z))
+astropy\cosmology\tests\test_units.py:310:        assert default_cosmo.H(z) != H
+astropy\cosmology\tests\test_units.py:329:    def test_distance_off(self, cosmo):
+astropy\cosmology\tests\test_units.py:335:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:345:    def test_distance_default(self):
+astropy\cosmology\tests\test_units.py:346:        """Test distance equivalency default."""
+astropy\cosmology\tests\test_units.py:348:        d = default_cosmology.get().comoving_distance(z)
+astropy\cosmology\tests\test_units.py:354:    def test_distance_wrong_kind(self):
+astropy\cosmology\tests\test_units.py:360:    def test_distance(self, kind):
+astropy\cosmology\tests\test_units.py:366:        default_cosmo = default_cosmology.get()
+astropy\cosmology\tests\test_units.py:367:        assert default_cosmo != cosmo  # shows changing default
+astropy\cosmology\tests\test_units.py:370:        with default_cosmology.set(cosmo):
+astropy\cosmology\tests\test_units.py:375:        # this test uses the default cosmology
+astropy\cosmology\tests\test_units.py:378:                                 getattr(default_cosmo, kind + "_distance")(z))
+astropy\cosmology\tests\test_units.py:379:        assert not u.allclose(getattr(default_cosmo, kind + "_distance")(z), dist)
+astropy\cosmology\tests\test_units.py:392:def test_equivalency_context_manager():
+astropy\cosmology\tests\test_utils.py:14:def test_vectorize_redshift_method():
+astropy\cosmology\tests\test_utils.py:19:        def method(self, z):
+astropy\cosmology\tests\test_utils.py:44:def test_vectorize_if_needed():
+astropy\cosmology\tests\test_utils.py:51:    def func(x):
+astropy\cosmology\tests\test_utils.py:67:def test_inf_like(arr, expected):
+astropy\cosmology\tests\test_utils.py:86:    def test_valid(self, z, expect):
+astropy\cosmology\tests\test_utils.py:92:    def test_invalid(self, z, exc):
+astropy\cosmology\units.py:26:redshift = u.def_unit(['redshift'], prefixes=False, namespace=_ns,
+astropy\cosmology\units.py:28:u.def_physical_type(redshift, "redshift")
+astropy\cosmology\units.py:35:littleh = u.def_unit(['littleh'], namespace=_ns, prefixes=False,
+astropy\cosmology\units.py:44:def dimensionless_redshift():
+astropy\cosmology\units.py:55:def redshift_distance(cosmology=None, kind="comoving", **atzkw):
+astropy\cosmology\units.py:65:        If None, will use the default cosmology
+astropy\cosmology\units.py:66:        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+astropy\cosmology\units.py:89:    from astropy.cosmology import default_cosmology, z_at_value
+astropy\cosmology\units.py:91:    # get cosmology: None -> default and process str / class
+astropy\cosmology\units.py:92:    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+astropy\cosmology\units.py:93:    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+astropy\cosmology\units.py:94:        cosmology = default_cosmology.get()
+astropy\cosmology\units.py:102:    def z_to_distance(z):
+astropy\cosmology\units.py:106:    def distance_to_z(d):
+astropy\cosmology\units.py:115:def redshift_hubble(cosmology=None, **atzkw):
+astropy\cosmology\units.py:125:        If None, will use the default cosmology
+astropy\cosmology\units.py:126:        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+astropy\cosmology\units.py:150:    from astropy.cosmology import default_cosmology, z_at_value
+astropy\cosmology\units.py:152:    # get cosmology: None -> default and process str / class
+astropy\cosmology\units.py:153:    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+astropy\cosmology\units.py:154:    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+astropy\cosmology\units.py:155:        cosmology = default_cosmology.get()
+astropy\cosmology\units.py:157:    def z_to_hubble(z):
+astropy\cosmology\units.py:161:    def hubble_to_z(H):
+astropy\cosmology\units.py:165:    def z_to_littleh(z):
+astropy\cosmology\units.py:169:    def littleh_to_z(h):
+astropy\cosmology\units.py:179:def redshift_temperature(cosmology=None, **atzkw):
+astropy\cosmology\units.py:189:        If None, will use the default cosmology
+astropy\cosmology\units.py:190:        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+astropy\cosmology\units.py:209:    from astropy.cosmology import default_cosmology, z_at_value
+astropy\cosmology\units.py:211:    # get cosmology: None -> default and process str / class
+astropy\cosmology\units.py:212:    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+astropy\cosmology\units.py:213:    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+astropy\cosmology\units.py:214:        cosmology = default_cosmology.get()
+astropy\cosmology\units.py:216:    def z_to_Tcmb(z):
+astropy\cosmology\units.py:219:    def Tcmb_to_z(T):
+astropy\cosmology\units.py:227:def with_redshift(cosmology=None, *,
+astropy\cosmology\units.py:232:    Note: by default all equivalencies are on and must be explicitly turned off.
+astropy\cosmology\units.py:240:        If `None`, will use the default cosmology
+astropy\cosmology\units.py:241:        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+astropy\cosmology\units.py:288:    from astropy.cosmology import default_cosmology
+astropy\cosmology\units.py:290:    # get cosmology: None -> default and process str / class
+astropy\cosmology\units.py:291:    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+astropy\cosmology\units.py:292:    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+astropy\cosmology\units.py:293:        cosmology = default_cosmology.get()
+astropy\cosmology\units.py:319:def with_H0(H0=None):
+astropy\cosmology\units.py:328:        `None` (default), use the ``H0`` attribute from
+astropy\cosmology\units.py:329:        :mod:`~astropy.cosmology.default_cosmology`.
+astropy\cosmology\units.py:337:        from .realizations import default_cosmology
+astropy\cosmology\units.py:339:        H0 = default_cosmology.get().H0
+astropy\cosmology\units.py:347:# Enable the set of default equivalencies.
+astropy\cosmology\units.py:357:# standard units defined here.
+astropy\cosmology\utils.py:20:def vectorize_redshift_method(func=None, nin=1):
+astropy\cosmology\utils.py:42:    def wrapper(self, *args, **kwargs):
+astropy\cosmology\utils.py:68:def vectorize_if_needed(f, *x, **vkw):
+astropy\cosmology\utils.py:98:def inf_like(x):
+astropy\cosmology\utils.py:130:def aszarr(z):
+astropy\cosmology\__init__.py:19:from .realizations import available, default_cosmology
+astropy\cosmology\__init__.py:28:def __getattr__(name):
+astropy\cosmology\__init__.py:43:def __dir__():
+
+
+$ findstr /s /n "to_table" astropy\cosmology\io\*.py
+(exit 0)
+[0s] exit 0
+astropy\cosmology\io\ecsv.py:9:from .table import from_table, to_table
+astropy\cosmology\io\ecsv.py:79:    table = to_table(cosmology, cls=cls, cosmology_in_meta=cosmology_in_meta)
+astropy\cosmology\io\row.py:68:    # to ``to_table``.
+astropy\cosmology\io\row.py:124:    from .table import to_table
+astropy\cosmology\io\row.py:126:    table = to_table(cosmology, cls=table_cls, cosmology_in_meta=cosmology_in_meta)
+astropy\cosmology\io\table.py:139:def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+astropy\cosmology\io\table.py:253:convert_registry.register_writer("astropy.table", Cosmology, to_table)
+astropy\cosmology\io\tests\test_table.py:9:from astropy.cosmology.io.table import from_table, to_table
+astropy\cosmology\io\tests\test_table.py:27:    def test_to_table_bad_index(self, from_format, to_format):
+astropy\cosmology\io\tests\test_table.py:41:    def test_to_table_failed_cls(self, to_format):
+astropy\cosmology\io\tests\test_table.py:47:    def test_to_table_cls(self, to_format, tbl_cls):
+astropy\cosmology\io\tests\test_table.py:54:    def test_to_table_in_meta(self, cosmo_cls, to_format, in_meta):
+astropy\cosmology\io\tests\test_table.py:68:    def test_to_table(self, cosmo_cls, cosmo, to_format):
+astropy\cosmology\io\tests\test_table.py:205:    def test_is_equivalent_to_table(self, cosmo, to_format, format):
+astropy\cosmology\io\tests\test_table.py:223:        self.functions = {"to": to_table, "from": from_table}
+
+
+$ type astropy\cosmology\io\table.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+
+from astropy.cosmology.connect import convert_registry
+from astropy.cosmology.core import Cosmology
+from astropy.table import Column, QTable, Table
+
+from .mapping import to_mapping
+from .row import from_row
+from .utils import convert_parameter_to_column
+
+
+def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
+    """Instantiate a `~astropy.cosmology.Cosmology` from a |QTable|.
+
+    Parameters
+    ----------
+    table : `~astropy.table.Table`
+        The object to parse into a |Cosmology|.
+    index : int, str, or None, optional
+        Needed to select the row in tables with multiple rows. ``index`` can be
+        an integer for the row number or, if the table is indexed by a column,
+        the value of that column. If the table is not indexed and ``index``
+        is a string, the "name" column is used as the indexing column.
+
+    move_to_meta : bool (optional, keyword-only)
+        Whether to move keyword arguments that are not in the Cosmology class'
+        signature to the Cosmology's metadata. This will only be applied if the
+        Cosmology does NOT have a keyword-only argument (e.g. ``**kwargs``).
+        Arguments moved to the metadata will be merged with existing metadata,
+        preferring specified metadata in the case of a merge conflict
+        (e.g. for ``Cosmology(meta={'key':10}, key=42)``, the ``Cosmology.meta``
+        will be ``{'key': 10}``).
+
+    cosmology : str, `~astropy.cosmology.Cosmology` class, or None (optional, keyword-only)
+        The cosmology class (or string name thereof) to use when constructing
+        the cosmology instance. The class also provides default parameter values,
+        filling in any non-mandatory arguments missing in 'table'.
+
+    Returns
+    -------
+    `~astropy.cosmology.Cosmology` subclass instance
+
+    Examples
+    --------
+    To see loading a `~astropy.cosmology.Cosmology` from a Table with
+    ``from_table``, we will first make a |QTable| using
+    :func:`~astropy.cosmology.Cosmology.to_format`.
+
+        >>> from astropy.cosmology import Cosmology, Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Now this table can be used to load a new cosmological instance identical
+    to the ``Planck18`` cosmology from which it was generated.
+
+        >>> cosmo = Cosmology.from_format(ct, format="astropy.table")
+        >>> cosmo
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=2.7255 K, Neff=3.046, m_nu=[0. 0. 0.06] eV, Ob0=0.04897)
+
+    Specific cosmology classes can be used to parse the data. The class'
+    default parameter values are used to fill in any information missing in the
+    data.
+
+        >>> from astropy.cosmology import FlatLambdaCDM
+        >>> del ct["Tcmb0"]  # show FlatLambdaCDM provides default
+        >>> FlatLambdaCDM.from_format(ct)
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=0.0 K, Neff=3.046, m_nu=None, Ob0=0.04897)
+
+    For tables with multiple rows of cosmological parameters, the ``index``
+    argument is needed to select the correct row. The index can be an integer
+    for the row number or, if the table is indexed by a column, the value of
+    that column. If the table is not indexed and ``index`` is a string, the
+    "name" column is used as the indexing column.
+
+    Here is an example where ``index`` is needed and can be either an integer
+    (for the row number) or the name of one of the cosmologies, e.g. 'Planck15'.
+
+        >>> from astropy.cosmology import Planck13, Planck15, Planck18
+        >>> from astropy.table import vstack
+        >>> cts = vstack([c.to_format("astropy.table")
+        ...               for c in (Planck13, Planck15, Planck18)],
+        ...              metadata_conflicts='silent')
+        >>> cts
+        <QTable length=3>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3]  float64
+        -------- ------------ ------- ------- ------- ----------- --------
+        Planck13        67.77 0.30712  2.7255   3.046 0.0 .. 0.06 0.048252
+        Planck15        67.74  0.3075  2.7255   3.046 0.0 .. 0.06   0.0486
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06  0.04897
+
+        >>> cosmo = Cosmology.from_format(cts, index=1, format="astropy.table")
+        >>> cosmo == Planck15
+        True
+
+    For further examples, see :doc:`astropy:cosmology/io`.
+    """
+    # Get row from table
+    # string index uses the indexed column on the table to find the row index.
+    if isinstance(index, str):
+        if not table.indices:  # no indexing column, find by string match
+            indices = np.where(table['name'] == index)[0]
+        else:  # has indexing column
+            indices = table.loc_indices[index]  # need to convert to row index (int)
+
+        if isinstance(indices, (int, np.integer)):  # loc_indices
+            index = indices
+        elif len(indices) == 1:  # only happens w/ np.where
+            index = indices[0]
+        elif len(indices) == 0:  # matches from loc_indices
+            raise KeyError(f"No matches found for key {indices}")
+        else:  # like the Highlander, there can be only 1 Cosmology
+            raise ValueError(f"more than one cosmology found for key {indices}")
+
+    # no index is needed for a 1-row table. For a multi-row table...
+    if index is None:
+        if len(table) != 1:  # multi-row table and no index
+            raise ValueError("need to select a specific row (e.g. index=1) when "
+                             "constructing a Cosmology from a multi-row table.")
+        else:  # single-row table
+            index = 0
+    row = table[index]  # index is now the row index (int)
+
+    # parse row to cosmo
+    return from_row(row, move_to_meta=move_to_meta, cosmology=cosmology)
+
+
+def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+    """Serialize the cosmology into a `~astropy.table.QTable`.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology` subclass instance
+    *args
+        Not used. Needed for compatibility with
+        `~astropy.io.registry.UnifiedReadWriteMethod`
+    cls : type (optional, keyword-only)
+        Astropy :class:`~astropy.table.Table` class or subclass type to return.
+        Default is :class:`~astropy.table.QTable`.
+    cosmology_in_meta : bool
+        Whether to put the cosmology class in the Table metadata (if `True`,
+        default) or as the first column (if `False`).
+
+    Returns
+    -------
+    `~astropy.table.QTable`
+        With columns for the cosmology parameters, and metadata and
+        cosmology class name in the Table's ``meta`` attribute
+
+    Raises
+    ------
+    TypeError
+        If kwarg (optional) 'cls' is not a subclass of `astropy.table.Table`
+
+    Examples
+    --------
+    A Cosmology as a `~astropy.table.QTable` will have the cosmology's name and
+    parameters as columns.
+
+        >>> from astropy.cosmology import Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    The cosmological class and other metadata, e.g. a paper reference, are in
+    the Table's metadata.
+
+        >>> ct.meta
+        OrderedDict([..., ('cosmology', 'FlatLambdaCDM')])
+
+    To move the cosmology class from the metadata to a Table row, set the
+    ``cosmology_in_meta`` argument to `False`:
+
+        >>> Planck18.to_format("astropy.table", cosmology_in_meta=False)
+        <QTable length=1>
+          cosmology     name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                               km / (Mpc s)            K                 eV
+            str13       str8     float64    float64 float64 float64  float64[3] float64
+        ------------- -------- ------------ ------- ------- ------- ----------- -------
+        FlatLambdaCDM Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Astropy recommends `~astropy.table.QTable` for tables with
+    `~astropy.units.Quantity` columns. However the returned type may be
+    overridden using the ``cls`` argument:
+
+        >>> from astropy.table import Table
+        >>> Planck18.to_format("astropy.table", cls=Table)
+        <Table length=1>
+        ...
+    """
+    if not issubclass(cls, Table):
+        raise TypeError(f"'cls' must be a (sub)class of Table, not {type(cls)}")
+
+    # Start by getting a map representation.
+    data = to_mapping(cosmology)
+    data["cosmology"] = data["cosmology"].__qualname__  # change to str
+
+    # Metadata
+    meta = data.pop("meta")  # remove the meta
+    if cosmology_in_meta:
+        meta["cosmology"] = data.pop("cosmology")
+
+    # Need to turn everything into something Table can process:
+    # - Column for Parameter
+    # - list for anything else
+    cosmo_cls = cosmology.__class__
+    for k, v in data.items():
+        if k in cosmology.__parameters__:
+            col = convert_parameter_to_column(getattr(cosmo_cls, k), v,
+                                              cosmology.meta.get(k))
+        else:
+            col = Column([v])
+        data[k] = col
+
+    tbl = cls(data, meta=meta)
+    tbl.add_index("name", unique=True)
+    return tbl
+
+
+def table_identify(origin, format, *args, **kwargs):
+    """Identify if object uses the Table format.
+
+    Returns
+    -------
+    bool
+    """
+    itis = False
+    if origin == "read":
+        itis = isinstance(args[1], Table) and (format in (None, "astropy.table"))
+    return itis
+
+
+# ===================================================================
+# Register
+
+convert_registry.register_reader("astropy.table", Cosmology, from_table)
+convert_registry.register_writer("astropy.table", Cosmology, to_table)
+convert_registry.register_identifier("astropy.table", Cosmology, table_identify)
+
+
+$ findstr /s /n "convert_registry.register_writer" astropy\cosmology\io\*.py
+(exit 0)
+[0s] exit 0
+astropy\cosmology\io\cosmology.py:85:convert_registry.register_writer("astropy.cosmology", Cosmology, to_cosmology)
+astropy\cosmology\io\mapping.py:231:convert_registry.register_writer("mapping", Cosmology, to_mapping)
+astropy\cosmology\io\model.py:259:convert_registry.register_writer("astropy.model", Cosmology, to_model)
+astropy\cosmology\io\row.py:147:convert_registry.register_writer("astropy.row", Cosmology, to_row)
+astropy\cosmology\io\table.py:253:convert_registry.register_writer("astropy.table", Cosmology, to_table)
+astropy\cosmology\io\yaml.py:203:convert_registry.register_writer("yaml", Cosmology, to_yaml)
+
+
+$ type astropy\cosmology\io\table.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+
+from astropy.cosmology.connect import convert_registry
+from astropy.cosmology.core import Cosmology
+from astropy.table import Column, QTable, Table
+
+from .mapping import to_mapping
+from .row import from_row
+from .utils import convert_parameter_to_column
+
+
+def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
+    """Instantiate a `~astropy.cosmology.Cosmology` from a |QTable|.
+
+    Parameters
+    ----------
+    table : `~astropy.table.Table`
+        The object to parse into a |Cosmology|.
+    index : int, str, or None, optional
+        Needed to select the row in tables with multiple rows. ``index`` can be
+        an integer for the row number or, if the table is indexed by a column,
+        the value of that column. If the table is not indexed and ``index``
+        is a string, the "name" column is used as the indexing column.
+
+    move_to_meta : bool (optional, keyword-only)
+        Whether to move keyword arguments that are not in the Cosmology class'
+        signature to the Cosmology's metadata. This will only be applied if the
+        Cosmology does NOT have a keyword-only argument (e.g. ``**kwargs``).
+        Arguments moved to the metadata will be merged with existing metadata,
+        preferring specified metadata in the case of a merge conflict
+        (e.g. for ``Cosmology(meta={'key':10}, key=42)``, the ``Cosmology.meta``
+        will be ``{'key': 10}``).
+
+    cosmology : str, `~astropy.cosmology.Cosmology` class, or None (optional, keyword-only)
+        The cosmology class (or string name thereof) to use when constructing
+        the cosmology instance. The class also provides default parameter values,
+        filling in any non-mandatory arguments missing in 'table'.
+
+    Returns
+    -------
+    `~astropy.cosmology.Cosmology` subclass instance
+
+    Examples
+    --------
+    To see loading a `~astropy.cosmology.Cosmology` from a Table with
+    ``from_table``, we will first make a |QTable| using
+    :func:`~astropy.cosmology.Cosmology.to_format`.
+
+        >>> from astropy.cosmology import Cosmology, Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Now this table can be used to load a new cosmological instance identical
+    to the ``Planck18`` cosmology from which it was generated.
+
+        >>> cosmo = Cosmology.from_format(ct, format="astropy.table")
+        >>> cosmo
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=2.7255 K, Neff=3.046, m_nu=[0. 0. 0.06] eV, Ob0=0.04897)
+
+    Specific cosmology classes can be used to parse the data. The class'
+    default parameter values are used to fill in any information missing in the
+    data.
+
+        >>> from astropy.cosmology import FlatLambdaCDM
+        >>> del ct["Tcmb0"]  # show FlatLambdaCDM provides default
+        >>> FlatLambdaCDM.from_format(ct)
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=0.0 K, Neff=3.046, m_nu=None, Ob0=0.04897)
+
+    For tables with multiple rows of cosmological parameters, the ``index``
+    argument is needed to select the correct row. The index can be an integer
+    for the row number or, if the table is indexed by a column, the value of
+    that column. If the table is not indexed and ``index`` is a string, the
+    "name" column is used as the indexing column.
+
+    Here is an example where ``index`` is needed and can be either an integer
+    (for the row number) or the name of one of the cosmologies, e.g. 'Planck15'.
+
+        >>> from astropy.cosmology import Planck13, Planck15, Planck18
+        >>> from astropy.table import vstack
+        >>> cts = vstack([c.to_format("astropy.table")
+        ...               for c in (Planck13, Planck15, Planck18)],
+        ...              metadata_conflicts='silent')
+        >>> cts
+        <QTable length=3>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3]  float64
+        -------- ------------ ------- ------- ------- ----------- --------
+        Planck13        67.77 0.30712  2.7255   3.046 0.0 .. 0.06 0.048252
+        Planck15        67.74  0.3075  2.7255   3.046 0.0 .. 0.06   0.0486
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06  0.04897
+
+        >>> cosmo = Cosmology.from_format(cts, index=1, format="astropy.table")
+        >>> cosmo == Planck15
+        True
+
+    For further examples, see :doc:`astropy:cosmology/io`.
+    """
+    # Get row from table
+    # string index uses the indexed column on the table to find the row index.
+    if isinstance(index, str):
+        if not table.indices:  # no indexing column, find by string match
+            indices = np.where(table['name'] == index)[0]
+        else:  # has indexing column
+            indices = table.loc_indices[index]  # need to convert to row index (int)
+
+        if isinstance(indices, (int, np.integer)):  # loc_indices
+            index = indices
+        elif len(indices) == 1:  # only happens w/ np.where
+            index = indices[0]
+        elif len(indices) == 0:  # matches from loc_indices
+            raise KeyError(f"No matches found for key {indices}")
+        else:  # like the Highlander, there can be only 1 Cosmology
+            raise ValueError(f"more than one cosmology found for key {indices}")
+
+    # no index is needed for a 1-row table. For a multi-row table...
+    if index is None:
+        if len(table) != 1:  # multi-row table and no index
+            raise ValueError("need to select a specific row (e.g. index=1) when "
+                             "constructing a Cosmology from a multi-row table.")
+        else:  # single-row table
+            index = 0
+    row = table[index]  # index is now the row index (int)
+
+    # parse row to cosmo
+    return from_row(row, move_to_meta=move_to_meta, cosmology=cosmology)
+
+
+def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+    """Serialize the cosmology into a `~astropy.table.QTable`.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology` subclass instance
+    *args
+        Not used. Needed for compatibility with
+        `~astropy.io.registry.UnifiedReadWriteMethod`
+    cls : type (optional, keyword-only)
+        Astropy :class:`~astropy.table.Table` class or subclass type to return.
+        Default is :class:`~astropy.table.QTable`.
+    cosmology_in_meta : bool
+        Whether to put the cosmology class in the Table metadata (if `True`,
+        default) or as the first column (if `False`).
+
+    Returns
+    -------
+    `~astropy.table.QTable`
+        With columns for the cosmology parameters, and metadata and
+        cosmology class name in the Table's ``meta`` attribute
+
+    Raises
+    ------
+    TypeError
+        If kwarg (optional) 'cls' is not a subclass of `astropy.table.Table`
+
+    Examples
+    --------
+    A Cosmology as a `~astropy.table.QTable` will have the cosmology's name and
+    parameters as columns.
+
+        >>> from astropy.cosmology import Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    The cosmological class and other metadata, e.g. a paper reference, are in
+    the Table's metadata.
+
+        >>> ct.meta
+        OrderedDict([..., ('cosmology', 'FlatLambdaCDM')])
+
+    To move the cosmology class from the metadata to a Table row, set the
+    ``cosmology_in_meta`` argument to `False`:
+
+        >>> Planck18.to_format("astropy.table", cosmology_in_meta=False)
+        <QTable length=1>
+          cosmology     name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                               km / (Mpc s)            K                 eV
+            str13       str8     float64    float64 float64 float64  float64[3] float64
+        ------------- -------- ------------ ------- ------- ------- ----------- -------
+        FlatLambdaCDM Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Astropy recommends `~astropy.table.QTable` for tables with
+    `~astropy.units.Quantity` columns. However the returned type may be
+    overridden using the ``cls`` argument:
+
+        >>> from astropy.table import Table
+        >>> Planck18.to_format("astropy.table", cls=Table)
+        <Table length=1>
+        ...
+    """
+    if not issubclass(cls, Table):
+        raise TypeError(f"'cls' must be a (sub)class of Table, not {type(cls)}")
+
+    # Start by getting a map representation.
+    data = to_mapping(cosmology)
+    data["cosmology"] = data["cosmology"].__qualname__  # change to str
+
+    # Metadata
+    meta = data.pop("meta")  # remove the meta
+    if cosmology_in_meta:
+        meta["cosmology"] = data.pop("cosmology")
+
+    # Need to turn everything into something Table can process:
+    # - Column for Parameter
+    # - list for anything else
+    cosmo_cls = cosmology.__class__
+    for k, v in data.items():
+        if k in cosmology.__parameters__:
+            col = convert_parameter_to_column(getattr(cosmo_cls, k), v,
+                                              cosmology.meta.get(k))
+        else:
+            col = Column([v])
+        data[k] = col
+
+    tbl = cls(data, meta=meta)
+    tbl.add_index("name", unique=True)
+    return tbl
+
+
+def table_identify(origin, format, *args, **kwargs):
+    """Identify if object uses the Table format.
+
+    Returns
+    -------
+    bool
+    """
+    itis = False
+    if origin == "read":
+        itis = isinstance(args[1], Table) and (format in (None, "astropy.table"))
+    return itis
+
+
+# ===================================================================
+# Register
+
+convert_registry.register_reader("astropy.table", Cosmology, from_table)
+convert_registry.register_writer("astropy.table", Cosmology, to_table)
+convert_registry.register_identifier("astropy.table", Cosmology, table_identify)
+
+
+$ type astropy\cosmology\io\__init__.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+"""
+Read/Write/Interchange methods for `astropy.cosmology`. **NOT public API**.
+"""
+
+# Import to register with the I/O machinery
+from . import cosmology, ecsv, mapping, model, row, table, yaml
+
+
+$ type astropy\cosmology\io\table.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+
+from astropy.cosmology.connect import convert_registry
+from astropy.cosmology.core import Cosmology
+from astropy.table import Column, QTable, Table
+
+from .mapping import to_mapping
+from .row import from_row
+from .utils import convert_parameter_to_column
+
+
+def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
+    """Instantiate a `~astropy.cosmology.Cosmology` from a |QTable|.
+
+    Parameters
+    ----------
+    table : `~astropy.table.Table`
+        The object to parse into a |Cosmology|.
+    index : int, str, or None, optional
+        Needed to select the row in tables with multiple rows. ``index`` can be
+        an integer for the row number or, if the table is indexed by a column,
+        the value of that column. If the table is not indexed and ``index``
+        is a string, the "name" column is used as the indexing column.
+
+    move_to_meta : bool (optional, keyword-only)
+        Whether to move keyword arguments that are not in the Cosmology class'
+        signature to the Cosmology's metadata. This will only be applied if the
+        Cosmology does NOT have a keyword-only argument (e.g. ``**kwargs``).
+        Arguments moved to the metadata will be merged with existing metadata,
+        preferring specified metadata in the case of a merge conflict
+        (e.g. for ``Cosmology(meta={'key':10}, key=42)``, the ``Cosmology.meta``
+        will be ``{'key': 10}``).
+
+    cosmology : str, `~astropy.cosmology.Cosmology` class, or None (optional, keyword-only)
+        The cosmology class (or string name thereof) to use when constructing
+        the cosmology instance. The class also provides default parameter values,
+        filling in any non-mandatory arguments missing in 'table'.
+
+    Returns
+    -------
+    `~astropy.cosmology.Cosmology` subclass instance
+
+    Examples
+    --------
+    To see loading a `~astropy.cosmology.Cosmology` from a Table with
+    ``from_table``, we will first make a |QTable| using
+    :func:`~astropy.cosmology.Cosmology.to_format`.
+
+        >>> from astropy.cosmology import Cosmology, Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Now this table can be used to load a new cosmological instance identical
+    to the ``Planck18`` cosmology from which it was generated.
+
+        >>> cosmo = Cosmology.from_format(ct, format="astropy.table")
+        >>> cosmo
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=2.7255 K, Neff=3.046, m_nu=[0. 0. 0.06] eV, Ob0=0.04897)
+
+    Specific cosmology classes can be used to parse the data. The class'
+    default parameter values are used to fill in any information missing in the
+    data.
+
+        >>> from astropy.cosmology import FlatLambdaCDM
+        >>> del ct["Tcmb0"]  # show FlatLambdaCDM provides default
+        >>> FlatLambdaCDM.from_format(ct)
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=0.0 K, Neff=3.046, m_nu=None, Ob0=0.04897)
+
+    For tables with multiple rows of cosmological parameters, the ``index``
+    argument is needed to select the correct row. The index can be an integer
+    for the row number or, if the table is indexed by a column, the value of
+    that column. If the table is not indexed and ``index`` is a string, the
+    "name" column is used as the indexing column.
+
+    Here is an example where ``index`` is needed and can be either an integer
+    (for the row number) or the name of one of the cosmologies, e.g. 'Planck15'.
+
+        >>> from astropy.cosmology import Planck13, Planck15, Planck18
+        >>> from astropy.table import vstack
+        >>> cts = vstack([c.to_format("astropy.table")
+        ...               for c in (Planck13, Planck15, Planck18)],
+        ...              metadata_conflicts='silent')
+        >>> cts
+        <QTable length=3>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3]  float64
+        -------- ------------ ------- ------- ------- ----------- --------
+        Planck13        67.77 0.30712  2.7255   3.046 0.0 .. 0.06 0.048252
+        Planck15        67.74  0.3075  2.7255   3.046 0.0 .. 0.06   0.0486
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06  0.04897
+
+        >>> cosmo = Cosmology.from_format(cts, index=1, format="astropy.table")
+        >>> cosmo == Planck15
+        True
+
+    For further examples, see :doc:`astropy:cosmology/io`.
+    """
+    # Get row from table
+    # string index uses the indexed column on the table to find the row index.
+    if isinstance(index, str):
+        if not table.indices:  # no indexing column, find by string match
+            indices = np.where(table['name'] == index)[0]
+        else:  # has indexing column
+            indices = table.loc_indices[index]  # need to convert to row index (int)
+
+        if isinstance(indices, (int, np.integer)):  # loc_indices
+            index = indices
+        elif len(indices) == 1:  # only happens w/ np.where
+            index = indices[0]
+        elif len(indices) == 0:  # matches from loc_indices
+            raise KeyError(f"No matches found for key {indices}")
+        else:  # like the Highlander, there can be only 1 Cosmology
+            raise ValueError(f"more than one cosmology found for key {indices}")
+
+    # no index is needed for a 1-row table. For a multi-row table...
+    if index is None:
+        if len(table) != 1:  # multi-row table and no index
+            raise ValueError("need to select a specific row (e.g. index=1) when "
+                             "constructing a Cosmology from a multi-row table.")
+        else:  # single-row table
+            index = 0
+    row = table[index]  # index is now the row index (int)
+
+    # parse row to cosmo
+    return from_row(row, move_to_meta=move_to_meta, cosmology=cosmology)
+
+
+def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+    """Serialize the cosmology into a `~astropy.table.QTable`.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology` subclass instance
+    *args
+        Not used. Needed for compatibility with
+        `~astropy.io.registry.UnifiedReadWriteMethod`
+    cls : type (optional, keyword-only)
+        Astropy :class:`~astropy.table.Table` class or subclass type to return.
+        Default is :class:`~astropy.table.QTable`.
+    cosmology_in_meta : bool
+        Whether to put the cosmology class in the Table metadata (if `True`,
+        default) or as the first column (if `False`).
+
+    Returns
+    -------
+    `~astropy.table.QTable`
+        With columns for the cosmology parameters, and metadata and
+        cosmology class name in the Table's ``meta`` attribute
+
+    Raises
+    ------
+    TypeError
+        If kwarg (optional) 'cls' is not a subclass of `astropy.table.Table`
+
+    Examples
+    --------
+    A Cosmology as a `~astropy.table.QTable` will have the cosmology's name and
+    parameters as columns.
+
+        >>> from astropy.cosmology import Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    The cosmological class and other metadata, e.g. a paper reference, are in
+    the Table's metadata.
+
+        >>> ct.meta
+        OrderedDict([..., ('cosmology', 'FlatLambdaCDM')])
+
+    To move the cosmology class from the metadata to a Table row, set the
+    ``cosmology_in_meta`` argument to `False`:
+
+        >>> Planck18.to_format("astropy.table", cosmology_in_meta=False)
+        <QTable length=1>
+          cosmology     name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                               km / (Mpc s)            K                 eV
+            str13       str8     float64    float64 float64 float64  float64[3] float64
+        ------------- -------- ------------ ------- ------- ------- ----------- -------
+        FlatLambdaCDM Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Astropy recommends `~astropy.table.QTable` for tables with
+    `~astropy.units.Quantity` columns. However the returned type may be
+    overridden using the ``cls`` argument:
+
+        >>> from astropy.table import Table
+        >>> Planck18.to_format("astropy.table", cls=Table)
+        <Table length=1>
+        ...
+    """
+    if not issubclass(cls, Table):
+        raise TypeError(f"'cls' must be a (sub)class of Table, not {type(cls)}")
+
+    # Start by getting a map representation.
+    data = to_mapping(cosmology)
+    data["cosmology"] = data["cosmology"].__qualname__  # change to str
+
+    # Metadata
+    meta = data.pop("meta")  # remove the meta
+    if cosmology_in_meta:
+        meta["cosmology"] = data.pop("cosmology")
+
+    # Need to turn everything into something Table can process:
+    # - Column for Parameter
+    # - list for anything else
+    cosmo_cls = cosmology.__class__
+    for k, v in data.items():
+        if k in cosmology.__parameters__:
+            col = convert_parameter_to_column(getattr(cosmo_cls, k), v,
+                                              cosmology.meta.get(k))
+        else:
+            col = Column([v])
+        data[k] = col
+
+    tbl = cls(data, meta=meta)
+    tbl.add_index("name", unique=True)
+    return tbl
+
+
+def table_identify(origin, format, *args, **kwargs):
+    """Identify if object uses the Table format.
+
+    Returns
+    -------
+    bool
+    """
+    itis = False
+    if origin == "read":
+        itis = isinstance(args[1], Table) and (format in (None, "astropy.table"))
+    return itis
+
+
+# ===================================================================
+# Register
+
+convert_registry.register_reader("astropy.table", Cosmology, from_table)
+convert_registry.register_writer("astropy.table", Cosmology, to_table)
+convert_registry.register_identifier("astropy.table", Cosmology, table_identify)
+
+
+$ type astropy\cosmology\io\table.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+
+from astropy.cosmology.connect import convert_registry
+from astropy.cosmology.core import Cosmology
+from astropy.table import Column, QTable, Table
+
+from .mapping import to_mapping
+from .row import from_row
+from .utils import convert_parameter_to_column
+
+
+def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
+    """Instantiate a `~astropy.cosmology.Cosmology` from a |QTable|.
+
+    Parameters
+    ----------
+    table : `~astropy.table.Table`
+        The object to parse into a |Cosmology|.
+    index : int, str, or None, optional
+        Needed to select the row in tables with multiple rows. ``index`` can be
+        an integer for the row number or, if the table is indexed by a column,
+        the value of that column. If the table is not indexed and ``index``
+        is a string, the "name" column is used as the indexing column.
+
+    move_to_meta : bool (optional, keyword-only)
+        Whether to move keyword arguments that are not in the Cosmology class'
+        signature to the Cosmology's metadata. This will only be applied if the
+        Cosmology does NOT have a keyword-only argument (e.g. ``**kwargs``).
+        Arguments moved to the metadata will be merged with existing metadata,
+        preferring specified metadata in the case of a merge conflict
+        (e.g. for ``Cosmology(meta={'key':10}, key=42)``, the ``Cosmology.meta``
+        will be ``{'key': 10}``).
+
+    cosmology : str, `~astropy.cosmology.Cosmology` class, or None (optional, keyword-only)
+        The cosmology class (or string name thereof) to use when constructing
+        the cosmology instance. The class also provides default parameter values,
+        filling in any non-mandatory arguments missing in 'table'.
+
+    Returns
+    -------
+    `~astropy.cosmology.Cosmology` subclass instance
+
+    Examples
+    --------
+    To see loading a `~astropy.cosmology.Cosmology` from a Table with
+    ``from_table``, we will first make a |QTable| using
+    :func:`~astropy.cosmology.Cosmology.to_format`.
+
+        >>> from astropy.cosmology import Cosmology, Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Now this table can be used to load a new cosmological instance identical
+    to the ``Planck18`` cosmology from which it was generated.
+
+        >>> cosmo = Cosmology.from_format(ct, format="astropy.table")
+        >>> cosmo
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=2.7255 K, Neff=3.046, m_nu=[0. 0. 0.06] eV, Ob0=0.04897)
+
+    Specific cosmology classes can be used to parse the data. The class'
+    default parameter values are used to fill in any information missing in the
+    data.
+
+        >>> from astropy.cosmology import FlatLambdaCDM
+        >>> del ct["Tcmb0"]  # show FlatLambdaCDM provides default
+        >>> FlatLambdaCDM.from_format(ct)
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
+                      Tcmb0=0.0 K, Neff=3.046, m_nu=None, Ob0=0.04897)
+
+    For tables with multiple rows of cosmological parameters, the ``index``
+    argument is needed to select the correct row. The index can be an integer
+    for the row number or, if the table is indexed by a column, the value of
+    that column. If the table is not indexed and ``index`` is a string, the
+    "name" column is used as the indexing column.
+
+    Here is an example where ``index`` is needed and can be either an integer
+    (for the row number) or the name of one of the cosmologies, e.g. 'Planck15'.
+
+        >>> from astropy.cosmology import Planck13, Planck15, Planck18
+        >>> from astropy.table import vstack
+        >>> cts = vstack([c.to_format("astropy.table")
+        ...               for c in (Planck13, Planck15, Planck18)],
+        ...              metadata_conflicts='silent')
+        >>> cts
+        <QTable length=3>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3]  float64
+        -------- ------------ ------- ------- ------- ----------- --------
+        Planck13        67.77 0.30712  2.7255   3.046 0.0 .. 0.06 0.048252
+        Planck15        67.74  0.3075  2.7255   3.046 0.0 .. 0.06   0.0486
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06  0.04897
+
+        >>> cosmo = Cosmology.from_format(cts, index=1, format="astropy.table")
+        >>> cosmo == Planck15
+        True
+
+    For further examples, see :doc:`astropy:cosmology/io`.
+    """
+    # Get row from table
+    # string index uses the indexed column on the table to find the row index.
+    if isinstance(index, str):
+        if not table.indices:  # no indexing column, find by string match
+            indices = np.where(table['name'] == index)[0]
+        else:  # has indexing column
+            indices = table.loc_indices[index]  # need to convert to row index (int)
+
+        if isinstance(indices, (int, np.integer)):  # loc_indices
+            index = indices
+        elif len(indices) == 1:  # only happens w/ np.where
+            index = indices[0]
+        elif len(indices) == 0:  # matches from loc_indices
+            raise KeyError(f"No matches found for key {indices}")
+        else:  # like the Highlander, there can be only 1 Cosmology
+            raise ValueError(f"more than one cosmology found for key {indices}")
+
+    # no index is needed for a 1-row table. For a multi-row table...
+    if index is None:
+        if len(table) != 1:  # multi-row table and no index
+            raise ValueError("need to select a specific row (e.g. index=1) when "
+                             "constructing a Cosmology from a multi-row table.")
+        else:  # single-row table
+            index = 0
+    row = table[index]  # index is now the row index (int)
+
+    # parse row to cosmo
+    return from_row(row, move_to_meta=move_to_meta, cosmology=cosmology)
+
+
+def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
+    """Serialize the cosmology into a `~astropy.table.QTable`.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology` subclass instance
+    *args
+        Not used. Needed for compatibility with
+        `~astropy.io.registry.UnifiedReadWriteMethod`
+    cls : type (optional, keyword-only)
+        Astropy :class:`~astropy.table.Table` class or subclass type to return.
+        Default is :class:`~astropy.table.QTable`.
+    cosmology_in_meta : bool
+        Whether to put the cosmology class in the Table metadata (if `True`,
+        default) or as the first column (if `False`).
+
+    Returns
+    -------
+    `~astropy.table.QTable`
+        With columns for the cosmology parameters, and metadata and
+        cosmology class name in the Table's ``meta`` attribute
+
+    Raises
+    ------
+    TypeError
+        If kwarg (optional) 'cls' is not a subclass of `astropy.table.Table`
+
+    Examples
+    --------
+    A Cosmology as a `~astropy.table.QTable` will have the cosmology's name and
+    parameters as columns.
+
+        >>> from astropy.cosmology import Planck18
+        >>> ct = Planck18.to_format("astropy.table")
+        >>> ct
+        <QTable length=1>
+          name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                 km / (Mpc s)            K                 eV
+          str8     float64    float64 float64 float64  float64[3] float64
+        -------- ------------ ------- ------- ------- ----------- -------
+        Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    The cosmological class and other metadata, e.g. a paper reference, are in
+    the Table's metadata.
+
+        >>> ct.meta
+        OrderedDict([..., ('cosmology', 'FlatLambdaCDM')])
+
+    To move the cosmology class from the metadata to a Table row, set the
+    ``cosmology_in_meta`` argument to `False`:
+
+        >>> Planck18.to_format("astropy.table", cosmology_in_meta=False)
+        <QTable length=1>
+          cosmology     name        H0        Om0    Tcmb0    Neff      m_nu      Ob0
+                               km / (Mpc s)            K                 eV
+            str13       str8     float64    float64 float64 float64  float64[3] float64
+        ------------- -------- ------------ ------- ------- ------- ----------- -------
+        FlatLambdaCDM Planck18        67.66 0.30966  2.7255   3.046 0.0 .. 0.06 0.04897
+
+    Astropy recommends `~astropy.table.QTable` for tables with
+    `~astropy.units.Quantity` columns. However the returned type may be
+    overridden using the ``cls`` argument:
+
+        >>> from astropy.table import Table
+        >>> Planck18.to_format("astropy.table", cls=Table)
+        <Table length=1>
+        ...
+    """
+    if not issubclass(cls, Table):
+        raise TypeError(f"'cls' must be a (sub)class of Table, not {type(cls)}")
+
+    # Start by getting a map representation.
+    data = to_mapping(cosmology)
+    data["cosmology"] = data["cosmology"].__qualname__  # change to str
+
+    # Metadata
+    meta = data.pop("meta")  # remove the meta
+    if cosmology_in_meta:
+        meta["cosmology"] = data.pop("cosmology")
+
+    # Need to turn everything into something Table can process:
+    # - Column for Parameter
+    # - list for anything else
+    cosmo_cls = cosmology.__class__
+    for k, v in data.items():
+        if k in cosmology.__parameters__:
+            col = convert_parameter_to_column(getattr(cosmo_cls, k), v,
+                                              cosmology.meta.get(k))
+        else:
+            col = Column([v])
+        data[k] = col
+
+    tbl = cls(data, meta=meta)
+    tbl.add_index("name", unique=True)
+    return tbl
+
+
+def table_identify(origin, format, *args, **kwargs):
+    """Identify if object uses the Table format.
+
+    Returns
+    -------
+    bool
+    """
+    itis = False
+    if origin == "read":
+        itis = isinstance(args[1], Table) and (format in (None, "astropy.table"))
+    return itis
+
+
+# ===================================================================
+# Register
+
+convert_registry.register_reader("astropy.table", Cosmology, from_table)
+convert_registry.register_writer("astropy.table", Cosmology, to_table)
+convert_registry.register_identifier("astropy.table", Cosmology, table_identify)
+
+
+[submit] (none)

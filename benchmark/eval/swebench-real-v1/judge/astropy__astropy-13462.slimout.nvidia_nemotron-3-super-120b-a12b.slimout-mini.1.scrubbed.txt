@@ -1,0 +1,1260 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ dir /s /b astropy\time\tests\test_precision.py
+(exit 0)
+[0s] exit 0
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\time\tests\test_precision.py
+
+$ findstr /s /n "def two_sum" astropy\time\*.py
+(exit 0)
+[0s] exit 0
+astropy\time\core.py:71:#   define ERFA_ELG (6.969290134e-10)
+astropy\time\core.py:73:#   define ERFA_ELB (1.550519768e-8)
+astropy\time\core.py:135:    def _represent_as_dict_attrs(self):
+astropy\time\core.py:147:    def __init__(self, bound=False):
+astropy\time\core.py:163:    def get_sortable_arrays(self):
+astropy\time\core.py:178:    def unit(self):
+astropy\time\core.py:187:    def _construct_from_dict(self, map):
+astropy\time\core.py:206:    def new_like(self, cols, length, metadata_conflicts='warn', name=None):
+astropy\time\core.py:274:    def _represent_as_dict(self, attrs=None):
+astropy\time\core.py:277:        By default, uses '_represent_as_dict_attrs'.
+astropy\time\core.py:297:    def _construct_from_dict(self, map):
+astropy\time\core.py:332:    def new_like(self, cols, length, metadata_conflicts='warn', name=None):
+astropy\time\core.py:386:    # Declare that Time can be used as a Table column by defining the
+astropy\time\core.py:390:    def __getnewargs__(self):
+astropy\time\core.py:393:    def _init_from_vals(self, val, val2, format, scale, copy,
+astropy\time\core.py:450:    def _get_time_fmt(self, val, val2, format, scale,
+astropy\time\core.py:510:    def writeable(self):
+astropy\time\core.py:514:    def writeable(self, value):
+astropy\time\core.py:519:    def format(self):
+astropy\time\core.py:523:        The format defines the way times are represented when accessed via the
+astropy\time\core.py:524:        ``.value`` attribute.  By default it is the same as the format used for
+astropy\time\core.py:536:    def format(self, format):
+astropy\time\core.py:543:        # coerce in/out_subfmt to '*' (default) if existing subfmt values are
+astropy\time\core.py:554:    def __repr__(self):
+astropy\time\core.py:559:    def __str__(self):
+astropy\time\core.py:562:    def __hash__(self):
+astropy\time\core.py:582:    def scale(self):
+astropy\time\core.py:586:    def _set_scale(self, scale):
+astropy\time\core.py:646:    def precision(self):
+astropy\time\core.py:654:    def precision(self, val):
+astropy\time\core.py:659:    def in_subfmt(self):
+astropy\time\core.py:667:    def in_subfmt(self, val):
+astropy\time\core.py:672:    def out_subfmt(self):
+astropy\time\core.py:679:    def out_subfmt(self, val):
+astropy\time\core.py:685:    def shape(self):
+astropy\time\core.py:708:    def shape(self, shape):
+astropy\time\core.py:737:    def _shaped_like_input(self, value):
+astropy\time\core.py:763:    def jd1(self):
+astropy\time\core.py:771:    def jd2(self):
+astropy\time\core.py:778:    def to_value(self, format, subfmt='*'):
+astropy\time\core.py:807:            values should be given.  The default of '*' picks the first
+astropy\time\core.py:859:    def value(self):
+astropy\time\core.py:864:    def masked(self):
+astropy\time\core.py:868:    def mask(self):
+astropy\time\core.py:871:    def insert(self, obj, values, axis=0):
+astropy\time\core.py:945:    def __setitem__(self, item, value):
+astropy\time\core.py:975:    def isclose(self, other, atol=None):
+astropy\time\core.py:1014:    def copy(self, format=None):
+astropy\time\core.py:1039:    def replicate(self, format=None, copy=False, cls=None):
+astropy\time\core.py:1048:        will be made.  By default the replica will use a reference to the
+astropy\time\core.py:1054:        by default.
+astropy\time\core.py:1070:    def _apply(self, method, *args, format=None, cls=None, **kwargs):
+astropy\time\core.py:1143:        # Copy other 'info' attr only if it has actually been defined and the
+astropy\time\core.py:1170:    def __copy__(self):
+astropy\time\core.py:1172:        Overrides the default behavior of the `copy.copy` function in
+astropy\time\core.py:1178:    def __deepcopy__(self, memo):
+astropy\time\core.py:1180:        Overrides the default behavior of the `copy.deepcopy` function
+astropy\time\core.py:1186:    def _advanced_index(self, indices, axis=None, keepdims=False):
+astropy\time\core.py:1236:    def argmin(self, axis=None, out=None):
+astropy\time\core.py:1259:    def argmax(self, axis=None, out=None):
+astropy\time\core.py:1274:    def argsort(self, axis=-1):
+astropy\time\core.py:1292:    def min(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1308:    def max(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1324:    def ptp(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1341:    def sort(self, axis=-1):
+astropy\time\core.py:1353:            By default, sort over the last axis.
+astropy\time\core.py:1359:    def cache(self):
+astropy\time\core.py:1366:    def cache(self):
+astropy\time\core.py:1369:    def __getattr__(self, attr):
+astropy\time\core.py:1393:                                      "undefined scale to any defined scale.")
+astropy\time\core.py:1405:    def __dir__(self):
+astropy\time\core.py:1410:    def _match_shape(self, val):
+astropy\time\core.py:1428:    def _time_comparison(self, other, op):
+astropy\time\core.py:1452:    def __lt__(self, other):
+astropy\time\core.py:1455:    def __le__(self, other):
+astropy\time\core.py:1458:    def __eq__(self, other):
+astropy\time\core.py:1466:    def __ne__(self, other):
+astropy\time\core.py:1474:    def __gt__(self, other):
+astropy\time\core.py:1477:    def __ge__(self, other):
+astropy\time\core.py:1536:    def __new__(cls, val, val2=None, format=None, scale=None,
+astropy\time\core.py:1547:    def __init__(self, val, val2=None, format=None, scale=None,
+astropy\time\core.py:1592:    def _make_value_equivalent(self, item, value):
+astropy\time\core.py:1630:    def now(cls):
+astropy\time\core.py:1654:    def strptime(cls, time_string, format_string, **kwargs):
+astropy\time\core.py:1704:    def strftime(self, format_spec):
+astropy\time\core.py:1713:            Format definition of return string.
+astropy\time\core.py:1740:    def light_travel_time(self, skycoord, kind='barycentric', location=None, ephemeris=None):
+astropy\time\core.py:1756:            ``'barycentric'`` (default) or ``'heliocentric'``
+astropy\time\core.py:1762:            Solar system ephemeris to use (e.g., 'builtin', 'jpl'). By default,
+astropy\time\core.py:1822:    def earth_rotation_angle(self, longitude=None):
+astropy\time\core.py:1829:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1873:    def sidereal_time(self, kind, longitude=None, model=None):
+astropy\time\core.py:1883:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1893:            If `None` (default), the last (most recent) one from the appropriate
+astropy\time\core.py:1954:    def _sid_time_or_earth_rot_ang(self, longitude, function, scales, include_tio=True):
+astropy\time\core.py:1961:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1989:            # Sanity check on input; default unit is degree.
+astropy\time\core.py:2012:    def _call_erfa(self, function, scales):
+astropy\time\core.py:2025:    def get_delta_ut1_utc(self, iers_table=None, return_status=False):
+astropy\time\core.py:2033:            (which in turn defaults to the combined version provided by
+astropy\time\core.py:2036:            Whether to return status values.  If `False` (default), iers
+astropy\time\core.py:2074:    def _get_delta_ut1_utc(self, jd1=None, jd2=None):
+astropy\time\core.py:2109:    def _set_delta_ut1_utc(self, val):
+astropy\time\core.py:2122:    def _get_delta_tdb_tt(self, jd1=None, jd2=None):
+astropy\time\core.py:2160:    def _set_delta_tdb_tt(self, val):
+astropy\time\core.py:2172:    def __sub__(self, other):
+astropy\time\core.py:2230:    def __add__(self, other):
+astropy\time\core.py:2276:    def __radd__(self, other):
+astropy\time\core.py:2279:    def __array_function__(self, function, types, args, kwargs):
+astropy\time\core.py:2305:    def to_datetime(self, timezone=None):
+astropy\time\core.py:2377:    def __new__(cls, val, val2=None, format=None, scale=None,
+astropy\time\core.py:2388:    def __init__(self, val, val2=None, format=None, scale=None, copy=False):
+astropy\time\core.py:2400:    def _get_format(val):
+astropy\time\core.py:2410:    def replicate(self, *args, **kwargs):
+astropy\time\core.py:2415:    def to_datetime(self):
+astropy\time\core.py:2422:    def _set_scale(self, scale):
+astropy\time\core.py:2447:    def _add_sub(self, other, op):
+astropy\time\core.py:2477:    def __add__(self, other):
+astropy\time\core.py:2484:    def __sub__(self, other):
+astropy\time\core.py:2491:    def __radd__(self, other):
+astropy\time\core.py:2494:    def __rsub__(self, other):
+astropy\time\core.py:2498:    def __neg__(self):
+astropy\time\core.py:2505:    def __abs__(self):
+astropy\time\core.py:2514:    def __mul__(self, other):
+astropy\time\core.py:2546:    def __rmul__(self, other):
+astropy\time\core.py:2550:    def __truediv__(self, other):
+astropy\time\core.py:2579:    def __rtruediv__(self, other):
+astropy\time\core.py:2585:    def to(self, unit, equivalencies=[]):
+astropy\time\core.py:2611:    def to_value(self, *args, **kwargs):
+astropy\time\core.py:2646:        default picks the first available for a given format, i.e., 'float').
+astropy\time\core.py:2655:            set by ``out_subfmt`` (which by default picks the first available
+astropy\time\core.py:2701:    def _make_value_equivalent(self, item, value):
+astropy\time\core.py:2711:    def isclose(self, other, atol=None, rtol=0.0):
+astropy\time\core.py:2750:def _make_array(val, copy=False):
+astropy\time\core.py:2780:def _check_for_masked_and_fill(val, val2):
+astropy\time\core.py:2804:    def get_as_filled_ndarray(mask, val):
+astropy\time\core.py:2842:    def __init__(self, left, right, op=None):
+astropy\time\core.py:2851:def _check_leapsec():
+astropy\time\core.py:2868:def update_leap_seconds(files=None):
+astropy\time\core.py:2872:    up-to-date table.  See that routine for the definition of "out of date".
+astropy\time\core.py:2880:        List of files/URLs to attempt to open.  By default, uses defined by
+astropy\time\formats.py:8:from collections import OrderedDict, defaultdict
+astropy\time\formats.py:19:from .utils import day_frac, quantity_day_frac, two_sum, two_product
+astropy\time\formats.py:35:# These both get filled in at end after TimeFormat subclasses defined.
+astropy\time\formats.py:41:# Translations between deprecated FITS timescales defined by
+astropy\time\formats.py:47:def _regexify_subfmts(subfmts):
+astropy\time\formats.py:101:    _default_scale = 'utc'  # As of astropy 0.4
+astropy\time\formats.py:105:    def __init__(self, val1, val2, scale, precision,
+astropy\time\formats.py:121:    def __init_subclass__(cls, **kwargs):
+astropy\time\formats.py:122:        # Register time formats that define a name, but leave out astropy_time since
+astropy\time\formats.py:132:                raise ValueError("If defined, 'value' must be a property")
+astropy\time\formats.py:136:        # If this class defines its own subfmts, preprocess the definitions.
+astropy\time\formats.py:143:    def _get_allowed_subfmt(cls, subfmt):
+astropy\time\formats.py:145:        if this is valid or '*' as a default.  This method gets used in situations
+astropy\time\formats.py:147:        out_ or in_subfmt may need to be coerced to the default '*' if that
+astropy\time\formats.py:157:    def in_subfmt(self):
+astropy\time\formats.py:161:    def in_subfmt(self, subfmt):
+astropy\time\formats.py:167:    def out_subfmt(self):
+astropy\time\formats.py:171:    def out_subfmt(self, subfmt):
+astropy\time\formats.py:177:    def jd1(self):
+astropy\time\formats.py:181:    def jd1(self, jd1):
+astropy\time\formats.py:187:    def jd2(self):
+astropy\time\formats.py:191:    def jd2(self, jd2):
+astropy\time\formats.py:196:    def __len__(self):
+astropy\time\formats.py:200:    def scale(self):
+astropy\time\formats.py:206:    def scale(self, val):
+astropy\time\formats.py:209:    def mask_if_needed(self, value):
+astropy\time\formats.py:215:    def mask(self):
+astropy\time\formats.py:223:    def masked(self):
+astropy\time\formats.py:229:    def jd2_filled(self):
+astropy\time\formats.py:233:    def precision(self):
+astropy\time\formats.py:237:    def precision(self, val):
+astropy\time\formats.py:245:    def cache(self):
+astropy\time\formats.py:249:        return defaultdict(dict)
+astropy\time\formats.py:251:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:292:                val1, val2 = two_sum(val1, carry)
+astropy\time\formats.py:300:        def asarray_or_scalar(val):
+astropy\time\formats.py:309:    def _check_scale(self, scale):
+astropy\time\formats.py:313:        If there is a class attribute 'scale' then that defines the default /
+astropy\time\formats.py:315:        provided that needs to match the class default, otherwise return
+astropy\time\formats.py:316:        the class default.
+astropy\time\formats.py:323:            scale = self._default_scale
+astropy\time\formats.py:332:    def set_jds(self, val1, val2):
+astropy\time\formats.py:339:    def to_value(self, parent=None, out_subfmt=None):
+astropy\time\formats.py:378:    def value(self):
+astropy\time\formats.py:382:    def _select_subfmts(cls, pattern):
+astropy\time\formats.py:420:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:459:    def to_value(self, jd1=None, jd2=None, parent=None, out_subfmt=None):
+astropy\time\formats.py:497:    def set_jds(self, val1, val2):
+astropy\time\formats.py:510:    def set_jds(self, val1, val2):
+astropy\time\formats.py:516:    def to_value(self, **kwargs):
+astropy\time\formats.py:532:    def set_jds(self, val1, val2):
+astropy\time\formats.py:535:        sum12, err12 = two_sum(val1, val2)
+astropy\time\formats.py:537:        extra, y_frac = two_sum(sum12, -iy_start)
+astropy\time\formats.py:563:    def to_value(self, **kwargs):
+astropy\time\formats.py:598:    def _epoch(cls):
+astropy\time\formats.py:599:        # Ideally we would use `def epoch(cls)` here and not have the instance
+astropy\time\formats.py:606:    def epoch(self):
+astropy\time\formats.py:610:    def set_jds(self, val1, val2):
+astropy\time\formats.py:621:        # definition of Unix time which does not include leap seconds.
+astropy\time\formats.py:662:    def to_value(self, parent=None, **kwargs):
+astropy\time\formats.py:691:    def _default_scale(self):
+astropy\time\formats.py:702:    POSIX definition by up to 1 second on days with a leap second.  POSIX
+astropy\time\formats.py:723:    This convention matches the definition of linux CLOCK_TAI
+astropy\time\formats.py:829:    def epoch(self):
+astropy\time\formats.py:881:    def __new__(cls, val1, val2, scale, precision,
+astropy\time\formats.py:948:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:957:    def set_jds(self, val1, val2):
+astropy\time\formats.py:980:    def to_value(self, timezone=None, parent=None, out_subfmt=None):
+astropy\time\formats.py:1007:        # Rather than define a value property directly, we have a function,
+astropy\time\formats.py:1049:    'month', and 'day'.  Inputs have the following defaults::
+astropy\time\formats.py:1069:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:1076:        because it makes it easy to get default values in that routine.
+astropy\time\formats.py:1121:        def comma_repr(vals):
+astropy\time\formats.py:1134:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1152:    def value(self):
+astropy\time\formats.py:1180:    pytz rather than defining your own timezones - this class is mainly
+astropy\time\formats.py:1184:    def __init__(self, utc_offset=0 * u.day, dst=0 * u.day, tzname=None):
+astropy\time\formats.py:1215:    def utcoffset(self, dt):
+astropy\time\formats.py:1218:    def tzname(self, dt):
+astropy\time\formats.py:1221:    def dst(self, dt):
+astropy\time\formats.py:1243:    A subclass in this case must define a class attribute ``fast_parser_pars``
+astropy\time\formats.py:1266:    def __init_subclass__(cls, **kwargs):
+astropy\time\formats.py:1280:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:1288:    def parse_string(self, timestr, subfmts):
+astropy\time\formats.py:1291:        # with the default values.
+astropy\time\formats.py:1293:        defaults = (None, 1, 1, 0, 0, 0)
+astropy\time\formats.py:1319:                vals = [int(tm.get(component, default)) for component, default
+astropy\time\formats.py:1320:                        in zip(components, defaults)]
+astropy\time\formats.py:1328:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1331:        # Also do this if Time format class does not define `use_fast_parser` or
+astropy\time\formats.py:1351:    def get_jds_python(self, val1, val2):
+astropy\time\formats.py:1374:    def get_jds_fast(self, val1, val2):
+astropy\time\formats.py:1405:    def str_kwargs(self):
+astropy\time\formats.py:1434:    def format_string(self, str_fmt, **kwargs):
+astropy\time\formats.py:1437:        By default, just interprets str_fmt as a format string,
+astropy\time\formats.py:1443:    def value(self):
+astropy\time\formats.py:1503:    def parse_string(self, timestr, subfmts):
+astropy\time\formats.py:1599:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:1612:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1636:    def value(self):
+astropy\time\formats.py:1683:    def parse_string(self, timestr, subfmts):
+astropy\time\formats.py:1720:    def value(self):
+astropy\time\formats.py:1735:    _default_scale = 'tt'  # As of astropy 3.2, this is no longer 'utc'.
+astropy\time\formats.py:1737:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1743:    def to_value(self, **kwargs):
+astropy\time\formats.py:1757:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:1780:    _default_scale = 'tt'  # As of astropy 3.2, this is no longer 'utc'.
+astropy\time\formats.py:1782:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1807:    def value(self):
+astropy\time\formats.py:1837:    def _check_scale(self, scale):
+astropy\time\formats.py:1851:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1855:    def to_value(self, **kwargs):
+astropy\time\formats.py:1882:    def _check_val_type(self, val1, val2):
+astropy\time\formats.py:1891:    def set_jds(self, val1, val2):
+astropy\time\formats.py:1906:    def value(self):
+astropy\time\formats.py:1919:def _validate_jd_for_storage(jd):
+astropy\time\formats.py:1936:def _broadcast_writeable(jd1, jd2):
+astropy\time\setup_package.py:16:def get_extensions():
+astropy\time\tests\test_basic.py:36:def setup_function(func):
+astropy\time\tests\test_basic.py:40:def teardown_function(func):
+astropy\time\tests\test_basic.py:48:    def test_simple(self):
+astropy\time\tests\test_basic.py:77:    def test_different_dimensions(self):
+astropy\time\tests\test_basic.py:98:    def test_empty_value(self, format_):
+astropy\time\tests\test_basic.py:117:    def test_copy_time(self, value):
+astropy\time\tests\test_basic.py:141:    def test_getitem(self):
+astropy\time\tests\test_basic.py:228:    def test_properties(self):
+astropy\time\tests\test_basic.py:248:    def test_precision(self):
+astropy\time\tests\test_basic.py:254:        # Uses initial class-defined precision=3
+astropy\time\tests\test_basic.py:262:    def test_precision_input(self):
+astropy\time\tests\test_basic.py:276:    def test_transforms(self):
+astropy\time\tests\test_basic.py:294:    def test_transforms_no_location(self):
+astropy\time\tests\test_basic.py:295:        """Location should default to geocenter (relevant for TDB, TCB)."""
+astropy\time\tests\test_basic.py:312:    def test_location(self):
+astropy\time\tests\test_basic.py:331:    def test_location_array(self):
+astropy\time\tests\test_basic.py:375:    def test_all_scale_transforms(self):
+astropy\time\tests\test_basic.py:395:    def test_creating_all_formats(self):
+astropy\time\tests\test_basic.py:396:        """Create a time object using each defined format"""
+astropy\time\tests\test_basic.py:422:    def test_local_format_transforms(self):
+astropy\time\tests\test_basic.py:451:    def test_datetime(self):
+astropy\time\tests\test_basic.py:482:    def test_datetime64(self):
+astropy\time\tests\test_basic.py:516:    def test_epoch_transform(self):
+astropy\time\tests\test_basic.py:533:    def test_input_validation(self):
+astropy\time\tests\test_basic.py:559:    def test_utc_leap_sec(self):
+astropy\time\tests\test_basic.py:594:    def test_init_from_time_objects(self):
+astropy\time\tests\test_basic.py:650:    def test_unused_val2_raises(self, d):
+astropy\time\tests\test_basic.py:655:    def test_val2(self):
+astropy\time\tests\test_basic.py:661:    def test_val_broadcasts_against_val2(self):
+astropy\time\tests\test_basic.py:669:    def test_broadcast_not_writable(self):
+astropy\time\tests\test_basic.py:682:    def test_broadcast_one_not_writable(self):
+astropy\time\tests\test_basic.py:698:    def test_input_subformat(self):
+astropy\time\tests\test_basic.py:700:        # Heterogeneous input formats with in_subfmt='*' (default)
+astropy\time\tests\test_basic.py:718:    def test_input_subformat_fail(self):
+astropy\time\tests\test_basic.py:724:    def test_bad_input_subformat(self):
+astropy\time\tests\test_basic.py:730:    def test_output_subformat(self):
+astropy\time\tests\test_basic.py:732:        # Heterogeneous input formats with in_subfmt='*' (default)
+astropy\time\tests\test_basic.py:742:    def test_fits_format(self):
+astropy\time\tests\test_basic.py:744:        # Heterogeneous input formats with in_subfmt='*' (default)
+astropy\time\tests\test_basic.py:750:        # Explicit long format for output, default scale is UTC.
+astropy\time\tests\test_basic.py:768:    def test_yday_format(self):
+astropy\time\tests\test_basic.py:770:        # Heterogeneous input formats with in_subfmt='*' (default)
+astropy\time\tests\test_basic.py:780:    def test_scale_input(self):
+astropy\time\tests\test_basic.py:782:        # Check case where required scale is defined by the TimeFormat.
+astropy\time\tests\test_basic.py:799:    def test_fits_scale(self):
+astropy\time\tests\test_basic.py:835:    def test_scale_default(self):
+astropy\time\tests\test_basic.py:854:    def test_epoch_times(self):
+astropy\time\tests\test_basic.py:890:    def test_plot_date(self):
+astropy\time\tests\test_basic.py:915:    def test_explicit_example(self):
+astropy\time\tests\test_basic.py:946:    def test_explicit_longdouble(self):
+astropy\time\tests\test_basic.py:969:    def test_explicit_longdouble_one_val(self):
+astropy\time\tests\test_basic.py:986:    def test_longdouble_for_other_types(self, fmt):
+astropy\time\tests\test_basic.py:1001:    def test_subformat_input(self):
+astropy\time\tests\test_basic.py:1013:    def test_subformat_output(self, out_subfmt):
+astropy\time\tests\test_basic.py:1037:    def test_explicit_string_other_formats(self, fmt, string, val1, val2):
+astropy\time\tests\test_basic.py:1042:    def test_basic_subformat_setting(self):
+astropy\time\tests\test_basic.py:1048:    def test_basic_subformat_cache_does_not_crash(self):
+astropy\time\tests\test_basic.py:1055:    def test_decimal_context_does_not_affect_string(self, fmt):
+astropy\time\tests\test_basic.py:1068:    def test_decimal_context_caching(self):
+astropy\time\tests\test_basic.py:1084:    def test_timedelta_basic(self, f, s, t):
+astropy\time\tests\test_basic.py:1095:    def test_need_format_argument(self):
+astropy\time\tests\test_basic.py:1102:    def test_wrong_in_subfmt(self):
+astropy\time\tests\test_basic.py:1115:    def test_wrong_subfmt(self):
+astropy\time\tests\test_basic.py:1126:    def test_not_allowed_subfmt(self):
+astropy\time\tests\test_basic.py:1127:        """Test case where format has no defined subfmts"""
+astropy\time\tests\test_basic.py:1145:    def test_switch_to_format_with_no_out_subfmt(self):
+astropy\time\tests\test_basic.py:1159:    def test_bad_time(self):
+astropy\time\tests\test_basic.py:1183:    def test_immutable_input(self):
+astropy\time\tests\test_basic.py:1197:    def test_replicate(self):
+astropy\time\tests\test_basic.py:1225:    def test_copy(self):
+astropy\time\tests\test_basic.py:1254:    def test_iso_to_stardate(self):
+astropy\time\tests\test_basic.py:1263:    def test_stardate_to_iso(self, dates):
+astropy\time\tests\test_basic.py:1270:def test_python_builtin_copy():
+astropy\time\tests\test_basic.py:1279:def test_now():
+astropy\time\tests\test_basic.py:1300:def test_decimalyear():
+astropy\time\tests\test_basic.py:1314:def test_fits_year0():
+astropy\time\tests\test_basic.py:1323:def test_fits_year10000():
+astropy\time\tests\test_basic.py:1332:def test_dir():
+astropy\time\tests\test_basic.py:1337:def test_time_from_epoch_jds():
+astropy\time\tests\test_basic.py:1355:def test_bool():
+astropy\time\tests\test_basic.py:1363:def test_len_size():
+astropy\time\tests\test_basic.py:1383:def test_TimeFormat_scale():
+astropy\time\tests\test_basic.py:1394:def test_scale_conversion(monkeypatch):
+astropy\time\tests\test_basic.py:1402:def test_byteorder():
+astropy\time\tests\test_basic.py:1414:def test_datetime_tzinfo():
+astropy\time\tests\test_basic.py:1419:        def utcoffset(self, dt):
+astropy\time\tests\test_basic.py:1427:def test_subfmts_regex():
+astropy\time\tests\test_basic.py:1441:def test_set_format_basic():
+astropy\time\tests\test_basic.py:1459:def test_unix_tai_format():
+astropy\time\tests\test_basic.py:1466:def test_set_format_shares_subfmt():
+astropy\time\tests\test_basic.py:1483:def test_set_format_does_not_share_subfmt():
+astropy\time\tests\test_basic.py:1490:    assert t.out_subfmt == '*'  # longdate_hms not there, goes to default
+astropy\time\tests\test_basic.py:1498:def test_replicate_value_error():
+astropy\time\tests\test_basic.py:1505:        t1.replicate(format='definitely_not_a_valid_format')
+astropy\time\tests\test_basic.py:1509:def test_remove_astropy_time():
+astropy\time\tests\test_basic.py:1521:def test_isiterable():
+astropy\time\tests\test_basic.py:1537:def test_to_datetime():
+astropy\time\tests\test_basic.py:1562:def test_to_datetime_pytz():
+astropy\time\tests\test_basic.py:1582:def test_cache():
+astropy\time\tests\test_basic.py:1608:def test_epoch_date_jd_is_day_fraction():
+astropy\time\tests\test_basic.py:1624:def test_sum_is_equivalent():
+astropy\time\tests\test_basic.py:1626:    Ensure that two equal dates defined in different ways behave equally (#6638)
+astropy\time\tests\test_basic.py:1635:def test_string_valued_columns():
+astropy\time\tests\test_basic.py:1653:def test_bytes_input():
+astropy\time\tests\test_basic.py:1666:def test_writeable_flag():
+astropy\time\tests\test_basic.py:1697:def test_setitem_location():
+astropy\time\tests\test_basic.py:1724:    # Fails because the Time has None location and RHS has defined location
+astropy\time\tests\test_basic.py:1738:def test_setitem_from_python_objects():
+astropy\time\tests\test_basic.py:1774:def test_setitem_from_time_objects():
+astropy\time\tests\test_basic.py:1790:def test_setitem_bad_item():
+astropy\time\tests\test_basic.py:1796:def test_setitem_deltas():
+astropy\time\tests\test_basic.py:1806:def test_subclass():
+astropy\time\tests\test_basic.py:1820:def test_strftime_scalar():
+astropy\time\tests\test_basic.py:1831:def test_strftime_array():
+astropy\time\tests\test_basic.py:1841:def test_strftime_array_2():
+astropy\time\tests\test_basic.py:1854:def test_strftime_leapsecond():
+astropy\time\tests\test_basic.py:1863:def test_strptime_scalar():
+astropy\time\tests\test_basic.py:1873:def test_strptime_array():
+astropy\time\tests\test_basic.py:1888:def test_strptime_badinput():
+astropy\time\tests\test_basic.py:1894:def test_strptime_input_bytes_scalar():
+astropy\time\tests\test_basic.py:1902:def test_strptime_input_bytes_array():
+astropy\time\tests\test_basic.py:1915:def test_strptime_leapsecond():
+astropy\time\tests\test_basic.py:1922:def test_strptime_3_digit_year():
+astropy\time\tests\test_basic.py:1930:def test_strptime_fracsec_scalar():
+astropy\time\tests\test_basic.py:1938:def test_strptime_fracsec_array():
+astropy\time\tests\test_basic.py:1953:def test_strftime_scalar_fracsec():
+astropy\time\tests\test_basic.py:1964:def test_strftime_scalar_fracsec_precision():
+astropy\time\tests\test_basic.py:1972:def test_strftime_array_fracsec():
+astropy\time\tests\test_basic.py:1983:def test_insert_time():
+astropy\time\tests\test_basic.py:2017:def test_insert_exceptions():
+astropy\time\tests\test_basic.py:2037:def test_datetime64_no_format():
+astropy\time\tests\test_basic.py:2045:def test_hash_time():
+astropy\time\tests\test_basic.py:2075:def test_hash_time_delta():
+astropy\time\tests\test_basic.py:2094:def test_get_time_fmt_exception_messages():
+astropy\time\tests\test_basic.py:2118:def test_ymdhms_defaults():
+astropy\time\tests\test_basic.py:2140:def test_ymdhms_init_from_table_like(tm_input, kwargs, as_row):
+astropy\time\tests\test_basic.py:2151:def test_ymdhms_init_from_dict_array():
+astropy\time\tests\test_basic.py:2169:def test_ymdhms_init_from_dict_scalar(kwargs):
+astropy\time\tests\test_basic.py:2205:def test_ymdhms_exceptions():
+astropy\time\tests\test_basic.py:2221:def test_ymdhms_masked():
+astropy\time\tests\test_basic.py:2230:def test_ymdhms_output():
+astropy\time\tests\test_basic.py:2240:def test_write_every_format_to_ecsv(fmt):
+astropy\time\tests\test_basic.py:2243:    # Use a time that tests the default serialization of the time format
+astropy\time\tests\test_basic.py:2260:def test_write_every_format_to_fits(fmt, tmp_path):
+astropy\time\tests\test_basic.py:2263:    # Use a time that tests the default serialization of the time format
+astropy\time\tests\test_basic.py:2281:def test_write_every_format_to_hdf5(fmt, tmp_path):
+astropy\time\tests\test_basic.py:2284:    # Use a time that tests the default serialization of the time format
+astropy\time\tests\test_basic.py:2306:def test_broadcasting_writeable():
+astropy\time\tests\test_basic.py:2311:def test_format_subformat_compatibility():
+astropy\time\tests\test_basic.py:2312:    """Test that changing format with out_subfmt defined is not a problem.
+astropy\time\tests\test_basic.py:2319:    assert t2.out_subfmt == '*'  # Changes to default
+astropy\time\tests\test_basic.py:2341:def test_to_value_with_subfmt_for_every_format(fmt_name, fmt_class):
+astropy\time\tests\test_basic.py:2352:def test_location_init(location):
+astropy\time\tests\test_basic.py:2384:def test_location_init_fail():
+astropy\time\tests\test_basic.py:2397:def test_linspace():
+astropy\time\tests\test_basic.py:2422:def test_linspace_steps():
+astropy\time\tests\test_basic.py:2437:def test_linspace_fmts():
+astropy\time\tests\test_comparisons.py:15:    def setup(self):
+astropy\time\tests\test_comparisons.py:19:    def test_miscompares(self):
+astropy\time\tests\test_comparisons.py:37:    def test_time(self):
+astropy\time\tests\test_comparisons.py:66:    def test_time_boolean(self):
+astropy\time\tests\test_comparisons.py:70:    def test_timedelta(self):
+astropy\time\tests\test_comparisons.py:81:def test_isclose_time(swap, time_delta):
+astropy\time\tests\test_comparisons.py:87:    def isclose_swap(t1, t2, **kwargs):
+astropy\time\tests\test_comparisons.py:113:def test_isclose_time_exceptions():
+astropy\time\tests\test_comparisons.py:128:def test_isclose_timedelta(swap, time_delta, other_quantity):
+astropy\time\tests\test_comparisons.py:135:    def isclose_swap(t1, t2, **kwargs):
+astropy\time\tests\test_comparisons.py:142:    def isclose_other_quantity(t1, t2, **kwargs):
+astropy\time\tests\test_comparisons.py:179:def test_isclose_timedelta_exceptions():
+astropy\time\tests\test_corrs.py:21:    def setup_class(cls):
+astropy\time\tests\test_corrs.py:26:    def teardown_class(cls):
+astropy\time\tests\test_corrs.py:29:    def setup(self):
+astropy\time\tests\test_corrs.py:38:    def test_heliocentric(self):
+astropy\time\tests\test_corrs.py:44:    def test_barycentric(self):
+astropy\time\tests\test_corrs.py:50:    def test_arrays(self):
+astropy\time\tests\test_corrs.py:64:    def test_ephemerides(self):
+astropy\time\tests\test_custom_formats.py:20:def custom_format_name():
+astropy\time\tests\test_custom_formats.py:32:def test_custom_time_format_set_jds_exception(custom_format_name):
+astropy\time\tests\test_custom_formats.py:36:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:45:def test_custom_time_format_val_type_exception(custom_format_name):
+astropy\time\tests\test_custom_formats.py:49:        def _check_val_type(self, val, val2):
+astropy\time\tests\test_custom_formats.py:58:def test_custom_time_format_value_exception(custom_format_name):
+astropy\time\tests\test_custom_formats.py:62:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:66:        def value(self):
+astropy\time\tests\test_custom_formats.py:74:def test_custom_time_format_fine(custom_format_name):
+astropy\time\tests\test_custom_formats.py:78:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:82:        def value(self):
+astropy\time\tests\test_custom_formats.py:91:def test_custom_time_format_forgot_property(custom_format_name):
+astropy\time\tests\test_custom_formats.py:96:            def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:99:            def value(self):
+astropy\time\tests\test_custom_formats.py:103:def test_custom_time_format_problematic_name():
+astropy\time\tests\test_custom_formats.py:104:    assert "sort" not in Time.FORMATS, "problematic name in default FORMATS!"
+astropy\time\tests\test_custom_formats.py:113:            def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:117:            def value(self):
+astropy\time\tests\test_custom_formats.py:136:def test_mjd_longdouble_preserves_precision(custom_format_name):
+astropy\time\tests\test_custom_formats.py:140:        def _check_val_type(self, val, val2):
+astropy\time\tests\test_custom_formats.py:146:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:152:        def value(self):
+astropy\time\tests\test_custom_formats.py:188:def test_custom_format_cannot_make_bogus_jd1(custom_format_name, jd1, jd2):
+astropy\time\tests\test_custom_formats.py:192:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:196:        def value(self):
+astropy\time\tests\test_custom_formats.py:203:def test_custom_format_scalar_jd1_jd2_okay(custom_format_name):
+astropy\time\tests\test_custom_formats.py:207:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:211:        def value(self):
+astropy\time\tests\test_custom_formats.py:232:def test_custom_format_can_return_any_scalar(custom_format_name, thing):
+astropy\time\tests\test_custom_formats.py:236:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:240:        def value(self):
+astropy\time\tests\test_custom_formats.py:260:def test_custom_format_can_return_any_iterable(custom_format_name, thing):
+astropy\time\tests\test_custom_formats.py:264:        def set_jds(self, val, val2):
+astropy\time\tests\test_custom_formats.py:268:        def value(self):
+astropy\time\tests\test_delta.py:27:def setup_module(module):
+astropy\time\tests\test_delta.py:32:def teardown_module(module):
+astropy\time\tests\test_delta.py:40:    def setup(self):
+astropy\time\tests\test_delta.py:50:    def test_sub(self):
+astropy\time\tests\test_delta.py:70:    def test_add(self):
+astropy\time\tests\test_delta.py:89:    def test_add_vector(self):
+astropy\time\tests\test_delta.py:134:    def test_sub_vector(self):
+astropy\time\tests\test_delta.py:164:    def test_copy_timedelta(self, values):
+astropy\time\tests\test_delta.py:187:    def test_neg_abs(self):
+astropy\time\tests\test_delta.py:196:    def test_mul_div(self):
+astropy\time\tests\test_delta.py:213:    def test_keep_properties(self):
+astropy\time\tests\test_delta.py:257:    def test_set_format(self):
+astropy\time\tests\test_delta.py:273:    def test_from_non_float(self):
+astropy\time\tests\test_delta.py:280:    def test_to_value(self):
+astropy\time\tests\test_delta.py:297:    def setup(self):
+astropy\time\tests\test_delta.py:306:    def test_delta_scales_definition(self):
+astropy\time\tests\test_delta.py:316:    def test_standard_scales_for_time_minus_time(self, scale1, scale2):
+astropy\time\tests\test_delta.py:344:    def test_local_scales_for_time_minus_time(self):
+astropy\time\tests\test_delta.py:388:    def test_scales_for_delta_minus_delta(self):
+astropy\time\tests\test_delta.py:463:    def test_scales_for_delta_scale_is_none(self, scale, op):
+astropy\time\tests\test_delta.py:469:        so that a day is always defined as 86400 seconds.
+astropy\time\tests\test_delta.py:499:    def test_delta_day_is_86400_seconds(self, scale):
+astropy\time\tests\test_delta.py:523:def test_timedelta_setitem():
+astropy\time\tests\test_delta.py:543:def test_timedelta_setitem_sec():
+astropy\time\tests\test_delta.py:563:def test_timedelta_mask():
+astropy\time\tests\test_delta.py:571:def test_python_timedelta_scalar():
+astropy\time\tests\test_delta.py:581:def test_python_timedelta_vector():
+astropy\time\tests\test_delta.py:593:def test_timedelta_to_datetime():
+astropy\time\tests\test_delta.py:605:def test_insert_timedelta():
+astropy\time\tests\test_delta.py:613:def test_no_units_warning():
+astropy\time\tests\test_fast_parser.py:18:def test_fast_conf():
+astropy\time\tests\test_fast_parser.py:21:    assert conf.use_fast_parser == 'True'  # default
+astropy\time\tests\test_fast_parser.py:53:def test_fast_matches_python(times, format, variant):
+astropy\time\tests\test_fast_parser.py:71:def test_fast_yday_exceptions():
+astropy\time\tests\test_fast_parser.py:88:def test_fast_iso_exceptions():
+astropy\time\tests\test_fast_parser.py:98:def test_fast_non_ascii():
+astropy\time\tests\test_fast_parser.py:104:def test_fast_subclass():
+astropy\time\tests\test_functions.py:12:    def setup_class(cls):
+astropy\time\tests\test_functions.py:16:    def check(self, func, cls=None, scale=None, format=None, *args, **kwargs):
+astropy\time\tests\test_functions.py:33:    def test_diff(self, axis):
+astropy\time\tests\test_functions.py:39:    def setup_class(cls):
+astropy\time\tests\test_functions.py:45:    def test_sum_like(self, func, axis):
+astropy\time\tests\test_functions.py:56:def test_shape_attribute_functions(t, attribute):
+astropy\time\tests\test_guess.py:11:    def test_guess1(self):
+astropy\time\tests\test_guess.py:17:    def test_guess2(self):
+astropy\time\tests\test_guess.py:22:    def test_guess3(self):
+astropy\time\tests\test_guess.py:28:    def test_guess4(self):
+astropy\time\tests\test_mask.py:19:def test_simple():
+astropy\time\tests\test_mask.py:42:def test_scalar_init():
+astropy\time\tests\test_mask.py:48:def test_mask_not_writeable():
+astropy\time\tests\test_mask.py:60:def test_str():
+astropy\time\tests\test_mask.py:82:def test_transform():
+astropy\time\tests\test_mask.py:100:def test_masked_input():
+astropy\time\tests\test_mask.py:142:def test_all_masked_input():
+astropy\time\tests\test_mask.py:151:def test_serialize_fits_masked(tmpdir):
+astropy\time\tests\test_mask.py:170:def test_serialize_hdf5_masked(tmpdir):
+astropy\time\tests\test_mask.py:187:def test_serialize_ecsv_masked(serialize_method, tmpdir):
+astropy\time\tests\test_methods.py:20:def assert_time_all_equal(t1, t2):
+astropy\time\tests\test_methods.py:27:    def setup_class(cls):
+astropy\time\tests\test_methods.py:50:    def create_data(self, use_mask):
+astropy\time\tests\test_methods.py:59:    def test_ravel(self, use_mask):
+astropy\time\tests\test_methods.py:80:    def test_flatten(self, use_mask):
+astropy\time\tests\test_methods.py:99:    def test_transpose(self, use_mask):
+astropy\time\tests\test_methods.py:126:    def test_diagonal(self, use_mask):
+astropy\time\tests\test_methods.py:146:    def test_swapaxes(self, use_mask):
+astropy\time\tests\test_methods.py:166:    def test_reshape(self, use_mask):
+astropy\time\tests\test_methods.py:209:    def test_squeeze(self, use_mask):
+astropy\time\tests\test_methods.py:229:    def test_add_dimension(self, use_mask):
+astropy\time\tests\test_methods.py:249:    def test_take(self, use_mask):
+astropy\time\tests\test_methods.py:269:    def test_broadcast_via_apply(self, use_mask):
+astropy\time\tests\test_methods.py:293:    def test_shape_setting(self, use_mask):
+astropy\time\tests\test_methods.py:346:    def test_broadcast(self, use_mask):
+astropy\time\tests\test_methods.py:368:    def test_atleast_1d(self, use_mask):
+astropy\time\tests\test_methods.py:380:    def test_atleast_2d(self, use_mask):
+astropy\time\tests\test_methods.py:391:    def test_atleast_3d(self, use_mask):
+astropy\time\tests\test_methods.py:401:    def test_move_axis(self, use_mask):
+astropy\time\tests\test_methods.py:410:    def test_roll_axis(self, use_mask):
+astropy\time\tests\test_methods.py:420:    def test_fliplr(self, use_mask):
+astropy\time\tests\test_methods.py:428:    def test_rot90(self, use_mask):
+astropy\time\tests\test_methods.py:436:    def test_roll(self, use_mask):
+astropy\time\tests\test_methods.py:444:    def test_delete(self, use_mask):
+astropy\time\tests\test_methods.py:458:    def setup_class(cls):
+astropy\time\tests\test_methods.py:483:    def create_data(self, use_mask):
+astropy\time\tests\test_methods.py:489:    def test_argfuncs(self, kw, func, use_mask):
+astropy\time\tests\test_methods.py:513:    def test_funcs(self, kw, func, use_mask):
+astropy\time\tests\test_methods.py:525:    def test_argmin(self, use_mask):
+astropy\time\tests\test_methods.py:533:    def test_argmax(self, use_mask):
+astropy\time\tests\test_methods.py:546:    def test_argsort(self, use_mask):
+astropy\time\tests\test_methods.py:567:    def test_argsort_warning(self, use_mask, scale):
+astropy\time\tests\test_methods.py:576:    def test_min(self, use_mask):
+astropy\time\tests\test_methods.py:590:    def test_max(self, use_mask):
+astropy\time\tests\test_methods.py:600:    def test_ptp(self, use_mask):
+astropy\time\tests\test_methods.py:608:    def test_sort(self, use_mask):
+astropy\time\tests\test_methods.py:624:def test_regression():
+astropy\time\tests\test_pickle.py:12:    def test_pickle(self):
+astropy\time\tests\test_precision.py:21:from astropy.time.utils import day_frac, two_sum
+astropy\time\tests\test_precision.py:35:def setup_module():
+astropy\time\tests\test_precision.py:42:def iers_b():
+astropy\time\tests\test_precision.py:46:    test function many times (100 by default; see conftest.py for details).
+astropy\time\tests\test_precision.py:53:def quiet_erfa():
+astropy\time\tests\test_precision.py:59:def assert_almost_equal(a, b, *, rtol=None, atol=None, label=''):
+astropy\time\tests\test_precision.py:108:def reasonable_ordinary_jd():
+astropy\time\tests\test_precision.py:113:def leap_second_tricky(draw):
+astropy\time\tests\test_precision.py:120:def reasonable_jd():
+astropy\time\tests\test_precision.py:136:def unreasonable_ordinary_jd():
+astropy\time\tests\test_precision.py:141:def ordered_jd():
+astropy\time\tests\test_precision.py:146:def unreasonable_jd():
+astropy\time\tests\test_precision.py:151:def jd_arrays(draw, jd_values):
+astropy\time\tests\test_precision.py:159:def unreasonable_delta():
+astropy\time\tests\test_precision.py:163:def reasonable_delta():
+astropy\time\tests\test_precision.py:168:def test_abs_jd2_always_less_than_half():
+astropy\time\tests\test_precision.py:180:def test_abs_jd2_always_less_than_half_on_construction(jds):
+astropy\time\tests\test_precision.py:190:def test_round_to_even(jd1, jd2):
+astropy\time\tests\test_precision.py:195:def test_addition():
+astropy\time\tests\test_precision.py:208:def test_mult_div():
+astropy\time\tests\test_precision.py:218:def test_init_variations():
+astropy\time\tests\test_precision.py:230:def test_precision_exceeds_64bit():
+astropy\time\tests\test_precision.py:241:def test_through_scale_change():
+astropy\time\tests\test_precision.py:251:def test_iso_init():
+astropy\time\tests\test_precision.py:259:def test_jd1_is_mult_of_one():
+astropy\time\tests\test_precision.py:269:def test_precision_neg():
+astropy\time\tests\test_precision.py:281:def test_precision_epoch():
+astropy\time\tests\test_precision.py:292:def test_leap_seconds_rounded_correctly():
+astropy\time\tests\test_precision.py:305:def test_two_sum(i, f):
+astropy\time\tests\test_precision.py:308:        s, r = two_sum(i, f)
+astropy\time\tests\test_precision.py:314:def test_two_sum_symmetric(f1, f2):
+astropy\time\tests\test_precision.py:315:    np.testing.assert_equal(two_sum(f1, f2), two_sum(f2, f1))
+astropy\time\tests\test_precision.py:323:def test_two_sum_size(f1, f2):
+astropy\time\tests\test_precision.py:324:    r1, r2 = two_sum(f1, f2)
+astropy\time\tests\test_precision.py:332:def test_day_frac_harmless(i, f):
+astropy\time\tests\test_precision.py:342:def test_day_frac_exact(i, f):
+astropy\time\tests\test_precision.py:351:def test_day_frac_idempotent(i, f):
+astropy\time\tests\test_precision.py:358:def test_mjd_initialization_precise(i, f):
+astropy\time\tests\test_precision.py:366:def test_day_frac_always_less_than_half(jds):
+astropy\time\tests\test_precision.py:375:def test_day_frac_round_to_even(jd1, jd2):
+astropy\time\tests\test_precision.py:383:def test_resolution_never_decreases(scale, jds):
+astropy\time\tests\test_precision.py:392:def test_resolution_never_decreases_utc(jds):
+astropy\time\tests\test_precision.py:406:def test_conversion_preserves_jd1_jd2_invariant(iers_b, scale1, scale2, jds):
+astropy\time\tests\test_precision.py:425:def test_conversion_never_loses_precision(iers_b, scale1, scale2, jds):
+astropy\time\tests\test_precision.py:460:def test_leap_stretch_mjd(d, f):
+astropy\time\tests\test_precision.py:480:def test_jd_add_subtract_round_trip(scale, jds, delta):
+astropy\time\tests\test_precision.py:505:def test_time_argminmaxsort(scale, jds, delta):
+astropy\time\tests\test_precision.py:530:def test_timedelta_full_precision(scale, jds_a, jds_b):
+astropy\time\tests\test_precision.py:558:def test_timedelta_full_precision_arithmetic(scale, jds_a, jds_b, x, y):
+astropy\time\tests\test_precision.py:580:def test_timedelta_conversion(scale1, scale2, jds_a, jds_b):
+astropy\time\tests\test_precision.py:610:def test_datetime_difference_agrees_with_timedelta(scale, dt1, dt2):
+astropy\time\tests\test_precision.py:622:def test_datetime_to_timedelta(scale, days, microseconds):
+astropy\time\tests\test_precision.py:631:def test_datetime_timedelta_roundtrip(scale, days, microseconds):
+astropy\time\tests\test_precision.py:640:def test_timedelta_datetime_roundtrip(scale, days, day_frac):
+astropy\time\tests\test_precision.py:649:def test_timedelta_from_parts(scale, days, day_frac):
+astropy\time\tests\test_precision.py:656:def test_datetime_difference_agrees_with_timedelta_no_hypothesis():
+astropy\time\tests\test_precision.py:678:def test_datetime_timedelta_sum(scale, dt, td):
+astropy\time\tests\test_precision.py:693:def test_sidereal_lat_independent(iers_b, kind, jds, lat1, lat2, lon):
+astropy\time\tests\test_precision.py:710:def test_sidereal_lon_independent(iers_b, kind, jds, lat, lon, lon_delta):
+astropy\time\tests\test_quantity_interaction.py:18:    def test_valid_quantity_input(self):
+astropy\time\tests\test_quantity_interaction.py:50:    def test_invalid_quantity_input(self):
+astropy\time\tests\test_quantity_interaction.py:57:    def test_column_with_and_without_units(self):
+astropy\time\tests\test_quantity_interaction.py:71:    def test_no_quantity_input_allowed(self):
+astropy\time\tests\test_quantity_interaction.py:79:    def test_valid_quantity_operations(self):
+astropy\time\tests\test_quantity_interaction.py:95:    def test_invalid_quantity_operations(self):
+astropy\time\tests\test_quantity_interaction.py:107:    def test_valid_quantity_input(self):
+astropy\time\tests\test_quantity_interaction.py:117:    def test_invalid_quantity_input(self):
+astropy\time\tests\test_quantity_interaction.py:127:    def test_quantity_output(self):
+astropy\time\tests\test_quantity_interaction.py:139:    def test_quantity_output_errors(self):
+astropy\time\tests\test_quantity_interaction.py:156:    def test_valid_quantity_operations1(self):
+astropy\time\tests\test_quantity_interaction.py:178:    def test_valid_quantity_operations2(self):
+astropy\time\tests\test_quantity_interaction.py:216:    def test_valid_quantity_operations3(self):
+astropy\time\tests\test_quantity_interaction.py:263:    def test_invalid_quantity_operations(self):
+astropy\time\tests\test_quantity_interaction.py:268:    def test_invalid_quantity_operations2(self):
+astropy\time\tests\test_quantity_interaction.py:276:    def test_invalid_quantity_broadcast(self):
+astropy\time\tests\test_quantity_interaction.py:284:    def test_delta_ut1_utc(self):
+astropy\time\tests\test_quantity_interaction.py:298:    def test_delta_tdb_tt(self):
+astropy\time\tests\test_quantity_interaction.py:317:def test_quantity_conversion_rounding(q1, q2):
+astropy\time\tests\test_sidereal.py:20:def test_doc_string_contains_models():
+astropy\time\tests\test_sidereal.py:30:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:42:    def test_setup(self):
+astropy\time\tests\test_sidereal.py:55:    def test_iau_models(self, erfa_test_input):
+astropy\time\tests\test_sidereal.py:71:    def test_era(self):
+astropy\time\tests\test_sidereal.py:85:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:95:    def teardown_class(cls):
+astropy\time\tests\test_sidereal.py:98:    def test_gmst(self):
+astropy\time\tests\test_sidereal.py:107:    def test_gst(self):
+astropy\time\tests\test_sidereal.py:116:    def test_era(self):
+astropy\time\tests\test_sidereal.py:137:    def test_gmst_gst_close(self):
+astropy\time\tests\test_sidereal.py:143:    def test_gmst_era_close(self):
+astropy\time\tests\test_sidereal.py:149:    def test_gmst_independent_of_self_location(self):
+astropy\time\tests\test_sidereal.py:155:    def test_gmst_vs_lmst(self):
+astropy\time\tests\test_sidereal.py:163:    def test_lst(self, kind):
+astropy\time\tests\test_sidereal.py:184:    def test_lst_string_longitude(self):
+astropy\time\tests\test_sidereal.py:189:    def test_lst_needs_location(self):
+astropy\time\tests\test_sidereal.py:195:    def test_lera(self):
+astropy\time\tests\test_sidereal.py:214:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:222:    def teardown_class(cls):
+astropy\time\tests\test_sidereal.py:226:    def test_model_uniqueness(self, kind):
+astropy\time\tests\test_sidereal.py:241:    def test_wrong_models_raise_exceptions(self, kind, other):
+astropy\time\tests\test_update_leap_seconds.py:16:    def setup(self):
+astropy\time\tests\test_update_leap_seconds.py:22:    def teardown(self):
+astropy\time\tests\test_update_leap_seconds.py:25:    def test_auto_update_leap_seconds(self):
+astropy\time\tests\test_update_leap_seconds.py:46:    def test_never_expired_if_connected(self):
+astropy\time\tests\test_update_leap_seconds.py:51:    def test_auto_update_always_good(self):
+astropy\time\tests\test_update_leap_seconds.py:57:    def test_auto_update_bad_file(self):
+astropy\time\tests\test_update_leap_seconds.py:61:    def test_auto_update_corrupt_file(self, tmpdir):
+astropy\time\tests\test_update_leap_seconds.py:74:    def test_auto_update_expired_file(self, tmpdir):
+astropy\time\tests\test_update_leap_seconds.py:87:    def test_init_thread_safety(self, monkeypatch):
+astropy\time\tests\test_ut1.py:23:def do_ut1_prediction_tst(iers_type):
+astropy\time\tests\test_ut1.py:44:    def setup_class(cls):
+astropy\time\tests\test_ut1.py:49:    def teardown_class(cls):
+astropy\time\tests\test_ut1.py:53:    def test_utc_to_ut1(self):
+astropy\time\tests\test_ut1.py:72:    def test_ut1_iers_auto(self):
+astropy\time\tests\test_ut1.py:79:    def test_ut1_to_utc(self):
+astropy\time\tests\test_ut1.py:96:    def test_empty_ut1(self):
+astropy\time\tests\test_ut1.py:107:    def test_delta_ut1_utc(self):
+astropy\time\tests\test_ut1.py:121:    def test_ut1_iers_A(self):
+astropy\time\tests\test_ut1.py:124:    def test_ut1_iers_B(self):
+astropy\time\time_helper\function_helpers.py:18:def linspace(tstart, tstop, *args, **kwargs):
+astropy\time\utils.py:17:def day_frac(val1, val2, factor=None, divisor=None):
+astropy\time\utils.py:45:    sum12, err12 = two_sum(val1, val2)
+astropy\time\utils.py:50:        sum12, err12 = two_sum(sum12, carry)
+astropy\time\utils.py:55:        d1, d2 = two_sum(sum12, -p1)
+astropy\time\utils.py:59:        sum12, err12 = two_sum(q1, q2)
+astropy\time\utils.py:63:    extra, frac = two_sum(sum12, -day)
+astropy\time\utils.py:69:    extra, frac = two_sum(sum12, -day)
+astropy\time\utils.py:74:def quantity_day_frac(val1, val2=None):
+astropy\time\utils.py:88:    regular time units that astropy defines.  Note, however, that it does not
+astropy\time\utils.py:117:def two_sum(a, b):
+astropy\time\utils.py:140:def two_product(a, b):
+astropy\time\utils.py:169:def split(a):
+astropy\time\utils.py:188:def longdouble_to_twoval(val1, val2=None):
+astropy\time\utils.py:202:def decimal_to_twoval1(val1, val2=None):
+astropy\time\utils.py:211:def bytes_to_twoval1(val1, val2=None):
+astropy\time\utils.py:215:def twoval_to_longdouble(val1, val2):
+astropy\time\utils.py:219:def twoval_to_decimal1(val1, val2):
+astropy\time\utils.py:225:def twoval_to_string1(val1, val2, fmt):
+astropy\time\utils.py:237:def twoval_to_bytes1(val1, val2, fmt):
+
+
+$ <unparseable-model-reply>
+(exit 1)
+{"thought": "thought": "Found two_sum in astropy/time/utils.py. Need to inspect its implementation for symmetry bug.", "command": "type astropy\\time\\utils.py"}
+
+$ type astropy\time\utils.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""Time utilities.
+
+In particular, routines to do basic arithmetic on numbers represented by two
+doubles, using the procedure of Shewchuk, 1997, Discrete & Computational
+Geometry 18(3):305-363 -- http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+Furthermore, some helper routines to turn strings and other types of
+objects into two values, and vice versa.
+"""
+import decimal
+
+import numpy as np
+import astropy.units as u
+
+
+def day_frac(val1, val2, factor=None, divisor=None):
+    """Return the sum of ``val1`` and ``val2`` as two float64s.
+
+    The returned floats are an integer part and the fractional remainder,
+    with the latter guaranteed to be within -0.5 and 0.5 (inclusive on
+    either side, as the integer is rounded to even).
+
+    The arithmetic is all done with exact floating point operations so no
+    precision is lost to rounding error.  It is assumed the sum is less
+    than about 1e16, otherwise the remainder will be greater than 1.0.
+
+    Parameters
+    ----------
+    val1, val2 : array of float
+        Values to be summed.
+    factor : float, optional
+        If given, multiply the sum by it.
+    divisor : float, optional
+        If given, divide the sum by it.
+
+    Returns
+    -------
+    day, frac : float64
+        Integer and fractional part of val1 + val2.
+    """
+    # Add val1 and val2 exactly, returning the result as two float64s.
+    # The first is the approximate sum (with some floating point error)
+    # and the second is the error of the float64 sum.
+    sum12, err12 = two_sum(val1, val2)
+
+    if factor is not None:
+        sum12, carry = two_product(sum12, factor)
+        carry += err12 * factor
+        sum12, err12 = two_sum(sum12, carry)
+
+    if divisor is not None:
+        q1 = sum12 / divisor
+        p1, p2 = two_product(q1, divisor)
+        d1, d2 = two_sum(sum12, -p1)
+        d2 += err12
+        d2 -= p2
+        q2 = (d1 + d2) / divisor  # 3-part float fine here; nothing can be lost
+        sum12, err12 = two_sum(q1, q2)
+
+    # get integer fraction
+    day = np.round(sum12)
+    extra, frac = two_sum(sum12, -day)
+    frac += extra + err12
+    # Our fraction can now have gotten >0.5 or <-0.5, which means we would
+    # loose one bit of precision. So, correct for that.
+    excess = np.round(frac)
+    day += excess
+    extra, frac = two_sum(sum12, -day)
+    frac += extra + err12
+    return day, frac
+
+
+def quantity_day_frac(val1, val2=None):
+    """Like ``day_frac``, but for quantities with units of time.
+
+    The quantities are separately converted to days. Here, we need to take
+    care with the conversion since while the routines here can do accurate
+    multiplication, the conversion factor itself may not be accurate.  For
+    instance, if the quantity is in seconds, the conversion factor is
+    1./86400., which is not exactly representable as a float.
+
+    To work around this, for conversion factors less than unity, rather than
+    multiply by that possibly inaccurate factor, the value is divided by the
+    conversion factor of a day to that unit (i.e., by 86400. for seconds).  For
+    conversion factors larger than 1, such as 365.25 for years, we do just
+    multiply.  With this scheme, one has precise conversion factors for all
+    regular time units that astropy defines.  Note, however, that it does not
+    necessarily work for all custom time units, and cannot work when conversion
+    to time is via an equivalency.  For those cases, one remains limited by the
+    fact that Quantity calculations are done in double precision, not in
+    quadruple precision as for time.
+    """
+    if val2 is not None:
+        res11, res12 = quantity_day_frac(val1)
+        res21, res22 = quantity_day_frac(val2)
+        # This summation is can at most lose 1 ULP in the second number.
+        return res11 + res21, res12 + res22
+
+    try:
+        factor = val1.unit.to(u.day)
+    except Exception:
+        # Not a simple scaling, so cannot do the full-precision one.
+        # But at least try normal conversion, since equivalencies may be set.
+        return val1.to_value(u.day), 0.
+
+    if factor == 1.:
+        return day_frac(val1.value, 0.)
+
+    if factor > 1:
+        return day_frac(val1.value, 0., factor=factor)
+    else:
+        divisor = u.day.to(val1.unit)
+        return day_frac(val1.value, 0., divisor=divisor)
+
+
+def two_sum(a, b):
+    """
+    Add ``a`` and ``b`` exactly, returning the result as two float64s.
+    The first is the approximate sum (with some floating point error)
+    and the second is the error of the float64 sum.
+
+    Using the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    Returns
+    -------
+    sum, err : float64
+        Approximate sum of a + b and the exact floating point error
+    """
+    x = a + b
+    eb = x - a  # bvirtual in Shewchuk
+    ea = x - eb  # avirtual in Shewchuk
+    eb = b - eb  # broundoff in Shewchuk
+    ea = a - ea  # aroundoff in Shewchuk
+    return x, ea + eb
+
+
+def two_product(a, b):
+    """
+    Multiple ``a`` and ``b`` exactly, returning the result as two float64s.
+    The first is the approximate product (with some floating point error)
+    and the second is the error of the float64 product.
+
+    Uses the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    Returns
+    -------
+    prod, err : float64
+        Approximate product a * b and the exact floating point error
+    """
+    x = a * b
+    ah, al = split(a)
+    bh, bl = split(b)
+    y1 = ah * bh
+    y = x - y1
+    y2 = al * bh
+    y -= y2
+    y3 = ah * bl
+    y -= y3
+    y4 = al * bl
+    y = y4 - y
+    return x, y
+
+
+def split(a):
+    """
+    Split float64 in two aligned parts.
+
+    Uses the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    """
+    c = 134217729. * a  # 2**27+1.
+    abig = c - a
+    ah = c - abig
+    al = a - ah
+    return ah, al
+
+
+_enough_decimal_places = 34  # to represent two doubles
+
+
+def longdouble_to_twoval(val1, val2=None):
+    if val2 is None:
+        val2 = val1.dtype.type(0.)
+    else:
+        best_type = np.result_type(val1.dtype, val2.dtype)
+        val1 = val1.astype(best_type, copy=False)
+        val2 = val2.astype(best_type, copy=False)
+
+    # day_frac is independent of dtype, as long as the dtype
+    # are the same and no factor or divisor is given.
+    i, f = day_frac(val1, val2)
+    return i.astype(float, copy=False), f.astype(float, copy=False)
+
+
+def decimal_to_twoval1(val1, val2=None):
+    with decimal.localcontext() as ctx:
+        ctx.prec = _enough_decimal_places
+        d = decimal.Decimal(val1)
+        i = round(d)
+        f = d - i
+    return float(i), float(f)
+
+
+def bytes_to_twoval1(val1, val2=None):
+    return decimal_to_twoval1(val1.decode('ascii'))
+
+
+def twoval_to_longdouble(val1, val2):
+    return val1.astype(np.longdouble) + val2.astype(np.longdouble)
+
+
+def twoval_to_decimal1(val1, val2):
+    with decimal.localcontext() as ctx:
+        ctx.prec = _enough_decimal_places
+        return decimal.Decimal(val1) + decimal.Decimal(val2)
+
+
+def twoval_to_string1(val1, val2, fmt):
+    if val2 == 0.:
+        # For some formats, only a single float is really used.
+        # For those, let numpy take care of correct number of digits.
+        return str(val1)
+
+    result = format(twoval_to_decimal1(val1, val2), fmt).strip('0')
+    if result[-1] == '.':
+        result += '0'
+    return result
+
+
+def twoval_to_bytes1(val1, val2, fmt):
+    return twoval_to_string1(val1, val2, fmt).encode('ascii')
+
+
+decimal_to_twoval = np.vectorize(decimal_to_twoval1)
+bytes_to_twoval = np.vectorize(bytes_to_twoval1)
+twoval_to_decimal = np.vectorize(twoval_to_decimal1)
+twoval_to_string = np.vectorize(twoval_to_string1, excluded='fmt')
+twoval_to_bytes = np.vectorize(twoval_to_bytes1, excluded='fmt')
+
+
+$ <unparseable-model-reply>
+(exit 1)
+{"thought": "Found two_sum implementation. Need to check if it's symmetric. The algorithm should be symmetric but test fails with extreme values causing NaN.", "command": "python -c \"import numpy as np; from astropy.time.utils import two_sum; f1=-3.089785075544792e+307; f2=1.7976931348623157e+308; 
+
+$ python -c "import numpy as np; from astropy.time.utils import two_sum; f1=-3.089785075544792e+307; f2=1.7976931348623157e+308; print('two_sum(f1,f2):', two_sum(f1,f2)); print('two_sum(f2,f1):', two_sum(f2,f1))"
+
+(exit 1)
+[0.4s] exit 1
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\version.py:11: UserWarning: could not determine astropy package version; this indicates a broken installation
+  warnings.warn(
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\__init__.py", line 41, in <module>
+    from . import config as _config  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\config\__init__.py", line 10, in <module>
+    from .configuration import *
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\config\configuration.py", line 24, in <module>
+    from astropy.utils import find_current_module, silence
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\utils\__init__.py", line 17, in <module>
+    from .codegen import *  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\utils\codegen.py", line 12, in <module>
+    from .introspection import find_current_module
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\utils\introspection.py", line 13, in <module>
+    from astropy.utils.decorators import deprecated_renamed_argument
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\utils\decorators.py", line 13, in <module>
+    from .exceptions import (AstropyDeprecationWarning, AstropyUserWarning,
+  File "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13462-[AGENT]-zIE5rF\astropy\utils\exceptions.py", line 11, in <module>
+    from erfa import ErfaError, ErfaWarning  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'erfa'
+
+
+$ python -c "def two_sum(a,b): x=a+b; eb=x-a; ea=x-eb; eb=b-eb; ea=a-ea; return x,ea+eb; f1=-3.089785075544792e+307; f2=1.7976931348623157e+308; print('fs:', two_sum(f1,f2)); print('sf:', two_sum(f2,f1))"
+
+(exit 0)
+[0.1s] exit 0
+
+
+$ type astropy\time\utils.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""Time utilities.
+
+In particular, routines to do basic arithmetic on numbers represented by two
+doubles, using the procedure of Shewchuk, 1997, Discrete & Computational
+Geometry 18(3):305-363 -- http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+Furthermore, some helper routines to turn strings and other types of
+objects into two values, and vice versa.
+"""
+import decimal
+
+import numpy as np
+import astropy.units as u
+
+
+def day_frac(val1, val2, factor=None, divisor=None):
+    """Return the sum of ``val1`` and ``val2`` as two float64s.
+
+    The returned floats are an integer part and the fractional remainder,
+    with the latter guaranteed to be within -0.5 and 0.5 (inclusive on
+    either side, as the integer is rounded to even).
+
+    The arithmetic is all done with exact floating point operations so no
+    precision is lost to rounding error.  It is assumed the sum is less
+    than about 1e16, otherwise the remainder will be greater than 1.0.
+
+    Parameters
+    ----------
+    val1, val2 : array of float
+        Values to be summed.
+    factor : float, optional
+        If given, multiply the sum by it.
+    divisor : float, optional
+        If given, divide the sum by it.
+
+    Returns
+    -------
+    day, frac : float64
+        Integer and fractional part of val1 + val2.
+    """
+    # Add val1 and val2 exactly, returning the result as two float64s.
+    # The first is the approximate sum (with some floating point error)
+    # and the second is the error of the float64 sum.
+    sum12, err12 = two_sum(val1, val2)
+
+    if factor is not None:
+        sum12, carry = two_product(sum12, factor)
+        carry += err12 * factor
+        sum12, err12 = two_sum(sum12, carry)
+
+    if divisor is not None:
+        q1 = sum12 / divisor
+        p1, p2 = two_product(q1, divisor)
+        d1, d2 = two_sum(sum12, -p1)
+        d2 += err12
+        d2 -= p2
+        q2 = (d1 + d2) / divisor  # 3-part float fine here; nothing can be lost
+        sum12, err12 = two_sum(q1, q2)
+
+    # get integer fraction
+    day = np.round(sum12)
+    extra, frac = two_sum(sum12, -day)
+    frac += extra + err12
+    # Our fraction can now have gotten >0.5 or <-0.5, which means we would
+    # loose one bit of precision. So, correct for that.
+    excess = np.round(frac)
+    day += excess
+    extra, frac = two_sum(sum12, -day)
+    frac += extra + err12
+    return day, frac
+
+
+def quantity_day_frac(val1, val2=None):
+    """Like ``day_frac``, but for quantities with units of time.
+
+    The quantities are separately converted to days. Here, we need to take
+    care with the conversion since while the routines here can do accurate
+    multiplication, the conversion factor itself may not be accurate.  For
+    instance, if the quantity is in seconds, the conversion factor is
+    1./86400., which is not exactly representable as a float.
+
+    To work around this, for conversion factors less than unity, rather than
+    multiply by that possibly inaccurate factor, the value is divided by the
+    conversion factor of a day to that unit (i.e., by 86400. for seconds).  For
+    conversion factors larger than 1, such as 365.25 for years, we do just
+    multiply.  With this scheme, one has precise conversion factors for all
+    regular time units that astropy defines.  Note, however, that it does not
+    necessarily work for all custom time units, and cannot work when conversion
+    to time is via an equivalency.  For those cases, one remains limited by the
+    fact that Quantity calculations are done in double precision, not in
+    quadruple precision as for time.
+    """
+    if val2 is not None:
+        res11, res12 = quantity_day_frac(val1)
+        res21, res22 = quantity_day_frac(val2)
+        # This summation is can at most lose 1 ULP in the second number.
+        return res11 + res21, res12 + res22
+
+    try:
+        factor = val1.unit.to(u.day)
+    except Exception:
+        # Not a simple scaling, so cannot do the full-precision one.
+        # But at least try normal conversion, since equivalencies may be set.
+        return val1.to_value(u.day), 0.
+
+    if factor == 1.:
+        return day_frac(val1.value, 0.)
+
+    if factor > 1:
+        return day_frac(val1.value, 0., factor=factor)
+    else:
+        divisor = u.day.to(val1.unit)
+        return day_frac(val1.value, 0., divisor=divisor)
+
+
+def two_sum(a, b):
+    """
+    Add ``a`` and ``b`` exactly, returning the result as two float64s.
+    The first is the approximate sum (with some floating point error)
+    and the second is the error of the float64 sum.
+
+    Using the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    Returns
+    -------
+    sum, err : float64
+        Approximate sum of a + b and the exact floating point error
+    """
+    x = a + b
+    eb = x - a  # bvirtual in Shewchuk
+    ea = x - eb  # avirtual in Shewchuk
+    eb = b - eb  # broundoff in Shewchuk
+    ea = a - ea  # aroundoff in Shewchuk
+    return x, ea + eb
+
+
+def two_product(a, b):
+    """
+    Multiple ``a`` and ``b`` exactly, returning the result as two float64s.
+    The first is the approximate product (with some floating point error)
+    and the second is the error of the float64 product.
+
+    Uses the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    Returns
+    -------
+    prod, err : float64
+        Approximate product a * b and the exact floating point error
+    """
+    x = a * b
+    ah, al = split(a)
+    bh, bl = split(b)
+    y1 = ah * bh
+    y = x - y1
+    y2 = al * bh
+    y -= y2
+    y3 = ah * bl
+    y -= y3
+    y4 = al * bl
+    y = y4 - y
+    return x, y
+
+
+def split(a):
+    """
+    Split float64 in two aligned parts.
+
+    Uses the procedure of Shewchuk, 1997,
+    Discrete & Computational Geometry 18(3):305-363
+    http://www.cs.berkeley.edu/~jrs/papers/robustr.pdf
+
+    """
+    c = 134217729. * a  # 2**27+1.
+    abig = c - a
+    ah = c - abig
+    al = a - ah
+    return ah, al
+
+
+_enough_decimal_places = 34  # to represent two doubles
+
+
+def longdouble_to_twoval(val1, val2=None):
+    if val2 is None:
+        val2 = val1.dtype.type(0.)
+    else:
+        best_type = np.result_type(val1.dtype, val2.dtype)
+        val1 = val1.astype(best_type, copy=False)
+        val2 = val2.astype(best_type, copy=False)
+
+    # day_frac is independent of dtype, as long as the dtype
+    # are the same and no factor or divisor is given.
+    i, f = day_frac(val1, val2)
+    return i.astype(float, copy=False), f.astype(float, copy=False)
+
+
+def decimal_to_twoval1(val1, val2=None):
+    with decimal.localcontext() as ctx:
+        ctx.prec = _enough_decimal_places
+        d = decimal.Decimal(val1)
+        i = round(d)
+        f = d - i
+    return float(i), float(f)
+
+
+def bytes_to_twoval1(val1, val2=None):
+    return decimal_to_twoval1(val1.decode('ascii'))
+
+
+def twoval_to_longdouble(val1, val2):
+    return val1.astype(np.longdouble) + val2.astype(np.longdouble)
+
+
+def twoval_to_decimal1(val1, val2):
+    with decimal.localcontext() as ctx:
+        ctx.prec = _enough_decimal_places
+        return decimal.Decimal(val1) + decimal.Decimal(val2)
+
+
+def twoval_to_string1(val1, val2, fmt):
+    if val2 == 0.:
+        # For some formats, only a single float is really used.
+        # For those, let numpy take care of correct number of digits.
+        return str(val1)
+
+    result = format(twoval_to_decimal1(val1, val2), fmt).strip('0')
+    if result[-1] == '.':
+        result += '0'
+    return result
+
+
+def twoval_to_bytes1(val1, val2, fmt):
+    return twoval_to_string1(val1, val2, fmt).encode('ascii')
+
+
+decimal_to_twoval = np.vectorize(decimal_to_twoval1)
+bytes_to_twoval = np.vectorize(bytes_to_twoval1)
+twoval_to_decimal = np.vectorize(twoval_to_decimal1)
+twoval_to_string = np.vectorize(twoval_to_string1, excluded='fmt')
+twoval_to_bytes = np.vectorize(twoval_to_bytes1, excluded='fmt')
+
+
+[submit] (none)

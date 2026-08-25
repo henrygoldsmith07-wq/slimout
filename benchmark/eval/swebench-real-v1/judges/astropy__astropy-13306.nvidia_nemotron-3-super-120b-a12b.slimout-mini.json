@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13306",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:44:22.835Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13306",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "partial",
+      "reason": "Agent located relevant code for vstack and column handling but did not resolve or confirm the casting error issue.",
+      "evidenceSpan": "findstr /s /n \"vstack\" astropy\\table\\*.py"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13306",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "Agent identified the casting error in vstack when handling structured columns, traced to column.__setitem__ in Astropy code.",
+      "evidenceSpan": "File ~/code/python/astropy/table/column.py:1280 in __setitem__ self.data[index] = value TypeError: Cannot cast array data from dtype([('val', '<f4'), ('min', '<f4'), ('max', '<f4')]) to dtype('V12') according to the rule 'unsafe'"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13306-raw-Kplq3X\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13306-slimout-FtiF3f\\out\\transcript.txt"
+    }
+  }
+}

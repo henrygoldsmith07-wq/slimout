@@ -1,0 +1,38 @@
+{
+  "taskId": "astropy__astropy-12842",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T13:01:03.019Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-12842",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent failed to locate the strict type-checking code in ecsv.py despite multiple attempts",
+      "evidenceSpan": "Command failed: findstr /s /n \"not in allowed values\" astropy\\**\\ecsv.py (exit 1)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-12842",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "HTTP 400: Please make sure your payload is below 26214400 bytes in size. If larger assets are required please refer to our Assets API."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12842-raw-tHhUaH\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12842-slimout-AVfxUw\\out\\transcript.txt"
+    }
+  }
+}

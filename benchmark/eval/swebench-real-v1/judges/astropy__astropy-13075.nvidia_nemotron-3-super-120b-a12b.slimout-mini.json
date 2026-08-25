@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13075",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:30:59.070Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13075",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "The agent found the existing `to_table` function but did not implement HTML output with MathJax as required. The task specifically requires registering a method for HTML export with MathJax, which is not present in the provided code.",
+      "evidenceSpan": "def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13075",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent inspected existing code but did not implement or register the required `write_html` method for HTML export.",
+      "evidenceSpan": "No code changes or function definitions for HTML export were made in the transcript."
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13075-raw-Nd8ek9\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13075-slimout-ARqCpR\\out\\transcript.txt"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "taskId": "astropy__astropy-13465",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:19:19.456Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13465",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "HTTP 400: This model's maximum context length is 131072 tokens. However, you requested 1000 output tokens and your prompt contains at least 130073 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=130073)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13465",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "judge returned unparsable output"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13465-raw-wgl04B\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13465-slimout-fk9Hsq\\out\\transcript.txt"
+    }
+  }
+}

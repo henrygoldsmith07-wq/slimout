@@ -1,0 +1,1320 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "Uncertainty" astropy\nddata\*.py
+(exit 0)
+[0s] exit 0
+astropy\nddata\ccddata.py:10:    StdDevUncertainty, NDUncertainty, VarianceUncertainty, InverseVariance)
+astropy\nddata\ccddata.py:20:_known_uncertainties = (StdDevUncertainty, VarianceUncertainty, InverseVariance)
+astropy\nddata\ccddata.py:65:    if uncertainty_type is StdDevUncertainty:
+astropy\nddata\ccddata.py:67:    elif uncertainty_type is VarianceUncertainty:
+astropy\nddata\ccddata.py:89:    uncertainty : `~astropy.nddata.StdDevUncertainty`, \
+astropy\nddata\ccddata.py:90:            `~astropy.nddata.VarianceUncertainty`, \
+astropy\nddata\ccddata.py:94:        it assumed to be, and stored as, a `~astropy.nddata.StdDevUncertainty`.
+astropy\nddata\ccddata.py:254:            if isinstance(value, NDUncertainty):
+astropy\nddata\ccddata.py:262:                self._uncertainty = StdDevUncertainty(value)
+astropy\nddata\ccddata.py:264:                         "StdDevUncertainty.")
+astropy\nddata\ccddata.py:267:                                "NDUncertainty object or a numpy array.")
+astropy\nddata\ccddata.py:371:            # No idea how this can be done so only allow StdDevUncertainty.
+astropy\nddata\ccddata.py:381:            # Assuming uncertainty is an StdDevUncertainty save just the array
+astropy\nddata\ccddata.py:382:            # this might be problematic if the Uncertainty has a unit differing
+astropy\nddata\ccddata.py:609:            unc_type = _unc_name_to_cls.get(stored_unc_name, StdDevUncertainty)
+astropy\nddata\ccddata.py:718:          `~astropy.nddata.StdDevUncertainty`.
+astropy\nddata\compat.py:11:from .nduncertainty import NDUncertainty
+astropy\nddata\compat.py:40:    uncertainty : `~astropy.nddata.NDUncertainty`, optional
+astropy\nddata\compat.py:107:    # Implement uncertainty as NDUncertainty to support propagation of
+astropy\nddata\compat.py:116:            if isinstance(value, NDUncertainty):
+astropy\nddata\compat.py:126:                raise TypeError("Uncertainty must be an instance of "
+astropy\nddata\compat.py:127:                                "a NDUncertainty object")
+astropy\nddata\mixins\ndarithmetic.py:9:from astropy.nddata.nduncertainty import NDUncertainty
+astropy\nddata\mixins\ndarithmetic.py:35:        that the uncertainties are `NDUncertainty`-like. Default is ``True``.
+astropy\nddata\mixins\ndarithmetic.py:114:        - ``uncertainty`` : has to be something that has a `NDUncertainty`-like
+astropy\nddata\mixins\ndarithmetic.py:124:    For example for uncertainties not representing an `NDUncertainty`-like
+astropy\nddata\mixins\ndarithmetic.py:350:        result_uncertainty : `NDUncertainty` subclass instance or None
+astropy\nddata\mixins\ndarithmetic.py:351:            The resulting uncertainty already saved in the same `NDUncertainty`
+astropy\nddata\mixins\ndarithmetic.py:359:                not isinstance(self.uncertainty, NDUncertainty)):
+astropy\nddata\mixins\ndarithmetic.py:360:            raise TypeError("Uncertainty propagation is only defined for "
+astropy\nddata\mixins\ndarithmetic.py:361:                            "subclasses of NDUncertainty.")
+astropy\nddata\mixins\ndarithmetic.py:363:                not isinstance(operand.uncertainty, NDUncertainty)):
+astropy\nddata\mixins\ndarithmetic.py:364:            raise TypeError("Uncertainty propagation is only defined for "
+astropy\nddata\mixins\ndarithmetic.py:365:                            "subclasses of NDUncertainty.")
+astropy\nddata\mixins\tests\test_ndarithmetic.py:8:    StdDevUncertainty, VarianceUncertainty,
+astropy\nddata\mixins\tests\test_ndarithmetic.py:10:    UnknownUncertainty,
+astropy\nddata\mixins\tests\test_ndarithmetic.py:24:class StdDevUncertaintyUncorrelated(StdDevUncertainty):
+astropy\nddata\mixins\tests\test_ndarithmetic.py:308:    nd1 = NDDataArithmetic([1, 2, 3], uncertainty=StdDevUncertainty([1, 1, 3]))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:309:    nd2 = NDDataArithmetic([2, 2, 2], uncertainty=StdDevUncertainty([2, 2, 2]))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:394:    nd1 = NDDataArithmetic(data1, uncertainty=StdDevUncertainty(uncert1))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:395:    nd2 = NDDataArithmetic(data2, uncertainty=StdDevUncertainty(uncert2))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:483:    nd1 = NDDataArithmetic(data1, uncertainty=VarianceUncertainty(uncert1))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:484:    nd2 = NDDataArithmetic(data2, uncertainty=VarianceUncertainty(uncert2))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:629:    nd1 = NDDataArithmetic(data1, uncertainty=StdDevUncertainty(uncert1))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:630:    nd2 = NDDataArithmetic(data2, uncertainty=StdDevUncertainty(uncert2))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:644:                           uncertainty=StdDevUncertaintyUncorrelated(uncert1))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:646:                           uncertainty=StdDevUncertaintyUncorrelated(uncert2))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:661:                               uncertainty=StdDevUncertainty([0, 0, 0]))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:663:                           uncertainty=StdDevUncertainty([2, 2, 2]))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:733:        uncert1 = StdDevUncertainty(uncert1)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:738:        uncert_ref1 = StdDevUncertainty(uncert1_ref, copy=True)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:744:        uncert2 = StdDevUncertainty(uncert2)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:749:        uncert_ref2 = StdDevUncertainty(uncert2_ref, copy=True)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:837:        uncert1 = VarianceUncertainty(uncert1**2)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:842:        uncert_ref1 = VarianceUncertainty(uncert1_ref, copy=True)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:848:        uncert2 = VarianceUncertainty(uncert2**2)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:853:        uncert_ref2 = VarianceUncertainty(uncert2_ref, copy=True)
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1029:    uncertainty1 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1030:    uncertainty2 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1079:    uncertainty1 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1080:    uncertainty2 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1111:    uncertainty1 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1112:    uncertainty2 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1146:    uncertainty1 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1147:    uncertainty2 = StdDevUncertainty([1, 2, 3])
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1205:    # Not giving any uncertainty class means it is saved as UnknownUncertainty
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1207:                            uncertainty=UnknownUncertainty(np.ones((3, 3))))
+astropy\nddata\mixins\tests\test_ndarithmetic.py:1209:                            uncertainty=UnknownUncertainty(np.ones((3, 3))*2))
+astropy\nddata\mixins\tests\test_ndslicing.py:10:from astropy.nddata.nduncertainty import NDUncertainty, StdDevUncertainty
+astropy\nddata\mixins\tests\test_ndslicing.py:20:# Just some uncertainty (following the StdDevUncertainty implementation of
+astropy\nddata\mixins\tests\test_ndslicing.py:22:class SomeUncertainty(NDUncertainty):
+astropy\nddata\mixins\tests\test_ndslicing.py:79:    uncertainty = StdDevUncertainty(np.linspace(10, 20, 10))
+astropy\nddata\mixins\tests\test_ndslicing.py:163:    uncertainty = StdDevUncertainty(data.copy())
+astropy\nddata\nddata.py:9:from .nduncertainty import NDUncertainty, UnknownUncertainty
+astropy\nddata\nddata.py:40:        Uncertainty in the dataset.
+astropy\nddata\nddata.py:44:        `NDUncertainty` - but isn't mandatory. If the uncertainty has no such
+astropy\nddata\nddata.py:45:        attribute the uncertainty is stored as `UnknownUncertainty`.
+astropy\nddata\nddata.py:301:        any type : Uncertainty in the dataset, if any.
+astropy\nddata\nddata.py:306:        `~astropy.nddata.NDUncertainty` but isn't mandatory.
+astropy\nddata\nddata.py:319:                value = UnknownUncertainty(value, copy=False)
+astropy\nddata\nddata.py:321:            # If it is a subclass of NDUncertainty we must set the
+astropy\nddata\nddata.py:323:            if isinstance(value, NDUncertainty):
+astropy\nddata\nddata.py:330:                # to be saved as weakref but that's done by NDUncertainty
+astropy\nddata\nddata_base.py:70:        """Uncertainty in the dataset.
+astropy\nddata\nddata_withmixins.py:41:        >>> from astropy.nddata import NDDataRef, StdDevUncertainty
+astropy\nddata\nddata_withmixins.py:45:        >>> ndd1 = NDDataRef(data, uncertainty=StdDevUncertainty(data))
+astropy\nddata\nddata_withmixins.py:46:        >>> ndd2 = NDDataRef(data, uncertainty=StdDevUncertainty(data))
+astropy\nddata\nduncertainty.py:14:           'IncompatibleUncertaintiesException', 'NDUncertainty',
+astropy\nddata\nduncertainty.py:15:           'StdDevUncertainty', 'UnknownUncertainty',
+astropy\nddata\nduncertainty.py:16:           'VarianceUncertainty', 'InverseVariance']
+astropy\nddata\nduncertainty.py:31:class NDUncertainty(metaclass=ABCMeta):
+astropy\nddata\nduncertainty.py:39:        `NDUncertainty` subclasses are recommended.
+astropy\nddata\nduncertainty.py:59:        If given another `NDUncertainty`-like class as ``array`` if their
+astropy\nddata\nduncertainty.py:64:        if isinstance(array, NDUncertainty):
+astropy\nddata\nduncertainty.py:65:            # Given an NDUncertainty class or subclass check that the type
+astropy\nddata\nduncertainty.py:72:                log.info("overwriting Uncertainty's current "
+astropy\nddata\nduncertainty.py:304:        resulting_uncertainty : `NDUncertainty` instance
+astropy\nddata\nduncertainty.py:305:            Another instance of the same `NDUncertainty` subclass containing
+astropy\nddata\nduncertainty.py:353:        Checks if the other uncertainty is `NDUncertainty`-like and if so
+astropy\nddata\nduncertainty.py:359:        other_uncert : `NDUncertainty` subclass
+astropy\nddata\nduncertainty.py:364:        other_uncert : `NDUncertainty` subclass
+astropy\nddata\nduncertainty.py:365:            but converted to a compatible `NDUncertainty` subclass if
+astropy\nddata\nduncertainty.py:372:            `NDUncertainty` subclass.
+astropy\nddata\nduncertainty.py:374:        if isinstance(other_uncert, NDUncertainty):
+astropy\nddata\nduncertainty.py:399:class UnknownUncertainty(NDUncertainty):
+astropy\nddata\nduncertainty.py:408:        see `NDUncertainty`
+astropy\nddata\nduncertainty.py:413:        """`False` : Uncertainty propagation is *not* possible for this class.
+astropy\nddata\nduncertainty.py:419:        """``"unknown"`` : `UnknownUncertainty` implements any unknown \
+astropy\nddata\nduncertainty.py:471:        other_uncert : `~astropy.nddata.NDUncertainty` instance
+astropy\nddata\nduncertainty.py:554:        other_uncert : `~astropy.nddata.NDUncertainty` instance
+astropy\nddata\nduncertainty.py:656:class StdDevUncertainty(_VariancePropagationMixin, NDUncertainty):
+astropy\nddata\nduncertainty.py:662:    of `StdDevUncertainty`. The class can handle if the uncertainty has a
+astropy\nddata\nduncertainty.py:671:        see `NDUncertainty`
+astropy\nddata\nduncertainty.py:675:    `StdDevUncertainty` should always be associated with an `NDData`-like
+astropy\nddata\nduncertainty.py:678:        >>> from astropy.nddata import NDData, StdDevUncertainty
+astropy\nddata\nduncertainty.py:680:        ...              uncertainty=StdDevUncertainty([0.1, 0.1, 0.1]))
+astropy\nddata\nduncertainty.py:682:        StdDevUncertainty([0.1, 0.1, 0.1])
+astropy\nddata\nduncertainty.py:686:        >>> ndd.uncertainty = StdDevUncertainty([0.2], unit='m', copy=True)
+astropy\nddata\nduncertainty.py:688:        StdDevUncertainty([0.2])
+astropy\nddata\nduncertainty.py:694:        StdDevUncertainty(2)
+astropy\nddata\nduncertainty.py:702:        """`True` : `StdDevUncertainty` allows to propagate correlated \
+astropy\nddata\nduncertainty.py:712:        """``"std"`` : `StdDevUncertainty` implements standard deviation.
+astropy\nddata\nduncertainty.py:717:        if isinstance(other_uncert, StdDevUncertainty):
+astropy\nddata\nduncertainty.py:752:class VarianceUncertainty(_VariancePropagationMixin, NDUncertainty):
+astropy\nddata\nduncertainty.py:759:    of `VarianceUncertainty`. The class can handle if the uncertainty has a
+astropy\nddata\nduncertainty.py:768:        see `NDUncertainty`
+astropy\nddata\nduncertainty.py:772:    Compare this example to that in `StdDevUncertainty`; the uncertainties
+astropy\nddata\nduncertainty.py:774:    `StdDevUncertainty`.
+astropy\nddata\nduncertainty.py:776:    `VarianceUncertainty` should always be associated with an `NDData`-like
+astropy\nddata\nduncertainty.py:779:        >>> from astropy.nddata import NDData, VarianceUncertainty
+astropy\nddata\nduncertainty.py:781:        ...              uncertainty=VarianceUncertainty([0.01, 0.01, 0.01]))
+astropy\nddata\nduncertainty.py:783:        VarianceUncertainty([0.01, 0.01, 0.01])
+astropy\nddata\nduncertainty.py:787:        >>> ndd.uncertainty = VarianceUncertainty([0.04], unit='m^2', copy=True)
+astropy\nddata\nduncertainty.py:789:        VarianceUncertainty([0.04])
+astropy\nddata\nduncertainty.py:795:        VarianceUncertainty(4)
+astropy\nddata\nduncertainty.py:802:        """``"var"`` : `VarianceUncertainty` implements variance.
+astropy\nddata\nduncertainty.py:808:        """`True` : `VarianceUncertainty` allows to propagate correlated \
+astropy\nddata\nduncertainty.py:843:class InverseVariance(_VariancePropagationMixin, NDUncertainty):
+astropy\nddata\nduncertainty.py:860:        see `NDUncertainty`
+astropy\nddata\nduncertainty.py:864:    Compare this example to that in `StdDevUncertainty`; the uncertainties
+astropy\nddata\nduncertainty.py:866:    `StdDevUncertainty`.
+astropy\nddata\tests\test_ccddata.py:10:    StdDevUncertainty, MissingDataAssociationException, VarianceUncertainty,
+astropy\nddata\tests\test_ccddata.py:280:        # Uncertainty is supposed to be an instance of NDUncertainty
+astropy\nddata\tests\test_ccddata.py:340:        ccd_data.uncertainty = StdDevUncertainty(np.ones_like(ccd_data))
+astropy\nddata\tests\test_ccddata.py:347:            isinstance(result.uncertainty, StdDevUncertainty))
+astropy\nddata\tests\test_ccddata.py:391:        ccd_data.uncertainty = StdDevUncertainty(np.ones_like(ccd_data))
+astropy\nddata\tests\test_ccddata.py:403:            isinstance(result.uncertainty, StdDevUncertainty))
+astropy\nddata\tests\test_ccddata.py:490:    ccd_data.uncertainty = StdDevUncertainty(np.ones_like(ccd_data))
+astropy\nddata\tests\test_ccddata.py:907:    [StdDevUncertainty, VarianceUncertainty, InverseVariance])
+astropy\nddata\tests\test_ccddata.py:924:    [StdDevUncertainty, VarianceUncertainty, InverseVariance])
+astropy\nddata\tests\test_ccddata.py:943:    ccd_data.uncertainty = StdDevUncertainty(ccd_data.data * 10)
+astropy\nddata\tests\test_ccddata.py:955:    ccd_data.uncertainty = StdDevUncertainty(ccd_data.data * 10)
+astropy\nddata\tests\test_ccddata.py:978:    # because the uncertainty had to be StandardDevUncertainty.
+astropy\nddata\tests\test_ccddata.py:998:    assert isinstance(ccd.uncertainty, StdDevUncertainty)
+astropy\nddata\tests\test_ccddata.py:1022:        StdDevUncertainty(np.ones((10, 10))).parent_nddata
+astropy\nddata\tests\test_ccddata.py:1030:    uncert = StdDevUncertainty(np.ones((10, 10)))
+astropy\nddata\tests\test_compat.py:10:from astropy.nddata.nduncertainty import StdDevUncertainty
+astropy\nddata\tests\test_compat.py:45:    uncertainty = StdDevUncertainty(0.1 + np.zeros_like(data))
+astropy\nddata\tests\test_compat.py:82:    d.uncertainty = StdDevUncertainty(0.1 + np.zeros_like(d))
+astropy\nddata\tests\test_compat.py:123:                       uncertainty=StdDevUncertainty([1., 2., 3.]),
+astropy\nddata\tests\test_compat.py:139:                  uncertainty=StdDevUncertainty([1., 2., 3.]))
+astropy\nddata\tests\test_nddata.py:13:from astropy.nddata.nduncertainty import StdDevUncertainty
+astropy\nddata\tests\test_nddata.py:20:from .test_nduncertainty import FakeUncertainty
+astropy\nddata\tests\test_nddata.py:47:class MinimalUncertainty:
+astropy\nddata\tests\test_nddata.py:74:    good_uncertainty = MinimalUncertainty(5)
+astropy\nddata\tests\test_nddata.py:78:    # parent_nddata attribute from NDUncertainty)
+astropy\nddata\tests\test_nddata.py:79:    nd.uncertainty = FakeUncertainty(5)
+astropy\nddata\tests\test_nddata.py:83:    assert isinstance(nd.uncertainty, FakeUncertainty)
+astropy\nddata\tests\test_nddata.py:85:    assert not isinstance(nd.uncertainty, FakeUncertainty)
+astropy\nddata\tests\test_nddata.py:221:    nd1 = NDData(np.array([1]), mask=False, uncertainty=StdDevUncertainty(10), unit=u.s,
+astropy\nddata\tests\test_nddata.py:232:    nd3 = NDData(nd1, mask=True, uncertainty=StdDevUncertainty(200), unit=u.km,
+astropy\nddata\tests\test_nddata.py:243:    uncert = StdDevUncertainty(3)
+astropy\nddata\tests\test_nddata.py:292:    u = StdDevUncertainty(array=np.ones((5, 5)))
+astropy\nddata\tests\test_nddata.py:297:    u2 = StdDevUncertainty(array=np.ones((5, 5))*2)
+astropy\nddata\tests\test_nddata.py:365:                 uncertainty=StdDevUncertainty(np.ones(5), unit=u.m),
+astropy\nddata\tests\test_nddata.py:369:    assert type(ndd_restored.uncertainty) is StdDevUncertainty
+astropy\nddata\tests\test_nddata.py:376:                 uncertainty=StdDevUncertainty(np.ones(5), unit=u.m),
+astropy\nddata\tests\test_nduncertainty.py:9:from astropy.nddata.nduncertainty import (StdDevUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:10:                             VarianceUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:12:                             NDUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:15:                             UnknownUncertainty)
+astropy\nddata\tests\test_nduncertainty.py:35:# Regarding StdDevUncertainty tests:
+astropy\nddata\tests\test_nduncertainty.py:43:class FakeUncertainty(NDUncertainty):
+astropy\nddata\tests\test_nduncertainty.py:65:# Test the fake (added also StdDevUncertainty which should behave identical)
+astropy\nddata\tests\test_nduncertainty.py:69:    FakeUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:70:    StdDevUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:71:    VarianceUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:73:    UnknownUncertainty
+astropy\nddata\tests\test_nduncertainty.py:170:def test_init_fake_with_StdDevUncertainty():
+astropy\nddata\tests\test_nduncertainty.py:174:    std_uncert = StdDevUncertainty(uncert)
+astropy\nddata\tests\test_nduncertainty.py:176:        FakeUncertainty(std_uncert)
+astropy\nddata\tests\test_nduncertainty.py:178:    fake_uncert = FakeUncertainty(uncert)
+astropy\nddata\tests\test_nduncertainty.py:180:        StdDevUncertainty(fake_uncert)
+astropy\nddata\tests\test_nduncertainty.py:184:    fake_uncert = FakeUncertainty([10, 2])
+astropy\nddata\tests\test_nduncertainty.py:186:    std_uncert = StdDevUncertainty([10, 2])
+astropy\nddata\tests\test_nduncertainty.py:188:    var_uncert = VarianceUncertainty([10, 2])
+astropy\nddata\tests\test_nduncertainty.py:195:    fake_uncert = FakeUncertainty([10, 2])
+astropy\nddata\tests\test_nduncertainty.py:197:    std_uncert = StdDevUncertainty([10, 2])
+astropy\nddata\tests\test_nduncertainty.py:236:        NDData(np.ones(100), uncertainty=StdDevUncertainty(np.ones(100)))
+astropy\nddata\tests\test_nduncertainty.py:249:        NDDataArray(np.ones(100), uncertainty=StdDevUncertainty(np.ones(100)))
+astropy\nddata\tests\test_nduncertainty.py:265:    uncertainty = StdDevUncertainty(np.ones(3), unit=u.m)
+astropy\nddata\tests\test_nduncertainty.py:285:                         [VarianceUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:286:                          StdDevUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:296:                         [VarianceUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:297:                          StdDevUncertainty,
+astropy\nddata\tests\test_nduncertainty.py:313:                         [(VarianceUncertainty, u.adu ** 2),
+astropy\nddata\tests\test_nduncertainty.py:314:                          (StdDevUncertainty, u.adu),
+astropy\nddata\tests\test_nduncertainty.py:329:                         [(VarianceUncertainty, u.adu ** 2),
+astropy\nddata\tests\test_nduncertainty.py:330:                          (StdDevUncertainty, u.adu),
+astropy\nddata\tests\test_nduncertainty.py:345:                         [(VarianceUncertainty),
+astropy\nddata\tests\test_nduncertainty.py:346:                          (StdDevUncertainty),
+
+
+$ type astropy\nddata\nduncertainty.py
+(exit 0)
+[0s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import numpy as np
+from abc import ABCMeta, abstractmethod
+from copy import deepcopy
+import weakref
+
+
+# from astropy.utils.compat import ignored
+from astropy import log
+from astropy.units import Unit, Quantity, UnitConversionError
+
+__all__ = ['MissingDataAssociationException',
+           'IncompatibleUncertaintiesException', 'NDUncertainty',
+           'StdDevUncertainty', 'UnknownUncertainty',
+           'VarianceUncertainty', 'InverseVariance']
+
+
+class IncompatibleUncertaintiesException(Exception):
+    """This exception should be used to indicate cases in which uncertainties
+    with two different classes can not be propagated.
+    """
+
+
+class MissingDataAssociationException(Exception):
+    """This exception should be used to indicate that an uncertainty instance
+    has not been associated with a parent `~astropy.nddata.NDData` object.
+    """
+
+
+class NDUncertainty(metaclass=ABCMeta):
+    """This is the metaclass for uncertainty classes used with `NDData`.
+
+    Parameters
+    ----------
+    array : any type, optional
+        The array or value (the parameter name is due to historical reasons) of
+        the uncertainty. `numpy.ndarray`, `~astropy.units.Quantity` or
+        `NDUncertainty` subclasses are recommended.
+        If the `array` is `list`-like or `numpy.ndarray`-like it will be cast
+        to a plain `numpy.ndarray`.
+        Default is ``None``.
+
+    unit : unit-like, optional
+        Unit for the uncertainty ``array``. Strings that can be converted to a
+        `~astropy.units.Unit` are allowed.
+        Default is ``None``.
+
+    copy : `bool`, optional
+        Indicates whether to save the `array` as a copy. ``True`` copies it
+        before saving, while ``False`` tries to save every parameter as
+        reference. Note however that it is not always possible to save the
+        input as reference.
+        Default is ``True``.
+
+    Raises
+    ------
+    IncompatibleUncertaintiesException
+        If given another `NDUncertainty`-like class as ``array`` if their
+        ``uncertainty_type`` is different.
+    """
+
+    def __init__(self, array=None, copy=True, unit=None):
+        if isinstance(array, NDUncertainty):
+            # Given an NDUncertainty class or subclass check that the type
+            # is the same.
+            if array.uncertainty_type != self.uncertainty_type:
+                raise IncompatibleUncertaintiesException
+            # Check if two units are given and take the explicit one then.
+            if (unit is not None and unit != array._unit):
+                # TODO : Clarify it (see NDData.init for same problem)?
+                log.info("overwriting Uncertainty's current "
+                         "unit with specified unit.")
+            elif array._unit is not None:
+                unit = array.unit
+            array = array.array
+
+        elif isinstance(array, Quantity):
+            # Check if two units are given and take the explicit one then.
+            if (unit is not None and array.unit is not None and
+                    unit != array.unit):
+                log.info("overwriting Quantity's current "
+                         "unit with specified unit.")
+            elif array.unit is not None:
+                unit = array.unit
+            array = array.value
+
+        if unit is None:
+            self._unit = None
+        else:
+            self._unit = Unit(unit)
+
+        if copy:
+            array = deepcopy(array)
+            unit = deepcopy(unit)
+
+        self.array = array
+        self.parent_nddata = None  # no associated NDData - until it is set!
+
+    @property
+    @abstractmethod
+    def uncertainty_type(self):
+        """`str` : Short description of the type of uncertainty.
+
+        Defined as abstract property so subclasses *have* to override this.
+        """
+        return None
+
+    @property
+    def supports_correlated(self):
+        """`bool` : Supports uncertainty propagation with correlated \
+                 uncertainties?
+
+        .. versionadded:: 1.2
+        """
+        return False
+
+    @property
+    def array(self):
+        """`numpy.ndarray` : the uncertainty's value.
+        """
+        return self._array
+
+    @array.setter
+    def array(self, value):
+        if isinstance(value, (list, np.ndarray)):
+            value = np.array(value, subok=False, copy=False)
+        self._array = value
+
+    @property
+    def unit(self):
+        """`~astropy.units.Unit` : The unit of the uncertainty, if any.
+        """
+        return self._unit
+
+    @unit.setter
+    def unit(self, value):
+        """
+        The unit should be set to a value consistent with the parent NDData
+        unit and the uncertainty type.
+        """
+        if value is not None:
+            # Check the hidden attribute below, not the property. The property
+            # raises an exception if there is no parent_nddata.
+            if self._parent_nddata is not None:
+                parent_unit = self.parent_nddata.unit
+                try:
+                    # Check for consistency with the unit of the parent_nddata
+                    self._data_unit_to_uncertainty_unit(parent_unit).to(value)
+                except UnitConversionError:
+                    raise UnitConversionError("Unit {} is incompatible "
+                                              "with unit {} of parent "
+                                              "nddata".format(value,
+                                                              parent_unit))
+
+            self._unit = Unit(value)
+        else:
+            self._unit = value
+
+    @property
+    def quantity(self):
+        """
+        This uncertainty as an `~astropy.units.Quantity` object.
+        """
+        return Quantity(self.array, self.unit, copy=False, dtype=self.array.dtype)
+
+    @property
+    def parent_nddata(self):
+        """`NDData` : reference to `NDData` instance with this uncertainty.
+
+        In case the reference is not set uncertainty propagation will not be
+        possible since propagation might need the uncertain data besides the
+        uncertainty.
+        """
+        no_parent_message = "uncertainty is not associated with an NDData object"
+        parent_lost_message = (
+            "the associated NDData object was deleted and cannot be accessed "
+            "anymore. You can prevent the NDData object from being deleted by "
+            "assigning it to a variable. If this happened after unpickling "
+            "make sure you pickle the parent not the uncertainty directly."
+        )
+        try:
+            parent = self._parent_nddata
+        except AttributeError:
+            raise MissingDataAssociationException(no_parent_message)
+        else:
+            if parent is None:
+                raise MissingDataAssociationException(no_parent_message)
+            else:
+                # The NDData is saved as weak reference so we must call it
+                # to get the object the reference points to. However because
+                # we have a weak reference here it's possible that the parent
+                # was deleted because its reference count dropped to zero.
+                if isinstance(self._parent_nddata, weakref.ref):
+                    resolved_parent = self._parent_nddata()
+                    if resolved_parent is None:
+                        log.info(parent_lost_message)
+                    return resolved_parent
+                else:
+                    log.info("parent_nddata should be a weakref to an NDData "
+                             "object.")
+                    return self._parent_nddata
+
+    @parent_nddata.setter
+    def parent_nddata(self, value):
+        if value is not None and not isinstance(value, weakref.ref):
+            # Save a weak reference on the uncertainty that points to this
+            # instance of NDData. Direct references should NOT be used:
+            # https://github.com/astropy/astropy/pull/4799#discussion_r61236832
+            value = weakref.ref(value)
+        # Set _parent_nddata here and access below with the property because value
+        # is a weakref
+        self._parent_nddata = value
+        # set uncertainty unit to that of the parent if it was not already set, unless initializing
+        # with empty parent (Value=None)
+        if value is not None:
+            parent_unit = self.parent_nddata.unit
+            if self.unit is None:
+                if parent_unit is None:
+                    self.unit = None
+                else:
+                    # Set the uncertainty's unit to the appropriate value
+                    self.unit = self._data_unit_to_uncertainty_unit(parent_unit)
+            else:
+                # Check that units of uncertainty are compatible with those of
+                # the parent. If they are, no need to change units of the
+                # uncertainty or the data. If they are not, let the user know.
+                unit_from_data = self._data_unit_to_uncertainty_unit(parent_unit)
+                try:
+                    unit_from_data.to(self.unit)
+                except UnitConversionError:
+                    raise UnitConversionError("Unit {} of uncertainty "
+                                              "incompatible with unit {} of "
+                                              "data".format(self.unit,
+                                                            parent_unit))
+
+    @abstractmethod
+    def _data_unit_to_uncertainty_unit(self, value):
+        """
+        Subclasses must override this property. It should take in a data unit
+        and return the correct unit for the uncertainty given the uncertainty
+        type.
+        """
+        return None
+
+    def __repr__(self):
+        prefix = self.__class__.__name__ + '('
+        try:
+            body = np.array2string(self.array, separator=', ', prefix=prefix)
+        except AttributeError:
+            # In case it wasn't possible to use array2string
+            body = str(self.array)
+        return ''.join([prefix, body, ')'])
+
+    def __getstate__(self):
+        # Because of the weak reference the class wouldn't be picklable.
+        try:
+            return self._array, self._unit, self.parent_nddata
+        except MissingDataAssociationException:
+            # In case there's no parent
+            return self._array, self._unit, None
+
+    def __setstate__(self, state):
+        if len(state) != 3:
+            raise TypeError('The state should contain 3 items.')
+        self._array = state[0]
+        self._unit = state[1]
+
+        parent = state[2]
+        if parent is not None:
+            parent = weakref.ref(parent)
+        self._parent_nddata = parent
+
+    def __getitem__(self, item):
+        """Normal slicing on the array, keep the unit and return a reference.
+        """
+        return self.__class__(self.array[item], unit=self.unit, copy=False)
+
+    def propagate(self, operation, other_nddata, result_data, correlation):
+        """Calculate the resulting uncertainty given an operation on the data.
+
+        .. versionadded:: 1.2
+
+        Parameters
+        ----------
+        operation : callable
+            The operation that is performed on the `NDData`. Supported are
+            `numpy.add`, `numpy.subtract`, `numpy.multiply` and
+            `numpy.true_divide` (or `numpy.divide`).
+
+        other_nddata : `NDData` instance
+            The second operand in the arithmetic operation.
+
+        result_data : `~astropy.units.Quantity` or ndarray
+            The result of the arithmetic operations on the data.
+
+        correlation : `numpy.ndarray` or number
+            The correlation (rho) is defined between the uncertainties in
+            sigma_AB = sigma_A * sigma_B * rho. A value of ``0`` means
+            uncorrelated operands.
+
+        Returns
+        -------
+        resulting_uncertainty : `NDUncertainty` instance
+            Another instance of the same `NDUncertainty` subclass containing
+            the uncertainty of the result.
+
+        Raises
+        ------
+        ValueError
+            If the ``operation`` is not supported or if correlation is not zero
+            but the subclass does not support correlated uncertainties.
+
+        Notes
+        -----
+        First this method checks if a correlation is given and the subclass
+        implements propagation with correlated uncertainties.
+        Then the second uncertainty is converted (or an Exception is raised)
+        to the same class in order to do the propagation.
+        Then the appropriate propagation method is invoked and the result is
+        returned.
+        """
+        # Check if the subclass supports correlation
+        if not self.supports_correlated:
+            if isinstance(correlation, np.ndarray) or correlation != 0:
+                raise ValueError("{} does not support uncertainty propagation"
+                                 " with correlation."
+                                 "".format(self.__class__.__name__))
+
+        # Get the other uncertainty (and convert it to a matching one)
+        other_uncert = self._convert_uncertainty(other_nddata.uncertainty)
+
+        if operation.__name__ == 'add':
+            result = self._propagate_add(other_uncert, result_data,
+                                         correlation)
+        elif operation.__name__ == 'subtract':
+            result = self._propagate_subtract(other_uncert, result_data,
+                                              correlation)
+        elif operation.__name__ == 'multiply':
+            result = self._propagate_multiply(other_uncert, result_data,
+                                              correlation)
+        elif operation.__name__ in ['true_divide', 'divide']:
+            result = self._propagate_divide(other_uncert, result_data,
+                                            correlation)
+        else:
+            raise ValueError('unsupported operation')
+
+        return self.__class__(result, copy=False)
+
+    def _convert_uncertainty(self, other_uncert):
+        """Checks if the uncertainties are compatible for propagation.
+
+        Checks if the other uncertainty is `NDUncertainty`-like and if so
+        verify that the uncertainty_type is equal. If the latter is not the
+        case try returning ``self.__class__(other_uncert)``.
+
+        Parameters
+        ----------
+        other_uncert : `NDUncertainty` subclass
+            The other uncertainty.
+
+        Returns
+        -------
+        other_uncert : `NDUncertainty` subclass
+            but converted to a compatible `NDUncertainty` subclass if
+            possible and necessary.
+
+        Raises
+        ------
+        IncompatibleUncertaintiesException:
+            If the other uncertainty cannot be converted to a compatible
+            `NDUncertainty` subclass.
+        """
+        if isinstance(other_uncert, NDUncertainty):
+            if self.uncertainty_type == other_uncert.uncertainty_type:
+                return other_uncert
+            else:
+                return self.__class__(other_uncert)
+        else:
+            raise IncompatibleUncertaintiesException
+
+    @abstractmethod
+    def _propagate_add(self, other_uncert, result_data, correlation):
+        return None
+
+    @abstractmethod
+    def _propagate_subtract(self, other_uncert, result_data, correlation):
+        return None
+
+    @abstractmethod
+    def _propagate_multiply(self, other_uncert, result_data, correlation):
+        return None
+
+    @abstractmethod
+    def _propagate_divide(self, other_uncert, result_data, correlation):
+        return None
+
+
+class UnknownUncertainty(NDUncertainty):
+    """This class implements any unknown uncertainty type.
+
+    The main purpose of having an unknown uncertainty class is to prevent
+    uncertainty propagation.
+
+    Parameters
+    ----------
+    args, kwargs :
+        see `NDUncertainty`
+    """
+
+    @property
+    def supports_correlated(self):
+        """`False` : Uncertainty propagation is *not* possible for this class.
+        """
+        return False
+
+    @property
+    def uncertainty_type(self):
+        """``"unknown"`` : `UnknownUncertainty` implements any unknown \
+                           uncertainty type.
+        """
+        return 'unknown'
+
+    def _data_unit_to_uncertainty_unit(self, value):
+        """
+        No way to convert if uncertainty is unknown.
+        """
+        return None
+
+    def _convert_uncertainty(self, other_uncert):
+        """Raise an Exception because unknown uncertainty types cannot
+        implement propagation.
+        """
+        msg = "Uncertainties of unknown type cannot be propagated."
+        raise IncompatibleUncertaintiesException(msg)
+
+    def _propagate_add(self, other_uncert, result_data, correlation):
+        """Not possible for unknown uncertainty types.
+        """
+        return None
+
+    def _propagate_subtract(self, other_uncert, result_data, correlation):
+        return None
+
+    def _propagate_multiply(self, other_uncert, result_data, correlation):
+        return None
+
+    def _propagate_divide(self, other_uncert, result_data, correlation):
+        return None
+
+
+class _VariancePropagationMixin:
+    """
+    Propagation of uncertainties for variances, also used to perform error
+    propagation for variance-like uncertainties (standard deviation and inverse
+    variance).
+    """
+
+    def _propagate_add_sub(self, other_uncert, result_data, correlation,
+                           subtract=False,
+                           to_variance=lambda x: x, from_variance=lambda x: x):
+        """
+        Error propagation for addition or subtraction of variance or
+        variance-like uncertainties. Uncertainties are calculated using the
+        formulae for variance but can be used for uncertainty convertible to
+        a variance.
+
+        Parameters
+        ----------
+
+        other_uncert : `~astropy.nddata.NDUncertainty` instance
+            The uncertainty, if any, of the other operand.
+
+        result_data : `~astropy.nddata.NDData` instance
+            The results of the operation on the data.
+
+        correlation : float or array-like
+            Correlation of the uncertainties.
+
+        subtract : bool, optional
+            If ``True``, propagate for subtraction, otherwise propagate for
+            addition.
+
+        to_variance : function, optional
+            Function that will transform the input uncertainties to variance.
+            The default assumes the uncertainty is the variance.
+
+        from_variance : function, optional
+            Function that will convert from variance to the input uncertainty.
+            The default assumes the uncertainty is the variance.
+        """
+        if subtract:
+            correlation_sign = -1
+        else:
+            correlation_sign = 1
+
+        try:
+            result_unit_sq = result_data.unit ** 2
+        except AttributeError:
+            result_unit_sq = None
+
+        if other_uncert.array is not None:
+            # Formula: sigma**2 = dB
+            if (other_uncert.unit is not None and
+                    result_unit_sq != to_variance(other_uncert.unit)):
+                # If the other uncertainty has a unit and this unit differs
+                # from the unit of the result convert it to the results unit
+                other = to_variance(other_uncert.array <<
+                                    other_uncert.unit).to(result_unit_sq).value
+            else:
+                other = to_variance(other_uncert.array)
+        else:
+            other = 0
+
+        if self.array is not None:
+            # Formula: sigma**2 = dA
+
+            if self.unit is not None and to_variance(self.unit) != self.parent_nddata.unit**2:
+                # If the uncertainty has a different unit than the result we
+                # need to convert it to the results unit.
+                this = to_variance(self.array << self.unit).to(result_unit_sq).value
+            else:
+                this = to_variance(self.array)
+        else:
+            this = 0
+
+        # Formula: sigma**2 = dA + dB +/- 2*cor*sqrt(dA*dB)
+        # Formula: sigma**2 = sigma_other + sigma_self +/- 2*cor*sqrt(dA*dB)
+        #     (sign depends on whether addition or subtraction)
+
+        # Determine the result depending on the correlation
+        if isinstance(correlation, np.ndarray) or correlation != 0:
+            corr = 2 * correlation * np.sqrt(this * other)
+            result = this + other + correlation_sign * corr
+        else:
+            result = this + other
+
+        return from_variance(result)
+
+    def _propagate_multiply_divide(self, other_uncert, result_data,
+                                   correlation,
+                                   divide=False,
+                                   to_variance=lambda x: x,
+                                   from_variance=lambda x: x):
+        """
+        Error propagation for multiplication or division of variance or
+        variance-like uncertainties. Uncertainties are calculated using the
+        formulae for variance but can be used for uncertainty convertible to
+        a variance.
+
+        Parameters
+        ----------
+
+        other_uncert : `~astropy.nddata.NDUncertainty` instance
+            The uncertainty, if any, of the other operand.
+
+        result_data : `~astropy.nddata.NDData` instance
+            The results of the operation on the data.
+
+        correlation : float or array-like
+            Correlation of the uncertainties.
+
+        divide : bool, optional
+            If ``True``, propagate for division, otherwise propagate for
+            multiplication.
+
+        to_variance : function, optional
+            Function that will transform the input uncertainties to variance.
+            The default assumes the uncertainty is the variance.
+
+        from_variance : function, optional
+            Function that will convert from variance to the input uncertainty.
+            The default assumes the uncertainty is the variance.
+        """
+        # For multiplication we don't need the result as quantity
+        if isinstance(result_data, Quantity):
+            result_data = result_data.value
+
+        if divide:
+            correlation_sign = -1
+        else:
+            correlation_sign = 1
+
+        if other_uncert.array is not None:
+            # We want the result to have a unit consistent with the parent, so
+            # we only need to convert the unit of the other uncertainty if it
+            # is different from its data's unit.
+            if (other_uncert.unit and
+                to_variance(1 * other_uncert.unit) !=
+                    ((1 * other_uncert.parent_nddata.unit)**2).unit):
+                d_b = to_variance(other_uncert.array << other_uncert.unit).to(
+                    (1 * other_uncert.parent_nddata.unit)**2).value
+            else:
+                d_b = to_variance(other_uncert.array)
+            # Formula: sigma**2 = |A|**2 * d_b
+            right = np.abs(self.parent_nddata.data**2 * d_b)
+        else:
+            right = 0
+
+        if self.array is not None:
+            # Just the reversed case
+            if (self.unit and
+                to_variance(1 * self.unit) !=
+                    ((1 * self.parent_nddata.unit)**2).unit):
+                d_a = to_variance(self.array << self.unit).to(
+                    (1 * self.parent_nddata.unit)**2).value
+            else:
+                d_a = to_variance(self.array)
+            # Formula: sigma**2 = |B|**2 * d_a
+            left = np.abs(other_uncert.parent_nddata.data**2 * d_a)
+        else:
+            left = 0
+
+        # Multiplication
+        #
+        # The fundamental formula is:
+        #   sigma**2 = |AB|**2*(d_a/A**2+d_b/B**2+2*sqrt(d_a)/A*sqrt(d_b)/B*cor)
+        #
+        # This formula is not very handy since it generates NaNs for every
+        # zero in A and B. So we rewrite it:
+        #
+        # Multiplication Formula:
+        #   sigma**2 = (d_a*B**2 + d_b*A**2 + (2 * cor * ABsqrt(dAdB)))
+        #   sigma**2 = (left + right + (2 * cor * ABsqrt(dAdB)))
+        #
+        # Division
+        #
+        # The fundamental formula for division is:
+        #   sigma**2 = |A/B|**2*(d_a/A**2+d_b/B**2-2*sqrt(d_a)/A*sqrt(d_b)/B*cor)
+        #
+        # As with multiplication, it is convenient to rewrite this to avoid
+        # nans where A is zero.
+        #
+        # Division formula (rewritten):
+        #   sigma**2 = d_a/B**2 + (A/B)**2 * d_b/B**2
+        #                   - 2 * cor * A *sqrt(dAdB) / B**3
+        #   sigma**2 = d_a/B**2 + (A/B)**2 * d_b/B**2
+        #                   - 2*cor * sqrt(d_a)/B**2  * sqrt(d_b) * A / B
+        #   sigma**2 = multiplication formula/B**4 (and sign change in
+        #               the correlation)
+
+        if isinstance(correlation, np.ndarray) or correlation != 0:
+            corr = (2 * correlation * np.sqrt(d_a * d_b) *
+                    self.parent_nddata.data *
+                    other_uncert.parent_nddata.data)
+        else:
+            corr = 0
+
+        if divide:
+            return from_variance((left + right + correlation_sign * corr) /
+                                 other_uncert.parent_nddata.data**4)
+        else:
+            return from_variance(left + right + correlation_sign * corr)
+
+
+class StdDevUncertainty(_VariancePropagationMixin, NDUncertainty):
+    """Standard deviation uncertainty assuming first order gaussian error
+    propagation.
+
+    This class implements uncertainty propagation for ``addition``,
+    ``subtraction``, ``multiplication`` and ``division`` with other instances
+    of `StdDevUncertainty`. The class can handle if the uncertainty has a
+    unit that differs from (but is convertible to) the parents `NDData` unit.
+    The unit of the resulting uncertainty will have the same unit as the
+    resulting data. Also support for correlation is possible but requires the
+    correlation as input. It cannot handle correlation determination itself.
+
+    Parameters
+    ----------
+    args, kwargs :
+        see `NDUncertainty`
+
+    Examples
+    --------
+    `StdDevUncertainty` should always be associated with an `NDData`-like
+    instance, either by creating it during initialization::
+
+        >>> from astropy.nddata import NDData, StdDevUncertainty
+        >>> ndd = NDData([1,2,3], unit='m',
+        ...              uncertainty=StdDevUncertainty([0.1, 0.1, 0.1]))
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        StdDevUncertainty([0.1, 0.1, 0.1])
+
+    or by setting it manually on the `NDData` instance::
+
+        >>> ndd.uncertainty = StdDevUncertainty([0.2], unit='m', copy=True)
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        StdDevUncertainty([0.2])
+
+    the uncertainty ``array`` can also be set directly::
+
+        >>> ndd.uncertainty.array = 2
+        >>> ndd.uncertainty
+        StdDevUncertainty(2)
+
+    .. note::
+        The unit will not be displayed.
+    """
+
+    @property
+    def supports_correlated(self):
+        """`True` : `StdDevUncertainty` allows to propagate correlated \
+                    uncertainties.
+
+        ``correlation`` must be given, this class does not implement computing
+        it by itself.
+        """
+        return True
+
+    @property
+    def uncertainty_type(self):
+        """``"std"`` : `StdDevUncertainty` implements standard deviation.
+        """
+        return 'std'
+
+    def _convert_uncertainty(self, other_uncert):
+        if isinstance(other_uncert, StdDevUncertainty):
+            return other_uncert
+        else:
+            raise IncompatibleUncertaintiesException
+
+    def _propagate_add(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=False,
+                                          to_variance=np.square,
+                                          from_variance=np.sqrt)
+
+    def _propagate_subtract(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=True,
+                                          to_variance=np.square,
+                                          from_variance=np.sqrt)
+
+    def _propagate_multiply(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=False,
+                                                  to_variance=np.square,
+                                                  from_variance=np.sqrt)
+
+    def _propagate_divide(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=True,
+                                                  to_variance=np.square,
+                                                  from_variance=np.sqrt)
+
+    def _data_unit_to_uncertainty_unit(self, value):
+        return value
+
+
+class VarianceUncertainty(_VariancePropagationMixin, NDUncertainty):
+    """
+    Variance uncertainty assuming first order Gaussian error
+    propagation.
+
+    This class implements uncertainty propagation for ``addition``,
+    ``subtraction``, ``multiplication`` and ``division`` with other instances
+    of `VarianceUncertainty`. The class can handle if the uncertainty has a
+    unit that differs from (but is convertible to) the parents `NDData` unit.
+    The unit of the resulting uncertainty will be the square of the unit of the
+    resulting data. Also support for correlation is possible but requires the
+    correlation as input. It cannot handle correlation determination itself.
+
+    Parameters
+    ----------
+    args, kwargs :
+        see `NDUncertainty`
+
+    Examples
+    --------
+    Compare this example to that in `StdDevUncertainty`; the uncertainties
+    in the examples below are equivalent to the uncertainties in
+    `StdDevUncertainty`.
+
+    `VarianceUncertainty` should always be associated with an `NDData`-like
+    instance, either by creating it during initialization::
+
+        >>> from astropy.nddata import NDData, VarianceUncertainty
+        >>> ndd = NDData([1,2,3], unit='m',
+        ...              uncertainty=VarianceUncertainty([0.01, 0.01, 0.01]))
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        VarianceUncertainty([0.01, 0.01, 0.01])
+
+    or by setting it manually on the `NDData` instance::
+
+        >>> ndd.uncertainty = VarianceUncertainty([0.04], unit='m^2', copy=True)
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        VarianceUncertainty([0.04])
+
+    the uncertainty ``array`` can also be set directly::
+
+        >>> ndd.uncertainty.array = 4
+        >>> ndd.uncertainty
+        VarianceUncertainty(4)
+
+    .. note::
+        The unit will not be displayed.
+    """
+    @property
+    def uncertainty_type(self):
+        """``"var"`` : `VarianceUncertainty` implements variance.
+        """
+        return 'var'
+
+    @property
+    def supports_correlated(self):
+        """`True` : `VarianceUncertainty` allows to propagate correlated \
+                    uncertainties.
+
+        ``correlation`` must be given, this class does not implement computing
+        it by itself.
+        """
+        return True
+
+    def _propagate_add(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=False)
+
+    def _propagate_subtract(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=True)
+
+    def _propagate_multiply(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=False)
+
+    def _propagate_divide(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=True)
+
+    def _data_unit_to_uncertainty_unit(self, value):
+        return value ** 2
+
+
+def _inverse(x):
+    """Just a simple inverse for use in the InverseVariance"""
+    return 1 / x
+
+
+class InverseVariance(_VariancePropagationMixin, NDUncertainty):
+    """
+    Inverse variance uncertainty assuming first order Gaussian error
+    propagation.
+
+    This class implements uncertainty propagation for ``addition``,
+    ``subtraction``, ``multiplication`` and ``division`` with other instances
+    of `InverseVariance`. The class can handle if the uncertainty has a unit
+    that differs from (but is convertible to) the parents `NDData` unit. The
+    unit of the resulting uncertainty will the inverse square of the unit of
+    the resulting data. Also support for correlation is possible but requires
+    the correlation as input. It cannot handle correlation determination
+    itself.
+
+    Parameters
+    ----------
+    args, kwargs :
+        see `NDUncertainty`
+
+    Examples
+    --------
+    Compare this example to that in `StdDevUncertainty`; the uncertainties
+    in the examples below are equivalent to the uncertainties in
+    `StdDevUncertainty`.
+
+    `InverseVariance` should always be associated with an `NDData`-like
+    instance, either by creating it during initialization::
+
+        >>> from astropy.nddata import NDData, InverseVariance
+        >>> ndd = NDData([1,2,3], unit='m',
+        ...              uncertainty=InverseVariance([100, 100, 100]))
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        InverseVariance([100, 100, 100])
+
+    or by setting it manually on the `NDData` instance::
+
+        >>> ndd.uncertainty = InverseVariance([25], unit='1/m^2', copy=True)
+        >>> ndd.uncertainty  # doctest: +FLOAT_CMP
+        InverseVariance([25])
+
+    the uncertainty ``array`` can also be set directly::
+
+        >>> ndd.uncertainty.array = 0.25
+        >>> ndd.uncertainty
+        InverseVariance(0.25)
+
+    .. note::
+        The unit will not be displayed.
+    """
+    @property
+    def uncertainty_type(self):
+        """``"ivar"`` : `InverseVariance` implements inverse variance.
+        """
+        return 'ivar'
+
+    @property
+    def supports_correlated(self):
+        """`True` : `InverseVariance` allows to propagate correlated \
+                    uncertainties.
+
+        ``correlation`` must be given, this class does not implement computing
+        it by itself.
+        """
+        return True
+
+    def _propagate_add(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=False,
+                                          to_variance=_inverse,
+                                          from_variance=_inverse)
+
+    def _propagate_subtract(self, other_uncert, result_data, correlation):
+        return super()._propagate_add_sub(other_uncert, result_data,
+                                          correlation, subtract=True,
+                                          to_variance=_inverse,
+                                          from_variance=_inverse)
+
+    def _propagate_multiply(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=False,
+                                                  to_variance=_inverse,
+                                                  from_variance=_inverse)
+
+    def _propagate_divide(self, other_uncert, result_data, correlation):
+        return super()._propagate_multiply_divide(other_uncert,
+                                                  result_data, correlation,
+                                                  divide=True,
+                                                  to_variance=_inverse,
+                                                  from_variance=_inverse)
+
+    def _data_unit_to_uncertainty_unit(self, value):
+        return 1 / value ** 2
+
+
+$ findstr /s /n "class.*Uncertainty" astropy\nddata\nduncertainty.py
+(exit 0)
+[0s] exit 0
+astropy\nddata\nduncertainty.py:31:class NDUncertainty(metaclass=ABCMeta):
+astropy\nddata\nduncertainty.py:399:class UnknownUncertainty(NDUncertainty):
+astropy\nddata\nduncertainty.py:656:class StdDevUncertainty(_VariancePropagationMixin, NDUncertainty):
+astropy\nddata\nduncertainty.py:752:class VarianceUncertainty(_VariancePropagationMixin, NDUncertainty):
+astropy\nddata\nduncertainty.py:843:class InverseVariance(_VariancePropagationMixin, NDUncertainty):
+
+$ type astropy\nddata\nduncertainty.py | findstr /n "class NDUncertainty"
+(exit 0)
+[0s] exit 0
+14:           'IncompatibleUncertaintiesException', 'NDUncertainty',
+19:class IncompatibleUncertaintiesException(Exception):
+21:    with two different classes can not be propagated.
+25:class MissingDataAssociationException(Exception):
+31:class NDUncertainty(metaclass=ABCMeta):
+32:    """This is the metaclass for uncertainty classes used with `NDData`.
+39:        `NDUncertainty` subclasses are recommended.
+59:        If given another `NDUncertainty`-like class as ``array`` if their
+64:        if isinstance(array, NDUncertainty):
+65:            # Given an NDUncertainty class or subclass check that the type
+105:        Defined as abstract property so subclasses *have* to override this.
+240:        Subclasses must override this property. It should take in a data unit
+247:        prefix = self.__class__.__name__ + '('
+256:        # Because of the weak reference the class wouldn't be picklable.
+277:        return self.__class__(self.array[item], unit=self.unit, copy=False)
+304:        resulting_uncertainty : `NDUncertainty` instance
+305:            Another instance of the same `NDUncertainty` subclass containing
+312:            but the subclass does not support correlated uncertainties.
+316:        First this method checks if a correlation is given and the subclass
+319:        to the same class in order to do the propagation.
+323:        # Check if the subclass supports correlation
+328:                                 "".format(self.__class__.__name__))
+348:        return self.__class__(result, copy=False)
+353:        Checks if the other uncertainty is `NDUncertainty`-like and if so
+355:        case try returning ``self.__class__(other_uncert)``.
+359:        other_uncert : `NDUncertainty` subclass
+364:        other_uncert : `NDUncertainty` subclass
+365:            but converted to a compatible `NDUncertainty` subclass if
+372:            `NDUncertainty` subclass.
+374:        if isinstance(other_uncert, NDUncertainty):
+378:                return self.__class__(other_uncert)
+399:class UnknownUncertainty(NDUncertainty):
+400:    """This class implements any unknown uncertainty type.
+402:    The main purpose of having an unknown uncertainty class is to prevent
+408:        see `NDUncertainty`
+413:        """`False` : Uncertainty propagation is *not* possible for this class.
+452:class _VariancePropagationMixin:
+471:        other_uncert : `~astropy.nddata.NDUncertainty` instance
+554:        other_uncert : `~astropy.nddata.NDUncertainty` instance
+656:class StdDevUncertainty(_VariancePropagationMixin, NDUncertainty):
+660:    This class implements uncertainty propagation for ``addition``,
+662:    of `StdDevUncertainty`. The class can handle if the uncertainty has a
+671:        see `NDUncertainty`
+705:        ``correlation`` must be given, this class does not implement computing
+752:class VarianceUncertainty(_VariancePropagationMixin, NDUncertainty):
+757:    This class implements uncertainty propagation for ``addition``,
+759:    of `VarianceUncertainty`. The class can handle if the uncertainty has a
+768:        see `NDUncertainty`
+811:        ``correlation`` must be given, this class does not implement computing
+843:class InverseVariance(_VariancePropagationMixin, NDUncertainty):
+848:    This class implements uncertainty propagation for ``addition``,
+850:    of `InverseVariance`. The class can handle if the uncertainty has a unit
+860:        see `NDUncertainty`
+903:        ``correlation`` must be given, this class does not implement computing
+
+
+$ type astropy\nddata\nduncertainty.py | findstr /n "def _convert_uncertainty"
+(exit 0)
+[0s] exit 0
+63:    def __init__(self, array=None, copy=True, unit=None):
+102:    def uncertainty_type(self):
+110:    def supports_correlated(self):
+119:    def array(self):
+125:    def array(self, value):
+131:    def unit(self):
+137:    def unit(self, value):
+161:    def quantity(self):
+168:    def parent_nddata(self):
+205:    def parent_nddata(self, value):
+238:    def _data_unit_to_uncertainty_unit(self, value):
+246:    def __repr__(self):
+255:    def __getstate__(self):
+263:    def __setstate__(self, state):
+274:    def __getitem__(self, item):
+279:    def propagate(self, operation, other_nddata, result_data, correlation):
+298:            The correlation (rho) is defined between the uncertainties in
+331:        other_uncert = self._convert_uncertainty(other_nddata.uncertainty)
+350:    def _convert_uncertainty(self, other_uncert):
+383:    def _propagate_add(self, other_uncert, result_data, correlation):
+387:    def _propagate_subtract(self, other_uncert, result_data, correlation):
+391:    def _propagate_multiply(self, other_uncert, result_data, correlation):
+395:    def _propagate_divide(self, other_uncert, result_data, correlation):
+412:    def supports_correlated(self):
+418:    def uncertainty_type(self):
+424:    def _data_unit_to_uncertainty_unit(self, value):
+430:    def _convert_uncertainty(self, other_uncert):
+437:    def _propagate_add(self, other_uncert, result_data, correlation):
+442:    def _propagate_subtract(self, other_uncert, result_data, correlation):
+445:    def _propagate_multiply(self, other_uncert, result_data, correlation):
+448:    def _propagate_divide(self, other_uncert, result_data, correlation):
+459:    def _propagate_add_sub(self, other_uncert, result_data, correlation,
+486:            The default assumes the uncertainty is the variance.
+490:            The default assumes the uncertainty is the variance.
+540:    def _propagate_multiply_divide(self, other_uncert, result_data,
+569:            The default assumes the uncertainty is the variance.
+573:            The default assumes the uncertainty is the variance.
+701:    def supports_correlated(self):
+711:    def uncertainty_type(self):
+716:    def _convert_uncertainty(self, other_uncert):
+722:    def _propagate_add(self, other_uncert, result_data, correlation):
+728:    def _propagate_subtract(self, other_uncert, result_data, correlation):
+734:    def _propagate_multiply(self, other_uncert, result_data, correlation):
+741:    def _propagate_divide(self, other_uncert, result_data, correlation):
+748:    def _data_unit_to_uncertainty_unit(self, value):
+801:    def uncertainty_type(self):
+807:    def supports_correlated(self):
+816:    def _propagate_add(self, other_uncert, result_data, correlation):
+820:    def _propagate_subtract(self, other_uncert, result_data, correlation):
+824:    def _propagate_multiply(self, other_uncert, result_data, correlation):
+829:    def _propagate_divide(self, other_uncert, result_data, correlation):
+834:    def _data_unit_to_uncertainty_unit(self, value):
+838:def _inverse(x):
+893:    def uncertainty_type(self):
+899:    def supports_correlated(self):
+908:    def _propagate_add(self, other_uncert, result_data, correlation):
+914:    def _propagate_subtract(self, other_uncert, result_data, correlation):
+920:    def _propagate_multiply(self, other_uncert, result_data, correlation):
+927:    def _propagate_divide(self, other_uncert, result_data, correlation):
+934:    def _data_unit_to_uncertainty_unit(self, value):
+
+
+$ type astropy\nddata\nduncertainty.py | findstr /n "__all__"
+(exit 0)
+[0.1s] exit 0
+13:__all__ = ['MissingDataAssociationException',
+
+
+$ findstr /s /n "convert" astropy\nddata\nduncertainty.py
+(exit 0)
+astropy\nddata\nduncertainty.py:365:            but converted to a compatible `NDUncertainty` subclass if
+astropy\nddata\nduncertainty.py:371:            If the other uncertainty cannot be converted to a compatible
+astropy\nddata\nduncertainty.py:426:        No way to convert if uncertainty is unknown.
+astropy\nddata\nduncertainty.py:430:    def _convert_uncertainty(self, other_uncert):
+astropy\nddata\nduncertainty.py:465:        formulae for variance but can be used for uncertainty convertible to
+astropy\nddata\nduncertainty.py:489:            Function that will convert from variance to the input uncertainty.
+astropy\nddata\nduncertainty.py:507:                # from the unit of the result convert it to the results unit
+astropy\nddata\nduncertainty.py:520:                # need to convert it to the results unit.
+astropy\nddata\nduncertainty.py:548:        formulae for variance but can be used for uncertainty convertible to
+astropy\nddata\nduncertainty.py:572:            Function that will convert from variance to the input uncertainty.
+astropy\nddata\nduncertainty.py:586:            # we only need to convert the unit of the other uncertainty if it
+astropy\nddata\nduncertainty.py:663:    unit that differs from (but is convertible to) the parents `NDData` unit.
+astropy\nddata\nduncertainty.py:716:    def _convert_uncertainty(self, other_uncert):
+astropy\nddata\nduncertainty.py:760:    unit that differs from (but is convertible to) the parents `NDData` unit.
+astropy\nddata\nduncertainty.py:851:    that differs from (but is convertible to) the parents `NDData` unit. The
+
+$ type astropy\nddata\nduncertainty.py | findstr /n "^class\|^def\|^_VariancePropagationMixin" 
+(exit 1)
+Command failed: type astropy\nddata\nduncertainty.py | findstr /n "^class\|^def\|^_VariancePropagationMixin" 
+
+[submit] (none)

@@ -1,0 +1,47 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "_construct_mixin_from_columns" astropy\table\serialize.py
+(exit 0)
+[0s] exit 0
+astropy\table\serialize.py:316:    Minimal table-like object for _construct_mixin_from_columns.  This allows
+astropy\table\serialize.py:341:def _construct_mixin_from_columns(new_name, obj_attrs, out):
+astropy\table\serialize.py:349:                _construct_mixin_from_columns(out_name, val, out)
+astropy\table\serialize.py:398:        _construct_mixin_from_columns(new_name, obj_attrs, out)
+
+
+$ type astropy\table\serialize.py | findstr /n /r "341 350"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "341 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0.1s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+$ type astropy\table\serialize.py | findstr /n /r "340 350"
+(exit 1)
+[0.1s] exit 1
+Command failed: type astropy\table\serialize.py | findstr /n /r "340 350"
+
+[submit] (none)

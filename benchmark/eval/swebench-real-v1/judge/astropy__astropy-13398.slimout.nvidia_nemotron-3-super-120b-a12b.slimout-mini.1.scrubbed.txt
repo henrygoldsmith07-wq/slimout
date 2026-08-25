@@ -1,0 +1,86 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "itrs_to_observed_mat" *.py
+(exit 1)
+Command failed: findstr /s /n "itrs_to_observed_mat" *.py
+
+$ findstr /s /n "ITRS" *.py | findstr /i "AltAz\|HADec"
+(exit 1)
+Command failed: findstr /s /n "ITRS" *.py | findstr /i "AltAz\|HADec"
+
+$ dir /s /b *itrs*.py
+(exit 0)
+[0s] exit 0
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\itrs.py
+
+$ type C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\itrs.py
+(exit 1)
+[0s] exit 1
+The system cannot find the file specified.
+Error occurred while processing: C:\Users\henry\OneDrive\Documents\Default.
+The system cannot find the path specified.
+
+
+$ cd /Users/henry/OneDrive/Documents/Default Project/rtk/benchmark/eval/swebench-real-v1/attempts/astropy__astropy-13398-[AGENT]-ab2ygH && dir /s /b itrs.py
+(exit 0)
+[0.1s] exit 0
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\itrs.py
+
+$ type C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\itrs.py
+(exit 1)
+[0.1s] exit 1
+The system cannot find the file specified.
+Error occurred while processing: C:\Users\henry\OneDrive\Documents\Default.
+The system cannot find the path specified.
+
+
+$ type "C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\itrs.py"
+(exit 0)
+[0.1s] exit 0
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from astropy.utils.decorators import format_doc
+from astropy.coordinates.representation import CartesianRepresentation, CartesianDifferential
+from astropy.coordinates.baseframe import BaseCoordinateFrame, base_doc
+from astropy.coordinates.attributes import TimeAttribute
+from .utils import DEFAULT_OBSTIME
+
+__all__ = ['ITRS']
+
+
+@format_doc(base_doc, components="", footer="")
+class ITRS(BaseCoordinateFrame):
+    """
+    A coordinate or frame in the International Terrestrial Reference System
+    (ITRS).  This is approximately a geocentric system, although strictly it is
+    defined by a series of reference locations near the surface of the Earth.
+    For more background on the ITRS, see the references provided in the
+    :ref:`astropy:astropy-coordinates-seealso` section of the documentation.
+    """
+
+    default_representation = CartesianRepresentation
+    default_differential = CartesianDifferential
+
+    obstime = TimeAttribute(default=DEFAULT_OBSTIME)
+
+    @property
+    def earth_location(self):
+        """
+        The data in this frame as an `~astropy.coordinates.EarthLocation` class.
+        """
+        from astropy.coordinates.earth import EarthLocation
+
+        cart = self.represent_as(CartesianRepresentation)
+        return EarthLocation(x=cart.x, y=cart.y, z=cart.z)
+
+# Self-transform is in intermediate_rotation_transforms.py with all the other
+# ITRS transforms
+
+
+$ dir /s /b altaz.py hadeC.py
+(exit 0)
+[0.1s] exit 0
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\altaz.py
+C:\Users\henry\OneDrive\Documents\Default Project\rtk\benchmark\eval\swebench-real-v1\attempts\astropy__astropy-13398-[AGENT]-ab2ygH\astropy\coordinates\builtin_frames\hadec.py
+
+[submit] (none)

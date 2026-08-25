@@ -1,0 +1,38 @@
+{
+  "taskId": "astropy__astropy-13469",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T13:00:50.989Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13469",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent only searched for `__array__` method but did not address the task of converting a list of Tables to a NumPy array with `dtype=object` or resolve the `ValueError`.",
+      "evidenceSpan": "findstr /s /n \"def __array__\" astropy\\table\\*.py (exit 0)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13469",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "error": "HTTP 400: This model's maximum context length is 131072 tokens. However, you requested 1000 output tokens and your prompt contains at least 130073 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=130073)"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13469-raw-FEegXC\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13469-slimout-9Qmyu7\\out\\transcript.txt"
+    }
+  }
+}

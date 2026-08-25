@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13073",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:28:04.192Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13073",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent failed to locate the Converters section in documentation and did not implement the requested change.",
+      "evidenceSpan": "Command failed: findstr /s /n \"Converters\" astropy\\docs\\*.rst"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13073",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "Agent failed to locate the documentation files to add the example, as all file search commands failed with path errors.",
+      "evidenceSpan": "Command failed: findstr /s /n \"Converters\" \"C:\\Users\\app\\astropy\\docs\"*.rst"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13073-raw-wWX2vm\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13073-slimout-hwMalI\\out\\transcript.txt"
+    }
+  }
+}

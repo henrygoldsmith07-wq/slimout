@@ -140,7 +140,7 @@ async function callModel(modelId, prompt, opts={}) {
 async function callNVIDIA(model, prompt, opts={}) {
   const key = process.env.NVAPI_API_KEY || process.env.NVIDIA_API_KEY;
   if (!key) return { skipped:true, reason:'no NVAPI_API_KEY', provider:'nvidia', model:model.id };
-  const maxAttempts = 3;
+  const maxAttempts = 5;
   let lastReason = 'untried';
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
@@ -169,7 +169,11 @@ async function callNVIDIA(model, prompt, opts={}) {
         try { const j = await res.json(); detail = j.detail || j.error?.message || JSON.stringify(j).slice(0, 200); } catch {}
         lastReason = `HTTP ${res.status}${detail ? ': ' + detail : ''}`;
         if ([401, 403, 429, 500, 502, 503, 504].includes(res.status) && attempt < maxAttempts) {
-          await new Promise((r) => setTimeout(r, 1500 * attempt));
+          // NIM throttles bursts hard under parallel agents: exponential
+          // backoff (capped), honouring Retry-After when present.
+          const ra = Number(res.headers && res.headers.get ? res.headers.get('retry-after') : null);
+          const wait = Number.isFinite(ra) && ra > 0 ? ra * 1000 : Math.min(20000, 1500 * Math.pow(2, attempt - 1));
+          await new Promise((r) => setTimeout(r, wait));
           continue;
         }
         return { skipped:true, reason:lastReason, provider:'nvidia', model:model.id };

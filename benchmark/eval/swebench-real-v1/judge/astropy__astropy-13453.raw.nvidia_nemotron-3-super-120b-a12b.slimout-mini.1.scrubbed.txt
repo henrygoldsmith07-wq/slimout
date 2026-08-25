@@ -1,0 +1,72 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "class.*HTML" astropy\io\ascii\*.py
+(exit 0)
+[0s] exit 0
+astropy\io\ascii\html.py:66:class HTMLInputter(core.BaseInputter):
+astropy\io\ascii\html.py:112:class HTMLSplitter(core.BaseSplitter):
+astropy\io\ascii\html.py:138:class HTMLOutputter(core.TableOutputter):
+astropy\io\ascii\html.py:174:class HTMLHeader(core.BaseHeader):
+astropy\io\ascii\html.py:175:    splitter_class = HTMLSplitter
+astropy\io\ascii\html.py:215:class HTMLData(core.BaseData):
+astropy\io\ascii\html.py:216:    splitter_class = HTMLSplitter
+astropy\io\ascii\html.py:254:class HTML(core.BaseReader):
+astropy\io\ascii\html.py:316:    header_class = HTMLHeader
+astropy\io\ascii\html.py:317:    data_class = HTMLData
+astropy\io\ascii\html.py:318:    inputter_class = HTMLInputter
+astropy\io\ascii\html.py:324:        Initialize classes for HTML reading and writing.
+
+
+$ type astropy\io\ascii\html.py | findstr /n "formats"
+(exit 1)
+[0s] exit 1
+Command failed: type astropy\io\ascii\html.py | findstr /n "formats"
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter" -A 20
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 20
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter"
+(exit 0)
+[0s] exit 0
+138:class HTMLOutputter(core.TableOutputter):
+339:        self.outputter = HTMLOutputter()
+
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\io\ascii\html.py | findstr /n "HTMLOutputter" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+[submit] (none)

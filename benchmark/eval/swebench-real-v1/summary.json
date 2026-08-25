@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "generatedAt": "2026-08-25T13:12:20.179Z",
+    "seed": 0,
+    "frameworks": [
+      "slimout-mini"
+    ],
+    "models": [
+      "nvidia/nemotron-3-super-120b-a12b"
+    ],
+    "banner": "> ## HONESTY BANNER\n> Task sources: 32 independent, 0 internal/synthetic.\n> Only the 32 independent task(s) support external claims; internal rows are shown for plumbing diagnostics only.",
+    "hostOS": "windows",
+    "manifestPin": {
+      "manifestId": "swebench-real-v1",
+      "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da"
+    },
+    "failures": {
+      "discordantPairs": 0,
+      "regressions": 0,
+      "wins": 0,
+      "histogram": {},
+      "sampleIds": [],
+      "totalInCorpus": 0
+    },
+    "judge": {
+      "model": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "provider": "nvidia",
+      "status": "ok",
+      "judgedPairs": 32,
+      "verdictCounts": {
+        "raw": {
+          "correct": 6,
+          "partial": 1,
+          "incorrect": 12,
+          "unverifiable": 13
+        },
+        "slimout": {
+          "correct": 7,
+          "partial": 1,
+          "incorrect": 12,
+          "unverifiable": 12
+        }
+      },
+      "agreement": {
+        "raw": {
+          "n": 32,
+          "agreed": 26,
+          "rate": 0.8125,
+          "wilson": {
+            "point": 0.8125,
+            "lower": 0.6469084478368262,
+            "upper": 0.9111045531573202
+          }
+        },
+        "slimout": {
+          "n": 32,
+          "agreed": 25,
+          "rate": 0.78125,
+          "wilson": {
+            "point": 0.78125,
+            "lower": 0.6124500633596475,
+            "upper": 0.8897616375350842
+          }
+        },
+        "overall": {
+          "n": 64,
+          "agreed": 51,
+          "rate": 0.796875,
+          "wilson": {
+            "point": 0.796875,
+            "lower": 0.6828636425881498,
+            "upper": 0.8772658218587314
+          }
+        }
+      }
+    },
+    "coverage": {
+      "total": 32,
+      "byLanguage": {
+        "js": 0,
+        "ts": 0,
+        "py": 32,
+        "rs": 0,
+        "go": 0,
+        "java": 0,
+        "kt": 0,
+        "c": 0,
+        "cpp": 0,
+        "rb": 0,
+        "other": 0
+      },
+      "byOs": {
+        "linux": 32,
+        "macos": 32,
+        "windows": 32
+      },
+      "bySourceKind": {
+        "independent": 32,
+        "internal-sample": 0
+      },
+      "byDifficulty": {
+        "1": 5,
+        "2": 9,
+        "3": 11,
+        "4": 6,
+        "5": 1
+      }
+    },
+    "skips": []
+  },
+  "compare": {
+    "raw": {
+      "n": 32,
+      "successes": 0,
+      "testPasses": 0,
+      "successRate": 0,
+      "testPassRate": 0,
+      "meanRetries": 2.21875,
+      "meanToolCalls": 6.96875,
+      "meanWallClockMs": 91329.9375,
+      "meanInputTokens": 105115.1875,
+      "meanOutputTokens": 401.1875,
+      "meanContextTokens": 262144,
+      "totalCostUsd": 0,
+      "meanRegressionRate": null,
+      "regressionRateEstimated": true,
+      "failureModes": {
+        "timeout": 0,
+        "crash": 7,
+        "wrong-fix": 0,
+        "no-fix": 25,
+        "infinite-loop": 0,
+        "tool-misuse": 0,
+        "context-overflow": 0,
+        "other": 0
+      },
+      "wilson": {
+        "point": 0,
+        "lower": 0,
+        "upper": 0.10717919840936586
+      }
+    },
+    "slimout": {
+      "n": 32,
+      "successes": 0,
+      "testPasses": 0,
+      "successRate": 0,
+      "testPassRate": 0,
+      "meanRetries": 2.15625,
+      "meanToolCalls": 6.71875,
+      "meanWallClockMs": 119734.75,
+      "meanInputTokens": 122989.34375,
+      "meanOutputTokens": 464.625,
+      "meanContextTokens": 262144,
+      "totalCostUsd": 0,
+      "meanRegressionRate": null,
+      "regressionRateEstimated": true,
+      "failureModes": {
+        "timeout": 0,
+        "crash": 5,
+        "wrong-fix": 0,
+        "no-fix": 27,
+        "infinite-loop": 0,
+        "tool-misuse": 0,
+        "context-overflow": 0,
+        "other": 0
+      },
+      "wilson": {
+        "point": 0,
+        "lower": 0,
+        "upper": 0.10717919840936586
+      }
+    },
+    "difference": {
+      "point": 0,
+      "lower": -0.09375,
+      "upper": 0.09375,
+      "margin": 0.05,
+      "regressionRateDelta": null
+    },
+    "regressionRate": {
+      "raw": null,
+      "slimout": null,
+      "delta": null,
+      "estimated": true
+    },
+    "pairs": {
+      "n": 32,
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 32,
+      "discordant": 0
+    },
+    "tost": {
+      "n": 32,
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 32,
+      "discordant": 0,
+      "difference": 0,
+      "lower": -0.09375,
+      "upper": 0.09375,
+      "equivalent": false,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "p": 1,
+      "reason": "No case differed between arms, but 32 pairs only bound the difference at ±9.4 points, which is wider than the ±5-point margin. More cases needed.",
+      "note": "Not demonstrated. No case differed between arms, but 32 pairs only bound the difference at ±9.4 points, which is wider than the ±5-point margin. More cases needed."
+    },
+    "mcnemar": {
+      "p": 1,
+      "note": "No discordant pairs — no evidence of a difference either way."
+    },
+    "verdict": "not-demonstrated",
+    "netSavings": {
+      "primary": {
+        "name": "Net Agent Token Reduction",
+        "rawInputTokens": 3363686,
+        "slimoutInputTokens": 3935659,
+        "ratio": 1.1700435177361976,
+        "reductionPct": -0.17004351773619764,
+        "savedTokens": -571973,
+        "note": "SLIMOUT runs used 117.0% of the input tokens raw runs used (1.170×)."
+      },
+      "retryAdjusted": {
+        "available": true,
+        "extraRetries": -2,
+        "retryUnitCostTokens": 105516,
+        "retryCostTokens": -211033,
+        "grossSavedTokens": -571973,
+        "netSavedTokens": -360940,
+        "savingsPct": -0.10730497733736145,
+        "profitable": false,
+        "note": "-572.0k tokens saved gross, plus 2 round trips avoided vs raw — net -360.9k saved."
+      },
+      "costAdjusted": {
+        "available": true,
+        "source": "priced",
+        "model": "gpt-4o (default)",
+        "rawCostUsd": 8.537595,
+        "slimoutCostUsd": 9.9878275,
+        "savedUsd": -1.4502325000000003,
+        "savingsPct": -0.16986428847936688,
+        "note": "Priced at gpt-4o (default) rates: raw $8.5376 vs SLIMOUT $9.9878 — LOST $1.4502 per matched run set."
+      },
+      "latencyAdjusted": {
+        "available": true,
+        "rawMsPerTask": 91329.938,
+        "slimoutMsPerTask": 119734.75,
+        "deltaMsPerTask": -28404.812,
+        "latencyFactor": 0.763,
+        "faster": false,
+        "latencyAdjustedReductionPct": -0.12970389838478028,
+        "note": "SLIMOUT averaged 119735ms vs raw 91330ms (0.76×); reduction adjusted to -13.0%."
+      },
+      "successAdjusted": {
+        "available": true,
+        "estimated": false,
+        "rawSuccessRate": 0,
+        "slimoutSuccessRate": 0,
+        "solvedPairs": 0,
+        "lostPairs": 0,
+        "savingsOnSolvedPairs": 0,
+        "grossSavingFromLostPairs": 0,
+        "slimoutTokensSpentOnLostPairs": 0,
+        "savingsPct": 0,
+        "note": "Savings counted only where both arms solved the task: 0 of -572.0k gross survives (0/32 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed."
+      }
+    }
+  },
+  "agentTokens": {
+    "metric": "effective-agent-token-reduction",
+    "definition": "1 − (slimout total input+output tokens / raw total input+output tokens), all turns included",
+    "failRule": "slimout totals exceed raw by more than 5% ⇒ failed",
+    "minPairsForVerdict": 8,
+    "nPairs": 0,
+    "totals": {
+      "raw": 0,
+      "slimout": 0,
+      "effectiveReductionPct": null
+    },
+    "meanPerPairReductionPct": null,
+    "tokensPerSolvedTask": {
+      "raw": null,
+      "slimout": null
+    },
+    "behaviorCost": {
+      "pairsWhereSlimoutUsedMoreTurns": 0,
+      "pairsWhereSlimoutMadeMoreToolCalls": 0,
+      "pairsWhereSlimoutRetriedMore": 0
+    },
+    "solvedCounts": {
+      "raw": 0,
+      "slimout": 0
+    },
+    "verdict": "insufficient-pairs",
+    "pairs": []
+  }
+}

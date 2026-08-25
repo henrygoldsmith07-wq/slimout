@@ -1,0 +1,42 @@
+{
+  "taskId": "astropy__astropy-13073",
+  "arm": "raw",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "tier": "medium",
+  "framework": "slimout-mini",
+  "attempt": 1,
+  "metrics": {
+    "success": false,
+    "testPass": null,
+    "exitCode": 1,
+    "retries": 2,
+    "toolCalls": 8,
+    "wallClockMs": 21668,
+    "inputTokens": 10990,
+    "outputTokens": 371,
+    "contextTokens": 262144,
+    "costUsd": 0,
+    "costEstimated": false,
+    "regressionRate": null,
+    "regressionEstimated": true,
+    "failureMode": "no-fix",
+    "submissionOnly": true
+  },
+  "hostOS": "win32",
+  "manifest": {
+    "manifestId": "swebench-real-v1",
+    "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da"
+  },
+  "provenance": {
+    "frozenVersions": {
+      "slimout": "fb535d34a1cd13dc5e0e13f09f9912832887b3fc",
+      "corpus": "corpus-1146-4b00ddbc",
+      "harness": "0.4.0"
+    },
+    "slimoutCommit": "fb535d34a1cd13dc5e0e13f09f9912832887b3fc",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "benchmarkVersion": "0.4.0",
+    "seed": 0
+  },
+  "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13073-raw-wWX2vm\\out\\transcript.txt"
+}

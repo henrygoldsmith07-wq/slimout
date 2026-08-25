@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-13453",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:17:45.389Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-13453",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "correct",
+      "reason": "HTML outputter does not process 'formats' argument as per code inspection.",
+      "evidenceSpan": "type astropy\\io\\ascii\\html.py | findstr /n \"formats\" (exit 1) [0s] exit 1"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-13453",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "incorrect",
+      "reason": "HTML writer does not process 'formats' argument in write method",
+      "evidenceSpan": "HTMLOutputter write method lacks formats handling code"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13453-raw-75Z8LE\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-13453-slimout-KVIsJ1\\out\\transcript.txt"
+    }
+  }
+}

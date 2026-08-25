@@ -1,0 +1,39 @@
+{
+  "taskId": "astropy__astropy-12318",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T12:44:15.841Z",
+  "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-12318",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent failed to locate relevant code or execute verification tests due to repeated command failures",
+      "evidenceSpan": "Command failed: findstr /s /n \"bolometric_flux\" astropy\\modeling\\models\\*.py (exit 1)"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-12318",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "judge": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "verdict": "unverifiable",
+      "reason": "Agent failed to locate BlackBody class or relevant code in astropy.modeling.physical_models.py despite multiple attempts, preventing verification of the bug.",
+      "evidenceSpan": "Command failed: type astropy\\modeling\\physical_models.py | findstr /n /i \"bolometric_flux\\|scale\\|BlackBody\""
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12318-raw-9lDtsi\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-12318-slimout-ryPwo5\\out\\transcript.txt"
+    }
+  }
+}

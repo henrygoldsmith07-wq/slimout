@@ -1,0 +1,484 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def __eq__" 
+(exit 0)
+[0s] exit 0
+12:from collections import defaultdict, namedtuple
+36:def _get_repr_cls(value):
+52:def _get_diff_cls(value):
+71:def _get_repr_classes(base, **differentials):
+114:               ('reprname', 'framename', 'defaultunit'))
+121:    attribute names (and default units) to use for a particular representation.
+122:    ``reprname`` and ``framename`` should be strings, while ``defaultunit`` can
+128:    def __new__(cls, reprname, framename, defaultunit='recommended'):
+129:        # this trick just provides some defaults
+130:        return super().__new__(cls, reprname, framename, defaultunit)
+158:        If `True` (default), make copies of the input coordinate arrays.
+177:    * `default_representation`
+179:        treated as the default representation of this frame.  This is the
+180:        representation assumed by default when the frame is created.
+182:    * `default_differential`
+184:        treated as the default differential class of this frame.  This is the
+185:        differential class assumed by default when the frame is created.
+188:       Frame attributes such as ``FK4.equinox`` or ``FK4.obstime`` are defined
+195:        names and default units should be used on this frame for the components
+199:    defaults are:
+211:    default_representation = None
+212:    default_differential = None
+221:    def __init_subclass__(cls, **kwargs):
+224:        default_repr = getattr(cls, 'default_representation', None)
+225:        default_diff = getattr(cls, 'default_differential', None)
+230:        if default_repr is None or isinstance(default_repr, property):
+231:            default_repr = getattr(cls, '_default_representation', None)
+233:        if default_diff is None or isinstance(default_diff, property):
+234:            default_diff = getattr(cls, '_default_differential', None)
+245:        cls._create_readonly_property('default_representation', default_repr,
+247:        cls._create_readonly_property('default_differential', default_diff,
+256:        # and then add any attributes from the frame now being defined
+257:        # (if any old definitions are overridden, this keeps the order).
+292:    def __init__(self, *args, copy=True, representation_type=None,
+294:        self._attr_names_with_defaults = []
+302:        for fnm, fdefault in self.get_frame_attr_names().items():
+303:            # Read-only frame attributes are defined as FrameAttribute
+314:                setattr(self, '_' + fnm, fdefault)
+315:                self._attr_names_with_defaults.append(fnm)
+365:    def _infer_representation(self, representation_type, differential_type):
+367:            return {'base': self.default_representation, 's': self.default_differential}
+370:            representation_type = self.default_representation
+385:            if representation_type == self.default_representation:
+386:                differential_type = {'s': self.default_differential}
+392:    def _infer_data(self, args, copy, kwargs):
+544:    def _infer_repr_info(cls, repr_info):
+546:        # name defaults are (see also docstring for BaseCoordinateFrame):
+571:        # The default spherical names are 'lon' and 'lat'
+572:        repr_info.setdefault(r.SphericalRepresentation,
+579:        repr_info.setdefault(r.SphericalCosLatDifferential, [
+591:        repr_info.setdefault(r.SphericalDifferential, [
+602:        repr_info.setdefault(r.CartesianDifferential, [
+611:        repr_info.setdefault(r.UnitSphericalRepresentation,
+614:        repr_info.setdefault(r.UnitSphericalCosLatDifferential,
+617:        repr_info.setdefault(r.UnitSphericalDifferential,
+623:    def _create_readonly_property(cls, attr_name, value, doc=None):
+626:        def getter(self):
+633:    def cache(self):
+652:        return defaultdict(dict)
+655:    def data(self):
+667:    def has_data(self):
+674:    def shape(self):
+677:    # We have to override the ShapedLikeNDArray definitions, since our shape
+679:    def __len__(self):
+682:    def __bool__(self):
+686:    def size(self):
+690:    def isscalar(self):
+694:    def get_frame_attr_names(cls):
+698:    def get_representation_cls(self, which='base'):
+718:    def set_representation_cls(self, base=None, s='base'):
+728:            which is the default, it will be inferred from the representation.
+746:    def differential_type(self):
+757:    def differential_type(self, value):
+761:    def _get_representation_info(cls):
+793:                        if not (isinstance(mapp.defaultunit, str)
+794:                                and mapp.defaultunit == 'recommended'):
+795:                            uns[i] = mapp.defaultunit
+807:    def representation_info(self):
+814:    def get_representation_component_names(self, which='base'):
+825:    def get_representation_component_units(self, which='base'):
+842:    def _replicate(self, data, copy=False, **kwargs):
+855:            (default), or passed on by reference.
+872:            if (attr not in self._attr_names_with_defaults
+882:    def replicate(self, copy=False, **kwargs):
+911:    def replicate_without_data(self, copy=False, **kwargs):
+940:    def realize_frame(self, data, **kwargs):
+963:    def represent_as(self, base, s='base', in_frame_units=False):
+982:            differential class.  If equal to 'base' (default), inferred from
+1025:        # case one probably needs to define **kwargs above and use it here.
+1031:            # For the default 'base' option in which _get_repr_classes has
+1078:            # If the new representation is known to this frame and has a defined
+1093:                # defined set of names and units, then use that.
+1133:                    # SphericalCosLatDifferential (or whatever the default is)
+1143:    def transform_to(self, new_frame):
+1185:            # Use the default frame attributes for this class
+1203:    def is_transformable_to(self, new_frame):
+1218:            this object but no transformation is defined.
+1231:        aware that it *might* also indicate that someone forgot to define the
+1246:    def is_frame_attr_default(self, attrnm):
+1249:        the default value, or because this frame was created with that value
+1259:        isdefault : bool
+1260:            True if the attribute ``attrnm`` has its value by default, False if
+1263:        return attrnm in self._attr_names_with_defaults
+1266:    def _frameattr_equiv(left_fattr, right_fattr):
+1274:        equality defined.
+1326:    def is_equivalent_frame(self, other):
+1361:    def __repr__(self):
+1373:    def _data_repr(self):
+1441:    def _frame_attrs_repr(self):
+1459:    def _apply(self, method, *args, **kwargs):
+1465:        are all defined in `~astropy.utils.shapes.ShapedLikeNDArray`. It will be
+1484:        def apply_method(value):
+1496:        new._attr_names_with_defaults = self._attr_names_with_defaults.copy()
+1500:            if attr in self._attr_names_with_defaults:
+1520:                      if (attr not in new._attr_names_with_defaults
+1530:    def __setitem__(self, item, value):
+1577:    def __dir__(self):
+1590:    def __getattr__(self, attr):
+1596:        `.cylindrical`) instead of defining properties as below.
+1624:            # default_differential, which expects full information, so the
+1633:    def __setattr__(self, attr, value):
+1647:    def __eq__(self, value):
+1671:    def __ne__(self, value):
+1674:    def separation(self, other):
+1716:    def separation_3d(self, other):
+1761:    def cartesian(self):
+1772:    def cylindrical(self):
+1783:    def spherical(self):
+1794:    def sphericalcoslat(self):
+1806:    def velocity(self):
+1819:    def proper_motion(self):
+1840:    def radial_velocity(self):
+1868:    def __init__(self, frame_attrs):
+1870:        for name, default in frame_attrs.items():
+1871:            self.frame_attributes[name] = Attribute(default)
+1872:            setattr(self, '_' + name, default)
+1876:    def __getattr__(self, name):
+1882:    def __setattr__(self, name, value):
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def __eq__\|def is_equivalent_frame" 
+(exit 0)
+[0.1s] exit 0
+12:from collections import defaultdict, namedtuple
+36:def _get_repr_cls(value):
+52:def _get_diff_cls(value):
+71:def _get_repr_classes(base, **differentials):
+114:               ('reprname', 'framename', 'defaultunit'))
+121:    attribute names (and default units) to use for a particular representation.
+122:    ``reprname`` and ``framename`` should be strings, while ``defaultunit`` can
+128:    def __new__(cls, reprname, framename, defaultunit='recommended'):
+129:        # this trick just provides some defaults
+130:        return super().__new__(cls, reprname, framename, defaultunit)
+158:        If `True` (default), make copies of the input coordinate arrays.
+177:    * `default_representation`
+179:        treated as the default representation of this frame.  This is the
+180:        representation assumed by default when the frame is created.
+182:    * `default_differential`
+184:        treated as the default differential class of this frame.  This is the
+185:        differential class assumed by default when the frame is created.
+188:       Frame attributes such as ``FK4.equinox`` or ``FK4.obstime`` are defined
+195:        names and default units should be used on this frame for the components
+199:    defaults are:
+211:    default_representation = None
+212:    default_differential = None
+221:    def __init_subclass__(cls, **kwargs):
+224:        default_repr = getattr(cls, 'default_representation', None)
+225:        default_diff = getattr(cls, 'default_differential', None)
+230:        if default_repr is None or isinstance(default_repr, property):
+231:            default_repr = getattr(cls, '_default_representation', None)
+233:        if default_diff is None or isinstance(default_diff, property):
+234:            default_diff = getattr(cls, '_default_differential', None)
+245:        cls._create_readonly_property('default_representation', default_repr,
+247:        cls._create_readonly_property('default_differential', default_diff,
+256:        # and then add any attributes from the frame now being defined
+257:        # (if any old definitions are overridden, this keeps the order).
+292:    def __init__(self, *args, copy=True, representation_type=None,
+294:        self._attr_names_with_defaults = []
+302:        for fnm, fdefault in self.get_frame_attr_names().items():
+303:            # Read-only frame attributes are defined as FrameAttribute
+314:                setattr(self, '_' + fnm, fdefault)
+315:                self._attr_names_with_defaults.append(fnm)
+365:    def _infer_representation(self, representation_type, differential_type):
+367:            return {'base': self.default_representation, 's': self.default_differential}
+370:            representation_type = self.default_representation
+385:            if representation_type == self.default_representation:
+386:                differential_type = {'s': self.default_differential}
+392:    def _infer_data(self, args, copy, kwargs):
+544:    def _infer_repr_info(cls, repr_info):
+546:        # name defaults are (see also docstring for BaseCoordinateFrame):
+571:        # The default spherical names are 'lon' and 'lat'
+572:        repr_info.setdefault(r.SphericalRepresentation,
+579:        repr_info.setdefault(r.SphericalCosLatDifferential, [
+591:        repr_info.setdefault(r.SphericalDifferential, [
+602:        repr_info.setdefault(r.CartesianDifferential, [
+611:        repr_info.setdefault(r.UnitSphericalRepresentation,
+614:        repr_info.setdefault(r.UnitSphericalCosLatDifferential,
+617:        repr_info.setdefault(r.UnitSphericalDifferential,
+623:    def _create_readonly_property(cls, attr_name, value, doc=None):
+626:        def getter(self):
+633:    def cache(self):
+652:        return defaultdict(dict)
+655:    def data(self):
+667:    def has_data(self):
+674:    def shape(self):
+677:    # We have to override the ShapedLikeNDArray definitions, since our shape
+679:    def __len__(self):
+682:    def __bool__(self):
+686:    def size(self):
+690:    def isscalar(self):
+694:    def get_frame_attr_names(cls):
+698:    def get_representation_cls(self, which='base'):
+718:    def set_representation_cls(self, base=None, s='base'):
+728:            which is the default, it will be inferred from the representation.
+746:    def differential_type(self):
+757:    def differential_type(self, value):
+761:    def _get_representation_info(cls):
+793:                        if not (isinstance(mapp.defaultunit, str)
+794:                                and mapp.defaultunit == 'recommended'):
+795:                            uns[i] = mapp.defaultunit
+807:    def representation_info(self):
+814:    def get_representation_component_names(self, which='base'):
+825:    def get_representation_component_units(self, which='base'):
+842:    def _replicate(self, data, copy=False, **kwargs):
+855:            (default), or passed on by reference.
+872:            if (attr not in self._attr_names_with_defaults
+882:    def replicate(self, copy=False, **kwargs):
+911:    def replicate_without_data(self, copy=False, **kwargs):
+940:    def realize_frame(self, data, **kwargs):
+963:    def represent_as(self, base, s='base', in_frame_units=False):
+982:            differential class.  If equal to 'base' (default), inferred from
+1025:        # case one probably needs to define **kwargs above and use it here.
+1031:            # For the default 'base' option in which _get_repr_classes has
+1078:            # If the new representation is known to this frame and has a defined
+1093:                # defined set of names and units, then use that.
+1133:                    # SphericalCosLatDifferential (or whatever the default is)
+1143:    def transform_to(self, new_frame):
+1185:            # Use the default frame attributes for this class
+1203:    def is_transformable_to(self, new_frame):
+1218:            this object but no transformation is defined.
+1231:        aware that it *might* also indicate that someone forgot to define the
+1246:    def is_frame_attr_default(self, attrnm):
+1249:        the default value, or because this frame was created with that value
+1259:        isdefault : bool
+1260:            True if the attribute ``attrnm`` has its value by default, False if
+1263:        return attrnm in self._attr_names_with_defaults
+1266:    def _frameattr_equiv(left_fattr, right_fattr):
+1274:        equality defined.
+1317:            if left_fattr.is_equivalent_frame(right_fattr):
+1326:    def is_equivalent_frame(self, other):
+1356:            raise TypeError("Tried to do is_equivalent_frame on something that "
+1361:    def __repr__(self):
+1373:    def _data_repr(self):
+1441:    def _frame_attrs_repr(self):
+1459:    def _apply(self, method, *args, **kwargs):
+1465:        are all defined in `~astropy.utils.shapes.ShapedLikeNDArray`. It will be
+1484:        def apply_method(value):
+1496:        new._attr_names_with_defaults = self._attr_names_with_defaults.copy()
+1500:            if attr in self._attr_names_with_defaults:
+1520:                      if (attr not in new._attr_names_with_defaults
+1530:    def __setitem__(self, item, value):
+1536:        if not self.is_equivalent_frame(value):
+1572:        # Frame attributes required to be identical by is_equivalent_frame,
+1577:    def __dir__(self):
+1590:    def __getattr__(self, attr):
+1596:        `.cylindrical`) instead of defining properties as below.
+1624:            # default_differential, which expects full information, so the
+1633:    def __setattr__(self, attr, value):
+1647:    def __eq__(self, value):
+1653:        is_equiv = self.is_equivalent_frame(value)
+1656:            # For Frame with no data, == compare is same as is_equivalent_frame()
+1671:    def __ne__(self, value):
+1674:    def separation(self, other):
+1716:    def separation_3d(self, other):
+1761:    def cartesian(self):
+1772:    def cylindrical(self):
+1783:    def spherical(self):
+1794:    def sphericalcoslat(self):
+1806:    def velocity(self):
+1819:    def proper_motion(self):
+1840:    def radial_velocity(self):
+1868:    def __init__(self, frame_attrs):
+1870:        for name, default in frame_attrs.items():
+1871:            self.frame_attributes[name] = Attribute(default)
+1872:            setattr(self, '_' + name, default)
+1876:    def __getattr__(self, name):
+1882:    def __setattr__(self, name, value):
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" 
+(exit 0)
+[0s] exit 0
+12:from collections import defaultdict, namedtuple
+36:def _get_repr_cls(value):
+52:def _get_diff_cls(value):
+71:def _get_repr_classes(base, **differentials):
+114:               ('reprname', 'framename', 'defaultunit'))
+121:    attribute names (and default units) to use for a particular representation.
+122:    ``reprname`` and ``framename`` should be strings, while ``defaultunit`` can
+128:    def __new__(cls, reprname, framename, defaultunit='recommended'):
+129:        # this trick just provides some defaults
+130:        return super().__new__(cls, reprname, framename, defaultunit)
+158:        If `True` (default), make copies of the input coordinate arrays.
+177:    * `default_representation`
+179:        treated as the default representation of this frame.  This is the
+180:        representation assumed by default when the frame is created.
+182:    * `default_differential`
+184:        treated as the default differential class of this frame.  This is the
+185:        differential class assumed by default when the frame is created.
+188:       Frame attributes such as ``FK4.equinox`` or ``FK4.obstime`` are defined
+195:        names and default units should be used on this frame for the components
+199:    defaults are:
+211:    default_representation = None
+212:    default_differential = None
+221:    def __init_subclass__(cls, **kwargs):
+224:        default_repr = getattr(cls, 'default_representation', None)
+225:        default_diff = getattr(cls, 'default_differential', None)
+230:        if default_repr is None or isinstance(default_repr, property):
+231:            default_repr = getattr(cls, '_default_representation', None)
+233:        if default_diff is None or isinstance(default_diff, property):
+234:            default_diff = getattr(cls, '_default_differential', None)
+245:        cls._create_readonly_property('default_representation', default_repr,
+247:        cls._create_readonly_property('default_differential', default_diff,
+256:        # and then add any attributes from the frame now being defined
+257:        # (if any old definitions are overridden, this keeps the order).
+292:    def __init__(self, *args, copy=True, representation_type=None,
+294:        self._attr_names_with_defaults = []
+302:        for fnm, fdefault in self.get_frame_attr_names().items():
+303:            # Read-only frame attributes are defined as FrameAttribute
+314:                setattr(self, '_' + fnm, fdefault)
+315:                self._attr_names_with_defaults.append(fnm)
+365:    def _infer_representation(self, representation_type, differential_type):
+367:            return {'base': self.default_representation, 's': self.default_differential}
+370:            representation_type = self.default_representation
+385:            if representation_type == self.default_representation:
+386:                differential_type = {'s': self.default_differential}
+392:    def _infer_data(self, args, copy, kwargs):
+544:    def _infer_repr_info(cls, repr_info):
+546:        # name defaults are (see also docstring for BaseCoordinateFrame):
+571:        # The default spherical names are 'lon' and 'lat'
+572:        repr_info.setdefault(r.SphericalRepresentation,
+579:        repr_info.setdefault(r.SphericalCosLatDifferential, [
+591:        repr_info.setdefault(r.SphericalDifferential, [
+602:        repr_info.setdefault(r.CartesianDifferential, [
+611:        repr_info.setdefault(r.UnitSphericalRepresentation,
+614:        repr_info.setdefault(r.UnitSphericalCosLatDifferential,
+617:        repr_info.setdefault(r.UnitSphericalDifferential,
+623:    def _create_readonly_property(cls, attr_name, value, doc=None):
+626:        def getter(self):
+633:    def cache(self):
+652:        return defaultdict(dict)
+655:    def data(self):
+667:    def has_data(self):
+674:    def shape(self):
+677:    # We have to override the ShapedLikeNDArray definitions, since our shape
+679:    def __len__(self):
+682:    def __bool__(self):
+686:    def size(self):
+690:    def isscalar(self):
+694:    def get_frame_attr_names(cls):
+698:    def get_representation_cls(self, which='base'):
+718:    def set_representation_cls(self, base=None, s='base'):
+728:            which is the default, it will be inferred from the representation.
+746:    def differential_type(self):
+757:    def differential_type(self, value):
+761:    def _get_representation_info(cls):
+793:                        if not (isinstance(mapp.defaultunit, str)
+794:                                and mapp.defaultunit == 'recommended'):
+795:                            uns[i] = mapp.defaultunit
+807:    def representation_info(self):
+814:    def get_representation_component_names(self, which='base'):
+825:    def get_representation_component_units(self, which='base'):
+842:    def _replicate(self, data, copy=False, **kwargs):
+855:            (default), or passed on by reference.
+872:            if (attr not in self._attr_names_with_defaults
+882:    def replicate(self, copy=False, **kwargs):
+911:    def replicate_without_data(self, copy=False, **kwargs):
+940:    def realize_frame(self, data, **kwargs):
+963:    def represent_as(self, base, s='base', in_frame_units=False):
+982:            differential class.  If equal to 'base' (default), inferred from
+1025:        # case one probably needs to define **kwargs above and use it here.
+1031:            # For the default 'base' option in which _get_repr_classes has
+1078:            # If the new representation is known to this frame and has a defined
+1093:                # defined set of names and units, then use that.
+1133:                    # SphericalCosLatDifferential (or whatever the default is)
+1143:    def transform_to(self, new_frame):
+1185:            # Use the default frame attributes for this class
+1203:    def is_transformable_to(self, new_frame):
+1218:            this object but no transformation is defined.
+1231:        aware that it *might* also indicate that someone forgot to define the
+1246:    def is_frame_attr_default(self, attrnm):
+1249:        the default value, or because this frame was created with that value
+1259:        isdefault : bool
+1260:            True if the attribute ``attrnm`` has its value by default, False if
+1263:        return attrnm in self._attr_names_with_defaults
+1266:    def _frameattr_equiv(left_fattr, right_fattr):
+1274:        equality defined.
+1317:            if left_fattr.is_equivalent_frame(right_fattr):
+1326:    def is_equivalent_frame(self, other):
+1356:            raise TypeError("Tried to do is_equivalent_frame on something that "
+1361:    def __repr__(self):
+1373:    def _data_repr(self):
+1441:    def _frame_attrs_repr(self):
+1459:    def _apply(self, method, *args, **kwargs):
+1465:        are all defined in `~astropy.utils.shapes.ShapedLikeNDArray`. It will be
+1484:        def apply_method(value):
+1496:        new._attr_names_with_defaults = self._attr_names_with_defaults.copy()
+1500:            if attr in self._attr_names_with_defaults:
+1520:                      if (attr not in new._attr_names_with_defaults
+1530:    def __setitem__(self, item, value):
+1536:        if not self.is_equivalent_frame(value):
+1572:        # Frame attributes required to be identical by is_equivalent_frame,
+1577:    def __dir__(self):
+1590:    def __getattr__(self, attr):
+1596:        `.cylindrical`) instead of defining properties as below.
+1624:            # default_differential, which expects full information, so the
+1633:    def __setattr__(self, attr, value):
+1647:    def __eq__(self, value):
+1653:        is_equiv = self.is_equivalent_frame(value)
+1656:            # For Frame with no data, == compare is same as is_equivalent_frame()
+1671:    def __ne__(self, value):
+1674:    def separation(self, other):
+1716:    def separation_3d(self, other):
+1761:    def cartesian(self):
+1772:    def cylindrical(self):
+1783:    def spherical(self):
+1794:    def sphericalcoslat(self):
+1806:    def velocity(self):
+1819:    def proper_motion(self):
+1840:    def radial_velocity(self):
+1868:    def __init__(self, frame_attrs):
+1870:        for name, default in frame_attrs.items():
+1871:            self.frame_attributes[name] = Attribute(default)
+1872:            setattr(self, '_' + name, default)
+1876:    def __getattr__(self, name):
+1882:    def __setattr__(self, name, value):
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" -A 20
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 20
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" -A 30
+(exit 1)
+[0.1s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" -A 35
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 35
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" -A 35
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 35
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\coordinates\baseframe.py | findstr /n /r "def is_equivalent_frame" -A 35
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 35
+The process tried to write to a nonexistent pipe.
+
+
+[submit] (none)

@@ -1,0 +1,61 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "_convert_p" astropy\io\fits\*.py
+(exit 0)
+[0s] exit 0
+astropy\io\fits\column.py:2260:    # TODO: A great deal of this is redundant with FITS_rec._convert_p; see if
+astropy\io\fits\fitsrec.py:738:                converted = self._convert_p(column, field, recformat)
+astropy\io\fits\fitsrec.py:812:    def _convert_p(self, column, field, recformat):
+astropy\io\fits\hdu\image.py:790:    def _convert_pseudo_integer(self, data):
+astropy\io\fits\hdu\image.py:844:            data = self._convert_pseudo_integer(raw_data)
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0.1s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+$ type astropy\io\fits\fitsrec.py | findstr /n /r "_convert_p"
+(exit 0)
+[0s] exit 0
+738:                converted = self._convert_p(column, field, recformat)
+812:    def _convert_p(self, column, field, recformat):
+
+
+[submit] (none)

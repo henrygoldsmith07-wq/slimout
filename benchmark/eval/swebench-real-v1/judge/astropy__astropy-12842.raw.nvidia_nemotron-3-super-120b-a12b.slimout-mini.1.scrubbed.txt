@@ -1,0 +1,43 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "datatype.*not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "datatype.*not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0.1s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0.1s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+$ findstr /s /n "not in allowed values" astropy\**\ecsv.py
+(exit 1)
+[0s] exit 1
+Command failed: findstr /s /n "not in allowed values" astropy\**\ecsv.py
+
+[submit] (none)

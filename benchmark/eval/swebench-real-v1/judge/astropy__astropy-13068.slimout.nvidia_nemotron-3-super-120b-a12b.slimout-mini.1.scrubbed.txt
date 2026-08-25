@@ -1,0 +1,1562 @@
+model=[AGENT] arm=[AGENT] turns=8
+
+$ findstr /s /n "class Time" astropy\time\*.py
+(exit 0)
+[0s] exit 0
+astropy\time\core.py:30:                      TimeJD, TimeUnique, TimeAstropyTime, TimeDatetime)
+astropy\time\core.py:31:# Import TimeFromEpoch to avoid breaking code that followed the old example of
+astropy\time\core.py:33:from .formats import TimeFromEpoch  # noqa
+astropy\time\core.py:38:__all__ = ['TimeBase', 'Time', 'TimeDelta', 'TimeInfo', 'TimeInfoBase', 'update_leap_seconds',
+astropy\time\core.py:40:           'ScaleValueError', 'OperandTypeError', 'TimeDeltaMissingUnitWarning']
+astropy\time\core.py:104:class _LeapSecondsCheck(enum.Enum):
+astropy\time\core.py:114:class TimeInfoBase(MixinInfo):
+astropy\time\core.py:120:    This base class is common between TimeInfo and TimeDeltaInfo.
+astropy\time\core.py:126:    # by a property, since Time can be serialized different ways.
+astropy\time\core.py:176:        jd_remainder = (parent - parent.__class__(jd_approx, format='jd')).jd
+astropy\time\core.py:186:    # When Time has mean, std, min, max methods:
+astropy\time\core.py:210:        Return a new Time instance which is consistent with the input Time objects
+astropy\time\core.py:213:        This is intended for creating an empty Time instance whose elements can
+astropy\time\core.py:216:        when a Time object is used as a mixin column in an astropy Table.
+astropy\time\core.py:221:            List of input columns (Time objects)
+astropy\time\core.py:231:        col : Time (or subclass)
+astropy\time\core.py:232:            Empty instance of this class consistent with ``cols``
+astropy\time\core.py:238:        attrs.pop('dtype')  # Not relevant for Time
+astropy\time\core.py:241:        # Check that location is consistent for all Time objects
+astropy\time\core.py:245:            # not happen in this case since `col` is already a Time object).  If this
+astropy\time\core.py:252:        # Make a new Time object with the desired shape and attributes
+astropy\time\core.py:270:class TimeInfo(TimeInfoBase):
+astropy\time\core.py:283:        # TODO: refactor these special cases into the TimeFormat classes?
+astropy\time\core.py:326:class TimeDeltaInfo(TimeInfoBase):
+astropy\time\core.py:336:        Return a new TimeDelta instance which is consistent with the input Time objects
+astropy\time\core.py:339:        This is intended for creating an empty Time instance whose elements can
+astropy\time\core.py:342:        when a Time object is used as a mixin column in an astropy Table.
+astropy\time\core.py:347:            List of input columns (Time objects)
+astropy\time\core.py:357:        col : Time (or subclass)
+astropy\time\core.py:358:            Empty instance of this class consistent with ``cols``
+astropy\time\core.py:364:        attrs.pop('dtype')  # Not relevant for Time
+astropy\time\core.py:367:        # Make a new Time object with the desired shape and attributes
+astropy\time\core.py:381:class TimeBase(ShapedLikeNDArray):
+astropy\time\core.py:382:    """Base time class from which Time and TimeDelta inherit."""
+astropy\time\core.py:384:    # Make sure that reverse arithmetic (e.g., TimeDelta.__rmul__)
+astropy\time\core.py:388:    # Declare that Time can be used as a Table column by defining the
+astropy\time\core.py:438:        # collected by the TimeAstropyTime format class up to the Time level.
+astropy\time\core.py:456:        the corresponding TimeFormat class to convert the input values into
+astropy\time\core.py:467:            # uniquely identified by the format classes.
+astropy\time\core.py:469:                       if issubclass(cls, TimeUnique)]
+astropy\time\core.py:471:            # AstropyTime is a pseudo-format that isn't in the TIME_FORMATS registry,
+astropy\time\core.py:473:            formats.append(('astropy_time', TimeAstropyTime))
+astropy\time\core.py:500:                        f'Input values did not match the format class {format}:'
+astropy\time\core.py:502:                        + f'{err.__class__.__name__}: {err}'
+astropy\time\core.py:527:        initializing the `Time` instance, but it can be set to any other value
+astropy\time\core.py:530:          >>> list(Time.FORMATS)
+astropy\time\core.py:544:        # Get the new TimeFormat object to contain time in new format.  Possibly
+astropy\time\core.py:558:                .format(self.__class__.__name__, self.scale, self.format,
+astropy\time\core.py:581:            raise TypeError(f"unhashable type: '{self.__class__.__name__}' {reason}")
+astropy\time\core.py:585:        """Time scale"""
+astropy\time\core.py:621:            # provided through Time methods.  These values may be supplied by
+astropy\time\core.py:707:            `Time.reshape` method (which copies any arrays that cannot be
+astropy\time\core.py:786:        This method allows representing the ``Time`` object in the desired
+astropy\time\core.py:795:        :class:`decimal.Decimal` for full precision.  For 'str' and 'bytes', the
+astropy\time\core.py:801:        `~astropy.time.TimeFITS`).  For sub-formats including seconds, the
+astropy\time\core.py:803:        `~astropy.time.Time.precision`.
+astropy\time\core.py:818:        # only, to make life easier for TimeDelta.to_value()).
+astropy\time\core.py:831:            # Some TimeFormat subclasses may not be able to handle being passes
+astropy\time\core.py:832:            # on a out_subfmt. This includes some core classes like
+astropy\time\core.py:833:            # TimeBesselianEpochString that do not have any allowed subfmts. But
+astropy\time\core.py:865:        """Time value(s) in current format"""
+astropy\time\core.py:879:        a new `~astropy.time.Time` or  `~astropy.time.TimeDelta` object.
+astropy\time\core.py:882:        of ``Time`` objects (see ``Get and set values`` in the ``Time``
+astropy\time\core.py:903:        out : `~astropy.time.Time` subclass
+astropy\time\core.py:919:                            .format(self.__class__.__name__))
+astropy\time\core.py:929:        # For non-Time object, use numpy to help figure out the length.  (Note annoying
+astropy\time\core.py:931:        if not isinstance(values, self.__class__):
+astropy\time\core.py:937:        out = self.__class__.info.new_like([self], len(self) + n_values, name=self.info.name)
+astropy\time\core.py:942:        # This uses the Time setting machinery to coerce and validate as necessary.
+astropy\time\core.py:955:                                 .format(self.__class__.__name__))
+astropy\time\core.py:958:                                 .format(self.__class__.__name__))
+astropy\time\core.py:981:        """Returns a boolean or boolean array where two Time objects are
+astropy\time\core.py:990:        other : `~astropy.time.Time`
+astropy\time\core.py:991:            Time object for comparison.
+astropy\time\core.py:992:        atol : `~astropy.units.Quantity` or `~astropy.time.TimeDelta`
+astropy\time\core.py:1003:        if not isinstance(atol, (u.Quantity, TimeDelta)):
+astropy\time\core.py:1004:            raise TypeError("'atol' argument must be a Quantity or TimeDelta instance, got "
+astropy\time\core.py:1005:                            f'{atol.__class__.__name__} instead')
+astropy\time\core.py:1013:            raise TypeError("'other' argument must support subtraction with Time "
+astropy\time\core.py:1015:                            f"{atol.__class__.__name__}: {err}")
+astropy\time\core.py:1021:        Return a fully independent copy the Time object, optionally changing
+astropy\time\core.py:1024:        If ``format`` is supplied then the time format of the returned Time
+astropy\time\core.py:1035:            Time format of the copy.
+astropy\time\core.py:1039:        tm : Time object
+astropy\time\core.py:1046:        Return a replica of the Time object, optionally changing the format.
+astropy\time\core.py:1048:        If ``format`` is supplied then the time format of the returned Time
+astropy\time\core.py:1064:            Time format of the replica.
+astropy\time\core.py:1070:        tm : Time object
+astropy\time\core.py:1093:            argument is present, this will be used as the Time format of the
+astropy\time\core.py:1122:        # Get a new instance of our class and set its attributes directly.
+astropy\time\core.py:1123:        tm = super().__new__(cls or self.__class__)
+astropy\time\core.py:1124:        tm._time = TimeJD(jd1, jd2, self.scale, precision=0,
+astropy\time\core.py:1178:        the python stdlib to behave like `Time.copy`. Does *not* make a
+astropy\time\core.py:1186:        in the python stdlib to behave like `Time.copy`. Does make a
+astropy\time\core.py:1256:        # dt = (self - self.__class__(approx, format='jd')).jd
+astropy\time\core.py:1305:        ``np.min``; since `Time` instances are immutable, it is not possible
+astropy\time\core.py:1309:            raise ValueError("Since `Time` instances are immutable, ``out`` "
+astropy\time\core.py:1321:        ``np.max``; since `Time` instances are immutable, it is not possible
+astropy\time\core.py:1325:            raise ValueError("Since `Time` instances are immutable, ``out`` "
+astropy\time\core.py:1337:        `~numpy.ptp`; since `Time` instances are immutable, it is not possible
+astropy\time\core.py:1341:            raise ValueError("Since `Time` instances are immutable, ``out`` "
+astropy\time\core.py:1397:                raise ScaleValueError("Cannot convert TimeDelta with "
+astropy\time\core.py:1402:                                      .format(self.__class__.__name__,
+astropy\time\core.py:1427:                                 'broadcastable to that of Time object. '
+astropy\time\core.py:1434:        """If other is of same class as self, compare difference in self.scale.
+astropy\time\core.py:1437:        if other.__class__ is not self.__class__:
+astropy\time\core.py:1439:                other = self.__class__(other, scale=self.scale)
+astropy\time\core.py:1449:                            "'{}' and '{}'".format(self.__class__.__name__,
+astropy\time\core.py:1486:class Time(TimeBase):
+astropy\time\core.py:1490:    A `Time` object is initialized with one or more times in the ``val``
+astropy\time\core.py:1499:      >>> list(Time.FORMATS)
+astropy\time\core.py:1508:    val : sequence, ndarray, number, str, bytes, or `~astropy.time.Time` object
+astropy\time\core.py:1516:        Time scale of input value(s), must be one of the following:
+astropy\time\core.py:1545:        if isinstance(val, Time):
+astropy\time\core.py:1568:        if isinstance(val, Time):
+astropy\time\core.py:1598:        """Coerce setitem value into an equivalent Time object"""
+astropy\time\core.py:1600:        # If there is a vector location then broadcast to the Time shape
+astropy\time\core.py:1607:        if isinstance(value, Time):
+astropy\time\core.py:1618:                raise ValueError('cannot set to Time with different location: '
+astropy\time\core.py:1624:                value = self.__class__(value, scale=self.scale, location=self_location)
+astropy\time\core.py:1627:                    value = self.__class__(value, scale=self.scale, format=self.format,
+astropy\time\core.py:1630:                    raise ValueError('cannot convert value to a compatible Time object: {}'
+astropy\time\core.py:1634:    @classmethod
+astropy\time\core.py:1648:        nowtime : :class:`~astropy.time.Time`
+astropy\time\core.py:1649:            A new `Time` object (or a subclass of `Time` if this is called from
+astropy\time\core.py:1650:            such a subclass) at the current time.
+astropy\time\core.py:1656:    info = TimeInfo()
+astropy\time\core.py:1658:    @classmethod
+astropy\time\core.py:1661:        Parse a string to a Time according to a format specification.
+astropy\time\core.py:1664:        >>> Time.strptime('2012-Jun-30 23:59:60', '%Y-%b-%d %H:%M:%S')
+astropy\time\core.py:1665:        <Time object: scale='utc' format='isot' value=2012-06-30T23:59:60.000>
+astropy\time\core.py:1674:            Any keyword arguments for ``Time``.  If the ``format`` keyword
+astropy\time\core.py:1675:            argument is present, this will be used as the Time format.
+astropy\time\core.py:1679:        time_obj : `~astropy.time.Time`
+astropy\time\core.py:1680:            A new `~astropy.time.Time` object corresponding to the input
+astropy\time\core.py:1711:        Convert Time to a string or a numpy.array of strings according to a
+astropy\time\core.py:1764:            If no location is given, the ``location`` attribute of the Time
+astropy\time\core.py:1773:        time_offset : `~astropy.time.TimeDelta`
+astropy\time\core.py:1798:        # get location of observatory in ITRS coordinates at this Time
+astropy\time\core.py:1825:        return TimeDelta(tcor_val, scale='tdb')
+astropy\time\core.py:1835:            from the ``location`` attribute of the Time instance. If the special
+astropy\time\core.py:1846:        astropy.time.Time.sidereal_time
+astropy\time\core.py:1889:            from the ``location`` attribute of the Time instance. If the special
+astropy\time\core.py:1908:        astropy.time.Time.earth_rotation_angle
+astropy\time\core.py:1967:            from the ``location`` attribute of the Time instance.
+astropy\time\core.py:1989:                                 'the Time object is not set.')
+astropy\time\core.py:2018:        # TODO: allow erfa functions to be used on Time with __array_ufunc__.
+astropy\time\core.py:2067:            >>> t = Time(['1961-01-01', '2000-01-01'], scale='utc')
+astropy\time\core.py:2116:        if hasattr(val, 'to'):  # Matches Quantity but also TimeDelta.
+astropy\time\core.py:2167:        if hasattr(val, 'to'):  # Matches Quantity but also TimeDelta.
+astropy\time\core.py:2180:        other_is_delta = not isinstance(other, Time)
+astropy\time\core.py:2182:            # Check other is really a TimeDelta or something that can initialize.
+astropy\time\core.py:2183:            if not isinstance(other, TimeDelta):
+astropy\time\core.py:2185:                    other = TimeDelta(other)
+astropy\time\core.py:2190:            # TimeDelta, but not for Time (which can be UTC)
+astropy\time\core.py:2200:                        raise TypeError("Cannot subtract Time and TimeDelta instances "
+astropy\time\core.py:2212:                raise TypeError("Cannot subtract Time instances "
+astropy\time\core.py:2217:            # set up TimeDelta, subtraction to be done shortly
+astropy\time\core.py:2218:            out = TimeDelta(self_time.jd1, self_time.jd2, format='jd',
+astropy\time\core.py:2238:        if isinstance(other, Time):
+astropy\time\core.py:2241:        # Check other is really a TimeDelta or something that can initialize.
+astropy\time\core.py:2242:        if not isinstance(other, TimeDelta):
+astropy\time\core.py:2244:                other = TimeDelta(other)
+astropy\time\core.py:2248:        # ideally, we calculate in the scale of the Time item, since that is
+astropy\time\core.py:2250:        # TimeDelta cannot be converted arbitrarily
+astropy\time\core.py:2260:                    raise TypeError("Cannot add Time and TimeDelta instances "
+astropy\time\core.py:2292:        types : iterable of classes
+astropy\time\core.py:2294:            in principle be used to interact with other classes. Below,
+astropy\time\core.py:2296:            with subclasses.
+astropy\time\core.py:2316:    to_datetime.__doc__ = TimeDatetime.to_value.__doc__
+astropy\time\core.py:2319:class TimeDeltaMissingUnitWarning(AstropyDeprecationWarning):
+astropy\time\core.py:2320:    """Warning for missing unit or format in TimeDelta"""
+astropy\time\core.py:2324:class TimeDelta(TimeBase):
+astropy\time\core.py:2328:    A TimeDelta object is initialized with one or more times in the ``val``
+astropy\time\core.py:2336:      >>> list(TimeDelta.FORMATS)
+astropy\time\core.py:2355:    val : sequence, ndarray, number, `~astropy.units.Quantity` or `~astropy.time.TimeDelta` object
+astropy\time\core.py:2367:        Time scale of input value(s), must be one of the following values:
+astropy\time\core.py:2370:        ``Time`` instance, it will be used without conversion.
+astropy\time\core.py:2380:    info = TimeDeltaInfo()
+astropy\time\core.py:2386:        if isinstance(val, TimeDelta):
+astropy\time\core.py:2394:        if isinstance(val, TimeDelta):
+astropy\time\core.py:2411:                 ' TimeDelta, assuming days', TimeDeltaMissingUnitWarning)
+astropy\time\core.py:2439:        # For TimeDelta, there can only be a change in scale factor,
+astropy\time\core.py:2454:        # If not a TimeDelta then see if it can be turned into a TimeDelta.
+astropy\time\core.py:2455:        if not isinstance(other, TimeDelta):
+astropy\time\core.py:2457:                other = TimeDelta(other)
+astropy\time\core.py:2464:            raise TypeError("Cannot add TimeDelta instances with scales "
+astropy\time\core.py:2483:        # If other is a Time then use Time.__add__ to do the calculation.
+astropy\time\core.py:2484:        if isinstance(other, Time):
+astropy\time\core.py:2490:        # TimeDelta - Time is an error
+astropy\time\core.py:2491:        if isinstance(other, Time):
+astropy\time\core.py:2504:        """Negation of a `TimeDelta` object."""
+astropy\time\core.py:2511:        """Absolute value of a `TimeDelta` object."""
+astropy\time\core.py:2520:        """Multiplication of `TimeDelta` objects by numbers/arrays."""
+astropy\time\core.py:2523:        if isinstance(other, Time):
+astropy\time\core.py:2545:        out = TimeDelta(jd1, jd2, format='jd', scale=self.scale)
+astropy\time\core.py:2552:        """Multiplication of numbers/arrays with `TimeDelta` objects."""
+astropy\time\core.py:2556:        """Division of `TimeDelta` objects by numbers/arrays."""
+astropy\time\core.py:2578:        out = TimeDelta(jd1, jd2, format='jd', scale=self.scale)
+astropy\time\core.py:2585:        """Division by `TimeDelta` objects of numbers/arrays."""
+astropy\time\core.py:2620:        ``TimeDelta`` format / sub-format AND conversion to a specified unit.
+astropy\time\core.py:2622:        to see if it is a valid ``TimeDelta`` format, and next it is checked
+astropy\time\core.py:2625:        To convert to a ``TimeDelta`` format and optional sub-format the options
+astropy\time\core.py:2628:          tm = TimeDelta(1.0 * u.s)
+astropy\time\core.py:2641:        The built-in `~astropy.time.TimeDelta` options for ``format`` are:
+astropy\time\core.py:2648:        :class:`decimal.Decimal` for full precision.  For the 'str' and 'bytes'
+astropy\time\core.py:2656:            The format in which one wants the `~astropy.time.TimeDelta` values.
+astropy\time\core.py:2689:            # Super-class will error with duplicate arguments, etc.
+astropy\time\core.py:2707:        """Coerce setitem value into an equivalent TimeDelta object"""
+astropy\time\core.py:2708:        if not isinstance(value, TimeDelta):
+astropy\time\core.py:2710:                value = self.__class__(value, scale=self.scale, format=self.format)
+astropy\time\core.py:2712:                raise ValueError('cannot convert value to a compatible TimeDelta '
+astropy\time\core.py:2717:        """Returns a boolean or boolean array where two TimeDelta objects are
+astropy\time\core.py:2726:        other : `~astropy.units.Quantity` or `~astropy.time.TimeDelta`
+astropy\time\core.py:2727:            Quantity or TimeDelta object for comparison.
+astropy\time\core.py:2728:        atol : `~astropy.units.Quantity` or `~astropy.time.TimeDelta`
+astropy\time\core.py:2743:        if not isinstance(atol, (u.Quantity, TimeDelta)):
+astropy\time\core.py:2744:            raise TypeError("'atol' argument must be a Quantity or TimeDelta instance, got "
+astropy\time\core.py:2745:                            f'{atol.__class__.__name__} instead')
+astropy\time\core.py:2751:class ScaleValueError(Exception):
+astropy\time\core.py:2765:    if isinstance(val, (tuple, list)) and len(val) > 0 and isinstance(val[0], Time):
+astropy\time\core.py:2812:        element in the array.  This ensures that upstream Time initialization
+astropy\time\core.py:2846:class OperandTypeError(TypeError):
+astropy\time\core.py:2852:                                   left.__class__.__name__,
+astropy\time\core.py:2853:                                   right.__class__.__name__))
+astropy\time\formats.py:14:from astropy.utils.decorators import lazyproperty, classproperty
+astropy\time\formats.py:23:__all__ = ['TimeFormat', 'TimeJD', 'TimeMJD', 'TimeFromEpoch', 'TimeUnix',
+astropy\time\formats.py:24:           'TimeUnixTai', 'TimeCxcSec', 'TimeGPS', 'TimeDecimalYear',
+astropy\time\formats.py:25:           'TimePlotDate', 'TimeUnique', 'TimeDatetime', 'TimeString',
+astropy\time\formats.py:26:           'TimeISO', 'TimeISOT', 'TimeFITS', 'TimeYearDayTime',
+astropy\time\formats.py:27:           'TimeEpochDate', 'TimeBesselianEpoch', 'TimeJulianEpoch',
+astropy\time\formats.py:28:           'TimeDeltaFormat', 'TimeDeltaSec', 'TimeDeltaJD',
+astropy\time\formats.py:29:           'TimeEpochDateString', 'TimeBesselianEpochString',
+astropy\time\formats.py:30:           'TimeJulianEpochString', 'TIME_FORMATS', 'TIME_DELTA_FORMATS',
+astropy\time\formats.py:31:           'TimezoneInfo', 'TimeDeltaDatetime', 'TimeDatetime64', 'TimeYMDHMS',
+astropy\time\formats.py:32:           'TimeNumeric', 'TimeDeltaNumeric']
+astropy\time\formats.py:34:__doctest_skip__ = ['TimePlotDate']
+astropy\time\formats.py:36:# These both get filled in at end after TimeFormat subclasses defined.
+astropy\time\formats.py:79:class TimeFormat:
+astropy\time\formats.py:81:    Base class for time representations.
+astropy\time\formats.py:91:        Time scale of input value(s)
+astropy\time\formats.py:122:    def __init_subclass__(cls, **kwargs):
+astropy\time\formats.py:129:            # astropy.time.Time or astropy.time.TimeDelta, and at the point
+astropy\time\formats.py:130:            # where this is run neither of those classes have necessarily been
+astropy\time\formats.py:137:        # If this class defines its own subfmts, preprocess the definitions.
+astropy\time\formats.py:141:        return super().__init_subclass__(**kwargs)
+astropy\time\formats.py:143:    @classmethod
+astropy\time\formats.py:145:        """Get an allowed subfmt for this class, either the input ``subfmt``
+astropy\time\formats.py:147:        where the format of an existing Time object is changing and so the
+astropy\time\formats.py:163:        # Validate subfmt value for this class, raises ValueError if not.
+astropy\time\formats.py:173:        # Validate subfmt value for this class, raises ValueError if not.
+astropy\time\formats.py:202:        """Time scale"""
+astropy\time\formats.py:241:        """Input value validation, typically overridden by derived classes"""
+astropy\time\formats.py:254:            raise TypeError('Input values for {} class must be finite doubles'
+astropy\time\formats.py:271:                    "used to instantiate Time instances.")
+astropy\time\formats.py:291:            Remove ndarray subclasses since for jd1/jd2 we want a pure ndarray
+astropy\time\formats.py:302:        If there is a class attribute 'scale' then that defines the default /
+astropy\time\formats.py:304:        provided that needs to match the class default, otherwise return
+astropy\time\formats.py:305:        the class default.
+astropy\time\formats.py:324:        by derived classes.
+astropy\time\formats.py:336:        legacy Format subclasses prior to astropy 4.0  New code should instead
+astropy\time\formats.py:343:            Parent `~astropy.time.Time` object associated with this
+astropy\time\formats.py:344:            `~astropy.time.TimeFormat` object
+astropy\time\formats.py:370:    @classmethod
+astropy\time\formats.py:398:class TimeNumeric(TimeFormat):
+astropy\time\formats.py:410:        """Input value validation, typically overridden by derived classes"""
+astropy\time\formats.py:424:                'for {} class, input should be doubles, string, or Decimal, '
+astropy\time\formats.py:442:                    'for {} class, input should be (long) doubles, string, '
+astropy\time\formats.py:451:        Subclasses that require ``parent`` or to adjust the jds should
+astropy\time\formats.py:454:        # TODO: do this in __init_subclass__?
+astropy\time\formats.py:455:        if self.__class__.value.fget is not self.__class__.to_value:
+astropy\time\formats.py:477:class TimeJD(TimeNumeric):
+astropy\time\formats.py:491:class TimeMJD(TimeNumeric):
+astropy\time\formats.py:513:class TimeDecimalYear(TimeNumeric):
+astropy\time\formats.py:515:    Time as a decimal year, with integer values corresponding to midnight
+astropy\time\formats.py:546:        t_start = Time(jd1_start, jd2_start, scale=self.scale, format='jd')
+astropy\time\formats.py:547:        t_end = Time(jd1_end, jd2_end, scale=self.scale, format='jd')
+astropy\time\formats.py:579:class TimeFromEpoch(TimeNumeric):
+astropy\time\formats.py:581:    Base class for times that represent the interval from a particular
+astropy\time\formats.py:586:    @classproperty(lazy=True)
+astropy\time\formats.py:591:        return Time(cls.epoch_val, cls.epoch_val2, scale=cls.epoch_scale,
+astropy\time\formats.py:602:        For an TimeFromEpoch subclass like TimeUnix these will be floats giving
+astropy\time\formats.py:607:        # UTC can be 86400 or 86401 seconds.  For the TimeUnix format the
+astropy\time\formats.py:634:        # Create a temporary Time object corresponding to the new (jd1, jd2) in
+astropy\time\formats.py:635:        # the epoch scale (e.g. UTC for TimeUnix) then convert that to the
+astropy\time\formats.py:641:            tm = getattr(Time(jd1, jd2, scale=self.epoch_scale,
+astropy\time\formats.py:656:                raise ValueError('cannot compute value without parent Time object')
+astropy\time\formats.py:684:class TimeUnix(TimeFromEpoch):
+astropy\time\formats.py:693:    days while this class value is monotonically increasing at 86400 seconds
+astropy\time\formats.py:704:class TimeUnixTai(TimeUnix):
+astropy\time\formats.py:714:    and the Precision Time Protocol
+astropy\time\formats.py:715:    (https://en.wikipedia.org/wiki/Precision_Time_Protocol), which
+astropy\time\formats.py:729:      documentation for the `~astropy.time.TimeUnix` class.
+astropy\time\formats.py:736:      >>> from astropy.time import Time
+astropy\time\formats.py:737:      >>> t = Time('2020-01-01', scale='utc')
+astropy\time\formats.py:742:      >>> t = Time('1970-01-01', scale='utc')
+astropy\time\formats.py:747:      >>> t = Time('1972-01-01', scale='utc')
+astropy\time\formats.py:756:class TimeCxcSec(TimeFromEpoch):
+astropy\time\formats.py:769:class TimeGPS(TimeFromEpoch):
+astropy\time\formats.py:785:    # above epoch is the same as Time('1980-01-06 00:00:00', scale='utc').tai
+astropy\time\formats.py:791:class TimePlotDate(TimeFromEpoch):
+astropy\time\formats.py:801:      >>> t = Time(jyear, format='jyear', scale='utc')
+astropy\time\formats.py:812:    epoch_val = 1721424.5  # Time('0001-01-01 00:00:00', scale='tai').jd - 1
+astropy\time\formats.py:833:                _epoch = Time(epoch_utc, scale='utc', format='isot')
+astropy\time\formats.py:839:class TimeStardate(TimeFromEpoch):
+astropy\time\formats.py:853:class TimeUnique(TimeFormat):
+astropy\time\formats.py:855:    Base class for time formats that can uniquely create a time object
+astropy\time\formats.py:856:    without requiring an explicit format specifier.  This class does
+astropy\time\formats.py:857:    nothing but provide inheritance to identify a class as unique.
+astropy\time\formats.py:861:class TimeAstropyTime(TimeUnique):
+astropy\time\formats.py:863:    Instantiate date from an Astropy Time object (or list thereof).
+astropy\time\formats.py:865:    This is purely for instantiating from a Time object.  The output
+astropy\time\formats.py:873:        Use __new__ instead of __init__ to output a class instance that
+astropy\time\formats.py:874:        is the same as the class of the first Time object in the list.
+astropy\time\formats.py:877:        if not (isinstance(val1_0, Time) and all(type(val) is type(val1_0)
+astropy\time\formats.py:879:            raise TypeError('Input values for {} class must all be same '
+astropy\time\formats.py:880:                            'astropy Time type.'.format(cls.name))
+astropy\time\formats.py:910:        OutTimeFormat = val1_0._time.__class__
+astropy\time\formats.py:911:        self = OutTimeFormat(jd1, jd2, scale, precision, in_subfmt, out_subfmt,
+astropy\time\formats.py:915:        # parent Time object where it needs to live.
+astropy\time\formats.py:921:class TimeDatetime(TimeUnique):
+astropy\time\formats.py:927:      >>> from astropy.time import Time
+astropy\time\formats.py:929:      >>> t = Time(datetime(2000, 1, 2, 12, 0, 0), scale='utc')
+astropy\time\formats.py:939:            raise TypeError('Input values for {} class must be '
+astropy\time\formats.py:1011:                raise ValueError('Time {} is within a leap second but datetime '
+astropy\time\formats.py:1016:                                             tzinfo=TimezoneInfo()).astimezone(timezone)
+astropy\time\formats.py:1025:class TimeYMDHMS(TimeUnique):
+astropy\time\formats.py:1027:    ymdhms: A Time format to represent Time as year, month, day, hour,
+astropy\time\formats.py:1047:      >>> from astropy.time import Time
+astropy\time\formats.py:1048:      >>> t = Time({'year': 2015, 'month': 2, 'day': 3,
+astropy\time\formats.py:1163:class TimezoneInfo(datetime.tzinfo):
+astropy\time\formats.py:1165:    Subclass of the `~datetime.tzinfo` object, used in the
+astropy\time\formats.py:1169:    pytz rather than defining your own timezones - this class is mainly
+astropy\time\formats.py:1180:            Daylight Savings Time offset in days. Defaults to zero
+astropy\time\formats.py:1188:        >>> from astropy.time import TimezoneInfo  # Specifies a timezone
+astropy\time\formats.py:1190:        >>> utc = TimezoneInfo()    # Defaults to UTC
+astropy\time\formats.py:1191:        >>> utc_plus_one_hour = TimezoneInfo(utc_offset=1*u.hour)  # UTC+1
+astropy\time\formats.py:1214:class TimeString(TimeUnique):
+astropy\time\formats.py:1216:    Base class for string-like time representations.
+astropy\time\formats.py:1218:    This class assumes that anything following the last decimal point to the
+astropy\time\formats.py:1223:    Time format classes can take advantage of a fast C-based parser if the times
+astropy\time\formats.py:1232:    A subclass in this case must define a class attribute ``fast_parser_pars``
+astropy\time\formats.py:1234:    checked, only an attribute in the class ``__dict__``.
+astropy\time\formats.py:1255:    def __init_subclass__(cls, **kwargs):
+astropy\time\formats.py:1267:        super().__init_subclass__(**kwargs)
+astropy\time\formats.py:1271:            raise TypeError(f'Input values for {self.name} class must be strings')
+astropy\time\formats.py:1315:            raise ValueError(f'Time {timestr} does not match {self.name} format')
+astropy\time\formats.py:1320:        # Also do this if Time format class does not define `use_fast_parser` or
+astropy\time\formats.py:1322:        # is ignored for format classes that don't have a fast parser.
+astropy\time\formats.py:1324:                or '_fast_parser' not in self.__class__.__dict__
+astropy\time\formats.py:1427:        but subclasses can add to this.
+astropy\time\formats.py:1451:class TimeISO(TimeString):
+astropy\time\formats.py:1496:                raise ValueError("Time input terminating in 'Z' must have "
+astropy\time\formats.py:1502:class TimeISOT(TimeISO):
+astropy\time\formats.py:1505:    This is the same as TimeISO except for a "T" instead of space between
+astropy\time\formats.py:1527:    # See TimeISO for explanation
+astropy\time\formats.py:1538:class TimeYearDayTime(TimeISO):
+astropy\time\formats.py:1585:class TimeDatetime64(TimeISOT):
+astropy\time\formats.py:1591:                raise TypeError('Input values for {} class must be '
+astropy\time\formats.py:1633:class TimeFITS(TimeString):
+astropy\time\formats.py:1680:            raise ValueError(f'Time {timestr} does not match {self.name} format')
+astropy\time\formats.py:1688:            # timescale identifier to the scale used by Time.
+astropy\time\formats.py:1701:                raise ValueError("Input strings for {} class must all "
+astropy\time\formats.py:1720:class TimeEpochDate(TimeNumeric):
+astropy\time\formats.py:1722:    Base class for support floating point Besselian and Julian epoch dates
+astropy\time\formats.py:1740:class TimeBesselianEpoch(TimeEpochDate):
+astropy\time\formats.py:1747:        """Input value validation, typically overridden by derived classes"""
+astropy\time\formats.py:1756:class TimeJulianEpoch(TimeEpochDate):
+astropy\time\formats.py:1764:class TimeEpochDateString(TimeString):
+astropy\time\formats.py:1766:    Base class to support string Besselian and Julian epoch dates
+astropy\time\formats.py:1786:                raise ValueError(f'Time {val} does not match {self.name} format')
+astropy\time\formats.py:1805:class TimeBesselianEpochString(TimeEpochDateString):
+astropy\time\formats.py:1813:class TimeJulianEpochString(TimeEpochDateString):
+astropy\time\formats.py:1821:class TimeDeltaFormat(TimeFormat):
+astropy\time\formats.py:1822:    """Base class for time delta representations"""
+astropy\time\formats.py:1838:class TimeDeltaNumeric(TimeDeltaFormat, TimeNumeric):
+astropy\time\formats.py:1855:class TimeDeltaSec(TimeDeltaNumeric):
+astropy\time\formats.py:1856:    """Time delta in SI seconds"""
+astropy\time\formats.py:1861:class TimeDeltaJD(TimeDeltaNumeric):
+astropy\time\formats.py:1862:    """Time delta in Julian days (86400 SI seconds)"""
+astropy\time\formats.py:1867:class TimeDeltaDatetime(TimeDeltaFormat, TimeUnique):
+astropy\time\formats.py:1868:    """Time delta in datetime.timedelta"""
+astropy\time\formats.py:1873:            raise TypeError('Input values for {} class must be '
+astropy\time\formats.py:1948:from .core import Time, TIME_SCALES, TIME_DELTA_SCALES, ScaleValueError  # noqa
+astropy\time\tests\test_basic.py:19:from astropy.time import (Time, TimeDelta, ScaleValueError, STANDARD_TIME_SCALES,
+astropy\time\tests\test_basic.py:20:                          TimeString, TimezoneInfo, TIME_FORMATS)
+astropy\time\tests\test_basic.py:37:    func.FORMATS_ORIG = deepcopy(Time.FORMATS)
+astropy\time\tests\test_basic.py:41:    Time.FORMATS.clear()
+astropy\time\tests\test_basic.py:42:    Time.FORMATS.update(func.FORMATS_ORIG)
+astropy\time\tests\test_basic.py:45:class TestBasic:
+astropy\time\tests\test_basic.py:50:        t = Time(times, format='iso', scale='utc')
+astropy\time\tests\test_basic.py:51:        assert (repr(t) == "<Time object: scale='utc' format='iso' "
+astropy\time\tests\test_basic.py:59:        assert (repr(t) == "<Time object: scale='tai' format='iso' "
+astropy\time\tests\test_basic.py:65:        # Get a new ``Time`` object which is referenced to the TT scale
+astropy\time\tests\test_basic.py:68:        assert (repr(t.tt) == "<Time object: scale='tt' format='iso' "
+astropy\time\tests\test_basic.py:71:        # Get the representation of the ``Time`` object in a particular format
+astropy\time\tests\test_basic.py:81:        t1 = Time(val, val1, format='jd')
+astropy\time\tests\test_basic.py:85:        t2 = Time(val, format='jd')
+astropy\time\tests\test_basic.py:89:        t3 = Time(val, val2, format='jd')
+astropy\time\tests\test_basic.py:93:        t4 = Time(val, val2, format='jd')
+astropy\time\tests\test_basic.py:97:    @pytest.mark.parametrize('format_', Time.FORMATS)
+astropy\time\tests\test_basic.py:99:        t = Time([], format=format_)
+astropy\time\tests\test_basic.py:106:        t2 = Time(t_value, format=format_)
+astropy\time\tests\test_basic.py:118:        """Test copying the values of a Time object by passing it into the
+astropy\time\tests\test_basic.py:119:        Time initializer.
+astropy\time\tests\test_basic.py:121:        t = Time(value, format='jd', scale='utc')
+astropy\time\tests\test_basic.py:123:        t2 = Time(t, copy=False)
+astropy\time\tests\test_basic.py:129:        t2 = Time(t, copy=True)
+astropy\time\tests\test_basic.py:136:        t2 = Time(t, format='iso', scale='tai', precision=1)
+astropy\time\tests\test_basic.py:138:        t2 = Time(t, format='iso', scale='tai', out_subfmt='date')
+astropy\time\tests\test_basic.py:142:        """Test that Time objects holding arrays are properly subscriptable,
+astropy\time\tests\test_basic.py:146:        t = Time(mjd, format='mjd', scale='utc', location=('45d', '50d'))
+astropy\time\tests\test_basic.py:151:        t1a = Time(mjd[3], format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:154:        t1b = Time(t[3])
+astropy\time\tests\test_basic.py:161:        t2a = Time(t[4:6])
+astropy\time\tests\test_basic.py:164:        t2b = Time([t[4], t[5]])
+astropy\time\tests\test_basic.py:167:        t2c = Time((t[4], t[5]))
+astropy\time\tests\test_basic.py:173:        t4 = Time(mjd, format='mjd', scale='utc',
+astropy\time\tests\test_basic.py:195:        t7 = Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc',
+astropy\time\tests\test_basic.py:217:        t8 = Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc',
+astropy\time\tests\test_basic.py:234:        t = Time('2010-01-01 00:00:00', format='iso', scale='utc')
+astropy\time\tests\test_basic.py:253:        t = Time('2010-01-01 00:00:00', format='iso', scale='utc')
+astropy\time\tests\test_basic.py:254:        # Uses initial class-defined precision=3
+astropy\time\tests\test_basic.py:269:        t = Time('2006-01-15 21:24:37.5', format='iso', scale='utc',
+astropy\time\tests\test_basic.py:282:        t = Time('2006-01-15 21:24:37.5', format='iso', scale='utc',
+astropy\time\tests\test_basic.py:293:        t2 = Time('2006-01-15 21:24:37.5', format='iso', scale='utc',
+astropy\time\tests\test_basic.py:304:        t = Time(['2006-01-15 21:24:37.5'], format='iso', scale='utc',
+astropy\time\tests\test_basic.py:308:        t2 = Time(['2006-01-15 21:24:37.5'], format='iso', scale='utc',
+astropy\time\tests\test_basic.py:312:        t3 = Time(['2006-01-15 21:24:37.5'], format='iso', scale='utc',
+astropy\time\tests\test_basic.py:325:        t = Time(['2006-01-15 21:24:37.5'] * 2, format='iso', scale='utc',
+astropy\time\tests\test_basic.py:329:        t2 = Time(['2006-01-15 21:24:37.5'] * 2, format='iso', scale='utc',
+astropy\time\tests\test_basic.py:336:            Time('2006-01-15 21:24:37.5', format='iso', scale='utc',
+astropy\time\tests\test_basic.py:340:            Time(['2006-01-15 21:24:37.5'] * 3, format='iso', scale='utc',
+astropy\time\tests\test_basic.py:345:        t3 = Time(mjd, format='mjd', scale='utc', location=(lon, lat))
+astropy\time\tests\test_basic.py:349:        t4 = Time(mjd, format='mjd', scale='utc',
+astropy\time\tests\test_basic.py:354:        t5 = Time(mjd, format='mjd', scale='utc',
+astropy\time\tests\test_basic.py:369:                t1 = Time('2006-01-15 21:24:37.5', format='iso', scale=scale1,
+astropy\time\tests\test_basic.py:383:        Time(2000.5, format='decimalyear')
+astropy\time\tests\test_basic.py:384:        Time(100.0, format='cxcsec')
+astropy\time\tests\test_basic.py:385:        Time(100.0, format='unix')
+astropy\time\tests\test_basic.py:386:        Time(100.0, format='gps')
+astropy\time\tests\test_basic.py:387:        Time(1950.0, format='byear', scale='tai')
+astropy\time\tests\test_basic.py:388:        Time(2000.0, format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:389:        Time('B1950.0', format='byear_str', scale='tai')
+astropy\time\tests\test_basic.py:390:        Time('J2000.0', format='jyear_str', scale='tai')
+astropy\time\tests\test_basic.py:391:        Time('2000-01-01 12:23:34.0', format='iso', scale='tai')
+astropy\time\tests\test_basic.py:392:        Time('2000-01-01 12:23:34.0Z', format='iso', scale='utc')
+astropy\time\tests\test_basic.py:393:        Time('2000-01-01T12:23:34.0', format='isot', scale='tai')
+astropy\time\tests\test_basic.py:394:        Time('2000-01-01T12:23:34.0Z', format='isot', scale='utc')
+astropy\time\tests\test_basic.py:395:        Time('2000-01-01T12:23:34.0', format='fits')
+astropy\time\tests\test_basic.py:396:        Time('2000-01-01T12:23:34.0', format='fits', scale='tdb')
+astropy\time\tests\test_basic.py:397:        Time(2400000.5, 51544.0333981, format='jd', scale='tai')
+astropy\time\tests\test_basic.py:398:        Time(0.0, 51544.0333981, format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:399:        Time('2000:001:12:23:34.0', format='yday', scale='tai')
+astropy\time\tests\test_basic.py:400:        Time('2000:001:12:23:34.0Z', format='yday', scale='utc')
+astropy\time\tests\test_basic.py:402:        Time(dt, format='datetime', scale='tai')
+astropy\time\tests\test_basic.py:403:        Time([dt, dt], format='datetime', scale='tai')
+astropy\time\tests\test_basic.py:405:        Time(dt64, format='datetime64', scale='tai')
+astropy\time\tests\test_basic.py:406:        Time([dt64, dt64], format='datetime64', scale='tai')
+astropy\time\tests\test_basic.py:414:        t = Time('2006-01-15 21:24:37.5', scale='local')
+astropy\time\tests\test_basic.py:427:        # epochTimeFormats
+astropy\time\tests\test_basic.py:440:        by not providing the format keyword to Time.
+astropy\time\tests\test_basic.py:444:        t = Time(dt, scale='utc', precision=9)
+astropy\time\tests\test_basic.py:448:        t2 = Time(t.iso, scale='utc')
+astropy\time\tests\test_basic.py:451:        t = Time([dt, dt2], scale='utc')
+astropy\time\tests\test_basic.py:454:        t = Time('2000-01-01 01:01:01.123456789', scale='tai')
+astropy\time\tests\test_basic.py:459:        t3 = Time(dt3, scale='utc')
+astropy\time\tests\test_basic.py:462:        assert t3[2, 1] == Time(dt3[2, 1])
+astropy\time\tests\test_basic.py:465:        assert np.all(t3[:, 2] == Time(dt3[:, 2]))
+astropy\time\tests\test_basic.py:466:        assert Time(t3[2, 0]) == t3[2, 0]
+astropy\time\tests\test_basic.py:471:        t = Time(dt64, scale='utc', precision=9, format='datetime64')
+astropy\time\tests\test_basic.py:475:        t2 = Time(t.iso, scale='utc')
+astropy\time\tests\test_basic.py:478:        t = Time(dt64_2, scale='utc', precision=3, format='datetime64')
+astropy\time\tests\test_basic.py:482:        t2 = Time(t.iso, scale='utc')
+astropy\time\tests\test_basic.py:485:        t = Time([dt64, dt64_2], scale='utc', format='datetime64')
+astropy\time\tests\test_basic.py:488:        t = Time('2000-01-01 01:01:01.123456789', scale='tai')
+astropy\time\tests\test_basic.py:493:        t3 = Time(dt3, scale='utc', format='datetime64')
+astropy\time\tests\test_basic.py:496:        assert t3[2, 1] == Time(dt3[2, 1], format='datetime64')
+astropy\time\tests\test_basic.py:499:        assert np.all(t3[:, 2] == Time(dt3[:, 2], format='datetime64'))
+astropy\time\tests\test_basic.py:500:        assert Time(t3[2, 0], format='datetime64') == t3[2, 0]
+astropy\time\tests\test_basic.py:505:        t = Time(jd, format='jd', scale='tai', precision=6)
+astropy\time\tests\test_basic.py:510:        t2 = Time(t.byear, format='byear', scale='tai')
+astropy\time\tests\test_basic.py:512:        t2 = Time(t.jyear, format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:515:        t = Time('J2015.134993', scale='tai', precision=6)
+astropy\time\tests\test_basic.py:523:            Time(times, format='iso', scale='utc')
+astropy\time\tests\test_basic.py:525:            Time('2000:001', format='jd', scale='utc')
+astropy\time\tests\test_basic.py:527:            Time([])
+astropy\time\tests\test_basic.py:529:            Time([50000.0], ['bad'], format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:531:            Time(50000.0, 'bad', format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:533:            Time('2005-08-04T00:01:02.000Z', scale='tai')
+astropy\time\tests\test_basic.py:536:            Time(np.nan, format='jd', scale='utc')
+astropy\time\tests\test_basic.py:539:                Time('2000-01-02T03:04:05(TAI)', scale='utc')
+astropy\time\tests\test_basic.py:541:            Time('2000-01-02T03:04:05(TAI')
+astropy\time\tests\test_basic.py:543:            Time('2000-01-02T03:04:05(UT(NIST)')
+astropy\time\tests\test_basic.py:546:        """Time behaves properly near or in UTC leap second.  This
+astropy\time\tests\test_basic.py:553:                t1 = Time(yyyy_mm + '-01 23:59:60.0', scale='utc')
+astropy\time\tests\test_basic.py:557:            t1 = Time(yyyy_mm_dd + ' 23:59:59.900', scale='utc')
+astropy\time\tests\test_basic.py:560:            t1 = Time(yyyy_mm_dd + ' 23:59:60.000', scale='utc')
+astropy\time\tests\test_basic.py:563:            t1 = Time(yyyy_mm_dd + ' 23:59:60.999', scale='utc')
+astropy\time\tests\test_basic.py:572:                t1 = Time(yyyy_mm_dd + ' 23:59:61.0', scale='utc')
+astropy\time\tests\test_basic.py:576:            t0 = Time(yyyy_mm_dd + ' 23:59:59', scale='utc')
+astropy\time\tests\test_basic.py:577:            t1 = Time(yyyy_mm_dd_plus1 + ' 00:00:00', scale='utc')
+astropy\time\tests\test_basic.py:581:        """Initialize from one or more Time objects"""
+astropy\time\tests\test_basic.py:582:        t1 = Time('2007:001', scale='tai')
+astropy\time\tests\test_basic.py:583:        t2 = Time(['2007-01-02', '2007-01-03'], scale='utc')
+astropy\time\tests\test_basic.py:584:        # Init from a list of Time objects without an explicit scale
+astropy\time\tests\test_basic.py:585:        t3 = Time([t1, t2])
+astropy\time\tests\test_basic.py:593:        # Init from a single Time object without a scale
+astropy\time\tests\test_basic.py:594:        t3 = Time(t1)
+astropy\time\tests\test_basic.py:600:        # Init from a single Time object with scale specified
+astropy\time\tests\test_basic.py:601:        t3 = Time(t1, scale='utc')
+astropy\time\tests\test_basic.py:605:        # Init from a list of Time object with scale specified
+astropy\time\tests\test_basic.py:606:        t3 = Time([t1, t2], scale='tt')
+astropy\time\tests\test_basic.py:614:        t4 = Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:615:        t5 = Time([t4[:2], t4[4:5]])
+astropy\time\tests\test_basic.py:621:            Time(t1, scale='local')
+astropy\time\tests\test_basic.py:624:class TestVal2:
+astropy\time\tests\test_basic.py:639:            Time(**d)
+astropy\time\tests\test_basic.py:643:        t = Time([0.0, 50000.0], [50000.0, 0.0], format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:650:        t = Time(mjd[:, np.newaxis], frac, format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:653:            Time([0.0, 50000.0], [0.0, 1.0, 2.0], format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:658:        t = Time(val=val, val2=val2, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:659:        t_b = Time(val=val + 0 * val2, val2=0 * val + val2, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:660:        t_i = Time(val=57990, val2=0.3, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:671:        t = Time(val=val, val2=val2, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:672:        t_b = Time(val=val + 0 * val2, val2=0 * val + val2, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:673:        t_i = Time(val=57990, val2=0.3, format="jd", scale="tai")
+astropy\time\tests\test_basic.py:681:class TestSubFormat:
+astropy\time\tests\test_basic.py:689:        t = Time(times, format='iso', scale='tai')
+astropy\time\tests\test_basic.py:698:        t = Time(times, format='iso', scale='tai',
+astropy\time\tests\test_basic.py:707:            Time('2000-01-01 01:01', format='iso', scale='tai',
+astropy\time\tests\test_basic.py:713:            Time('2000-01-01 01:01', format='iso', scale='tai',
+astropy\time\tests\test_basic.py:721:        t = Time(times, format='iso', scale='tai',
+astropy\time\tests\test_basic.py:732:        t = Time(times, format='fits', scale='tai')
+astropy\time\tests\test_basic.py:737:        t2 = Time(times, format='fits', out_subfmt='long*')
+astropy\time\tests\test_basic.py:743:        t3 = Time(times, format='fits', scale='tai')
+astropy\time\tests\test_basic.py:749:        t4 = Time(times, format='fits', scale='tai')
+astropy\time\tests\test_basic.py:758:        t = Time(times, format='iso', scale='tai')
+astropy\time\tests\test_basic.py:768:        # Check case where required scale is defined by the TimeFormat.
+astropy\time\tests\test_basic.py:770:        t = Time(100.0, format='cxcsec', scale='utc')
+astropy\time\tests\test_basic.py:772:        t = Time(100.0, format='unix', scale='tai')
+astropy\time\tests\test_basic.py:774:        t = Time(100.0, format='gps', scale='utc')
+astropy\time\tests\test_basic.py:779:            Time(1950.0, format='byear', scale='bad scale')
+astropy\time\tests\test_basic.py:783:            Time('2000:001:00:00:00', scale='bad scale')
+astropy\time\tests\test_basic.py:792:                t = Time(inputs[0])
+astropy\time\tests\test_basic.py:795:            # Create Time using normal ISOT syntax and compare with FITS
+astropy\time\tests\test_basic.py:796:            t2 = Time(inputs[0][:inputs[0].index("(")], format="isot",
+astropy\time\tests\test_basic.py:802:            t = Time('1999-01-01T00:00:00.123456789(UTC)')
+astropy\time\tests\test_basic.py:807:            t = Time('1999-01-01T00:00:32.123456789(TAI)')
+astropy\time\tests\test_basic.py:813:            t = Time('1999-01-01T00:00:32.123456789(TAI)', scale="tai")
+astropy\time\tests\test_basic.py:816:            t = Time('1999-01-01T00:00:32.123456789(ET)', scale="tt")
+astropy\time\tests\test_basic.py:819:            t = Time('1999-01-01T00:00:32.123456789(TAI)', scale="utc")
+astropy\time\tests\test_basic.py:823:        # These first three are TimeFromEpoch and have an intrinsic time scale
+astropy\time\tests\test_basic.py:824:        t = Time(100.0, format='cxcsec')
+astropy\time\tests\test_basic.py:826:        t = Time(100.0, format='unix')
+astropy\time\tests\test_basic.py:828:        t = Time(100.0, format='gps')
+astropy\time\tests\test_basic.py:832:            t = Time(date)
+astropy\time\tests\test_basic.py:835:        t = Time(2000.1, format='byear')
+astropy\time\tests\test_basic.py:837:        t = Time('J2000')
+astropy\time\tests\test_basic.py:841:        """Test time formats derived from EpochFromTime"""
+astropy\time\tests\test_basic.py:842:        t = Time(0.0, format='cxcsec', scale='tai')
+astropy\time\tests\test_basic.py:846:        t2 = Time(t, scale='tt', format='iso')
+astropy\time\tests\test_basic.py:849:        # Value take from Chandra.Time.DateTime('2010:001:00:00:00').secs
+astropy\time\tests\test_basic.py:851:        t = Time(t_cxcsec, format='cxcsec', scale='utc')
+astropy\time\tests\test_basic.py:857:        t = Time('2010:001:00:00:00.000', scale='utc')
+astropy\time\tests\test_basic.py:863:            t = Time('2000:001', scale=scale)
+astropy\time\tests\test_basic.py:864:            t2 = Time(t.unix, scale=scale, format='unix')
+astropy\time\tests\test_basic.py:868:        t = Time('2013-05-20 21:18:46', scale='utc')
+astropy\time\tests\test_basic.py:873:        t = Time('2004-09-16T23:59:59', scale='utc')
+astropy\time\tests\test_basic.py:896:        t = Time('2000-01-01 00:00:00', scale='utc')
+astropy\time\tests\test_basic.py:900:class TestNumericalSubFormat:
+astropy\time\tests\test_basic.py:902:        t = Time('54321.000000000001', format='mjd')
+astropy\time\tests\test_basic.py:903:        assert t == Time(54321, 1e-12, format='mjd')
+astropy\time\tests\test_basic.py:935:        # even when long doubles are more precise than Time, as on arm64).
+astropy\time\tests\test_basic.py:940:        t = Time(mjd_long, format='mjd')
+astropy\time\tests\test_basic.py:941:        expected = Time(i, f, format='mjd')
+astropy\time\tests\test_basic.py:943:        t_float = Time(i + f, format='mjd')
+astropy\time\tests\test_basic.py:944:        assert t_float == Time(i, format='mjd')
+astropy\time\tests\test_basic.py:949:        t2 = Time(mjd_long, format='mjd', out_subfmt='long')
+astropy\time\tests\test_basic.py:963:        t1 = Time(i, f, format='mjd')
+astropy\time\tests\test_basic.py:964:        t2 = Time(np.longdouble(i), f, format='mjd')
+astropy\time\tests\test_basic.py:965:        t3 = Time(i, np.longdouble(f), format='mjd')
+astropy\time\tests\test_basic.py:966:        t4 = Time(np.longdouble(i), np.longdouble(f), format='mjd')
+astropy\time\tests\test_basic.py:973:        t_fmt = getattr(Time(58000, format="mjd"), fmt)  # Get regular float
+astropy\time\tests\test_basic.py:976:        # even when long doubles are more precise than Time, as on arm64).
+astropy\time\tests\test_basic.py:981:        tm = Time(t_fmt_long, format=fmt)
+astropy\time\tests\test_basic.py:982:        tm2 = Time(t_fmt_long2, format=fmt)
+astropy\time\tests\test_basic.py:990:        t = Time(float(i), float('.' + f), format='mjd')
+astropy\time\tests\test_basic.py:991:        t_str = Time(s, format='mjd')
+astropy\time\tests\test_basic.py:992:        t_bytes = Time(s.encode('ascii'), format='mjd')
+astropy\time\tests\test_basic.py:993:        t_decimal = Time(Decimal(s), format='mjd')
+astropy\time\tests\test_basic.py:1002:        t = Time(i, f, format='mjd', out_subfmt=out_subfmt)
+astropy\time\tests\test_basic.py:1008:        assert np.all(Time(expected, format='mjd') == t)
+astropy\time\tests\test_basic.py:1011:        t = Time(i, f, format='mjd')
+astropy\time\tests\test_basic.py:1024:        t = Time(string, format=fmt)
+astropy\time\tests\test_basic.py:1025:        assert t == Time(val1, val2, format=fmt)
+astropy\time\tests\test_basic.py:1029:        t = Time('2001', format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:1035:        t = Time('2001', format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:1042:        t = Time('2001', format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:1047:        t2 = Time('2001', format='jyear', scale='tai')
+astropy\time\tests\test_basic.py:1055:        t = Time(val=58000, val2=1e-14, format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:1059:        t2 = Time(val=58000, val2=1e-14, format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:1071:        dt = (Time("58000", format="mjd", scale="tai")
+astropy\time\tests\test_basic.py:1072:              - Time("58001", format="mjd", scale="tai"))
+astropy\time\tests\test_basic.py:1082:        t = Time('J2000')
+astropy\time\tests\test_basic.py:1090:            Time("58000", format='mjd', in_subfmt='float')
+astropy\time\tests\test_basic.py:1093:            Time(np.longdouble(58000), format='mjd', in_subfmt='float')
+astropy\time\tests\test_basic.py:1096:            Time(58000., format='mjd', in_subfmt='str')
+astropy\time\tests\test_basic.py:1099:            Time(58000., format='mjd', in_subfmt='long')
+astropy\time\tests\test_basic.py:1102:        t = Time(58000., format='mjd')
+astropy\time\tests\test_basic.py:1114:        t = Time('J2000')
+astropy\time\tests\test_basic.py:1123:            Time('J2000', out_subfmt='parrot')
+astropy\time\tests\test_basic.py:1129:            Time('J2000', format='jyear_str', in_subfmt='parrot')
+astropy\time\tests\test_basic.py:1132:        t = Time('2001-01-01', out_subfmt='date_hm')
+astropy\time\tests\test_basic.py:1142:class TestSofaErrors:
+astropy\time\tests\test_basic.py:1166:class TestCopyReplicate:
+astropy\time\tests\test_basic.py:1172:        t = Time(jds, format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1178:        t = Time(mjds, format='mjd', scale='tai')
+astropy\time\tests\test_basic.py:1185:        t = Time(['2000:001'], format='yday', scale='tai',
+astropy\time\tests\test_basic.py:1213:        t = Time('2000:001', format='yday', scale='tai',
+astropy\time\tests\test_basic.py:1237:class TestStardate:
+astropy\time\tests\test_basic.py:1241:        assert str(Time('2320-01-01', scale='tai').stardate)[:7] == '1368.99'
+astropy\time\tests\test_basic.py:1242:        assert str(Time('2330-01-01', scale='tai').stardate)[:8] == '10552.76'
+astropy\time\tests\test_basic.py:1243:        assert str(Time('2340-01-01', scale='tai').stardate)[:8] == '19734.02'
+astropy\time\tests\test_basic.py:1251:        t_star = Time(stardate, format='stardate')
+astropy\time\tests\test_basic.py:1252:        t_iso = Time(t_star, format='iso', out_subfmt='date_hm')
+astropy\time\tests\test_basic.py:1257:    t = Time('2000:001', format='yday', scale='tai')
+astropy\time\tests\test_basic.py:1267:    Tests creating a Time object with the `now` class method.
+astropy\time\tests\test_basic.py:1271:    t = Time.now()
+astropy\time\tests\test_basic.py:1278:    # this gives a .1 second margin between the `utcnow` call and the `Time`
+astropy\time\tests\test_basic.py:1287:    t = Time('2001:001', format='yday')
+astropy\time\tests\test_basic.py:1290:    t = Time(2000.0, [0.5, 0.75], format='decimalyear')
+astropy\time\tests\test_basic.py:1293:    jd0 = Time('2000:001').jd
+astropy\time\tests\test_basic.py:1294:    jd1 = Time('2001:001').jd
+astropy\time\tests\test_basic.py:1301:    t = Time(1721425.5, format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1303:    t = Time(1721425.5 - 366., format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1305:    t = Time(1721425.5 - 366. - 365., format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1310:    t = Time(5373484.5, format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1312:    t = Time(5373484.5 - 365., format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1314:    t = Time(5373484.5, -1. / 24. / 3600., format='jd', scale='tai')
+astropy\time\tests\test_basic.py:1319:    t = Time('2000:001', format='yday', scale='tai')
+astropy\time\tests\test_basic.py:1324:    """Test that jd1/jd2 in a TimeFromEpoch format is always well-formed:
+astropy\time\tests\test_basic.py:1331:        t = Time(cxcsec, format='cxcsec')
+astropy\time\tests\test_basic.py:1335:    t = Time(cxcsecs, format='cxcsec')
+astropy\time\tests\test_basic.py:1342:    """Any Time object should evaluate to True unless it is empty [#3520]."""
+astropy\time\tests\test_basic.py:1343:    t = Time(np.arange(50000, 50010), format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:1350:    """Check length of Time objects and that scalar ones do not have one."""
+astropy\time\tests\test_basic.py:1351:    t = Time(np.arange(50000, 50010), format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:1353:    t1 = Time(np.arange(50000, 50010).reshape(2, 5), format='mjd', scale='utc')
+astropy\time\tests\test_basic.py:1366:    assert 'Time' in str(err.value)
+astropy\time\tests\test_basic.py:1369:def test_TimeFormat_scale():
+astropy\time\tests\test_basic.py:1370:    """guard against recurrence of #1122, where TimeFormat class looses uses
+astropy\time\tests\test_basic.py:1372:    t = Time('1900-01-01', scale='ut1')
+astropy\time\tests\test_basic.py:1385:    Time(Time.now().cxcsec, format='cxcsec', scale='ut1')
+astropy\time\tests\test_basic.py:1393:    time_mjd = Time(mjd, format='mjd')
+astropy\time\tests\test_basic.py:1394:    time_big = Time(big_endian, format='mjd')
+astropy\time\tests\test_basic.py:1395:    time_little = Time(little_endian, format='mjd')
+astropy\time\tests\test_basic.py:1404:    class TZm6(datetime.tzinfo):
+astropy\time\tests\test_basic.py:1409:    t = Time(d)
+astropy\time\tests\test_basic.py:1417:    class TimeLongYear(TimeString):
+astropy\time\tests\test_basic.py:1422:    t = Time('+02000-02-03', format='longyear')
+astropy\time\tests\test_basic.py:1424:    assert t.jd == Time('2000-02-03').jd
+astropy\time\tests\test_basic.py:1433:                          ('cxcsec', 65923264.184),  # confirmed with Chandra.Time
+astropy\time\tests\test_basic.py:1436:        t = Time('+02000-02-03', format='fits')
+astropy\time\tests\test_basic.py:1446:    t = Time('2020-01-01', scale='utc')
+astropy\time\tests\test_basic.py:1448:    t = Time('1970-01-01', scale='utc')
+astropy\time\tests\test_basic.py:1456:    t = Time('+02000-02-03', format='fits', out_subfmt='date_hms', precision=5)
+astropy\time\tests\test_basic.py:1473:    t = Time('+02000-02-03', format='fits', out_subfmt='longdate')
+astropy\time\tests\test_basic.py:1489:    t1 = Time('2007:001', scale='tai')
+astropy\time\tests\test_basic.py:1500:    t1 = Time('2007:001', scale='tai')
+astropy\time\tests\test_basic.py:1503:        Time(t1, format='astropy_time')
+astropy\time\tests\test_basic.py:1509:    Ensure that scalar `Time` instances are not reported as iterable by the
+astropy\time\tests\test_basic.py:1515:    t1 = Time.now()
+astropy\time\tests\test_basic.py:1518:    t2 = Time(['1999-01-01 00:00:00.123456789', '2010-01-01 00:00:00'],
+astropy\time\tests\test_basic.py:1524:    tz = TimezoneInfo(utc_offset=-10 * u.hour, tzname='US/Hawaii')
+astropy\time\tests\test_basic.py:1527:    time = Time('2010-09-03 00:00:00')
+astropy\time\tests\test_basic.py:1530:    forced_to_astropy_time = Time(tz_aware_datetime)
+astropy\time\tests\test_basic.py:1535:    time = Time(['2010-09-03 00:00:00', '2005-09-03 06:00:00',
+astropy\time\tests\test_basic.py:1538:    forced_to_astropy_time = Time(tz_aware_datetime)
+astropy\time\tests\test_basic.py:1544:        Time('2015-06-30 23:59:60.000').to_datetime()
+astropy\time\tests\test_basic.py:1551:    time = Time('2010-09-03 00:00:00')
+astropy\time\tests\test_basic.py:1553:    forced_to_astropy_time = Time(tz_aware_datetime)
+astropy\time\tests\test_basic.py:1559:    time = Time(['2010-09-03 00:00:00', '2005-09-03 06:00:00',
+astropy\time\tests\test_basic.py:1562:    forced_to_astropy_time = Time(tz_aware_datetime)
+astropy\time\tests\test_basic.py:1569:    t = Time('2010-09-03 00:00:00')
+astropy\time\tests\test_basic.py:1570:    t2 = Time('2010-09-03 00:00:00')
+astropy\time\tests\test_basic.py:1572:    # Time starts out without a cache
+astropy\time\tests\test_basic.py:1583:    # New Time object after scale transform does not have a cache yet
+astropy\time\tests\test_basic.py:1596:    Ensure that jd1 and jd2 of an epoch Time are respect the (day, fraction) convention
+astropy\time\tests\test_basic.py:1599:    t0 = Time("J2000", scale="tdb")
+astropy\time\tests\test_basic.py:1604:    t1 = Time(datetime.datetime(2000, 1, 1, 12, 0, 0), scale="tdb")
+astropy\time\tests\test_basic.py:1614:    t0 = Time("J2000", scale="tdb")
+astropy\time\tests\test_basic.py:1615:    t1 = Time("2000-01-01 12:00:00", scale="tdb")
+astropy\time\tests\test_basic.py:1623:    # Ensure Time can handle these.  Use multi-d array just to be sure.
+astropy\time\tests\test_basic.py:1628:    tutf32 = Time(cutf32)
+astropy\time\tests\test_basic.py:1629:    tbytes = Time(cbytes)
+astropy\time\tests\test_basic.py:1631:    tutf32 = Time(Column(['B1950']))
+astropy\time\tests\test_basic.py:1632:    tbytes = Time(Column([b'B1950']))
+astropy\time\tests\test_basic.py:1636:    assert np.all(Time(times) == Time(['2012-01-01', '2012-01-01T00:00:00']))
+astropy\time\tests\test_basic.py:1643:    t0 = Time(tstring)
+astropy\time\tests\test_basic.py:1644:    t1 = Time(tbytes)
+astropy\time\tests\test_basic.py:1648:    t2 = Time(tarray)
+astropy\time\tests\test_basic.py:1653:    t = Time([1, 2, 3], format='cxcsec')
+astropy\time\tests\test_basic.py:1660:    assert 'Time object is read-only. Make a copy()' in str(err.value)
+astropy\time\tests\test_basic.py:1664:    assert 'Time object is read-only. Make a copy()' in str(err.value)
+astropy\time\tests\test_basic.py:1671:    t = Time('2000:001', scale='utc')
+astropy\time\tests\test_basic.py:1676:    t = Time(['2000:001', '2000:002'], scale='utc')
+astropy\time\tests\test_basic.py:1680:    assert 'Time object is read-only. Make a copy()' in str(err.value)
+astropy\time\tests\test_basic.py:1685:    t = Time([[1, 2], [3, 4]], format='cxcsec', location=loc)
+astropy\time\tests\test_basic.py:1694:        t[0, 0] = Time(-1, format='cxcsec')
+astropy\time\tests\test_basic.py:1695:    assert ('cannot set to Time with different location: '
+astropy\time\tests\test_basic.py:1700:    t[0, 0] = Time(-2, format='cxcsec', location=loc[0])
+astropy\time\tests\test_basic.py:1705:        t[0, 0] = Time(-2, format='cxcsec', location=loc[1])
+astropy\time\tests\test_basic.py:1706:    assert ('cannot set to Time with different location: '
+astropy\time\tests\test_basic.py:1710:    # Fails because the Time has None location and RHS has defined location
+astropy\time\tests\test_basic.py:1711:    t = Time([[1, 2], [3, 4]], format='cxcsec')
+astropy\time\tests\test_basic.py:1713:        t[0, 0] = Time(-2, format='cxcsec', location=loc[1])
+astropy\time\tests\test_basic.py:1714:    assert ('cannot set to Time with different location: '
+astropy\time\tests\test_basic.py:1719:    t = Time([[1, 2], [3, 4]], format='cxcsec', location=loc)
+astropy\time\tests\test_basic.py:1720:    t[0, :] = Time([-3, -4], format='cxcsec', location=loc)
+astropy\time\tests\test_basic.py:1725:    t = Time([[1, 2], [3, 4]], format='cxcsec')
+astropy\time\tests\test_basic.py:1753:    t = Time(['2000:001', '2000:002'])
+astropy\time\tests\test_basic.py:1757:    assert 'cannot convert value to a compatible Time object' in str(err.value)
+astropy\time\tests\test_basic.py:1761:    """Set from existing Time object.
+astropy\time\tests\test_basic.py:1764:    t = Time(['2000:001', '2000:002'], scale='utc')
+astropy\time\tests\test_basic.py:1765:    t2 = Time(['2000:010'], scale='tai')
+astropy\time\tests\test_basic.py:1769:    # Time object with different scale and format
+astropy\time\tests\test_basic.py:1770:    t = Time(['2000:001', '2000:002'], scale='utc')
+astropy\time\tests\test_basic.py:1777:    t = Time([1, 2], format='cxcsec')
+astropy\time\tests\test_basic.py:1784:    t = Time([1, 2], format='cxcsec')
+astropy\time\tests\test_basic.py:1792:def test_subclass():
+astropy\time\tests\test_basic.py:1793:    """Check that we can initialize subclasses with a Time instance."""
+astropy\time\tests\test_basic.py:1796:    class _Time(Time):
+astropy\time\tests\test_basic.py:1799:    t1 = Time('1999-01-01T01:01:01')
+astropy\time\tests\test_basic.py:1800:    t2 = _Time(t1)
+astropy\time\tests\test_basic.py:1802:    assert t2.__class__ == _Time
+astropy\time\tests\test_basic.py:1807:    """Test of Time.strftime
+astropy\time\tests\test_basic.py:1810:    t = Time(time_string)
+astropy\time\tests\test_basic.py:1820:    t = Time(tstrings)
+astropy\time\tests\test_basic.py:1832:    t = Time(tstrings)
+astropy\time\tests\test_basic.py:1842:    t = Time(time_string)
+astropy\time\tests\test_basic.py:1850:    """Test of Time.strptime
+astropy\time\tests\test_basic.py:1853:    time_object = Time('2007-05-04 21:08:12')
+astropy\time\tests\test_basic.py:1854:    t = Time.strptime(time_string, '%Y-%b-%d %H:%M:%S')
+astropy\time\tests\test_basic.py:1860:    """Test of Time.strptime
+astropy\time\tests\test_basic.py:1866:    time_object = Time([['1998-01-01 00:00:01', '1998-01-01 00:00:02'],
+astropy\time\tests\test_basic.py:1868:    t = Time.strptime(tstrings, '%Y-%b-%d %H:%M:%S')
+astropy\time\tests\test_basic.py:1877:        Time.strptime(tstrings, '%S')
+astropy\time\tests\test_basic.py:1882:    time_object = Time('2007-05-04 21:08:12')
+astropy\time\tests\test_basic.py:1883:    t = Time.strptime(time_string, '%Y-%b-%d %H:%M:%S')
+astropy\time\tests\test_basic.py:1893:    time_object = Time([['1998-01-01 00:00:01', '1998-01-01 00:00:02'],
+astropy\time\tests\test_basic.py:1895:    t = Time.strptime(tstrings, '%Y-%b-%d %H:%M:%S')
+astropy\time\tests\test_basic.py:1902:    time_obj1 = Time('1995-12-31T23:59:60', format='isot')
+astropy\time\tests\test_basic.py:1903:    time_obj2 = Time.strptime('1995-Dec-31 23:59:60', '%Y-%b-%d %H:%M:%S')
+astropy\time\tests\test_basic.py:1909:    time_obj1 = Time('0995-12-31T00:00:00', format='isot', scale='tai')
+astropy\time\tests\test_basic.py:1910:    time_obj2 = Time.strptime('0995-Dec-31 00:00:00', '%Y-%b-%d %H:%M:%S',
+astropy\time\tests\test_basic.py:1918:    time_object = Time('2007-05-04 21:08:12.123')
+astropy\time\tests\test_basic.py:1919:    t = Time.strptime(time_string, '%Y-%b-%d %H:%M:%S.%f')
+astropy\time\tests\test_basic.py:1925:    """Test of Time.strptime
+astropy\time\tests\test_basic.py:1931:    time_object = Time([['1998-01-01 00:00:01.123', '1998-01-01 00:00:02.000001'],
+astropy\time\tests\test_basic.py:1933:    t = Time.strptime(tstrings, '%Y-%b-%d %H:%M:%S.%f')
+astropy\time\tests\test_basic.py:1940:    """Test of Time.strftime
+astropy\time\tests\test_basic.py:1943:    t = Time(time_string)
+astropy\time\tests\test_basic.py:1952:    t = Time(time_string)
+astropy\time\tests\test_basic.py:1961:    t = Time(tstrings)
+astropy\time\tests\test_basic.py:1970:    tm = Time([1, 2], format='unix')
+astropy\time\tests\test_basic.py:1974:    assert np.all(tm2 == Time([1, 60, 2], format='unix'))
+astropy\time\tests\test_basic.py:1976:    # Insert scalar using a Time value
+astropy\time\tests\test_basic.py:1977:    tm2 = tm.insert(1, Time('1970-01-01 00:01:00'))
+astropy\time\tests\test_basic.py:1978:    assert np.all(tm2 == Time([1, 60, 2], format='unix'))
+astropy\time\tests\test_basic.py:1980:    # Insert length=1 array with a Time value
+astropy\time\tests\test_basic.py:1981:    tm2 = tm.insert(1, [Time('1970-01-01 00:01:00')])
+astropy\time\tests\test_basic.py:1982:    assert np.all(tm2 == Time([1, 60, 2], format='unix'))
+astropy\time\tests\test_basic.py:1987:    assert np.all(tm2 == Time([1, 10, 20, 2], format='unix'))
+astropy\time\tests\test_basic.py:1991:    assert np.all(tm2 == Time([1, 10, 20, 2], format='unix'))
+astropy\time\tests\test_basic.py:1995:    assert np.all(tm2 == Time([1, 2, 10, 20], format='unix'))
+astropy\time\tests\test_basic.py:2000:    assert np.all(tm2 == Time([10, 20, 1, 2], format='unix'))
+astropy\time\tests\test_basic.py:2004:    tm = Time(1, format='unix')
+astropy\time\tests\test_basic.py:2009:    tm = Time([1, 2], format='unix')
+astropy\time\tests\test_basic.py:2025:    t = Time(dt64, scale='utc', precision=9)
+astropy\time\tests\test_basic.py:2034:        t = Time([1, 1, 2, 3], format='cxcsec', location=loc)
+astropy\time\tests\test_basic.py:2044:        assert exc.value.args[0] == "unhashable type: 'Time' (must be scalar)"
+astropy\time\tests\test_basic.py:2048:        assert exc.value.args[0] == "unhashable type: 'Time' (value is masked)"
+astropy\time\tests\test_basic.py:2050:    t = Time(1, format='cxcsec', location=loc)
+astropy\time\tests\test_basic.py:2051:    t2 = Time(1, format='cxcsec')
+astropy\time\tests\test_basic.py:2055:    t = Time('2000:180', scale='utc')
+astropy\time\tests\test_basic.py:2056:    t2 = Time(t, scale='tai')
+astropy\time\tests\test_basic.py:2063:    t = TimeDelta([1, 1, 2, 3], format='sec')
+astropy\time\tests\test_basic.py:2073:    assert exc.value.args[0] == "unhashable type: 'TimeDelta' (must be scalar)"
+astropy\time\tests\test_basic.py:2077:    assert exc.value.args[0] == "unhashable type: 'TimeDelta' (value is masked)"
+astropy\time\tests\test_basic.py:2082:        Time(10)
+astropy\time\tests\test_basic.py:2086:        Time('2000:001', format='not-a-format')
+astropy\time\tests\test_basic.py:2090:        Time('200')
+astropy\time\tests\test_basic.py:2094:        Time('200', format='iso')
+astropy\time\tests\test_basic.py:2095:    assert ('Input values did not match the format class iso:' + os.linesep
+astropy\time\tests\test_basic.py:2096:            + 'ValueError: Time 200 does not match iso format') == str(err.value)
+astropy\time\tests\test_basic.py:2099:        Time(200, format='iso')
+astropy\time\tests\test_basic.py:2100:    assert ('Input values did not match the format class iso:' + os.linesep
+astropy\time\tests\test_basic.py:2101:            + 'TypeError: Input values for iso class must be strings') == str(err.value)
+astropy\time\tests\test_basic.py:2105:    t1 = Time({'year': 2001}, format='ymdhms')
+astropy\time\tests\test_basic.py:2106:    assert t1 == Time('2001-01-01')
+astropy\time\tests\test_basic.py:2127:    time_ns = Time(['2001-02-04 06:08:10', '2002-03-05 07:09:11'])
+astropy\time\tests\test_basic.py:2132:    tm = Time(tm_input, **kwargs)
+astropy\time\tests\test_basic.py:2144:    time_shape = Time(
+astropy\time\tests\test_basic.py:2148:    time = Time(times_dict_shape, format='ymdhms')
+astropy\time\tests\test_basic.py:2169:    tm = Time(time_dict, **kwargs)
+astropy\time\tests\test_basic.py:2171:    assert tm == Time('2016-12-31T23:59:60.123456789')
+astropy\time\tests\test_basic.py:2180:    tm_rt = Time(tm)
+astropy\time\tests\test_basic.py:2186:    tm_rt = Time(tm.ymdhms)
+astropy\time\tests\test_basic.py:2193:        Time(10, format='ymdhms')
+astropy\time\tests\test_basic.py:2199:        Time({'year': 2019, 'wrong': 1}, format='ymdhms')
+astropy\time\tests\test_basic.py:2204:        Time({'year': 2019, 'minute': 1}, format='ymdhms')
+astropy\time\tests\test_basic.py:2208:    tm = Time({'year': [2000, 2001]}, format='ymdhms')
+astropy\time\tests\test_basic.py:2217:    t = Time({'year': 2015, 'month': 2, 'day': 3,
+astropy\time\tests\test_basic.py:2227:    """Test special-case serialization of certain Time formats"""
+astropy\time\tests\test_basic.py:2230:    tm = (Time('2020-01-01')
+astropy\time\tests\test_basic.py:2247:    """Test special-case serialization of certain Time formats"""
+astropy\time\tests\test_basic.py:2250:    tm = (Time('2020-01-01')
+astropy\time\tests\test_basic.py:2268:    """Test special-case serialization of certain Time formats"""
+astropy\time\tests\test_basic.py:2271:    tm = (Time('2020-01-01')
+astropy\time\tests\test_basic.py:2293:    t = Time('J2015') + np.linspace(-1, 1, 10) * u.day
+astropy\time\tests\test_basic.py:2294:    t[2] = Time(58000, format="mjd")
+astropy\time\tests\test_basic.py:2300:    t = Time('2019-12-20', out_subfmt='date_??')
+astropy\time\tests\test_basic.py:2310:    t2 = Time(t, format='mjd')
+astropy\time\tests\test_basic.py:2321:    t = Time('2019-12-20', out_subfmt='date')
+astropy\time\tests\test_basic.py:2326:@pytest.mark.parametrize('fmt_name,fmt_class', TIME_FORMATS.items())
+astropy\time\tests\test_basic.py:2327:def test_to_value_with_subfmt_for_every_format(fmt_name, fmt_class):
+astropy\time\tests\test_basic.py:2328:    """From a starting Time value, test that every valid combination of
+astropy\time\tests\test_basic.py:2331:    t = Time('2000-01-01')
+astropy\time\tests\test_basic.py:2332:    subfmts = list(subfmt[0] for subfmt in fmt_class.subfmts) + [None, '*']
+astropy\time\tests\test_basic.py:2340:    lost when initializing Time from an existing Time instance of list of
+astropy\time\tests\test_basic.py:2341:    Time instances.
+astropy\time\tests\test_basic.py:2343:    tm = Time('J2010', location=location)
+astropy\time\tests\test_basic.py:2345:    # Init from a scalar Time
+astropy\time\tests\test_basic.py:2346:    tm2 = Time(tm)
+astropy\time\tests\test_basic.py:2350:    # From a list of Times
+astropy\time\tests\test_basic.py:2351:    tm2 = Time([tm, tm])
+astropy\time\tests\test_basic.py:2359:    # Effectively the same as a list of Times, but just to be sure that
+astropy\time\tests\test_basic.py:2372:    lost when initializing Time from an existing Time instance of list of
+astropy\time\tests\test_basic.py:2373:    Time instances.  Make sure exception is correct.
+astropy\time\tests\test_basic.py:2375:    tm = Time('J2010', location=(45, 45))
+astropy\time\tests\test_basic.py:2376:    tm2 = Time('J2010')
+astropy\time\tests\test_basic.py:2380:        Time([tm, tm2])
+astropy\time\tests\test_basic.py:2386:    t1 = Time(['2021-01-01 00:00:00', '2021-01-02 00:00:00'])
+astropy\time\tests\test_basic.py:2387:    t2 = Time(['2021-01-01 01:00:00', '2021-12-28 00:00:00'])
+astropy\time\tests\test_basic.py:2391:    assert ts[0].isclose(Time('2021-01-01 00:00:00'), atol=atol)
+astropy\time\tests\test_basic.py:2392:    assert ts[1].isclose(Time('2021-01-01 00:30:00'), atol=atol)
+astropy\time\tests\test_basic.py:2393:    assert ts[2].isclose(Time('2021-01-01 01:00:00'), atol=atol)
+astropy\time\tests\test_basic.py:2397:    assert all(ts[0].isclose(Time(['2021-01-01 00:00:00', '2021-01-02 00:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2398:    assert all(ts[1].isclose(Time(['2021-01-01 00:30:00', '2021-01-01 12:30:00']), atol=atol*10))
+astropy\time\tests\test_basic.py:2402:    assert all(ts[0].isclose(Time(['2021-01-01 00:00:00', '2021-01-02 00:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2403:    assert all(ts[1].isclose(Time(['2021-01-01 00:10:00', '2021-03-03 00:00:00']), atol=atol*300))
+astropy\time\tests\test_basic.py:2404:    assert all(ts[5].isclose(Time(['2021-01-01 00:50:00', '2021-10-29 00:00:00']), atol=atol*3000))
+astropy\time\tests\test_basic.py:2405:    assert all(ts[6].isclose(Time(['2021-01-01 01:00:00', '2021-12-28 00:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2411:    t1 = Time(['2021-01-01 00:00:00', '2021-01-01 12:00:00'])
+astropy\time\tests\test_basic.py:2412:    t2 = Time('2021-01-02 00:00:00')
+astropy\time\tests\test_basic.py:2420:    assert all(st.isclose(TimeDelta([14400, 7200], format='sec'), atol=atol))
+astropy\time\tests\test_basic.py:2427:    t1 = Time(['2020-01-01 00:00:00', '2020-01-02 00:00:00'])
+astropy\time\tests\test_basic.py:2428:    t2 = Time(2458850, format='jd')
+astropy\time\tests\test_basic.py:2429:    t3 = Time(1578009600, format='unix')
+astropy\time\tests\test_basic.py:2434:    assert all(ts[0].isclose(Time(['2020-01-01 00:00:00', '2020-01-02 00:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2435:    assert all(ts[1].isclose(Time(['2020-01-01 06:00:00', '2020-01-01 18:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2436:    assert all(ts[2].isclose(Time(['2020-01-01 12:00:00', '2020-01-01 12:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2438:    ts = np.linspace(t1, Time([t2, t3]), 3)
+astropy\time\tests\test_basic.py:2440:    assert all(ts[0].isclose(Time(['2020-01-01 00:00:00', '2020-01-02 00:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2441:    assert all(ts[1].isclose(Time(['2020-01-01 06:00:00', '2020-01-02 12:00:00']), atol=atol))
+astropy\time\tests\test_basic.py:2442:    assert all(ts[2].isclose(Time(['2020-01-01 12:00:00', '2020-01-03 00:00:00']), atol=atol))
+astropy\time\tests\test_comparisons.py:8:from astropy.time import Time, TimeDelta
+astropy\time\tests\test_comparisons.py:12:class TestTimeComparisons:
+astropy\time\tests\test_comparisons.py:13:    """Test Comparisons of Time and TimeDelta classes"""
+astropy\time\tests\test_comparisons.py:16:        self.t1 = Time(np.arange(49995, 50005), format='mjd', scale='utc')
+astropy\time\tests\test_comparisons.py:17:        self.t2 = Time(np.arange(49000, 51000, 200), format='mjd', scale='utc')
+astropy\time\tests\test_comparisons.py:21:        If an incompatible object is compared to a Time object, == should
+astropy\time\tests\test_comparisons.py:25:        t1 = Time('J2000', scale='utc')
+astropy\time\tests\test_comparisons.py:32:        # Keep == and != as they are specifically meant to test Time.__eq__
+astropy\time\tests\test_comparisons.py:33:        # and Time.__ne__
+astropy\time\tests\test_comparisons.py:74:        dt_gt_td0 = dt > TimeDelta(0., format='sec')
+astropy\time\tests\test_comparisons.py:82:    """Test functionality of Time.isclose() method.
+astropy\time\tests\test_comparisons.py:85:    Quantity or TimeDelta for atol (when provided)."""
+astropy\time\tests\test_comparisons.py:91:            kwargs['atol'] = TimeDelta(kwargs['atol'])
+astropy\time\tests\test_comparisons.py:96:    t1 = Time("2018-07-24T10:41:56.807015240")
+astropy\time\tests\test_comparisons.py:98:    t3 = t1 + TimeDelta(0.0 * u.s)
+astropy\time\tests\test_comparisons.py:114:    t1 = Time('2020:001')
+astropy\time\tests\test_comparisons.py:116:    match = "'other' argument must support subtraction with Time"
+astropy\time\tests\test_comparisons.py:120:    match = "'atol' argument must be a Quantity or TimeDelta instance, got float instead"
+astropy\time\tests\test_comparisons.py:129:    """Test functionality of TimeDelta.isclose() method.
+astropy\time\tests\test_comparisons.py:132:    Quantity or TimeDelta for atol (when provided), and using Quantity or
+astropy\time\tests\test_comparisons.py:133:    TimeDelta for the other argument."""
+astropy\time\tests\test_comparisons.py:139:            kwargs['atol'] = TimeDelta(kwargs['atol'])
+astropy\time\tests\test_comparisons.py:146:            kwargs['atol'] = TimeDelta(kwargs['atol'])
+astropy\time\tests\test_comparisons.py:149:    t1 = TimeDelta(1.0 * u.s)
+astropy\time\tests\test_comparisons.py:151:    t3 = t1 + TimeDelta(0.0 * u.s)
+astropy\time\tests\test_comparisons.py:163:    t1 = TimeDelta(0 * u.s)
+astropy\time\tests\test_comparisons.py:180:    t1 = TimeDelta(1 * u.s)
+astropy\time\tests\test_comparisons.py:186:    match = "'atol' argument must be a Quantity or TimeDelta instance, got float instead"
+astropy\time\tests\test_corrs.py:6:from astropy.time import Time, TimeDelta
+astropy\time\tests\test_corrs.py:11:class TestHelioBaryCentric:
+astropy\time\tests\test_corrs.py:20:    @classmethod
+astropy\time\tests\test_corrs.py:21:    def setup_class(cls):
+astropy\time\tests\test_corrs.py:25:    @classmethod
+astropy\time\tests\test_corrs.py:26:    def teardown_class(cls):
+astropy\time\tests\test_corrs.py:31:        self.obstime = Time("2013-02-02T23:00", location=wht)
+astropy\time\tests\test_corrs.py:32:        self.obstime2 = Time("2013-08-02T23:00", location=wht)
+astropy\time\tests\test_corrs.py:33:        self.obstimeArr = Time(["2013-02-02T23:00", "2013-08-02T23:00"],
+astropy\time\tests\test_corrs.py:40:        assert isinstance(hval, TimeDelta)
+astropy\time\tests\test_corrs.py:46:        assert isinstance(bval, TimeDelta)
+astropy\time\tests\test_custom_formats.py:11:from astropy.time import Time, TimeFormat
+astropy\time\tests\test_custom_formats.py:15:class SpecificException(ValueError):
+astropy\time\tests\test_custom_formats.py:26:        if custom not in Time.FORMATS:
+astropy\time\tests\test_custom_formats.py:29:    Time.FORMATS.pop(custom, None)
+astropy\time\tests\test_custom_formats.py:33:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:40:        Time(7.0, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:46:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:53:        Time(7.0, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:59:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:69:    t = Time.now()
+astropy\time\tests\test_custom_formats.py:75:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:85:    t = Time.now()
+astropy\time\tests\test_custom_formats.py:87:    t2 = Time(7, 9, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:93:        class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:104:    assert "sort" not in Time.FORMATS, "problematic name in default FORMATS!"
+astropy\time\tests\test_custom_formats.py:105:    assert hasattr(Time, "sort")
+astropy\time\tests\test_custom_formats.py:109:        class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:123:        t = Time.now()
+astropy\time\tests\test_custom_formats.py:124:        assert t.sort() == t, "bogus time format clobbers everyone's Time objects"
+astropy\time\tests\test_custom_formats.py:129:        t2 = Time(7, 9, format="sort")
+astropy\time\tests\test_custom_formats.py:133:        Time.FORMATS.pop("sort", None)
+astropy\time\tests\test_custom_formats.py:137:    class CustomMJD(TimeFormat):
+astropy\time\tests\test_custom_formats.py:157:    t = Time(m, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:159:    # even when long doubles are more precise than Time, as on arm64).
+astropy\time\tests\test_custom_formats.py:163:    t2 = Time(m2, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:189:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:200:        Time(5, format=custom_format_name)
+astropy\time\tests\test_custom_formats.py:204:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:214:    getattr(Time(5, format=custom_format_name), custom_format_name)
+astropy\time\tests\test_custom_formats.py:226:        Time(5, format="mjd"),
+astropy\time\tests\test_custom_formats.py:233:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:243:    assert type(getattr(Time(5, format=custom_format_name),
+astropy\time\tests\test_custom_formats.py:245:    assert np.all(getattr(Time(5, format=custom_format_name),
+astropy\time\tests\test_custom_formats.py:261:    class Custom(TimeFormat):
+astropy\time\tests\test_custom_formats.py:271:    assert type(getattr(Time(5, format=custom_format_name),
+astropy\time\tests\test_custom_formats.py:273:    assert np.all(getattr(Time(5, format=custom_format_name),
+astropy\time\tests\test_delta.py:12:    Time, TimeDelta, OperandTypeError, ScaleValueError, TIME_SCALES,
+astropy\time\tests\test_delta.py:13:    STANDARD_TIME_SCALES, TIME_DELTA_SCALES, TimeDeltaMissingUnitWarning,
+astropy\time\tests\test_delta.py:37:class TestTimeDelta:
+astropy\time\tests\test_delta.py:38:    """Test TimeDelta class"""
+astropy\time\tests\test_delta.py:41:        self.t = Time('2010-01-01', scale='utc')
+astropy\time\tests\test_delta.py:42:        self.t2 = Time('2010-01-02 00:00:01', scale='utc')
+astropy\time\tests\test_delta.py:43:        self.t3 = Time('2010-01-03 01:02:03', scale='utc', precision=9,
+astropy\time\tests\test_delta.py:46:        self.t4 = Time('2010-01-01', scale='local')
+astropy\time\tests\test_delta.py:47:        self.dt = TimeDelta(100.0, format='sec')
+astropy\time\tests\test_delta.py:48:        self.dt_array = TimeDelta(np.arange(100, 1000, 100), format='sec')
+astropy\time\tests\test_delta.py:53:        assert (repr(dt).startswith("<TimeDelta object: scale='tai' "
+astropy\time\tests\test_delta.py:92:        t = Time(0.0, format='mjd', scale='tai')
+astropy\time\tests\test_delta.py:93:        t2 = Time([0.0, 1.0], format='mjd', scale='tai')
+astropy\time\tests\test_delta.py:94:        dt = TimeDelta(100.0, format='jd')
+astropy\time\tests\test_delta.py:95:        dt2 = TimeDelta([100.0, 200.0], format='jd')
+astropy\time\tests\test_delta.py:137:        t = Time(0.0, format='mjd', scale='tai')
+astropy\time\tests\test_delta.py:138:        t2 = Time([0.0, 1.0], format='mjd', scale='tai')
+astropy\time\tests\test_delta.py:139:        dt = TimeDelta(100.0, format='jd')
+astropy\time\tests\test_delta.py:140:        dt2 = TimeDelta([100.0, 200.0], format='jd')
+astropy\time\tests\test_delta.py:165:        """Test copying the values of a TimeDelta object by passing it into the
+astropy\time\tests\test_delta.py:166:        Time initializer.
+astropy\time\tests\test_delta.py:169:        t = Time(val1, format='jd', scale='utc')
+astropy\time\tests\test_delta.py:170:        t2 = Time(val2, format='jd', scale='utc')
+astropy\time\tests\test_delta.py:173:        dt2 = TimeDelta(dt, copy=False)
+astropy\time\tests\test_delta.py:178:        dt2 = TimeDelta(dt, copy=True)
+astropy\time\tests\test_delta.py:184:        dt2 = TimeDelta(dt, format='sec')
+astropy\time\tests\test_delta.py:215:        dt = TimeDelta(1000., format='sec')
+astropy\time\tests\test_delta.py:261:        dt = TimeDelta(86400.0, format='sec')
+astropy\time\tests\test_delta.py:274:        dt = TimeDelta('1.000000000000001', format='jd')
+astropy\time\tests\test_delta.py:275:        assert dt != TimeDelta(1.000000000000001, format='jd')  # precision loss.
+astropy\time\tests\test_delta.py:276:        assert dt == TimeDelta(1, .000000000000001, format='jd')
+astropy\time\tests\test_delta.py:277:        dt2 = TimeDelta(Decimal('1.000000000000001'), format='jd')
+astropy\time\tests\test_delta.py:281:        dt = TimeDelta(86400.0, format='sec')
+astropy\time\tests\test_delta.py:293:class TestTimeDeltaScales:
+astropy\time\tests\test_delta.py:294:    """Test scale conversion for Time Delta.
+astropy\time\tests\test_delta.py:301:        self.t = dict((scale, Time(self.iso_times, scale=scale, precision=9))
+astropy\time\tests\test_delta.py:308:            TimeDelta([0., 1., 10.], format='sec', scale=scale)
+astropy\time\tests\test_delta.py:311:            TimeDelta([0., 1., 10.], format='sec', scale='utc')
+astropy\time\tests\test_delta.py:353:        Also tests that subtracting two Time objects, one having local time
+astropy\time\tests\test_delta.py:357:        t2 = Time('2010-01-01', scale='local')
+astropy\time\tests\test_delta.py:366:        dt2 = TimeDelta([10.], format='sec', scale=None)
+astropy\time\tests\test_delta.py:467:        the TimeDelta or time-like Quantity will be taken to be X.
+astropy\time\tests\test_delta.py:471:        dt_none = TimeDelta([0., 1., -1., 1000.], format='sec')
+astropy\time\tests\test_delta.py:500:        """TimeDelta or Quantity holding 1 day always means 24*60*60 seconds
+astropy\time\tests\test_delta.py:506:        dt_day = TimeDelta(1., format='jd')
+astropy\time\tests\test_delta.py:524:    t = TimeDelta([1, 2, 3] * u.d, format='jd')
+astropy\time\tests\test_delta.py:535:    t[1] = TimeDelta(2, format='jd')
+astropy\time\tests\test_delta.py:540:    assert 'cannot convert value to a compatible TimeDelta' in str(err.value)
+astropy\time\tests\test_delta.py:544:    t = TimeDelta([1, 2, 3], format='sec')
+astropy\time\tests\test_delta.py:555:    t[1] = TimeDelta(2, format='jd')
+astropy\time\tests\test_delta.py:560:    assert 'cannot convert value to a compatible TimeDelta' in str(err.value)
+astropy\time\tests\test_delta.py:564:    t = TimeDelta([1, 2] * u.d, format='jd')
+astropy\time\tests\test_delta.py:573:    td1 = TimeDelta(td, format='datetime')
+astropy\time\tests\test_delta.py:577:    td2 = TimeDelta(86401.0, format='sec')
+astropy\time\tests\test_delta.py:585:    td1 = TimeDelta(td, format='datetime')
+astropy\time\tests\test_delta.py:589:    td2 = TimeDelta([[1, 2], [3, 4]], format='jd')
+astropy\time\tests\test_delta.py:594:    td = TimeDelta(1, format='jd')
+astropy\time\tests\test_delta.py:598:    td2 = TimeDelta([[1, 2], [3, 4]], format='jd')
+astropy\time\tests\test_delta.py:606:    tm = TimeDelta([1, 2], format='sec')
+astropy\time\tests\test_delta.py:609:    tm2 = tm.insert(1, TimeDelta([10, 20], format='sec'))
+astropy\time\tests\test_delta.py:610:    assert np.all(tm2 == TimeDelta([1, 10, 20, 2], format='sec'))
+astropy\time\tests\test_delta.py:614:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:615:        delta = TimeDelta(1)
+astropy\time\tests\test_delta.py:618:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:620:        delta = TimeDelta(table["t"])
+astropy\time\tests\test_delta.py:623:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:624:        delta = TimeDelta(np.array([1, 2, 3]))
+astropy\time\tests\test_delta.py:627:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:628:        t = Time('2012-01-01') + 1
+astropy\time\tests\test_delta.py:631:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:632:        comp = TimeDelta([1, 2, 3], format="jd") >= 2
+astropy\time\tests\test_delta.py:635:    with pytest.warns(TimeDeltaMissingUnitWarning):
+astropy\time\tests\test_delta.py:637:        assert (TimeDelta(5 * u.s) > 2) is False
+astropy\time\tests\test_delta.py:640:    assert TimeDelta(1 * u.s).to_value(u.s) == 1
+astropy\time\tests\test_delta.py:643:    assert TimeDelta(1, format="sec").to_value(u.s) == 1
+astropy\time\tests\test_delta.py:644:    assert TimeDelta(1, format="jd").to_value(u.day) == 1
+astropy\time\tests\test_delta.py:648:    assert np.all(TimeDelta(table["t"]).to_value(u.s) == [1, 2, 3])
+astropy\time\tests\test_fast_parser.py:8:from astropy.time import Time, conf, TimeYearDayTime
+astropy\time\tests\test_fast_parser.py:22:    with pytest.raises(ValueError, match='Time 2000:0601 does not match yday format'):
+astropy\time\tests\test_fast_parser.py:23:        Time('2000:0601', format='yday')
+astropy\time\tests\test_fast_parser.py:27:    Time('2020:150:12:13:14.', format='yday')
+astropy\time\tests\test_fast_parser.py:29:        Time('2020:150:12:13:14.', format='yday')
+astropy\time\tests\test_fast_parser.py:32:            Time('2020:150:12:13:14.', format='yday')
+astropy\time\tests\test_fast_parser.py:37:        with pytest.raises(ValueError, match='Time 2000:0601 does not match yday format'):
+astropy\time\tests\test_fast_parser.py:38:            Time('2000:0601', format='yday')
+astropy\time\tests\test_fast_parser.py:45:            Time('2000:0601', format='yday')
+astropy\time\tests\test_fast_parser.py:62:        tms_py = Time(times, format=format)
+astropy\time\tests\test_fast_parser.py:65:        tms_c = Time(times, format=format)
+astropy\time\tests\test_fast_parser.py:67:    # Times are binary identical
+astropy\time\tests\test_fast_parser.py:85:                Time(times, format='yday')
+astropy\time\tests\test_fast_parser.py:95:                Time(times, format='iso')
+astropy\time\tests\test_fast_parser.py:101:            Time('2020-01-01 1ᛦ:13:14.4324')
+astropy\time\tests\test_fast_parser.py:104:def test_fast_subclass():
+astropy\time\tests\test_fast_parser.py:105:    """Test subclass where use_fast_parser class attribute is not in __dict__"""
+astropy\time\tests\test_fast_parser.py:106:    class TimeYearDayTimeSubClass(TimeYearDayTime):
+astropy\time\tests\test_fast_parser.py:107:        name = 'yday_subclass'
+astropy\time\tests\test_fast_parser.py:110:    assert hasattr(TimeYearDayTimeSubClass, 'fast_parser_pars')
+astropy\time\tests\test_fast_parser.py:111:    assert 'fast_parser_pars' not in TimeYearDayTimeSubClass.__dict__
+astropy\time\tests\test_fast_parser.py:114:        # For YearDayTime, forcing the fast parser with a bad date will give
+astropy\time\tests\test_fast_parser.py:116:        # But since YearDayTimeSubClass does not have fast_parser_pars it will
+astropy\time\tests\test_fast_parser.py:118:        with pytest.raises(ValueError, match='Time 2000:0601 does not match yday_subclass format'):
+astropy\time\tests\test_fast_parser.py:120:                Time('2000:0601', format='yday_subclass')
+astropy\time\tests\test_fast_parser.py:122:        del TimeYearDayTimeSubClass._registry['yday_subclass']
+astropy\time\tests\test_functions.py:6:from astropy.time import Time, TimeDelta
+astropy\time\tests\test_functions.py:10:class TestFunctionsTime:
+astropy\time\tests\test_functions.py:12:    def setup_class(cls):
+astropy\time\tests\test_functions.py:13:        cls.t = Time(50000, np.arange(8).reshape(4, 2), format='mjd',
+astropy\time\tests\test_functions.py:18:            cls = self.t.__class__
+astropy\time\tests\test_functions.py:34:        self.check(np.diff, axis=axis, cls=TimeDelta, format='jd')
+astropy\time\tests\test_functions.py:37:class TestFunctionsTimeDelta(TestFunctionsTime):
+astropy\time\tests\test_functions.py:39:    def setup_class(cls):
+astropy\time\tests\test_functions.py:40:        cls.t = TimeDelta(np.arange(8).reshape(4, 2), format='jd',
+astropy\time\tests\test_functions.py:53:    Time('2001-02-03T04:05:06'),
+astropy\time\tests\test_functions.py:54:    Time(50000, np.arange(8).reshape(4, 2), format='mjd', scale='tai'),
+astropy\time\tests\test_functions.py:55:    TimeDelta(100, format='jd')])
+astropy\time\tests\test_guess.py:5:from astropy.time import Time
+astropy\time\tests\test_guess.py:8:class TestGuess:
+astropy\time\tests\test_guess.py:13:        t = Time(times, scale='utc')
+astropy\time\tests\test_guess.py:14:        assert (repr(t) == "<Time object: scale='utc' format='iso' "
+astropy\time\tests\test_guess.py:20:            Time(times, scale='utc')
+astropy\time\tests\test_guess.py:24:        t = Time(times, scale='utc')
+astropy\time\tests\test_guess.py:25:        assert (repr(t) == "<Time object: scale='utc' format='yday' "
+astropy\time\tests\test_guess.py:31:            Time(times, scale='utc')
+astropy\time\tests\test_mask.py:10:from astropy.time import Time
+astropy\time\tests\test_mask.py:20:    t = Time([1, 2, 3], format='cxcsec')
+astropy\time\tests\test_mask.py:43:    t = Time('2000:001')
+astropy\time\tests\test_mask.py:49:    t = Time('2000:001')
+astropy\time\tests\test_mask.py:54:    t = Time(['2000:001'])
+astropy\time\tests\test_mask.py:61:    t = Time(['2000:001', '2000:002'])
+astropy\time\tests\test_mask.py:64:    assert repr(t) == "<Time object: scale='utc' format='yday' value=['2000:001:00:00:00.000' --]>"
+astropy\time\tests\test_mask.py:84:        t = Time(['2000:001', '2000:002'])
+astropy\time\tests\test_mask.py:108:    t = Time(v0, format='cxcsec')
+astropy\time\tests\test_mask.py:113:    t = Time(v1, format='cxcsec')
+astropy\time\tests\test_mask.py:119:    t = Time(v1, v2, format='cxcsec')
+astropy\time\tests\test_mask.py:124:    t = Time(v0, v1, format='cxcsec')
+astropy\time\tests\test_mask.py:129:    t = Time(0, v2, format='cxcsec')
+astropy\time\tests\test_mask.py:136:    t2 = Time(t_iso)
+astropy\time\tests\test_mask.py:147:        t = Time(np.ma.masked_array([val], mask=[True]), format='jd')
+astropy\time\tests\test_mask.py:152:    tm = Time([1, 2, 3], format='cxcsec')
+astropy\time\tests\test_mask.py:161:    # Time FITS handling does not current round-trip format in FITS
+astropy\time\tests\test_mask.py:171:    tm = Time([1, 2, 3], format='cxcsec')
+astropy\time\tests\test_mask.py:188:    tm = Time([1, 2, 3], format='cxcsec')
+astropy\time\tests\test_methods.py:10:from astropy.time import Time
+astropy\time\tests\test_methods.py:26:class ShapeSetup:
+astropy\time\tests\test_methods.py:27:    def setup_class(cls):
+astropy\time\tests\test_methods.py:34:            'not_masked': Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc'),
+astropy\time\tests\test_methods.py:35:            'masked': Time(mjd[:, np.newaxis] + frac_masked, format='mjd', scale='utc')
+astropy\time\tests\test_methods.py:38:            'not_masked': Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc',
+astropy\time\tests\test_methods.py:40:            'masked': Time(mjd[:, np.newaxis] + frac_masked, format='mjd', scale='utc',
+astropy\time\tests\test_methods.py:44:            'not_masked': Time(mjd[:, np.newaxis] + frac, format='mjd', scale='utc',
+astropy\time\tests\test_methods.py:46:            'masked': Time(mjd[:, np.newaxis] + frac_masked, format='mjd', scale='utc',
+astropy\time\tests\test_methods.py:51:        self.t0 = self.__class__.t0[use_mask]
+astropy\time\tests\test_methods.py:52:        self.t1 = self.__class__.t1[use_mask]
+astropy\time\tests\test_methods.py:53:        self.t2 = self.__class__.t2[use_mask]
+astropy\time\tests\test_methods.py:57:class TestManipulation(ShapeSetup):
+astropy\time\tests\test_methods.py:58:    """Manipulation of Time objects, ensuring attributes are done correctly."""
+astropy\time\tests\test_methods.py:292:class TestSetShape(ShapeSetup):
+astropy\time\tests\test_methods.py:296:        # test in this class.
+astropy\time\tests\test_methods.py:344:class TestShapeFunctions(ShapeSetup):
+astropy\time\tests\test_methods.py:453:class TestArithmetic:
+astropy\time\tests\test_methods.py:454:    """Arithmetic on Time objects, using both doubles."""
+astropy\time\tests\test_methods.py:458:    def setup_class(cls):
+astropy\time\tests\test_methods.py:465:            'not_masked': Time(mjd, frac, format='mjd', scale='utc'),
+astropy\time\tests\test_methods.py:466:            'masked': Time(mjd, frac_masked, format='mjd', scale='utc')
+astropy\time\tests\test_methods.py:475:            'not_masked': Time(mjd + frac, format='mjd', scale='utc'),
+astropy\time\tests\test_methods.py:476:            'masked': Time(mjd + frac_masked, format='mjd', scale='utc'),
+astropy\time\tests\test_methods.py:484:        self.t0 = self.__class__.t0[use_mask]
+astropy\time\tests\test_methods.py:485:        self.t1 = self.__class__.t1[use_mask]
+astropy\time\tests\test_methods.py:486:        self.jd = self.__class__.jd[use_mask]
+astropy\time\tests\test_methods.py:566:    @pytest.mark.parametrize('scale', Time.SCALES)
+astropy\time\tests\test_methods.py:573:            Time([1, 2, 3], format='jd', scale=scale).argsort()
+astropy\time\tests\test_methods.py:628:        t = Time(49580.0, scale='tai', format='mjd')
+astropy\time\tests\test_pickle.py:6:from astropy.time import Time
+astropy\time\tests\test_pickle.py:9:class TestPickle:
+astropy\time\tests\test_pickle.py:15:        t1 = Time(times, scale='utc')
+astropy\time\tests\test_pickle.py:22:        t2 = Time('2012-06-30 12:00:00', scale='utc')
+astropy\time\tests\test_precision.py:20:from astropy.time import STANDARD_TIME_SCALES, Time, TimeDelta
+astropy\time\tests\test_precision.py:32:dt_tiny = TimeDelta(tiny, format='jd')
+astropy\time\tests\test_precision.py:38:    Time('2020-01-01').ut1
+astropy\time\tests\test_precision.py:75:    if isinstance(amb, TimeDelta):
+astropy\time\tests\test_precision.py:77:        target(ambv, label=label + " (a-b).to_value(u.s), from TimeDelta")
+astropy\time\tests\test_precision.py:78:        target(-ambv, label=label + " (b-a).to_value(u.s), from TimeDelta")
+astropy\time\tests\test_precision.py:104:today = Time.now()
+astropy\time\tests\test_precision.py:105:mjd0 = Time(0, format="mjd")
+astropy\time\tests\test_precision.py:170:    t1 = Time(2400000.5, [-tiny, +tiny], format='jd')
+astropy\time\tests\test_precision.py:173:    t2 = Time(2400000., [[0.5 - tiny, 0.5 + tiny],
+astropy\time\tests\test_precision.py:182:    t = Time(jd1, jd2, format="jd")
+astropy\time\tests\test_precision.py:191:    t = Time(jd1, jd2, format="jd")
+astropy\time\tests\test_precision.py:197:    t = Time(2455555., 0.5, format='jd', scale='utc')
+astropy\time\tests\test_precision.py:212:    dt_big = TimeDelta(20000., format='jd')
+astropy\time\tests\test_precision.py:214:    dt_frac = dt_big_small_by_6 - TimeDelta(3333., format='jd')
+astropy\time\tests\test_precision.py:221:    t1 = Time(1e11, format='cxcsec') + dt_tiny
+astropy\time\tests\test_precision.py:222:    t2 = Time(1e11, dt_tiny_sec, format='cxcsec')
+astropy\time\tests\test_precision.py:223:    t3 = Time(dt_tiny_sec, 1e11, format='cxcsec')
+astropy\time\tests\test_precision.py:232:    Check that Time object really holds more precision than float64 by looking
+astropy\time\tests\test_precision.py:236:    t1 = Time(1.23456789e11, format='cxcsec')
+astropy\time\tests\test_precision.py:243:    t0 = Time(1.0, format='cxcsec')
+astropy\time\tests\test_precision.py:244:    t1 = Time(1.23456789e11, format='cxcsec')
+astropy\time\tests\test_precision.py:253:    t1 = Time('2000:001:00:00:00.00000001', scale='tai')
+astropy\time\tests\test_precision.py:254:    t2 = Time('3000:001:13:00:00.00000002', scale='tai')
+astropy\time\tests\test_precision.py:263:    t1 = Time('2000:001:00:00:00.00000001', scale='tai')
+astropy\time\tests\test_precision.py:265:    t1 = Time(1.23456789, 12345678.90123456, format='jd', scale='tai')
+astropy\time\tests\test_precision.py:275:    t1 = Time(-100000.123456, format='jd', scale='tt')
+astropy\time\tests\test_precision.py:286:    t_utc = Time(range(1980, 2001), format='jyear', scale='utc')
+astropy\time\tests\test_precision.py:287:    t_tai = Time(range(1980, 2001), format='jyear', scale='tai')
+astropy\time\tests\test_precision.py:296:        t = Time(['2012-06-30 23:59:59.413',
+astropy\time\tests\test_precision.py:359:    t = Time(val=i, val2=f, format="mjd", scale="tai")
+astropy\time\tests\test_precision.py:386:    t = Time(jd1, jd2, format="jd", scale=scale)
+astropy\time\tests\test_precision.py:395:    t = Time(jd1, jd2, format="jd", scale="utc")
+astropy\time\tests\test_precision.py:408:    t = Time(jd1, jd2, scale=scale1, format="jd")
+astropy\time\tests\test_precision.py:433:    t = Time(jd1, jd2, scale=scale1, format="jd")
+astropy\time\tests\test_precision.py:462:    t0 = Time(mjd, format="mjd", scale="utc")
+astropy\time\tests\test_precision.py:463:    th = Time(mjd + f, format="mjd", scale="utc")
+astropy\time\tests\test_precision.py:464:    t1 = Time(mjd + 1, format="mjd", scale="utc")
+astropy\time\tests\test_precision.py:488:    t = Time(jd1, jd2, scale=scale, format="jd")
+astropy\time\tests\test_precision.py:507:    t = Time(jd1, jd2+np.array([0, delta]), scale=scale, format="jd")
+astropy\time\tests\test_precision.py:542:    t_a = Time(jd1_a, jd2_a, scale=scale, format="jd")
+astropy\time\tests\test_precision.py:543:    t_b = Time(jd1_b, jd2_b, scale=scale, format="jd")
+astropy\time\tests\test_precision.py:561:    t_a = Time(jd1_a, jd2_a, scale=scale, format="jd")
+astropy\time\tests\test_precision.py:562:    t_b = Time(jd1_b, jd2_b, scale=scale, format="jd")
+astropy\time\tests\test_precision.py:583:    # not translation invariant so can't convert TimeDelta
+astropy\time\tests\test_precision.py:587:    t_a = Time(jd1_a, jd2_a, scale=scale1, format="jd")
+astropy\time\tests\test_precision.py:588:    t_b = Time(jd1_b, jd2_b, scale=scale2, format="jd")
+astropy\time\tests\test_precision.py:611:    t1 = Time(dt1, scale=scale)
+astropy\time\tests\test_precision.py:612:    t2 = Time(dt2, scale=scale)
+astropy\time\tests\test_precision.py:614:                        TimeDelta(dt2-dt1,
+astropy\time\tests\test_precision.py:624:    assert (TimeDelta(td, scale=scale)
+astropy\time\tests\test_precision.py:625:            == TimeDelta(days, microseconds/(86400*1e6), scale=scale, format="jd"))
+astropy\time\tests\test_precision.py:633:    assert td == TimeDelta(td, scale=scale).value
+astropy\time\tests\test_precision.py:641:    td = TimeDelta(days, day_frac, format="jd", scale=scale)
+astropy\time\tests\test_precision.py:643:    assert_almost_equal(td, TimeDelta(td.value, scale=scale), atol=2*u.us)
+astropy\time\tests\test_precision.py:651:    whole = TimeDelta(days, day_frac, **kwargs)
+astropy\time\tests\test_precision.py:652:    from_parts = TimeDelta(days, **kwargs) + TimeDelta(day_frac, **kwargs)
+astropy\time\tests\test_precision.py:660:    t1 = Time(dt1, scale=scale)
+astropy\time\tests\test_precision.py:661:    t2 = Time(dt2, scale=scale)
+astropy\time\tests\test_precision.py:662:    assert(abs((t2-t1) - TimeDelta(dt2-dt1, scale=scale)) < 1*u.us)
+astropy\time\tests\test_precision.py:683:    dt_a = Time(dt, scale=scale)
+astropy\time\tests\test_precision.py:684:    td_a = TimeDelta(td, scale=None if scale == 'utc' else scale)
+astropy\time\tests\test_precision.py:685:    assert_almost_equal(dt_a+td_a, Time(dt+td, scale=scale), atol=2*u.us)
+astropy\time\tests\test_precision.py:695:    t1 = Time(jd1, jd2, scale="ut1", format="jd", location=(lon, lat1))
+astropy\time\tests\test_precision.py:696:    t2 = Time(jd1, jd2, scale="ut1", format="jd", location=(lon, lat2))
+astropy\time\tests\test_precision.py:712:    t1 = Time(jd1, jd2, scale="ut1", format="jd", location=(lon, lat))
+astropy\time\tests\test_precision.py:713:    t2 = Time(jd1, jd2, scale="ut1", format="jd", location=(lon+lon_delta, lat))
+astropy\time\tests\test_quantity_interaction.py:7:from astropy.time import Time, TimeDelta
+astropy\time\tests\test_quantity_interaction.py:15:class TestTimeQuantity:
+astropy\time\tests\test_quantity_interaction.py:16:    """Test Interaction of Time with Quantities"""
+astropy\time\tests\test_quantity_interaction.py:19:        """Test Time formats that are allowed to take quantity input."""
+astropy\time\tests\test_quantity_interaction.py:21:        t1 = Time(q, format='jd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:24:        t2 = Time(q2, format='jd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:27:        t3 = Time(q3, format='mjd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:31:        t4 = Time(q3, qs, format='mjd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:35:        ty1 = Time(qy, format='jyear', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:37:        ty2 = Time(qy.to(u.day), format='jyear', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:40:        tcxc = Time(qy2, format='cxcsec')
+astropy\time\tests\test_quantity_interaction.py:42:        tgps = Time(qy2, format='gps')
+astropy\time\tests\test_quantity_interaction.py:44:        tunix = Time(qy2, format='unix')
+astropy\time\tests\test_quantity_interaction.py:47:        tplt = Time(qd, format='plot_date', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:52:            Time(2450000. * u.m, format='jd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:55:            Time(2450000. * u.dimensionless_unscaled, format='jd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:60:        ta = Time(a, format='mjd')
+astropy\time\tests\test_quantity_interaction.py:62:        tc1 = Time(c1, format='mjd')
+astropy\time\tests\test_quantity_interaction.py:65:        tc2 = Time(c2, format='mjd')
+astropy\time\tests\test_quantity_interaction.py:69:            Time(c3, format='mjd')
+astropy\time\tests\test_quantity_interaction.py:72:        """Time formats that are not allowed to take Quantity input."""
+astropy\time\tests\test_quantity_interaction.py:77:                Time(qy, format=fmt, scale='utc')
+astropy\time\tests\test_quantity_interaction.py:80:        """Check that adding a time-valued quantity to a Time gives a Time"""
+astropy\time\tests\test_quantity_interaction.py:81:        t0 = Time(100000., format='cxcsec')
+astropy\time\tests\test_quantity_interaction.py:84:        assert isinstance(t1, Time)
+astropy\time\tests\test_quantity_interaction.py:96:        """Check that comparisons of Time with quantities does not work
+astropy\time\tests\test_quantity_interaction.py:97:        (even for time-like, since we cannot compare Time to TimeDelta)"""
+astropy\time\tests\test_quantity_interaction.py:99:            Time(100000., format='cxcsec') > 10. * u.m
+astropy\time\tests\test_quantity_interaction.py:101:            Time(100000., format='cxcsec') > 10. * u.second
+astropy\time\tests\test_quantity_interaction.py:104:class TestTimeDeltaQuantity:
+astropy\time\tests\test_quantity_interaction.py:105:    """Test interaction of TimeDelta with Quantities"""
+astropy\time\tests\test_quantity_interaction.py:108:        """Test that TimeDelta can take quantity input."""
+astropy\time\tests\test_quantity_interaction.py:110:        dt1 = TimeDelta(q, format='jd')
+astropy\time\tests\test_quantity_interaction.py:112:        dt2 = TimeDelta(q, format='sec')
+astropy\time\tests\test_quantity_interaction.py:114:        dt3 = TimeDelta(q)
+astropy\time\tests\test_quantity_interaction.py:119:            TimeDelta(2450000. * u.m, format='jd')
+astropy\time\tests\test_quantity_interaction.py:122:            Time(2450000. * u.dimensionless_unscaled, format='jd', scale='utc')
+astropy\time\tests\test_quantity_interaction.py:125:            TimeDelta(100, format='sec') > 10. * u.m
+astropy\time\tests\test_quantity_interaction.py:129:        dt = TimeDelta(q)
+astropy\time\tests\test_quantity_interaction.py:140:        dt = TimeDelta(250., format='sec')
+astropy\time\tests\test_quantity_interaction.py:158:        with a TimeDelta.  Addition/subtraction should give TimeDelta"""
+astropy\time\tests\test_quantity_interaction.py:159:        t0 = TimeDelta(106400., format='sec')
+astropy\time\tests\test_quantity_interaction.py:162:        assert isinstance(t1, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:166:        assert isinstance(t2, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:174:        assert isinstance(t3, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:179:        """Check that TimeDelta is treated as a quantity where possible."""
+astropy\time\tests\test_quantity_interaction.py:180:        t0 = TimeDelta(100000., format='sec')
+astropy\time\tests\test_quantity_interaction.py:203:        t1 = TimeDelta(np.arange(100000., 100012.).reshape(6, 2), format='sec')
+astropy\time\tests\test_quantity_interaction.py:217:        """Test a TimeDelta remains one if possible."""
+astropy\time\tests\test_quantity_interaction.py:218:        t0 = TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:221:        assert isinstance(t1, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:222:        assert t1 == TimeDelta(100., format='jd')
+astropy\time\tests\test_quantity_interaction.py:224:        assert isinstance(t2, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:225:        assert t2 == TimeDelta(100., format='jd')
+astropy\time\tests\test_quantity_interaction.py:227:        assert isinstance(t3, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:228:        assert t3 == TimeDelta(1., format='jd')
+astropy\time\tests\test_quantity_interaction.py:231:        assert isinstance(t4, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:232:        assert abs(t4 - TimeDelta(0.1, format='jd')) < 1. * u.ns
+astropy\time\tests\test_quantity_interaction.py:235:        assert isinstance(t4, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:236:        assert abs(t5 - TimeDelta(1000., format='jd')) < 1. * u.ns
+astropy\time\tests\test_quantity_interaction.py:239:        assert isinstance(t6, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:240:        assert t6 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:242:        assert isinstance(t7, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:243:        assert t7 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:245:        assert isinstance(t8, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:246:        assert t8 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:248:        assert isinstance(t9, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:249:        assert t9 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:251:        assert isinstance(t10, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:252:        assert t6 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:254:        assert isinstance(t11, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:255:        assert t11 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:257:        assert isinstance(t12, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:258:        assert t12 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:260:        assert isinstance(t13, TimeDelta)
+astropy\time\tests\test_quantity_interaction.py:261:        assert t13 == TimeDelta(10., format='jd')
+astropy\time\tests\test_quantity_interaction.py:264:        """Check comparisons of TimeDelta with non-time quantities fails."""
+astropy\time\tests\test_quantity_interaction.py:266:            TimeDelta(100000., format='sec') > 10. * u.m
+astropy\time\tests\test_quantity_interaction.py:270:        td = TimeDelta(100000., format='sec')
+astropy\time\tests\test_quantity_interaction.py:278:        t0 = TimeDelta(np.arange(12.).reshape(4, 3), format='sec')
+astropy\time\tests\test_quantity_interaction.py:283:class TestDeltaAttributes:
+astropy\time\tests\test_quantity_interaction.py:285:        t = Time('2010-01-01 00:00:00', format='iso', scale='utc', precision=6)
+astropy\time\tests\test_quantity_interaction.py:292:        # Also check that a TimeDelta works.
+astropy\time\tests\test_quantity_interaction.py:293:        t.delta_ut1_utc = TimeDelta(0.3, format='sec')
+astropy\time\tests\test_quantity_interaction.py:295:        t.delta_ut1_utc = TimeDelta(0.5 / 24. / 3600., format='jd')
+astropy\time\tests\test_quantity_interaction.py:299:        t = Time('2010-01-01 00:00:00', format='iso', scale='tt', precision=6)
+astropy\time\tests\test_quantity_interaction.py:306:        # Also check that a TimeDelta works.
+astropy\time\tests\test_quantity_interaction.py:307:        t.delta_tdb_tt = TimeDelta(40., format='sec')
+astropy\time\tests\test_quantity_interaction.py:309:        t.delta_tdb_tt = TimeDelta(50. / 24. / 3600., format='jd')
+astropy\time\tests\test_quantity_interaction.py:323:    t = Time('2001-01-01T00:00:00.', scale='tai')
+astropy\time\tests\test_quantity_interaction.py:324:    expected = Time('2016-11-05T00:53:20.', scale='tai')
+astropy\time\tests\test_quantity_interaction.py:330:    dt1 = TimeDelta(q1, q2)
+astropy\time\tests\test_quantity_interaction.py:333:    dt2 = TimeDelta(q1, q2, format='sec')
+astropy\time\tests\test_sidereal.py:10:from astropy.time import Time
+astropy\time\tests\test_sidereal.py:24:            assert model in Time.sidereal_time.__doc__
+astropy\time\tests\test_sidereal.py:27:class TestERFATestCases:
+astropy\time\tests\test_sidereal.py:30:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:32:        cls.time_ut1 = Time(2400000.5, 53736.0, scale='ut1', format='jd')
+astropy\time\tests\test_sidereal.py:33:        cls.time_tt = Time(2400000.5, 53736.0, scale='tt', format='jd')
+astropy\time\tests\test_sidereal.py:73:        time_ut1 = Time(2400000.5, 54388.0, format='jd', scale='ut1')
+astropy\time\tests\test_sidereal.py:79:class TestST:
+astropy\time\tests\test_sidereal.py:80:    """Test Greenwich Sidereal Time.  Unlike above, this is relative to
+astropy\time\tests\test_sidereal.py:84:    @classmethod
+astropy\time\tests\test_sidereal.py:85:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:89:        cls.t1 = Time(['2012-06-30 12:00:00', '2012-06-30 23:59:59',
+astropy\time\tests\test_sidereal.py:92:        cls.t2 = Time(cls.t1, location=('120d', '10d'))
+astropy\time\tests\test_sidereal.py:94:    @classmethod
+astropy\time\tests\test_sidereal.py:95:    def teardown_class(cls):
+astropy\time\tests\test_sidereal.py:99:        """Compare Greenwich Mean Sidereal Time with what was found earlier
+astropy\time\tests\test_sidereal.py:108:        """Compare Greenwich Apparent Sidereal Time with what was found earlier
+astropy\time\tests\test_sidereal.py:118:        t = Time(2400000.5, 54388.0, format='jd', location=(0, 0), scale='ut1')
+astropy\time\tests\test_sidereal.py:131:        t2 = Time(2400000.5, 54388.0, format='jd', location=(45, 0), scale='ut1')
+astropy\time\tests\test_sidereal.py:164:        """Compare Local Sidereal Time with what was found earlier,
+astropy\time\tests\test_sidereal.py:210:class TestModelInterpretation:
+astropy\time\tests\test_sidereal.py:213:    @classmethod
+astropy\time\tests\test_sidereal.py:214:    def setup_class(cls):
+astropy\time\tests\test_sidereal.py:218:        cls.t = Time(['2012-06-30 12:00:00'], scale='utc',
+astropy\time\tests\test_sidereal.py:221:    @classmethod
+astropy\time\tests\test_sidereal.py:222:    def teardown_class(cls):
+astropy\time\tests\test_update_leap_seconds.py:12:from astropy.time import update_leap_seconds, Time
+astropy\time\tests\test_update_leap_seconds.py:15:class TestUpdateLeapSeconds:
+astropy\time\tests\test_update_leap_seconds.py:96:            futures = [executor.submit(lambda: str(Time('2019-01-01 00:00:00.000').tai))
+astropy\time\tests\test_ut1.py:7:from astropy.time import Time
+astropy\time\tests\test_ut1.py:24:    tnow = Time.now()
+astropy\time\tests\test_ut1.py:43:class TestTimeUT1Remote:
+astropy\time\tests\test_ut1.py:44:    def setup_class(cls):
+astropy\time\tests\test_ut1.py:49:    def teardown_class(cls):
+astropy\time\tests\test_ut1.py:55:        t = Time(['2012-06-30 12:00:00', '2012-06-30 23:59:59',
+astropy\time\tests\test_ut1.py:68:        tnow = Time.now()
+astropy\time\tests\test_ut1.py:76:class TestTimeUT1:
+astropy\time\tests\test_ut1.py:77:    """Test Time.ut1 using IERS tables"""
+astropy\time\tests\test_ut1.py:83:            t = Time(['2012-06-30 12:00:00', '2012-06-30 23:59:59',
+astropy\time\tests\test_ut1.py:97:        """Testing for a zero-length Time object from UTC to UT1
+astropy\time\tests\test_ut1.py:101:            t = Time(['2012-06-30 12:00:00']) + np.arange(24) * u.hour
+astropy\time\tests\test_ut1.py:103:            assert isinstance(t_empty, Time)
+astropy\time\tests\test_ut1.py:111:            t = Time('2012-06-30 12:00:00', scale='utc')
+astropy\time\tests\test_ut1.py:119:class TestTimeUT1SpecificIERSTable:
+astropy\time\tests\test_ut1.py:125:        tnow = Time.now()
+astropy\time\time_helper\function_helpers.py:3:`~astropy.time.Time.__array_function__`.
+astropy\time\time_helper\function_helpers.py:19:    from astropy.time import Time
+astropy\time\time_helper\function_helpers.py:20:    if isinstance(tstart, Time):
+astropy\time\time_helper\function_helpers.py:21:        if not isinstance(tstop, Time):
+astropy\time\time_helper\__init__.py:2:Helper functions for Time.
+astropy\time\utils.py:3:"""Time utilities.
+astropy\time\__init__.py:4:class Conf(_config.ConfigNamespace):  # noqa
+astropy\time\__init__.py:12:        "ISOT, and YearDayTime. Allowed values are the 'False' (use Python parser),"
+
+
+$ findstr /s /n "def to_value" astropy\time\core.py
+(exit 0)
+[0s] exit 0
+astropy\time\core.py:73:#   define ERFA_ELG (6.969290134e-10)
+astropy\time\core.py:75:#   define ERFA_ELB (1.550519768e-8)
+astropy\time\core.py:137:    def _represent_as_dict_attrs(self):
+astropy\time\core.py:149:    def __init__(self, bound=False):
+astropy\time\core.py:165:    def get_sortable_arrays(self):
+astropy\time\core.py:180:    def unit(self):
+astropy\time\core.py:189:    def _construct_from_dict(self, map):
+astropy\time\core.py:208:    def new_like(self, cols, length, metadata_conflicts='warn', name=None):
+astropy\time\core.py:276:    def _represent_as_dict(self, attrs=None):
+astropy\time\core.py:279:        By default, uses '_represent_as_dict_attrs'.
+astropy\time\core.py:299:    def _construct_from_dict(self, map):
+astropy\time\core.py:334:    def new_like(self, cols, length, metadata_conflicts='warn', name=None):
+astropy\time\core.py:388:    # Declare that Time can be used as a Table column by defining the
+astropy\time\core.py:392:    def __getnewargs__(self):
+astropy\time\core.py:395:    def _init_from_vals(self, val, val2, format, scale, copy,
+astropy\time\core.py:452:    def _get_time_fmt(self, val, val2, format, scale,
+astropy\time\core.py:512:    def writeable(self):
+astropy\time\core.py:516:    def writeable(self, value):
+astropy\time\core.py:521:    def format(self):
+astropy\time\core.py:525:        The format defines the way times are represented when accessed via the
+astropy\time\core.py:526:        ``.value`` attribute.  By default it is the same as the format used for
+astropy\time\core.py:538:    def format(self, format):
+astropy\time\core.py:545:        # coerce in/out_subfmt to '*' (default) if existing subfmt values are
+astropy\time\core.py:556:    def __repr__(self):
+astropy\time\core.py:561:    def __str__(self):
+astropy\time\core.py:564:    def __hash__(self):
+astropy\time\core.py:569:                loc = loc.x.to_value(u.m), loc.y.to_value(u.m), loc.z.to_value(u.m)
+astropy\time\core.py:584:    def scale(self):
+astropy\time\core.py:588:    def _set_scale(self, scale):
+astropy\time\core.py:648:    def precision(self):
+astropy\time\core.py:656:    def precision(self, val):
+astropy\time\core.py:664:    def in_subfmt(self):
+astropy\time\core.py:672:    def in_subfmt(self, val):
+astropy\time\core.py:677:    def out_subfmt(self):
+astropy\time\core.py:684:    def out_subfmt(self, val):
+astropy\time\core.py:690:    def shape(self):
+astropy\time\core.py:713:    def shape(self, shape):
+astropy\time\core.py:742:    def _shaped_like_input(self, value):
+astropy\time\core.py:768:    def jd1(self):
+astropy\time\core.py:776:    def jd2(self):
+astropy\time\core.py:783:    def to_value(self, format, subfmt='*'):
+astropy\time\core.py:812:            values should be given.  The default of '*' picks the first
+astropy\time\core.py:818:        # only, to make life easier for TimeDelta.to_value()).
+astropy\time\core.py:840:                value = tm._time.to_value(parent=tm, **kwargs)
+astropy\time\core.py:843:                # do not implement out_subfmt in to_value() (because there are
+astropy\time\core.py:846:                # `to_value()` had succeeded.
+astropy\time\core.py:853:                        f"to_value() method for format {format!r} does not "
+astropy\time\core.py:864:    def value(self):
+astropy\time\core.py:866:        return self.to_value(self.format, None)
+astropy\time\core.py:869:    def masked(self):
+astropy\time\core.py:873:    def mask(self):
+astropy\time\core.py:876:    def insert(self, obj, values, axis=0):
+astropy\time\core.py:950:    def __setitem__(self, item, value):
+astropy\time\core.py:980:    def isclose(self, other, atol=None):
+astropy\time\core.py:1019:    def copy(self, format=None):
+astropy\time\core.py:1044:    def replicate(self, format=None, copy=False, cls=None):
+astropy\time\core.py:1053:        will be made.  By default the replica will use a reference to the
+astropy\time\core.py:1059:        by default.
+astropy\time\core.py:1075:    def _apply(self, method, *args, format=None, cls=None, **kwargs):
+astropy\time\core.py:1148:        # Copy other 'info' attr only if it has actually been defined and the
+astropy\time\core.py:1175:    def __copy__(self):
+astropy\time\core.py:1177:        Overrides the default behavior of the `copy.copy` function in
+astropy\time\core.py:1183:    def __deepcopy__(self, memo):
+astropy\time\core.py:1185:        Overrides the default behavior of the `copy.deepcopy` function
+astropy\time\core.py:1191:    def _advanced_index(self, indices, axis=None, keepdims=False):
+astropy\time\core.py:1241:    def argmin(self, axis=None, out=None):
+astropy\time\core.py:1264:    def argmax(self, axis=None, out=None):
+astropy\time\core.py:1279:    def argsort(self, axis=-1):
+astropy\time\core.py:1297:    def min(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1313:    def max(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1329:    def ptp(self, axis=None, out=None, keepdims=False):
+astropy\time\core.py:1346:    def sort(self, axis=-1):
+astropy\time\core.py:1358:            By default, sort over the last axis.
+astropy\time\core.py:1364:    def cache(self):
+astropy\time\core.py:1371:    def cache(self):
+astropy\time\core.py:1374:    def __getattr__(self, attr):
+astropy\time\core.py:1393:            return self.to_value(attr, subfmt=None)
+astropy\time\core.py:1398:                                      "undefined scale to any defined scale.")
+astropy\time\core.py:1410:    def __dir__(self):
+astropy\time\core.py:1415:    def _match_shape(self, val):
+astropy\time\core.py:1433:    def _time_comparison(self, other, op):
+astropy\time\core.py:1457:    def __lt__(self, other):
+astropy\time\core.py:1460:    def __le__(self, other):
+astropy\time\core.py:1463:    def __eq__(self, other):
+astropy\time\core.py:1471:    def __ne__(self, other):
+astropy\time\core.py:1479:    def __gt__(self, other):
+astropy\time\core.py:1482:    def __ge__(self, other):
+astropy\time\core.py:1541:    def __new__(cls, val, val2=None, format=None, scale=None,
+astropy\time\core.py:1552:    def __init__(self, val, val2=None, format=None, scale=None,
+astropy\time\core.py:1597:    def _make_value_equivalent(self, item, value):
+astropy\time\core.py:1635:    def now(cls):
+astropy\time\core.py:1659:    def strptime(cls, time_string, format_string, **kwargs):
+astropy\time\core.py:1709:    def strftime(self, format_spec):
+astropy\time\core.py:1718:            Format definition of return string.
+astropy\time\core.py:1745:    def light_travel_time(self, skycoord, kind='barycentric', location=None, ephemeris=None):
+astropy\time\core.py:1761:            ``'barycentric'`` (default) or ``'heliocentric'``
+astropy\time\core.py:1767:            Solar system ephemeris to use (e.g., 'builtin', 'jpl'). By default,
+astropy\time\core.py:1827:    def earth_rotation_angle(self, longitude=None):
+astropy\time\core.py:1834:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1878:    def sidereal_time(self, kind, longitude=None, model=None):
+astropy\time\core.py:1888:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1898:            If `None` (default), the last (most recent) one from the appropriate
+astropy\time\core.py:1959:    def _sid_time_or_earth_rot_ang(self, longitude, function, scales, include_tio=True):
+astropy\time\core.py:1966:            angle (taken from a location as needed).  If `None` (default), taken
+astropy\time\core.py:1994:            # Sanity check on input; default unit is degree.
+astropy\time\core.py:2017:    def _call_erfa(self, function, scales):
+astropy\time\core.py:2030:    def get_delta_ut1_utc(self, iers_table=None, return_status=False):
+astropy\time\core.py:2038:            (which in turn defaults to the combined version provided by
+astropy\time\core.py:2041:            Whether to return status values.  If `False` (default), iers
+astropy\time\core.py:2079:    def _get_delta_ut1_utc(self, jd1=None, jd2=None):
+astropy\time\core.py:2106:                jd1_utc, jd2_utc = erfa.ut1utc(jd1, jd2, delta.to_value(u.s))
+astropy\time\core.py:2114:    def _set_delta_ut1_utc(self, val):
+astropy\time\core.py:2127:    def _get_delta_tdb_tt(self, jd1=None, jd2=None):
+astropy\time\core.py:2160:                    jd1, jd2, ut, lon.to_value(u.radian),
+astropy\time\core.py:2161:                    rxy.to_value(u.km), z.to_value(u.km))
+astropy\time\core.py:2165:    def _set_delta_tdb_tt(self, val):
+astropy\time\core.py:2177:    def __sub__(self, other):
+astropy\time\core.py:2235:    def __add__(self, other):
+astropy\time\core.py:2281:    def __radd__(self, other):
+astropy\time\core.py:2284:    def __array_function__(self, function, types, args, kwargs):
+astropy\time\core.py:2310:    def to_datetime(self, timezone=None):
+astropy\time\core.py:2311:        # TODO: this could likely go through to_value, as long as that
+astropy\time\core.py:2314:        return tm._shaped_like_input(tm._time.to_value(timezone))
+astropy\time\core.py:2316:    to_datetime.__doc__ = TimeDatetime.to_value.__doc__
+astropy\time\core.py:2382:    def __new__(cls, val, val2=None, format=None, scale=None,
+astropy\time\core.py:2393:    def __init__(self, val, val2=None, format=None, scale=None, copy=False):
+astropy\time\core.py:2405:    def _get_format(val):
+astropy\time\core.py:2415:    def replicate(self, *args, **kwargs):
+astropy\time\core.py:2420:    def to_datetime(self):
+astropy\time\core.py:2427:    def _set_scale(self, scale):
+astropy\time\core.py:2452:    def _add_sub(self, other, op):
+astropy\time\core.py:2482:    def __add__(self, other):
+astropy\time\core.py:2489:    def __sub__(self, other):
+astropy\time\core.py:2496:    def __radd__(self, other):
+astropy\time\core.py:2499:    def __rsub__(self, other):
+astropy\time\core.py:2503:    def __neg__(self):
+astropy\time\core.py:2510:    def __abs__(self):
+astropy\time\core.py:2519:    def __mul__(self, other):
+astropy\time\core.py:2551:    def __rmul__(self, other):
+astropy\time\core.py:2555:    def __truediv__(self, other):
+astropy\time\core.py:2584:    def __rtruediv__(self, other):
+astropy\time\core.py:2590:    def to(self, unit, equivalencies=[]):
+astropy\time\core.py:2611:        to_value : get the numerical value in a given unit.
+astropy\time\core.py:2616:    def to_value(self, *args, **kwargs):
+astropy\time\core.py:2629:          tm.to_value('jd')  # equivalent of tm.jd
+astropy\time\core.py:2630:          tm.to_value('jd', 'decimal')  # convert to 'jd' as a Decimal object
+astropy\time\core.py:2631:          tm.to_value('jd', subfmt='decimal')
+astropy\time\core.py:2632:          tm.to_value(format='jd', subfmt='decimal')
+astropy\time\core.py:2636:          tm.to_value('hr')  # convert to u.hr (hours)
+astropy\time\core.py:2637:          tm.to_value('hr', [])  # specify equivalencies as a positional arg
+astropy\time\core.py:2638:          tm.to_value('hr', equivalencies=[])
+astropy\time\core.py:2639:          tm.to_value(unit='hr', equivalencies=[])
+astropy\time\core.py:2651:        default picks the first available for a given format, i.e., 'float').
+astropy\time\core.py:2660:            set by ``out_subfmt`` (which by default picks the first available
+astropy\time\core.py:2682:            raise TypeError('to_value() missing required format or unit argument')
+astropy\time\core.py:2690:            return super().to_value(*args, **kwargs)
+astropy\time\core.py:2704:                          u.day).to_value(*args, **kwargs)
+astropy\time\core.py:2706:    def _make_value_equivalent(self, item, value):
+astropy\time\core.py:2716:    def isclose(self, other, atol=None, rtol=0.0):
+astropy\time\core.py:2736:            other_day = other.to_value(u.day)
+astropy\time\core.py:2747:        return np.isclose(self.to_value(u.day), other_day,
+astropy\time\core.py:2748:                          rtol=rtol, atol=atol.to_value(u.day))
+astropy\time\core.py:2755:def _make_array(val, copy=False):
+astropy\time\core.py:2785:def _check_for_masked_and_fill(val, val2):
+astropy\time\core.py:2809:    def get_as_filled_ndarray(mask, val):
+astropy\time\core.py:2847:    def __init__(self, left, right, op=None):
+astropy\time\core.py:2856:def _check_leapsec():
+astropy\time\core.py:2873:def update_leap_seconds(files=None):
+astropy\time\core.py:2877:    up-to-date table.  See that routine for the definition of "out of date".
+astropy\time\core.py:2885:        List of files/URLs to attempt to open.  By default, uses defined by
+
+
+$ type astropy\time\core.py | findstr /n /r "def to_value" -A 20
+(exit 1)
+[0.1s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 20
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\time\core.py | findstr /n "def to_value" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\time\core.py | findstr /n "def to_value" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\time\core.py | findstr /n "def to_value" -A 30
+(exit 1)
+[0.1s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\time\core.py | findstr /n "def to_value" -A 30
+(exit 1)
+[0s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+$ type astropy\time\core.py | findstr /n "def to_value" -A 30
+(exit 1)
+[0.1s] exit 1
+FINDSTR: Cannot open -A
+FINDSTR: Cannot open 30
+The process tried to write to a nonexistent pipe.
+
+
+[submit] (none)
