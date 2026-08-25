@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const VALID_LEVELS = ['conservative', 'balanced', 'aggressive', 'adaptive'];
+const VALID_LEVELS = ['conservative', 'balanced', 'aggressive', 'adaptive', 'safe', 'maximum'];
 const DEFAULTS = {
   aggressiveness: 'adaptive',
   redact: true,

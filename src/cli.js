@@ -134,9 +134,31 @@ Flags:
   --raw         also write full unfiltered output to .slimout/raw/<timestamp>__<cmd>.log
   --no-redact   disable secret redaction (default: on)
   --stats       include { rawLines, emittedLines, tokens, tokensSaved, costSaved, latencyMs } in --json
-   --level=X     adaptive (default) | conservative | balanced | aggressive (also .slimout/config.json, env SLIMOUT_AGGRESSIVENESS)
-   --aggressive / --conservative / --safe / --balanced  force a FIXED level (disables adaptivity)
+    --level=X     safe | balanced | maximum — MEASURED risk tiers (also .slimout/config.json, env SLIMOUT_AGGRESSIVENESS)
+    --safe / --balanced / --maximum  force a tier (disables adaptivity); legacy --conservative/--aggressive still work
     --auto        alias for adaptive: per-call confidence ladder, thresholds learned from the benchmark corpus
+
+Tiers are measured risk levels, not sizes — each binds to an empirical
+P(information loss) ceiling learned from the captured corpus:
+${
+  (() => {
+    try {
+      const model = require('./lib/generated/riskModel.json');
+      const { TIERS, tierStats } = require('./risk-model');
+      const stats = Object.fromEntries(tierStats(model).map((s) => [s.tier, s]));
+      const order = ['maximum', 'balanced', 'safe'];
+      return order.map((t) => {
+        const s = stats[t];
+        const realized = s.approx
+          ? `thin holdout (n=${s.n})`
+          : `realized ${Math.round((s.realizedLossRate || 0) * 10000) / 100}% over n=${s.n}`;
+        return `  ${t.padEnd(9)} P(loss) ≤ ${(Math.round(s.ceiling * 100000) / 1000)}%   [${realized}]`;
+      }).join('\n') + `\n  below Safe's bar → passthrough (raw output) · trained AUC ${model.auc}`;
+    } catch {
+      return '  maximum ≤ 0.1% · balanced ≤ 0.5% · safe ≤ 2% · else passthrough';
+    }
+  })()
+}
    --stdin       read output from stdin instead of running a command
    --exit-code=N force the exit code in --stdin mode (default: sniffed from output)
    --dry-run     show what slimout would do without running the command
@@ -179,10 +201,19 @@ Tips:
 `);
 }
 
+// User-facing tiers are MEASURED risk levels bound to the trained model's
+// band ceilings — see src/risk-model.js TIERS + riskModel.json holdout stats.
+const LEVEL_ALIAS = { safe: 'conservative', maximum: 'aggressive' };
+const DISPLAY_LEVEL = { conservative: 'safe', aggressive: 'maximum' };
+const displayLevel = (l) => DISPLAY_LEVEL[l] || l;
+
 function resolveLevel(flags, cfg) {
-  if (flags.level && VALID_LEVELS.includes(flags.level)) return flags.level;
-  if (flags.aggressive) return 'aggressive';
-  if (flags.conservative || flags.safe) return 'conservative'; // --safe === --conservative
+  if (flags.level) {
+    const canon = LEVEL_ALIAS[flags.level] || flags.level;
+    if (VALID_LEVELS.includes(canon)) return canon;
+  }
+  if (flags.aggressive || flags.maximum) return 'aggressive';
+  if (flags.conservative || flags.safe) return 'conservative'; // --safe === Safe tier
   if (flags.balanced) return 'balanced';
   return cfg.aggressiveness;
 }
@@ -192,7 +223,7 @@ async function main(argv) {
   const [sub, ...restRaw] = afterGlobal;
 
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
-    console.error(`[slimout] unknown level "${globalFlags.level}" (expected: conservative|balanced|aggressive)`);
+    console.error(`[slimout] unknown level "${globalFlags.level}" (expected: safe|balanced|maximum)`);
     process.exitCode = 2;
     return;
   }
@@ -394,7 +425,7 @@ async function main(argv) {
     }
 
     if (pf.level && !VALID_LEVELS.includes(pf.level)) {
-      console.error(`[slimout] unknown level "${pf.level}" (expected: conservative|balanced|aggressive)`);
+      console.error(`[slimout] unknown level "${pf.level}" (expected: safe|balanced|maximum)`);
       process.exitCode = 2;
       return;
     }
@@ -426,7 +457,7 @@ async function main(argv) {
     const report = runPreview({
       output: input,
       commandArgv: [],
-      level: pLevel,
+        level: displayLevel(pLevel),
       parserName: inParser,
       redactEnabled: globalFlags.redact && pf.redact,
       config: pConfig,
@@ -483,7 +514,7 @@ async function main(argv) {
     if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
     const { flags, rest } = parseFlags(restRaw);
     if (flags.level && !VALID_LEVELS.includes(flags.level)) {
-      console.error(`[slimout] unknown level "${flags.level}" (expected: conservative|balanced|aggressive)`);
+      console.error(`[slimout] unknown level "${flags.level}" (expected: safe|balanced|maximum)`);
       process.exitCode = 2;
       return;
     }
@@ -531,7 +562,7 @@ async function main(argv) {
       const payload = {
         dryRun: true,
         parser: proposedParser.name,
-        level: finalLevel === 'adaptive' ? 'adaptive (per-call)' : finalLevel,
+        level: finalLevel === 'adaptive' ? 'adaptive (measured-risk)' : displayLevel(finalLevel),
         contextWindow: config.contextWindow,
         preset: config.preset || null,
         command: flags.stdin ? 'stdin' : (rest.join(' ') || '(no command)'),
@@ -755,7 +786,7 @@ async function main(argv) {
       criticalCoverage: compressionCoverage != null ? Math.round(compressionCoverage * 1000) / 1000 : null,
       fieldRetention: compressionFieldRetention != null ? Math.round(compressionFieldRetention * 1000) / 1000 : null,
       fallbackUsed,
-      level: effectiveLevel,
+      level: displayLevel(effectiveLevel),
     };
     if (adaptiveResult) {
       compression.adaptive = {
@@ -820,7 +851,7 @@ async function main(argv) {
         latencyFormatted: `${latencyMs}ms`,
         contextWindow: config.contextWindow,
         preset: config.preset || null,
-        level: effectiveLevel,
+        level: displayLevel(effectiveLevel),
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
@@ -830,7 +861,7 @@ async function main(argv) {
         output: redactedCore,
         explain: explained,
       };
-      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, level: effectiveLevel });
+      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, level: displayLevel(effectiveLevel) });
       console.log(JSON.stringify(payload));
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -870,7 +901,7 @@ async function main(argv) {
         costSaved,
         tokenizer,
         latencyMs,
-        level: effectiveLevel,
+        level: displayLevel(effectiveLevel),
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),

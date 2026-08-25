@@ -182,7 +182,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
 
   return {
     parser: chosen.name,
-    level: effectiveLevel,
+    level: ({conservative:'safe',aggressive:'maximum'}[effectiveLevel]||effectiveLevel),
     exitCode,
     source: 'preview',
     rawChars: outputStripped.length,
@@ -197,7 +197,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       criticalCoverage: conf.details.criticalCoverage,
       fieldRetention: conf.details.fieldRetention,
       fallbackUsed,
-      level: effectiveLevel,
+      level: ({conservative:'safe',aggressive:'maximum'}[effectiveLevel]||effectiveLevel),
       ...(failOpenInfo ? { adaptive: failOpenInfo } : {}),
     },
     redactions,

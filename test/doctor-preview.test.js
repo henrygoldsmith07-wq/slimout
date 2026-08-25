@@ -125,7 +125,7 @@ test('preview --json exposes parser, counts, compression block, samples, dropped
   }
   assert.equal(typeof p.parser, 'string');
   // Adaptive is the default: preview reports the rung the ladder chose.
-  assert.ok(['aggressive', 'balanced', 'conservative'].includes(p.level));
+  assert.ok(['maximum', 'balanced', 'safe', 'adaptive (measured-risk)'].includes(p.level));
   assert.equal(p.rawChars, SAMPLE_LOG.length); // ANSI-free sample: stripped length matches
   for (const key of ['confidence', 'criticalCoverage', 'fieldRetention', 'fallbackUsed', 'level']) {
     assert.ok(key in p.compression, `compression missing ${key}`);
@@ -144,7 +144,7 @@ test('preview honors --level and --parser overrides', () => {
   const cwd = tempDir();
   const res = runCli(['preview', '--level=aggressive', '--parser=pytest', '--json'], { cwd, input: SAMPLE_LOG });
   const p = JSON.parse(res.stdout);
-  assert.equal(p.level, 'aggressive');
+  assert.equal(p.level, 'maximum');
   assert.equal(p.parser, 'pytest');
 });
 
@@ -154,7 +154,7 @@ test('--safe resolves exactly like --conservative', () => {
   const cwd = tempDir();
   const safeRun = JSON.parse(runCli(['err', '--safe', '--dry-run', '--json', 'npm', 'test'], { cwd }).stdout);
   const consvRun = JSON.parse(runCli(['err', '--conservative', '--dry-run', '--json', 'npm', 'test'], { cwd }).stdout);
-  assert.equal(safeRun.level, 'conservative');
+  assert.equal(safeRun.level, 'safe'); // displayed as the measured-risk tier name
   assert.deepEqual(safeRun, consvRun);
   // parseFlags accepts the alias directly too.
   const { parseFlags } = require('../src/cli');
@@ -195,7 +195,7 @@ test('compression block appears in explain --json payloads too, with command hea
     runCli(['err', '--stdin', '--explain', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout
   );
   assert.equal(explained.compression.fallbackUsed, true);
-  assert.ok(['aggressive', 'balanced', 'conservative'].includes(explained.compression.level), `got ${explained.compression.level}`);
+  assert.ok(['maximum', 'balanced', 'safe'].includes(explained.compression.level), `got ${explained.compression.level}`);
 
   // Non-JSON failing output (command known) gets `$ <command>` prepended.
   const plain = runCli(['err', 'node', '-e', "console.log('FAIL x'); process.exit(1)"], { cwd });

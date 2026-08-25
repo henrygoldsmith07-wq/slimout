@@ -272,6 +272,34 @@ function riskBand(p, ceilings = RISK_BAND_TARGETS) {
 }
 
 /**
+ * User-facing tiers — MEASURED risk levels, not arbitrary percentages.
+ * Each tier binds to an empirical band ceiling from the trained model, and
+ * its "measured" numbers come from the committed riskModel.json holdout
+ * stats (realizedLossRate over n rows), never from constants.
+ */
+const TIERS = {
+  maximum: { ceilingKey: 'aggressive', label: 'Maximum' },
+  balanced: { ceilingKey: 'balanced', label: 'Balanced' },
+  safe: { ceilingKey: 'conservative', label: 'Safe' },
+};
+
+/** Measured holdout stats per user tier from a serialized model. */
+function tierStats(model) {
+  const bands = (model && model.bands) || {};
+  return Object.entries(TIERS).map(([tier, t]) => {
+    const b = bands[t.ceilingKey] || {};
+    return {
+      tier,
+      label: t.label,
+      ceiling: (b.cut != null ? b.cut : RISK_BAND_TARGETS[t.ceilingKey]),
+      realizedLossRate: b.realizedLossRate,
+      n: b.n || 0,
+      approx: !!b.approx,
+    };
+  });
+}
+
+/**
  * Serialize a trained model to a plain JSON object (the committed artifact's
  * shape). `featureOrder` pins the vector layout so a stale artifact fails
  * validation loudly instead of misreading columns.
@@ -338,6 +366,8 @@ function loadModel(json) {
 module.exports = {
   RISK_BAND_TARGETS,
   BAND_LEVELS,
+  TIERS,
+  tierStats,
   sigmoid,
   lcg,
   holdoutSplit,
