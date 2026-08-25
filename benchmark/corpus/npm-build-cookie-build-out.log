@@ -1,0 +1,6 @@
+
+> cookie@2.0.1 build
+> ts-scripts build
+
+> Running "rimraf"...
+> Running "tsc --build"...

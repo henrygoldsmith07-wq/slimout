@@ -1,0 +1,23 @@
+
+ RUN  v1.6.1 C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/cac
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  08:01:59
+   Duration  410ms (transform 0ms, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 0ms)
+
+
+npm warn exec The following package was not found and will be installed: vitest@1.6.1
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: No handler function exported from C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/cac/node_modules/vitest/dist/worker.js
+ ❯ ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/tinypool/dist/esm/entry/worker.js:70:15
+
+

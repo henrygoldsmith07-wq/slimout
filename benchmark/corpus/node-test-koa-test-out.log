@@ -1,0 +1,1148 @@
+▶ app.compose
+  ✔ should work with default compose  (37.7385ms)
+  ✔ should work with configurable compose (8.0414ms)
+✔ app.compose (47.619ms)
+▶ app.context
+  ✔ should merge properties (35.3416ms)
+  ✔ should not affect the original prototype (8.8937ms)
+✔ app.context (46.0796ms)
+▶ app.currentContext
+  ✔ should get currentContext return context when asyncLocalStorage enable (104.153ms)
+  ✔ should get currentContext return undefined when asyncLocalStorage disable (14.3177ms)
+  ✔ should get currentContext return context in error handler when asyncLocalStorage enable (30.6732ms)
+  ✔ should get currentContext return undefined in error handler when asyncLocalStorage disable (31.3114ms)
+  ✔ should support a custom asyncLocalStorage (28.8895ms)
+  ▶ v8 startup snapshot
+    ✔ should defer AsyncLocalStorage creation when building snapshot (7.9206ms)
+    ✔ should defer with custom AsyncLocalStorage when building snapshot (0.6363ms)
+    ✔ should work normally after deserialization (15.4711ms)
+    ✔ should not defer when not building snapshot (0.51ms)
+  ✔ v8 startup snapshot (25.213ms)
+✔ app.currentContext (243.4444ms)
+▶ app
+  ✔ should handle socket errors (94.1535ms)
+  ✔ should set development env when NODE_ENV missing (0.6491ms)
+  ✔ should set env from the constructor (0.2966ms)
+  ✔ should set proxy flag from the constructor (0.3391ms)
+  ✔ should set signed cookie keys from the constructor (0.3423ms)
+  ✔ should set subdomainOffset from the constructor (0.3434ms)
+  ✔ should set compose from the constructor (0.283ms)
+  ✔ should have a static property exporting `HttpError` from http-errors library (2.1058ms)
+✔ app (100.6734ms)
+▶ app.inspect()
+  ✔ should work (1.3775ms)
+  ✔ should return a json representation (1.719ms)
+✔ app.inspect() (4.8176ms)
+▶ app.onerror(err)
+  ✔ should throw an error if a non-error is given (2.0441ms)
+  ✔ should accept errors coming from other scopes (1.4085ms)
+  ✔ should do nothing if status is 404 (1.2489ms)
+  ✔ should do nothing if .silent (0.5489ms)
+  ✔ should log the error to stderr (0.535ms)
+✔ app.onerror(err) (7.5974ms)
+▶ app.request
+  ✔ should merge properties (32.4352ms)
+  ✔ should not affect the original prototype (9.9466ms)
+✔ app.request (43.8049ms)
+▶ app.respond
+  ▶ when ctx.respond === false
+    ✔ should function (ctx) (49.3456ms)
+    ✔ should ignore set header after header sent (22.3497ms)
+    ✔ should ignore set status after header sent (13.0751ms)
+  ✔ when ctx.respond === false (86.4961ms)
+  ▶ when this.type === null
+    ✔ should not send Content-Type header (11.0184ms)
+  ✔ when this.type === null (11.3373ms)
+  ▶ when HEAD is used
+    ✔ should not respond with the body (16.2438ms)
+    ✔ should keep json headers (53.4885ms)
+    ✔ should keep string headers (5.8271ms)
+    ✔ should keep buffer headers (10.5057ms)
+    ✔ should keep stream header if set manually (51.2896ms)
+    ✔ should respond with a 404 if no body was set (7.819ms)
+    ✔ should respond with a 200 if body = "" (5.795ms)
+    ✔ should not overwrite the content-type (8.5783ms)
+  ✔ when HEAD is used (161.2536ms)
+  ▶ when no middleware is present
+    ✔ should 404 (6.4046ms)
+  ✔ when no middleware is present (6.6725ms)
+  ▶ when res has already been written to
+    ✔ should not cause an app error (6.0273ms)
+    ✔ should send the right body (18.6135ms)
+  ✔ when res has already been written to (24.9708ms)
+  ▶ when .body is missing
+    ▶ with status=400
+      ✔ should respond with the associated status message (20.0107ms)
+    ✔ with status=400 (20.2915ms)
+    ▶ with status=204
+      ✔ should respond without a body (14.4171ms)
+    ✔ with status=204 (14.943ms)
+    ▶ with status=205
+      ✔ should respond without a body (7.9721ms)
+    ✔ with status=205 (8.4495ms)
+    ▶ with status=304
+      ✔ should respond without a body (5.1186ms)
+    ✔ with status=304 (5.3548ms)
+    ▶ with custom status=700
+      ✔ should respond with the associated status message (8.9498ms)
+    ✔ with custom status=700 (9.7446ms)
+    ▶ with custom statusMessage=ok
+      ✔ should respond with the custom status message (6.8942ms)
+    ✔ with custom statusMessage=ok (7.1593ms)
+    ▶ with custom status without message
+      ✔ should respond with the status code number (11.2537ms)
+    ✔ with custom status without message (12.64ms)
+  ✔ when .body is missing (79.532ms)
+  ▶ when .body is a null
+    ✔ should respond 204 by default (7.267ms)
+    ✔ should respond 204 with status=200 (6.8212ms)
+    ✔ should respond 205 with status=205 (6.3161ms)
+    ✔ should respond 304 with status=304 (5.8659ms)
+  ✔ when .body is a null (26.8907ms)
+  ▶ when .body is undefined
+    ✔ should respond 204 by default (8.3029ms)
+    ✔ should respond 204 with status=200 (9.6326ms)
+  ✔ when .body is undefined (18.4213ms)
+  ▶ when .body is a string
+    ✔ should respond (7.5074ms)
+  ✔ when .body is a string (7.7911ms)
+  ▶ when .body is a Buffer
+    ✔ should respond (7.8754ms)
+  ✔ when .body is a Buffer (8.1769ms)
+  ▶ when .body is a Blob
+    ✔ should respond (33.2367ms)
+    ✔ should keep Blob headers (11.6338ms)
+  ✔ when .body is a Blob (45.4427ms)
+  ▶ when .body is a ReadableStream
+    ✔ should respond (10.5022ms)
+    ✔ should respond hello (8.7517ms)
+    ✔ should handle ReadableStream with chunks (18.5543ms)
+    ✔ should handle ReadableStream with custom headers (13.3943ms)
+  ✔ when .body is a ReadableStream (51.9123ms)
+  ▶ when .body is a Response
+    ✔ should keep Response headers (9.5975ms)
+    ✔ should default to octet-stream (8.6982ms)
+    ✔ should respond with body content (10.3067ms)
+    ✔ should handle Response from fetch() with JSON (8.1008ms)
+    ✔ should handle Response from fetch() with streaming body (7.5419ms)
+    ✔ should handle Response from fetch() with Blob body (16.6128ms)
+  ✔ when .body is a Response (61.8156ms)
+  ▶ when .body is a Stream
+    ✔ should respond (30.9488ms)
+    ✔ should strip content-length when overwriting (10.7256ms)
+    ✔ should keep content-length if not overwritten (17.2637ms)
+    ✔ should keep content-length if overwritten with the same stream (25.4591ms)
+    ✔ should handle errors when no content status (6.244ms)
+  ✔ when .body is a Stream (91.2478ms)
+  ▶ when using pipeline for streams
+    ✔ should handle stream errors when error listener exists (70.7839ms)
+
+  Error: stream error
+      at Immediate._onImmediate (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\application\respond.test.js:866:32)
+      at process.processImmediate (node:internal/timers:504:21)
+
+
+  Error: stream error
+      at Immediate._onImmediate (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\application\respond.test.js:866:32)
+      at process.processImmediate (node:internal/timers:504:21)
+
+    ✔ should not crash when stream errors and no error listener exists (96.4586ms)
+    ✔ should handle ReadableStream errors when error listener exists (92.7533ms)
+
+  Error [ERR_STREAM_PREMATURE_CLOSE]: Premature close
+      at ServerResponse.<anonymous> (node:internal/streams/pipeline:422:29)
+      at ServerResponse.emit (node:events:521:24)
+      at emitCloseNT (node:_http_server:1089:10)
+      at Socket.onServerResponseClose (node:_http_server:289:5)
+      at Socket.emit (node:events:521:24)
+      at TCP.<anonymous> (node:net:350:12)
+
+    ✔ should cleanup streams on client abort (122.6553ms)
+  ✔ when using pipeline for streams (383.872ms)
+  ▶ when .body is an Object
+    ✔ should respond with json (8.7441ms)
+    ▶ and headers sent
+      ✔ should respond with json body and headers (9.4043ms)
+    ✔ and headers sent (9.7898ms)
+  ✔ when .body is an Object (18.8801ms)
+  ▶ when an error occurs
+    ✔ should emit "error" on the app (48.9017ms)
+    ▶ with an .expose property
+      ✔ should expose the message (7.8262ms)
+    ✔ with an .expose property (8.0837ms)
+
+  Error: s3 explodes
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\application\respond.test.js:1026:23
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+    ▶ with a .status property
+      ✔ should respond with .status (9.1283ms)
+    ✔ with a .status property (9.335ms)
+
+  Error: boom!
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\application\respond.test.js:1041:15
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+    ✔ should respond with 500 (6.9727ms)
+    ✔ should be catchable (10.3034ms)
+  ✔ when an error occurs (84.2031ms)
+  ▶ when status and body property
+    ✔ should 200 (8.9458ms)
+    ✔ should 204 (9.7303ms)
+  ✔ when status and body property (19.0896ms)
+  ▶ with explicit null body
+    ✔ should preserve given status (16.6351ms)
+    ✔ should respond with correct headers (5.6163ms)
+    ✔ should return content-length equal to 0 (6.898ms)
+    ✔ should not overwrite the content-length (5.4414ms)
+  ✔ with explicit null body (35.2489ms)
+✔ app.respond (1225.7809ms)
+▶ app.response
+  ✔ should merge properties (35.8777ms)
+  ✔ should not affect the original prototype (15.59ms)
+  ✔ should not include status message in body for http2 (8.5696ms)
+  ✔ should set ._explicitNullBody correctly (5.9715ms)
+  ✔ should not set ._explicitNullBody incorrectly (52.0471ms)
+  ✔ should add Content-Length when Transfer-Encoding is not defined (23.9489ms)
+  ✔ should not add Content-Length when Transfer-Encoding is defined (10.4075ms)
+  ✔ should not assign multiple content-type for response header (8.6446ms)
+✔ app.response (164.3356ms)
+▶ app.toJSON()
+  ✔ should work (1.7789ms)
+✔ app.toJSON() (2.9208ms)
+▶ app.use(fn)
+  ✔ should compose middleware (39.614ms)
+  ✔ should compose mixed middleware (8.1882ms)
+  ✔ should catch thrown errors in non-async functions (24.9447ms)
+  ✔ should throw error for non-function (0.9064ms)
+✔ app.use(fn) (75.325ms)
+▶ ctx.assert(value, status)
+  ✔ should throw an error (8.9757ms)
+✔ ctx.assert(value, status) (11.3428ms)
+▶ ctx.cookies
+  ▶ ctx.cookies.set()
+    ✔ should set an unsigned cookie (33.6634ms)
+    ▶ with .signed
+      ▶ when no .keys are set
+        ✔ should error (19.4402ms)
+      ✔ when no .keys are set (19.8409ms)
+      ✔ should send a signed cookie (18.028ms)
+    ✔ with .signed (38.5717ms)
+    ▶ with secure
+      ✔ should get secure from request (8.9596ms)
+    ✔ with secure (9.3346ms)
+  ✔ ctx.cookies.set() (83.7552ms)
+  ▶ ctx.cookies=
+    ✔ should override cookie work (19.5508ms)
+  ✔ ctx.cookies= (20.176ms)
+✔ ctx.cookies (105.0257ms)
+▶ ctx.inspect()
+  ✔ should return a json representation (3.9569ms)
+  ✔ should not crash when called on the prototype (0.7418ms)
+✔ ctx.inspect() (6.3662ms)
+▶ ctx.onerror(err)
+  ✔ should respond (48.915ms)
+  ✔ should unset all headers (18.8993ms)
+  ✔ should set headers specified in the error (24.9412ms)
+  ✔ should ignore error after headerSent (21.4305ms)
+
+  Error: Not found
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\context\onerror.test.js:102:19
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+  ✔ should set status specified in the error using statusCode (19.6157ms)
+
+  Error: some error
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\context\onerror.test.js:121:23
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+  ▶ when invalid err.statusCode
+    ▶ not number
+      ✔ should respond 500 (15.2048ms)
+    ✔ not number (15.6519ms)
+  ✔ when invalid err.statusCode (16.0137ms)
+
+  Error: some error
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\context\onerror.test.js:142:23
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+  ▶ when invalid err.status
+    ▶ not number
+      ✔ should respond 500 (15.874ms)
+    ✔ not number (19.4426ms)
+
+  Error: some error
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\context\onerror.test.js:160:23
+      at dispatch (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:42:32)
+      at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\node_modules\koa-compose\index.js:34:12
+      at Application.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:204:12)
+      at Server.handleRequest (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:175:21)
+      at Server.emit (node:events:509:28)
+      at parserOnIncoming (node:_http_server:1226:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+    ▶ not http status code
+      ✔ should respond 500 (12.2229ms)
+    ✔ not http status code (12.6672ms)
+  ✔ when invalid err.status (32.5999ms)
+  ▶ when error from another scope thrown
+    ✔ should handle it like a normal error (9.8389ms)
+  ✔ when error from another scope thrown (10.2053ms)
+
+  Error: non-error thrown: "string error"
+      at Object.onerror (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\context.js:118:31)
+      at onerror (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\lib\application.js:201:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+  ▶ when non-error thrown
+    ✔ should respond with non-error thrown message (10.8619ms)
+    ✔ should use res.getHeaderNames() accessor when available (1.0619ms)
+    ✔ should stringify error if it is an object (13.0497ms)
+  ✔ when non-error thrown (25.3928ms)
+✔ ctx.onerror(err) (220.2224ms)
+▶ ctx.state
+  ✔ should provide a ctx.state namespace (41.7182ms)
+✔ ctx.state (43.4086ms)
+Sun, 23 Aug 2026 20:58:55 GMT http-errors deprecated non-error status code; use only 4xx or 5xx status codes at lib\context.js:96:11
+▶ ctx.throw(msg)
+  ✔ should set .status to 500 (3.0099ms)
+✔ ctx.throw(msg) (5.994ms)
+▶ ctx.throw(err)
+  ✔ should set .status to 500 (0.9841ms)
+✔ ctx.throw(err) (1.2388ms)
+▶ ctx.throw(status, err)
+  ✔ should throw the error and set .status (0.4264ms)
+✔ ctx.throw(status, err) (0.6404ms)
+▶ ctx.throw(status, msg)
+  ✔ should throw an error (0.5407ms)
+✔ ctx.throw(status, msg) (1.6021ms)
+▶ ctx.throw(status)
+  ✔ should throw an error (1.4297ms)
+  ▶ when not valid status
+    ✔ should not expose (3.2515ms)
+  ✔ when not valid status (3.5132ms)
+✔ ctx.throw(status) (5.2975ms)
+▶ ctx.throw(status, msg, props)
+  ✔ should mixin props (0.5691ms)
+  ▶ when props include status
+    ✔ should be ignored (0.3751ms)
+  ✔ when props include status (0.4963ms)
+✔ ctx.throw(status, msg, props) (2.8298ms)
+▶ ctx.throw(msg, props)
+  ✔ should mixin props (0.3247ms)
+✔ ctx.throw(msg, props) (0.4396ms)
+▶ ctx.throw(status, props)
+  ✔ should mixin props (0.406ms)
+✔ ctx.throw(status, props) (0.5143ms)
+▶ ctx.throw(err, props)
+  ✔ should mixin props (0.2405ms)
+✔ ctx.throw(err, props) (0.3181ms)
+▶ ctx.toJSON()
+  ✔ should return a json representation (3.3502ms)
+✔ ctx.toJSON() (4.554ms)
+▶ search-params
+  ▶ stringify
+    ✔ Should stringify a simple object (1.888ms)
+    ✔ Should stringify an object with an array (0.2836ms)
+    ✔ Should stringify an object with an array with a single value (3.3271ms)
+    ✔ Stringify an object with an array with a single empty value (0.3025ms)
+    ✔ Should not stringify an object with a nested object (0.2983ms)
+  ✔ stringify (7.5708ms)
+  ▶ parse
+    ✔ Should parse a simple query string (1.049ms)
+    ✔ Should parse a query string with same key and multiple values (0.3675ms)
+    ✔ Should parse a query string with an array with a single empty value (0.3697ms)
+  ✔ parse (2.2416ms)
+✔ search-params (10.7969ms)
+▶ Load with esm
+  ✖ should default export koa (11.3457ms)
+  ✖ should match exports own property names (4.198ms)
+  ✔ CommonJS exports default property (150.653ms)
+  ✔ CommonJS exports default property referencing self (0.295ms)
+✖ Load with esm (168.3678ms)
+▶ ctx.accept
+  ✔ should return an Accept instance (2.581ms)
+✔ ctx.accept (3.9523ms)
+▶ ctx.accept=
+  ✔ should replace the accept object (2.9771ms)
+✔ ctx.accept= (3.1936ms)
+▶ ctx.accepts(types)
+  ▶ with no arguments
+    ▶ when Accept is populated
+      ✔ should return all accepted types (5.2171ms)
+    ✔ when Accept is populated (6.2163ms)
+  ✔ with no arguments (6.4942ms)
+  ▶ with no valid types
+    ▶ when Accept is populated
+      ✔ should return false (0.6905ms)
+    ✔ when Accept is populated (0.8753ms)
+    ▶ when Accept is not populated
+      ✔ should return the first type (0.4102ms)
+    ✔ when Accept is not populated (0.5743ms)
+  ✔ with no valid types (1.809ms)
+  ▶ when extensions are given
+    ✔ should convert to mime types (0.5252ms)
+  ✔ when extensions are given (0.7264ms)
+  ▶ when an array is given
+    ✔ should return the first match (1.8384ms)
+  ✔ when an array is given (1.989ms)
+  ▶ when multiple arguments are given
+    ✔ should return the first match (0.4307ms)
+  ✔ when multiple arguments are given (0.5672ms)
+  ▶ when value present in Accept is an exact match
+    ✔ should return the type (0.2952ms)
+  ✔ when value present in Accept is an exact match (0.4014ms)
+  ▶ when value present in Accept is a type match
+    ✔ should return the type (0.2984ms)
+  ✔ when value present in Accept is a type match (0.3916ms)
+  ▶ when value present in Accept is a subtype match
+    ✔ should return the type (0.3547ms)
+  ✔ when value present in Accept is a subtype match (0.4703ms)
+✔ ctx.accepts(types) (15.4009ms)
+▶ ctx.acceptsCharsets()
+  ▶ with no arguments
+    ▶ when Accept-Charset is populated
+      ✔ should return accepted types (3.3346ms)
+    ✔ when Accept-Charset is populated (4.6925ms)
+  ✔ with no arguments (5.053ms)
+  ▶ with multiple arguments
+    ▶ when Accept-Charset is populated
+      ▶ if any types match
+        ✔ should return the best fit (1.262ms)
+      ✔ if any types match (1.4698ms)
+      ▶ if no types match
+        ✔ should return false (0.6147ms)
+      ✔ if no types match (0.8925ms)
+    ✔ when Accept-Charset is populated (2.7045ms)
+    ▶ when Accept-Charset is not populated
+      ✔ should return the first type (0.4599ms)
+    ✔ when Accept-Charset is not populated (0.6664ms)
+  ✔ with multiple arguments (3.7346ms)
+  ▶ with an array
+    ✔ should return the best fit (2.4229ms)
+  ✔ with an array (2.6065ms)
+✔ ctx.acceptsCharsets() (12.3584ms)
+▶ ctx.acceptsEncodings()
+  ▶ with no arguments
+    ▶ when Accept-Encoding is populated
+      ✔ should return accepted types (3.2087ms)
+    ✔ when Accept-Encoding is populated (4.3697ms)
+    ▶ when Accept-Encoding is not populated
+      ✔ should return identity (0.8701ms)
+    ✔ when Accept-Encoding is not populated (1.0923ms)
+  ✔ with no arguments (5.9872ms)
+  ▶ with multiple arguments
+    ✔ should return the best fit (0.7297ms)
+  ✔ with multiple arguments (13.6523ms)
+  ▶ with an array
+    ✔ should return the best fit (0.5451ms)
+  ✔ with an array (0.9595ms)
+✔ ctx.acceptsEncodings() (21.9137ms)
+▶ ctx.acceptsLanguages(langs)
+  ▶ with no arguments
+    ▶ when Accept-Language is populated
+      ✔ should return accepted types (3.0324ms)
+    ✔ when Accept-Language is populated (4.0491ms)
+  ✔ with no arguments (4.3878ms)
+  ▶ with multiple arguments
+    ▶ when Accept-Language is populated
+      ▶ if any types types match
+        ✔ should return the best fit (0.816ms)
+      ✔ if any types types match (1.8358ms)
+      ▶ if no types match
+        ✔ should return false (0.7615ms)
+      ✔ if no types match (1.0189ms)
+    ✔ when Accept-Language is populated (3.4819ms)
+    ▶ when Accept-Language is not populated
+      ✔ should return the first type (0.4472ms)
+    ✔ when Accept-Language is not populated (0.6657ms)
+  ✔ with multiple arguments (4.6901ms)
+  ▶ with an array
+    ✔ should return the best fit (0.4712ms)
+  ✔ with an array (0.6137ms)
+✔ ctx.acceptsLanguages(langs) (10.7109ms)
+▶ req.charset
+  ▶ with no content-type present
+    ✔ should return "" (1.7247ms)
+  ✔ with no content-type present (3.1814ms)
+  ▶ with charset present
+    ✔ should return "" (0.6472ms)
+  ✔ with charset present (0.8801ms)
+  ▶ with a charset
+    ✔ should return the charset (0.8298ms)
+    ✔ should return "" if content-type is invalid (0.3128ms)
+  ✔ with a charset (1.4243ms)
+✔ req.charset (6.6447ms)
+▶ ctx.fresh
+  ▶ the request method is not GET and HEAD
+    ✔ should return false (1.6168ms)
+  ✔ the request method is not GET and HEAD (2.7461ms)
+  ▶ the response is non-2xx
+    ✔ should return false (0.6828ms)
+  ✔ the response is non-2xx (0.9029ms)
+  ▶ the response is 2xx
+    ▶ and etag matches
+      ✔ should return true (0.5385ms)
+    ✔ and etag matches (0.7475ms)
+    ▶ and etag does not match
+      ✔ should return false (0.5027ms)
+    ✔ and etag does not match (0.7569ms)
+  ✔ the response is 2xx (2.0928ms)
+✔ ctx.fresh (6.8959ms)
+▶ ctx.get(name)
+  ✔ should return the field value (1.634ms)
+✔ ctx.get(name) (3.7483ms)
+▶ req.header
+  ✔ should return the request header object (5.315ms)
+  ✔ should set the request header object (0.5426ms)
+✔ req.header (7.7732ms)
+▶ req.headers
+  ✔ should return the request header object (3.6558ms)
+  ✔ should set the request header object (0.5174ms)
+✔ req.headers (6.1502ms)
+▶ req.host
+  ✔ should return host with port (2.0461ms)
+  ▶ with no host present
+    ✔ should return "" (0.5685ms)
+  ✔ with no host present (0.9698ms)
+  ▶ when less then HTTP/2
+    ✔ should not use :authority header (0.3917ms)
+  ✔ when less then HTTP/2 (0.6191ms)
+  ▶ when HTTP/2
+    ✔ should use :authority header (0.9809ms)
+    ✔ should use host header as fallback (8.1156ms)
+  ✔ when HTTP/2 (9.5003ms)
+  ▶ when X-Forwarded-Host is present
+    ▶ and proxy is not trusted
+      ✔ should be ignored on HTTP/1 (1.9ms)
+      ✔ should be ignored on HTTP/2 (0.6741ms)
+    ✔ and proxy is not trusted (3.699ms)
+    ▶ and proxy is trusted
+      ✔ should be used on HTTP/1 (1.0285ms)
+      ✔ should be used on HTTP/2 (35.4584ms)
+    ✔ and proxy is trusted (38.3842ms)
+  ✔ when X-Forwarded-Host is present (43.8671ms)
+  ▶ with Host header containing @
+    ✔ should correctly parse host from userinfo@host format (0.89ms)
+    ✔ should correctly parse host from user@host format (0.2913ms)
+    ✔ should correctly parse host with port from userinfo@host:port format (0.2378ms)
+    ✔ should correctly parse @ in X-Forwarded-Host when proxy is trusted (0.2441ms)
+    ✔ should correctly parse @ in :authority on HTTP/2 (0.2113ms)
+    ✔ should return empty string for invalid host with @ (0.309ms)
+  ✔ with Host header containing @ (2.7394ms)
+✔ req.host (62.363ms)
+▶ req.hostname
+  ✔ should return hostname void of port (2.9352ms)
+  ▶ with no host present
+    ✔ should return "" (0.5288ms)
+  ✔ with no host present (0.7936ms)
+  ▶ with IPv6 in host
+    ✔ should parse localhost void of port (0.6552ms)
+    ✔ should parse localhost with port 80 (0.3251ms)
+    ✔ should parse localhost with non-special schema port (10.9465ms)
+    ✔ should reduce IPv6 with non-special schema port as hostname (2.6742ms)
+    ✔ should return empty string when invalid (0.956ms)
+  ✔ with IPv6 in host (16.8067ms)
+  ▶ when X-Forwarded-Host is present
+    ▶ and proxy is not trusted
+      ✔ should be ignored (3.9609ms)
+    ✔ and proxy is not trusted (4.4634ms)
+    ▶ and proxy is trusted
+      ✔ should be used (0.5292ms)
+    ✔ and proxy is trusted (0.7619ms)
+  ✔ when X-Forwarded-Host is present (5.7911ms)
+  ▶ with Host header containing @
+    ✔ should correctly parse hostname from userinfo@host format (0.6371ms)
+    ✔ should correctly parse hostname from user@host format (0.3381ms)
+    ✔ should correctly parse hostname with port from userinfo@host:port format (0.2856ms)
+    ✔ should correctly parse @ in X-Forwarded-Host when proxy is trusted (0.2709ms)
+  ✔ with Host header containing @ (1.7828ms)
+✔ req.hostname (30.3862ms)
+▶ ctx.href
+  ✔ should return the full request url (5.8216ms)
+  ✔ should work with `GET http://example.com/foo` (53.3009ms)
+✔ ctx.href (61.7604ms)
+▶ ctx.idempotent
+  ▶ when the request method is idempotent
+    ✔ should return true (1.6728ms)
+  ✔ when the request method is idempotent (23.6313ms)
+  ▶ when the request method is not idempotent
+    ✔ should return false (15.3678ms)
+  ✔ when the request method is not idempotent (15.634ms)
+✔ ctx.idempotent (40.0117ms)
+▶ req.inspect()
+  ▶ with no request.req present
+    ✔ should return null (3.9614ms)
+  ✔ with no request.req present (19.7364ms)
+  ✔ should return a json representation (2.7087ms)
+✔ req.inspect() (23.3408ms)
+▶ req.ip
+  ▶ with req.ips present
+    ✔ should return req.ips[0] (1.4937ms)
+  ✔ with req.ips present (2.6667ms)
+  ▶ with no req.ips present
+    ✔ should return req.socket.remoteAddress (0.5454ms)
+    ▶ with req.socket.remoteAddress not present
+      ✔ should return an empty string (0.5231ms)
+    ✔ with req.socket.remoteAddress not present (0.7313ms)
+  ✔ with no req.ips present (1.6847ms)
+  ✔ should be lazy inited and cached (0.4388ms)
+  ✔ should reset ip work (0.7233ms)
+✔ req.ip (7.0027ms)
+▶ req.ips
+  ▶ when X-Forwarded-For is present
+    ▶ and proxy is not trusted
+      ✔ should be ignored (2.3449ms)
+    ✔ and proxy is not trusted (3.4475ms)
+    ▶ and proxy is trusted
+      ✔ should be used (0.718ms)
+    ✔ and proxy is trusted (0.9265ms)
+  ✔ when X-Forwarded-For is present (4.9456ms)
+  ▶ when options.proxyIpHeader is present
+    ▶ and proxy is not trusted
+      ✔ should be ignored (0.6467ms)
+    ✔ and proxy is not trusted (0.9085ms)
+    ▶ and proxy is trusted
+      ✔ should be used (0.4527ms)
+    ✔ and proxy is trusted (0.6949ms)
+  ✔ when options.proxyIpHeader is present (2.0428ms)
+  ▶ when options.maxIpsCount is present
+    ▶ and proxy is not trusted
+      ✔ should be ignored (0.5204ms)
+    ✔ and proxy is not trusted (0.6976ms)
+    ▶ and proxy is trusted
+      ✔ should be used (0.3269ms)
+    ✔ and proxy is trusted (0.4359ms)
+  ✔ when options.maxIpsCount is present (1.3868ms)
+✔ req.ips (10.1433ms)
+▶ ctx.is(type)
+  ✔ should ignore params (1.7978ms)
+  ▶ when no body is given
+    ✔ should return null (0.4724ms)
+  ✔ when no body is given (0.7057ms)
+  ▶ when no content type is given
+    ✔ should return false (0.3595ms)
+  ✔ when no content type is given (0.5504ms)
+  ▶ give no types
+    ✔ should return the mime type (0.4283ms)
+  ✔ give no types (0.6053ms)
+  ▶ given one type
+    ✔ should return the type or false (1.0376ms)
+  ✔ given one type (1.2701ms)
+  ▶ given multiple types
+    ✔ should return the first match or false (1.0508ms)
+  ✔ given multiple types (1.4273ms)
+  ▶ when Content-Type: application/x-www-form-urlencoded
+    ✔ should match "urlencoded" (0.3813ms)
+  ✔ when Content-Type: application/x-www-form-urlencoded (0.6048ms)
+✔ ctx.is(type) (8.6192ms)
+▶ ctx.length
+  ✔ should return length in content-length (3.4384ms)
+  ✔ should return undefined with no content-length present (1.1188ms)
+  ✔ should handle zero content-length (1.2431ms)
+  ✔ should handle Content-Length > 2GB (2147483648) (0.4989ms)
+  ✔ should handle very large Content-Length (10GB) (0.5403ms)
+  ✔ should handle floating-point-like strings (truncate decimal) (0.2503ms)
+  ✔ should return undefined for non-numeric strings (0.1944ms)
+  ✔ should return undefined for empty string (0.3992ms)
+✔ ctx.length (10.1752ms)
+▶ ctx.origin
+  ✔ should return the origin of url (1.3398ms)
+✔ ctx.origin (2.5331ms)
+▶ ctx.path
+  ✔ should return the pathname (1.8856ms)
+✔ ctx.path (4.3011ms)
+▶ ctx.path=
+  ✔ should set the pathname (3.6867ms)
+  ✔ should change .url but not .originalUrl (2.869ms)
+  ✔ should not affect parseurl (1.0871ms)
+✔ ctx.path= (8.0696ms)
+▶ req.protocol
+  ▶ when encrypted
+    ✔ should return "https" (1.249ms)
+  ✔ when encrypted (2.2067ms)
+  ▶ when unencrypted
+    ✔ should return "http" (0.3864ms)
+  ✔ when unencrypted (0.6131ms)
+  ▶ when X-Forwarded-Proto is set
+    ▶ and proxy is trusted
+      ✔ should be used (0.4742ms)
+      ▶ and X-Forwarded-Proto is empty
+        ✔ should return "http" (3.0625ms)
+      ✔ and X-Forwarded-Proto is empty (3.4365ms)
+    ✔ and proxy is trusted (4.2352ms)
+    ▶ and proxy is not trusted
+      ✔ should not be used (0.5478ms)
+    ✔ and proxy is not trusted (0.7707ms)
+  ✔ when X-Forwarded-Proto is set (5.367ms)
+✔ req.protocol (9.0403ms)
+▶ ctx.query
+  ▶ when missing
+    ✔ should return an empty object (1.6175ms)
+    ✔ should return the same object each time it's accessed (0.4121ms)
+  ✔ when missing (3.0942ms)
+  ✔ should return a parsed query string (0.3244ms)
+✔ ctx.query (4.1246ms)
+▶ ctx.query=
+  ✔ should stringify and replace the query string and search (0.6461ms)
+  ✔ should change .url but not .originalUrl (0.3282ms)
+✔ ctx.query= (1.2189ms)
+▶ ctx.querystring
+  ✔ should return the querystring (1.4264ms)
+  ▶ when ctx.req not present
+    ✔ should return an empty string (0.3638ms)
+  ✔ when ctx.req not present (0.5639ms)
+✔ ctx.querystring (4.6544ms)
+▶ ctx.querystring=
+  ✔ should replace the querystring (0.8538ms)
+  ✔ should update ctx.search and ctx.query (0.5682ms)
+  ✔ should change .url but not .originalUrl (0.3518ms)
+  ✔ should not affect parseurl (0.3585ms)
+✔ ctx.querystring= (2.5667ms)
+▶ ctx.search=
+  ✔ should replace the search (1.7644ms)
+  ✔ should update ctx.querystring and ctx.query (0.5229ms)
+  ✔ should change .url but not .originalUrl (1.7844ms)
+  ▶ when missing
+    ✔ should return "" (0.5559ms)
+  ✔ when missing (0.7688ms)
+✔ ctx.search= (6.2908ms)
+▶ req.secure
+  ✔ should return true when encrypted (1.173ms)
+✔ req.secure (2.2506ms)
+▶ req.stale
+  ✔ should be the inverse of req.fresh (3.8806ms)
+✔ req.stale (14.1879ms)
+▶ req.subdomains
+  ✔ should return subdomain array (13.183ms)
+  ✔ should work with no host present (0.3978ms)
+  ✔ should check if the host is an ip address, even with a port (0.3924ms)
+✔ req.subdomains (15.473ms)
+▶ req.type
+  ✔ should return type void of parameters (1.5065ms)
+  ✔ should return empty string with no host present (0.3831ms)
+✔ req.type (3.3679ms)
+▶ req.URL
+  ✔ should not throw when host is void (1.893ms)
+  ✔ should not throw when header.host is invalid (0.5925ms)
+  ✔ should return empty object when invalid (1.9847ms)
+✔ req.URL (7.4691ms)
+▶ ctx.append(name, val)
+  ✔ should append multiple headers (2.0639ms)
+  ✔ should accept array of values (0.3137ms)
+  ✔ should get reset by res.set(field, val) (0.3196ms)
+  ✔ should work with res.set(field, val) first (0.2622ms)
+✔ ctx.append(name, val) (4.2789ms)
+▶ ctx.attachment([filename])
+  ▶ security: prevent Content-Type override (GHSA-c5vw-j4hf-j526)
+    ✔ should NOT override Content-Type when already set (17.2663ms)
+    ✔ should preserve safe Content-Type for SVG files (1.5584ms)
+    ✔ should set Content-Type when not previously set (0.6298ms)
+  ✔ security: prevent Content-Type override (GHSA-c5vw-j4hf-j526) (22.8636ms)
+  ▶ when given a filename
+    ✔ should set the filename param (0.4326ms)
+  ✔ when given a filename (0.6819ms)
+  ▶ when omitting filename
+    ✔ should not set filename param (0.4223ms)
+  ✔ when omitting filename (0.6136ms)
+  ▶ when given a non-ascii filename
+    ✔ should set the encodeURI filename param (0.5563ms)
+    ✔ should work with http client (80.0986ms)
+  ✔ when given a non-ascii filename (81.4333ms)
+✔ ctx.attachment([filename]) (106.7023ms)
+▶ contentDisposition(filename, options)
+  ▶ with "fallback" option
+    ✔ should require a string or Boolean (1.4162ms)
+    ✔ should default to true (0.8064ms)
+    ▶ when "false"
+      ✔ should not generate ISO-8859-1 fallback (0.725ms)
+      ✔ should keep ISO-8859-1 filename (1.708ms)
+    ✔ when "false" (2.8561ms)
+    ▶ when "true"
+      ✔ should generate ISO-8859-1 fallback (1.6311ms)
+      ✔ should pass through ISO-8859-1 filename (0.4506ms)
+    ✔ when "true" (2.3384ms)
+    ▶ when a string
+      ✔ should require an ISO-8859-1 string (0.8027ms)
+      ✔ should use as ISO-8859-1 fallback (0.528ms)
+      ✔ should use as fallback even when filename is ISO-8859-1 (0.4536ms)
+      ✔ should do nothing if equal to filename (0.4887ms)
+      ✔ should use the basename of the string (0.3743ms)
+      ✔ should do nothing without filename option (0.3082ms)
+    ✔ when a string (3.5462ms)
+  ✔ with "fallback" option (11.9411ms)
+  ▶ with "type" option
+    ✔ should default to attachment (0.5015ms)
+    ✔ should require a string (0.4742ms)
+    ✔ should require a valid type (0.2641ms)
+    ✔ should create a header with inline type (0.2021ms)
+    ✔ should create a header with inline type and filename (0.2241ms)
+    ✔ should normalize type (0.2346ms)
+  ✔ with "type" option (2.2749ms)
+✔ contentDisposition(filename, options) (15.0398ms)
+▶ ctx.back([alt])
+  ✔ should redirect to Referrer (3.7053ms)
+  ✔ should redirect to the same origin referrer (0.6262ms)
+  ✔ should redirect to root if the same origin referrer is not present (0.4032ms)
+  ✔ should redirect to Referer to a relative path (0.4756ms)
+  ✔ should redirect to Referer to a same origin url (0.5945ms)
+  ✔ should default to alt (0.5062ms)
+  ✔ should default redirect to / (0.3206ms)
+  ✔ should fix Trailing Double-Slash security issue (0.4764ms)
+✔ ctx.back([alt]) (9.4533ms)
+▶ res.body=
+  ▶ when Content-Type is set
+    ✔ should not override (6.7797ms)
+    ▶ when body is an object
+      ✔ should override as json (28.4859ms)
+    ✔ when body is an object (28.8764ms)
+    ✔ should override length (0.6802ms)
+  ✔ when Content-Type is set (37.977ms)
+  ▶ when a string is given
+    ✔ should default to text (0.6167ms)
+    ✔ should set length (17.59ms)
+    ▶ and contains a non-leading <
+      ✔ should default to text (0.5248ms)
+    ✔ and contains a non-leading < (0.7756ms)
+  ✔ when a string is given (19.4765ms)
+  ▶ when an html string is given
+    ✔ should default to html (0.7722ms)
+    ✔ should set length (0.5635ms)
+    ✔ should set length when body is overridden (0.3939ms)
+    ▶ when it contains leading whitespace
+      ✔ should default to html (0.6019ms)
+    ✔ when it contains leading whitespace (0.7471ms)
+  ✔ when an html string is given (2.9185ms)
+  ▶ when an xml string is given
+    ✔ should default to html (0.9233ms)
+  ✔ when an xml string is given (1.0531ms)
+  ▶ when a stream is given
+    ✔ should default to an octet stream (0.9098ms)
+    ✔ should support custom stream (0.3512ms)
+    ✔ should not add error handler to stream (handled by pipeline) (0.6085ms)
+    ✔ should NOT cleanup original stream when replaced by new stream (to support wrapping middleware) (13.0177ms)
+    ✔ should cleanup original stream when replaced by null (1.014ms)
+    ✔ should not throw unhandled errors when replacing failing stream (18.7913ms)
+    ✔ should handle multiple sequential stream replacements (0.6975ms)
+    ✔ should handle four sequential stream replacements (0.3409ms)
+    ✔ should cleanup stream when replaced by string (0.3769ms)
+    ✔ should cleanup stream when replaced by buffer (0.3366ms)
+    ✔ should cleanup stream when replaced by object (0.4915ms)
+    ✔ should support wrapping stream middleware (like koa-compress) (25.2834ms)
+  ✔ when a stream is given (63.0263ms)
+  ▶ when a buffer is given
+    ✔ should default to an octet stream (0.8019ms)
+    ✔ should set length (0.3471ms)
+  ✔ when a buffer is given (1.3919ms)
+  ▶ when an object is given
+    ✔ should default to json (1.1239ms)
+  ✔ when an object is given (1.3832ms)
+  ▶ when a ReadableStream is given
+    ✔ should default to an octet stream (0.9977ms)
+  ✔ when a ReadableStream is given (1.177ms)
+  ▶ when a Blob is given
+    ✔ should default to an octet stream (1.0768ms)
+    ✔ should set length (0.7795ms)
+  ✔ when a Blob is given (2.1412ms)
+  ▶ when a response is given
+    ✔ should set the status (4.9064ms)
+    ✔ should set headers (1.4204ms)
+    ✔ should redirect (0.6599ms)
+  ✔ when a response is given (7.2735ms)
+✔ res.body= (145.5238ms)
+▶ res.etag=
+  ✔ should not modify an etag with quotes (1.7142ms)
+  ✔ should not modify a weak etag (0.5375ms)
+  ✔ should add quotes around an etag if necessary (9.3348ms)
+✔ res.etag= (13.3361ms)
+▶ res.etag
+  ✔ should return etag (0.4348ms)
+✔ res.etag (0.6312ms)
+▶ ctx.flushHeaders()
+  ✔ should set headersSent (41.7303ms)
+  ✔ should allow a response afterwards (10.5659ms)
+  ✔ should send the correct status code (7.5484ms)
+  ✔ should ignore set header after flushHeaders (6.6749ms)
+  ✔ should flush headers first and delay to send data (118.6139ms)
+  ✔ should catch stream error (14.233ms)
+✔ ctx.flushHeaders() (202.3823ms)
+▶ ctx.get(name)
+  ✔ should get a field value, case insensitive (2.4977ms)
+  ✔ should have the same behavior as ctx.res.getHeader on undefined and null values (1.6925ms)
+  ✔ should not convert header value type (0.665ms)
+  ✔ should return undefined for non-existent headers (0.4737ms)
+✔ ctx.get(name) (8.5091ms)
+▶ ctx.response.has(name)
+  ✔ should check a field value, case insensitive way (13.9345ms)
+  ✔ should return false for non-existent header (1.1957ms)
+✔ ctx.response.has(name) (17.2595ms)
+▶ res.header
+  ✔ should return the response header object (1.8308ms)
+  ✔ should use res.getHeaders() accessor when available (0.3693ms)
+  ✔ should return the response header object when no mocks are in use (39.7074ms)
+  ▶ when res._headers not present
+    ✔ should return empty object (1.0596ms)
+  ✔ when res._headers not present (1.4245ms)
+✔ res.header (44.899ms)
+▶ res.header
+  ✔ should return the response header object (2.3717ms)
+  ▶ when res._headers not present
+    ✔ should return empty object (0.5123ms)
+  ✔ when res._headers not present (0.7875ms)
+✔ res.header (4.8041ms)
+▶ res.inspect()
+  ▶ with no response.res present
+    ✔ should return null (2.4399ms)
+  ✔ with no response.res present (6.384ms)
+  ✔ should return a json representation (2.4205ms)
+✔ res.inspect() (9.8496ms)
+▶ response.is(type)
+  ✔ should ignore params (4.5655ms)
+  ▶ when no type is set
+    ✔ should return false (0.7522ms)
+  ✔ when no type is set (1.0018ms)
+  ▶ when given no types
+    ✔ should return the type (1.3751ms)
+  ✔ when given no types (7.8998ms)
+  ▶ given one type
+    ✔ should return the type or false (1.0827ms)
+  ✔ given one type (1.5278ms)
+  ▶ given multiple types
+    ✔ should return the first match or false (0.6831ms)
+  ✔ given multiple types (0.9407ms)
+  ▶ when Content-Type: application/x-www-form-urlencoded
+    ✔ should match "urlencoded" (0.5968ms)
+  ✔ when Content-Type: application/x-www-form-urlencoded (0.9322ms)
+✔ response.is(type) (18.7602ms)
+▶ res.lastModified
+  ✔ should set the header as a UTCString (2.5104ms)
+  ✔ should work with date strings (0.39ms)
+  ✔ should get the header as a Date (0.3486ms)
+  ▶ when lastModified not set
+    ✔ should get undefined (0.315ms)
+  ✔ when lastModified not set (0.4814ms)
+✔ res.lastModified (4.9684ms)
+▶ res.length
+  ▶ when Content-Length is defined
+    ✔ should return a number (1.5335ms)
+    ▶ but not number
+      ✔ should return 0 (0.3769ms)
+    ✔ but not number (0.5787ms)
+  ✔ when Content-Length is defined (3.113ms)
+  ▶ when Content-Length is not defined
+    ▶ and a .body is set
+      ✔ should return a number (26.7323ms)
+    ✔ and a .body is set (26.9815ms)
+    ▶ and .body is not
+      ✔ should return undefined (16.7169ms)
+    ✔ and .body is not (16.9894ms)
+  ✔ when Content-Length is not defined (44.39ms)
+  ▶ and a .type is set to json
+    ▶ and a .body is set to null
+      ✔ should return a number (0.6165ms)
+    ✔ and a .body is set to null (2.5052ms)
+  ✔ and a .type is set to json (2.9346ms)
+✔ res.length (51.5031ms)
+▶ res.message
+  ✔ should return the response status message (1.755ms)
+  ▶ when res.message not present
+    ✔ should look up in statuses (1.0175ms)
+  ✔ when res.message not present (1.2958ms)
+✔ res.message (4.6493ms)
+▶ res.message=
+  ✔ should set response status message (0.5106ms)
+✔ res.message= (0.7765ms)
+▶ ctx.redirect(url)
+  ✔ should redirect to the given url (2.5319ms)
+  ✔ should formatting url before redirect (0.9485ms)
+  ✔ should formatting url before redirect (2.1115ms)
+  ✔ should auto fix not encode url (31.3306ms)
+  ▶ when html is accepted
+    ✔ should respond with html (1.2138ms)
+    ✔ should escape the url (0.5025ms)
+  ✔ when html is accepted (2.0159ms)
+  ▶ when text is accepted
+    ✔ should respond with text (0.4609ms)
+  ✔ when text is accepted (0.6546ms)
+  ▶ when status is 301
+    ✔ should not change the status code (0.4317ms)
+  ✔ when status is 301 (0.6207ms)
+  ▶ when status is 304
+    ✔ should change the status code (0.586ms)
+  ✔ when status is 304 (0.7258ms)
+  ▶ when content-type was present
+    ✔ should overwrite content-type (17.5174ms)
+  ✔ when content-type was present (17.6834ms)
+✔ ctx.redirect(url) (60.8759ms)
+▶ ctx.remove(name)
+  ✔ should remove a field (2.5148ms)
+✔ ctx.remove(name) (14.521ms)
+▶ ctx.set(name, val)
+  ✔ should set a field value (1.6123ms)
+  ✔ should coerce number to string (0.4848ms)
+  ✔ should coerce undefined to string (0.3406ms)
+  ✔ should set a field value of array (1.3376ms)
+✔ ctx.set(name, val) (5.4427ms)
+▶ ctx.set(object)
+  ✔ should set multiple fields (0.4862ms)
+✔ ctx.set(object) (0.6745ms)
+▶ res.socket
+  ✔ should return the request socket object (1.6456ms)
+✔ res.socket (3.1067ms)
+▶ res.status=
+  ▶ when a status code
+    ▶ and valid
+      ✔ should set the status (1.5189ms)
+      ✔ should not throw (1.5707ms)
+    ✔ and valid (4.1357ms)
+    ▶ and invalid
+      ✔ should throw (1.4528ms)
+    ✔ and invalid (1.6692ms)
+    ▶ and custom status
+      ✔ should set the status (0.7781ms)
+      ✔ should not throw (0.5122ms)
+    ✔ and custom status (1.6212ms)
+    ▶ and HTTP/2
+      ✔ should not set the status message (0.5161ms)
+    ✔ and HTTP/2 (0.6742ms)
+  ✔ when a status code (8.8172ms)
+  ▶ when a status string
+    ✔ should throw (0.4728ms)
+  ✔ when a status string (0.6119ms)
+  ▶ when 204
+    ✔ should strip content related header fields (43.8866ms)
+    ✔ should strip content related header fields after status set (11.6086ms)
+  ✔ when 204 (55.824ms)
+  ▶ when 205
+    ✔ should strip content related header fields (6.1338ms)
+    ✔ should strip content related header fields after status set (3.9923ms)
+  ✔ when 205 (10.3638ms)
+  ▶ when 304
+    ✔ should strip content related header fields (3.5293ms)
+    ✔ should strip content related header fields after status set (2.7805ms)
+  ✔ when 304 (6.4827ms)
+✔ res.status= (82.9006ms)
+▶ ctx.type=
+  ▶ with a mime
+    ✔ should set the Content-Type (2.1974ms)
+  ✔ with a mime (3.2509ms)
+  ▶ with an extension
+    ✔ should lookup the mime (0.6276ms)
+  ✔ with an extension (0.814ms)
+  ▶ without a charset
+    ✔ should default the charset (0.4698ms)
+  ✔ without a charset (0.6948ms)
+  ▶ with a charset
+    ✔ should not default the charset (0.3586ms)
+  ✔ with a charset (0.5344ms)
+  ▶ with an unknown extension
+    ✔ should not set a content-type (0.4837ms)
+  ✔ with an unknown extension (0.7342ms)
+✔ ctx.type= (7.1416ms)
+▶ ctx.type
+  ▶ with no Content-Type
+    ✔ should return "" (0.7826ms)
+  ✔ with no Content-Type (1.0951ms)
+  ▶ with a Content-Type
+    ✔ should return the mime (0.5229ms)
+  ✔ with a Content-Type (6.7716ms)
+  ▶ when setting to +json content type
+    ✔ should set the content type to json (0.303ms)
+  ✔ when setting to +json content type (0.4087ms)
+✔ ctx.type (8.6663ms)
+▶ ctx.vary(field)
+  ▶ when Vary is not set
+    ✔ should set it (2.5977ms)
+  ✔ when Vary is not set (3.6704ms)
+  ▶ when Vary is set
+    ✔ should append (1.4947ms)
+  ✔ when Vary is set (1.8334ms)
+  ▶ when Vary already contains the value
+    ✔ should not append (0.7156ms)
+  ✔ when Vary already contains the value (1.0235ms)
+✔ ctx.vary(field) (7.4556ms)
+▶ res.writable
+  ▶ when continuous requests in one persistent connection
+    ✔ should always be writable and respond to all requests (35.6338ms)
+  ✔ when continuous requests in one persistent connection (36.5364ms)
+  ▶ when socket closed before response sent
+    ✔ should not be writable (23.5635ms)
+  ✔ when socket closed before response sent (23.9714ms)
+  ▶ when response finished
+    ✔ should not be writable (14.6711ms)
+  ✔ when response finished (14.9992ms)
+✔ res.writable (76.3079ms)
+ℹ tests 440
+ℹ suites 286
+ℹ pass 438
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3474.6996
+
+✖ failing tests:
+
+test at __tests__\load-with-esm.test.js:5:3
+✖ should default export koa (11.3457ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\dist\koa.mjs' imported from C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\load-with-esm.test.js
+      at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:992:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+      at #resolve (node:internal/modules/esm/loader:673:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+      at node:internal/modules/esm/loader:622:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:362:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/koa/dist/koa.mjs'
+  }
+
+test at __tests__\load-with-esm.test.js:11:3
+✖ should match exports own property names (4.198ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\dist\koa.mjs' imported from C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\koa\__tests__\load-with-esm.test.js
+      at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:992:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+      at #resolve (node:internal/modules/esm/loader:673:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+      at node:internal/modules/esm/loader:622:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:362:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/koa/dist/koa.mjs'
+  }

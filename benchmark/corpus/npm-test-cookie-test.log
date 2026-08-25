@@ -1,0 +1,24 @@
+
+> cookie@2.0.1 test
+> ts-scripts test && npm run size
+
+> Running "tsc --build"...
+> Running "prettier"...
+Checking formatting...
+
+[warn] package-lock.json
+[warn] package.json
+[warn] README.md
+[warn] tsconfig.build.json
+[warn] tsconfig.json
+[warn] src/index.ts
+[warn] src/parse-cookie.bench.ts
+[warn] src/parse-cookie.spec.ts
+[warn] src/parse-set-cookie.bench.ts
+[warn] src/parse-set-cookie.spec.ts
+[warn] src/stringify-cookie.bench.ts
+[warn] src/stringify-cookie.spec.ts
+[warn] src/stringify-set-cookie.bench.ts
+[warn] src/stringify-set-cookie.spec.ts
+[warn] Code style issues found in 14 files. Run Prettier with --write to fix.
+❌ "prettier" exited with 1

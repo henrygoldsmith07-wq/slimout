@@ -1,0 +1,8 @@
+
+ ERROR  Pack failed: Error: Failed to find packed tarball file in C:\Users\henry\AppData\Local\Temp\tsdown-pack-L3VTrr. Command output:
+{
+  "stderr": "'pnpm' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n",
+  "stdout": "",
+  "exitCode": 1
+}
+

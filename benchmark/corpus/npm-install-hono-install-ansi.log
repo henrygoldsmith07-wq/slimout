@@ -1,0 +1,9 @@
+
+changed 3 packages in 2s
+
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm http cache @bytecodealliance/wizer-win32-x64@https://registry.npmjs.org/@bytecodealliance/wizer-win32-x64/-/wizer-win32-x64-7.0.5.tgz 0ms (cache hit)
+npm http cache @bytecodealliance/wizer-win32-x64@https://registry.npmjs.org/@bytecodealliance/wizer-win32-x64/-/wizer-win32-x64-10.0.0.tgz 0ms (cache hit)
+npm http cache @bytecodealliance/wizer-win32-x64@https://registry.npmjs.org/@bytecodealliance/wizer-win32-x64/-/wizer-win32-x64-10.0.0.tgz 0ms (cache hit)
+npm info ok

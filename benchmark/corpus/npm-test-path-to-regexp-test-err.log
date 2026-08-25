@@ -1,0 +1,12 @@
+[warn] History.md
+[warn] package.json
+[warn] Readme.md
+[warn] tsconfig.build.json
+[warn] tsconfig.json
+[warn] src/cases.spec.ts
+[warn] src/index.bench.ts
+[warn] src/index.spec.ts
+[warn] src/index.ts
+[warn] src/redos.spec.ts
+[warn] Code style issues found in 10 files. Run Prettier with --write to fix.
+❌ "prettier" exited with 1

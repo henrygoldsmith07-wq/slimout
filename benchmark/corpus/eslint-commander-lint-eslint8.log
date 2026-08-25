@@ -1,0 +1,17 @@
+
+
+Oops! Something went wrong! :(
+
+ESLint: 8.57.0
+
+TypeError: Key "rules": Key "no-unassigned-vars": Could not find "no-unassigned-vars" in plugin "@".
+    at throwRuleNotFoundError (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\config\rule-validator.js:66:11)
+    at RuleValidator.validate (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\config\rule-validator.js:128:17)
+    at [finalizeConfig] (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\config\flat-config-array.js:231:23)
+    at FlatConfigArray.getConfig (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\config-array\api.js:938:55)
+    at FlatConfigArray.isFileIgnored (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\config-array\api.js:962:15)
+    at C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\eslint\eslint-helpers.js:312:49
+    at Array.reduce (<anonymous>)
+    at entryFilter (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\eslint\eslint-helpers.js:299:28)
+    at Object.isAppliedFilter (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@nodelib\fs.walk\out\readers\common.js:12:31)
+    at AsyncReader._handleEntry (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@nodelib\fs.walk\out\readers\async.js:86:20)

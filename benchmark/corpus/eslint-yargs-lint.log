@@ -1,0 +1,34 @@
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\browser.mjs
+  3:28  error  "./build/lib/yargs-factory.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\index.mjs
+  5:28  error  "./build/lib/yargs-factory.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\lib\platform-shims\browser.mjs
+  6:33  error  "../../build/lib/utils/process-argv.js" is not found  n/no-missing-import
+  7:22  error  "../../build/lib/yerror.js" is not found              n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\argsert.mjs
+  2:23  error  "../build/lib/argsert.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\is-promise.mjs
+  3:25  error  "../build/lib/utils/is-promise.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\obj-filter.mjs
+  4:25  error  "../build/lib/utils/obj-filter.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\parse-command.mjs
+  3:28  error  "../build/lib/parse-command.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\usage.mjs
+  9:22  error  "../build/lib/yerror.js" is not found  n/no-missing-import
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\yargs.mjs
+  12:22  error  "../build/lib/yerror.js" is not found  n/no-missing-import
+
+✖ 10 problems (10 errors, 0 warnings)
+
+
+(node:23648) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

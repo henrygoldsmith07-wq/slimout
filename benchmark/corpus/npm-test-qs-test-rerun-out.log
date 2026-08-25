@@ -1,0 +1,4 @@
+
+> qs@6.15.3 pretest
+> npm run --silent readme && npm run --silent lint
+

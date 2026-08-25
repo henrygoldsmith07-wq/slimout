@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/cac
+
+ ✓ tests/index.test.ts (17 tests) 1478ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  08:02:02
+   Duration  1.83s (transform 86ms, setup 0ms, import 121ms, tests 1.48s, environment 0ms)
+
+

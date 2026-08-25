@@ -1,0 +1,10 @@
+
+> chalk@6.0.0 test
+> xo && c8 ava && tsc --noEmit --types node source/index.d.ts
+
+
+  source\index.d.ts
+  ×  Parsing error: C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\chalk\source\index.d.ts was not found by the project service. Consider either including it in the tsconfig.json or including it in allowDefaultProject.  
+
+  1 error
+

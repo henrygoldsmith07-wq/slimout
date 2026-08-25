@@ -1,0 +1,7 @@
+
+> nanoid@6.0.1 test
+> pnpm run /^test:/
+
+
+'pnpm' is not recognized as an internal or external command,
+operable program or batch file.

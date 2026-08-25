@@ -1,0 +1,4 @@
+
+> nanoid@6.0.1 test
+> pnpm run /^test:/
+

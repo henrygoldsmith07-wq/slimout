@@ -1,0 +1,177 @@
+
+> mri@1.2.0 pretest
+> npm run build
+
+
+> mri@1.2.0 build
+> bundt
+
+
+Filename             Filesize  (gzip)
+lib\index.js          1.67 kB  789 B 
+lib\index.mjs         1.67 kB  785 B 
+
+
+> mri@1.2.0 test
+> tape test/*.js | tap-spec
+
+
+  parse args
+
+    √ no
+    √ multi
+
+  comprehensive
+
+    √ should be equivalent
+
+  flag boolean
+
+    √ should be equivalent
+    √ should be equivalent
+
+  flag boolean value
+
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+
+  flag default value
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equal
+
+  flag default and alias
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  flag default string w/ alias
+
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+
+  strings
+
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  stringArgs
+
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+    √ should be equivalent
+
+  empty strings
+
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  string and alias
+
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  alias
+
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  multiAlias
+
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  parse with modifier functions
+
+    √ should be equivalent
+
+  flag default null value
+
+    √ should be equivalent
+
+  flag boolean with default
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+
+  flag boolean with default & alias
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+
+  flag boolean with default string & alias
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+    √ should be equivalent
+    √ should be equal
+
+  nums
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+    √ should be equal
+
+  already a number
+
+    √ should be equivalent
+    √ should be equal
+    √ should be equal
+
+  boolean and alias is not unknown
+
+    √ should be equivalent
+
+  string and alias is not unknown
+
+    √ should be equivalent
+
+  default and alias is not unknown
+
+    √ should be equivalent
+
+
+  total:     84
+  passing:   84
+  duration:  112ms
+
+

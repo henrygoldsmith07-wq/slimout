@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono
+
+
+npm warn exec The following package was not found and will be installed: vitest@4.1.11
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Cannot find package '@vitest/coverage-v8' imported from C:\Users\henry\AppData\Local\npm-cache\_npx\5aa325d8ffb78db0\node_modules\vitest\dist\chunks\coverage.CTzCuANN.js
+ ❯ Object.getPackageJSONURL node:internal/modules/package_json_reader:301:9
+ ❯ packageResolve node:internal/modules/esm/resolve:768:81
+ ❯ moduleResolve node:internal/modules/esm/resolve:859:18
+ ❯ defaultResolve node:internal/modules/esm/resolve:992:11
+ ❯ ModuleLoader.#cachedDefaultResolve node:internal/modules/esm/loader:691:20
+ ❯ ModuleLoader.#resolveAndMaybeBlockOnLoaderThread node:internal/modules/esm/loader:708:38
+ ❯ ModuleLoader.resolveSync node:internal/modules/esm/loader:740:52
+ ❯ ModuleLoader.#resolve node:internal/modules/esm/loader:673:17
+ ❯ ModuleLoader.getOrCreateModuleJob node:internal/modules/esm/loader:593:35
+ ❯ node:internal/modules/esm/loader:622:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+
+
+

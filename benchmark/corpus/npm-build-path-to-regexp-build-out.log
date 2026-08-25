@@ -1,0 +1,6 @@
+
+> path-to-regexp@8.4.2 build
+> ts-scripts build
+
+> Running "rimraf"...
+> Running "tsc --build"...

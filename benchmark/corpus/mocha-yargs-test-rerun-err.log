@@ -1,0 +1,34 @@
+
+ Exception during run: Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\build\lib\argsert.js' imported from C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\test\argsert.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17)
+    at new ModuleJob (node:internal/modules/esm/module_job:232:26)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:562:11)
+    at afterResolve (node:internal/modules/esm/loader:597:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:603:12)
+    at node:internal/modules/esm/loader:622:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)
+    at ModuleLoader.import (node:internal/modules/esm/loader:618:21)
+    at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:239:31)
+    at importModuleDynamicallyCallback (node:internal/modules/esm/utils:263:12)
+    at exports.doImport (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\nodejs\esm-utils.js:36:43)
+    at formattedImport (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\nodejs\esm-utils.js:10:28)
+    at Object.requireModule [as requireOrImport] (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\nodejs\esm-utils.js:95:12)
+    at exports.loadFilesAsync (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\nodejs\esm-utils.js:155:34)
+    at Mocha.loadFilesAsync (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\mocha.js:429:19)
+    at singleRun (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\cli\run-helpers.js:174:15)
+    at exports.runMocha (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\cli\run-helpers.js:247:10)
+    at exports.handler (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\mocha\lib\cli\run.js:384:11)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\yargs\build\index.cjs:1:8992
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\yargs\node_modules\yargs\build\index.cjs:1:4972 {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/yargs/build/lib/argsert.js'
+}

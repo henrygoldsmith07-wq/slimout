@@ -1,0 +1,30 @@
+
+> picocolors@1.1.1 test
+> node tests/test.js
+
+✗ color matching
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\picocolors\tests\test.js:176
+		throw error
+		^
+
+AssertionError [ERR_ASSERTION]: 'string' == '\x1B[0mstring\x1B[0m'
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\picocolors\tests\test.js:55:10
+    at test (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\picocolors\tests\test.js:172:3)
+    at Object.<anonymous> (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\picocolors\tests\test.js:53:1)
+    at Module._compile (node:internal/modules/cjs/loader:1854:14)
+    at Object..js (node:internal/modules/cjs/loader:1985:10)
+    at Module.load (node:internal/modules/cjs/loader:1577:32)
+    at Module._load (node:internal/modules/cjs/loader:1379:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'string',
+  expected: '\x1B[0mstring\x1B[0m',
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.16.0

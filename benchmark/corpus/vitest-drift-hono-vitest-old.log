@@ -1,0 +1,23 @@
+
+ RUN  v1.6.1 C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono
+      Coverage enabled with v8
+
+
+npm warn exec The following package was not found and will be installed: vitest@1.6.1
+Loaded  vitest@undefined  and  @vitest/coverage-v8@4.1.11 .
+Running mixed versions is not supported and may lead into bugs
+Update your dependencies and make sure the versions match.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'reportsDirectory')
+ ❯ V8CoverageProvider._initialize node_modules/vitest/dist/chunks/coverage.DM_a_rWm.js:643:54
+ ❯ V8CoverageProvider.initialize node_modules/@vitest/coverage-v8/dist/provider.js:23:8
+ ❯ Vitest.initCoverageProvider ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/vitest/dist/vendor/cli-api.OdDWuB7Y.js:11080:35
+ ❯ Vitest.start ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/vitest/dist/vendor/cli-api.OdDWuB7Y.js:11092:7
+ ❯ startVitest ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/vitest/dist/vendor/cli-api.OdDWuB7Y.js:18364:7
+ ❯ start ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/vitest/dist/vendor/cac.cdAtVkJZ.js:1415:17
+ ❯ CAC.run ../../../../../../npm-cache/_npx/1e6c22bec95825ab/node_modules/vitest/dist/vendor/cac.cdAtVkJZ.js:1395:3
+
+
+
+

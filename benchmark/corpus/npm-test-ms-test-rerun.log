@@ -1,0 +1,7 @@
+
+> ms@4.0.0 test
+> pnpm run test:nodejs && pnpm run test:edge
+
+
+'pnpm' is not recognized as an internal or external command,
+operable program or batch file.

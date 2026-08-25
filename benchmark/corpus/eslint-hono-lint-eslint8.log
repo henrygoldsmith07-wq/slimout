@@ -1,0 +1,17 @@
+
+
+Oops! Something went wrong! :(
+
+ESLint: 8.57.0
+
+Error: Key "linterOptions": Unexpected key "reportUnusedInlineConfigs" found.
+    at ObjectSchema.validate (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\object-schema\src\object-schema.js:287:23)
+    at C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\object-schema\src\object-schema.js:239:18
+    at Array.reduce (<anonymous>)
+    at ObjectSchema.merge (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\object-schema\src\object-schema.js:237:24)
+    at C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\config-array\api.js:935:42
+    at Array.reduce (<anonymous>)
+    at FlatConfigArray.getConfig (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\config-array\api.js:934:39)
+    at FlatConfigArray.isFileIgnored (C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\@humanwhocodes\config-array\api.js:962:15)
+    at C:\Users\henry\AppData\Local\npm-cache\_npx\6dd5ed8b79486459\node_modules\eslint\lib\eslint\eslint-helpers.js:312:49
+    at Array.reduce (<anonymous>)

@@ -1,0 +1,9 @@
+
+> mri@1.2.0 build
+> bundt
+
+
+Filename             Filesize  (gzip)
+lib\index.js          1.67 kB  789 B 
+lib\index.mjs         1.67 kB  785 B 
+

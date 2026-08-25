@@ -1,0 +1,7 @@
+
+> uuid@14.0.2 build
+> ./scripts/build.sh
+
+
+'.' is not recognized as an internal or external command,
+operable program or batch file.

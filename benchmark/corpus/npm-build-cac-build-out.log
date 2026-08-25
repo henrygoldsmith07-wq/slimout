@@ -1,0 +1,15 @@
+
+> cac@7.0.0 build
+> tsdown
+
+ℹ tsdown v0.21.10 powered by rolldown v1.0.0-rc.17
+ℹ config file: C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\cac\tsdown.config.ts 
+ℹ entry: src/index.ts
+ℹ target: node20.19.0
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 3 files
+ℹ dist\index.js    19.47 kB │ gzip: 5.68 kB
+ℹ dist\index.d.ts   4.87 kB │ gzip: 1.46 kB
+ℹ 2 files, total: 24.34 kB
+✔ Build complete in 378ms

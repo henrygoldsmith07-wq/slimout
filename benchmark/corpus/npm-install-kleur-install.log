@@ -1,0 +1,27 @@
+
+added 8 packages in 1s
+
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm http fetch GET 200 https://registry.npmjs.org/esm 241ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/uvu 48ms (cache miss)
+npm http cache https://registry.npmjs.org/dequal 20ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/totalist 31ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/diff 75ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/kleur 77ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/sade 83ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/mri 27ms (cache revalidated)
+npm http cache mri@https://registry.npmjs.org/mri/-/mri-1.2.0.tgz 0ms (cache hit)
+npm http cache kleur@https://registry.npmjs.org/kleur/-/kleur-4.1.5.tgz 0ms (cache hit)
+npm http cache sade@https://registry.npmjs.org/sade/-/sade-1.8.1.tgz 0ms (cache hit)
+npm http cache totalist@https://registry.npmjs.org/totalist/-/totalist-1.1.0.tgz 0ms (cache hit)
+npm http cache diff@https://registry.npmjs.org/diff/-/diff-4.0.4.tgz 0ms (cache hit)
+npm http cache uvu@https://registry.npmjs.org/uvu/-/uvu-0.3.3.tgz 1ms (cache hit)
+npm http cache dequal@https://registry.npmjs.org/dequal/-/dequal-1.0.1.tgz 0ms (cache hit)
+npm http cache esm@https://registry.npmjs.org/esm/-/esm-3.2.25.tgz 0ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/dequal/-/dequal-1.0.1.tgz 45ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/totalist/-/totalist-1.1.0.tgz 53ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/diff/-/diff-4.0.4.tgz 105ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/esm/-/esm-3.2.25.tgz 103ms (cache miss)
+npm http fetch GET 200 https://registry.npmjs.org/uvu/-/uvu-0.3.3.tgz 187ms (cache miss)
+npm info ok

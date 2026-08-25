@@ -1,0 +1,4 @@
+
+> koa@3.2.1 build
+> gen-esm-wrapper . ./dist/koa.mjs
+

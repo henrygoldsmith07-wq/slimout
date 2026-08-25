@@ -1,0 +1,1048 @@
+
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono
+      Coverage enabled with v8
+
+ ✓ |jsx-runtime-default| src/jsx/dom/server.test.tsx (16 tests) 58ms
+ ✓ |fastly| index.test.ts (6 tests | 1 skipped) 24ms
+ ✓ |jsx-runtime-default| src/jsx/dom/hooks/index.test.tsx (5 tests) 311ms
+ ✓ |jsx-runtime-default| src/jsx/dom/context.test.tsx (12 tests) 395ms
+ ✓ |jsx-runtime-default| src/jsx/dom/client.test.tsx (8 tests) 430ms
+ ✓ |jsx-runtime-default| src/jsx/dom/components.test.tsx (22 tests) 677ms
+ ✓ |jsx-runtime-default| src/jsx/dom/css.test.tsx (29 tests | 3 skipped) 812ms
+ ✓ |jsx-runtime-default| src/jsx/hooks/dom.test.tsx (27 tests) 1186ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/server.test.tsx (16 tests) 76ms
+ ✓ |jsx-runtime-default| src/jsx/dom/intrinsic-element/components.test.tsx (60 tests) 1848ms
+ ✓ |jsx-runtime-dom| src/jsx/hooks/dom.test.tsx (27 tests) 1248ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/intrinsic-element/components.test.tsx (60 tests) 1837ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/hooks/index.test.tsx (5 tests) 444ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/context.test.tsx (12 tests) 558ms
+stdout | index.test.ts > streamHandle function > Should streamHandle a GET request and return a 200 response (LambdaFunctionUrlEvent)
+Writing chunk: Internal Server Error
+Finalizing stream.
+
+stdout | index.test.ts > streamHandle function > Should streamHandle a GET request and return a 200 response (LambdaFunctionUrlEvent)
+Stream has finished
+
+stdout | index.test.ts > streamHandle function > Should handle a GET request for an SSE stream and return the correct chunks
+Writing chunk: Internal Server Error
+Finalizing stream.
+
+stdout | index.test.ts > streamHandle function > Should handle a GET request for an SSE stream and return the correct chunks
+Stream has finished
+
+ ✓ |lambda| stream.test.ts (1 test) 49ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/components.test.tsx (22 tests) 892ms
+ ✓ |lambda| index.test.ts (34 tests) 249ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/client.test.tsx (8 tests) 267ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/css.test.tsx (29 tests | 3 skipped) 465ms
+ ✓ |lambda-edge| index.test.ts (15 tests) 65ms
+stdout | src/hono.test.ts > Middleware > Basic > logging and custom header
+GET : http://localhost/hello
+
+stdout | src/hono.test.ts > Middleware > Basic > logging and custom header with named param
+GET : http://localhost/hello/message
+
+stdout | src/hono.test.ts > Middleware > Basic > should return correct the content-type header
+GET : http://localhost/json
+
+stdout | src/hono.test.ts > Middleware > Basic > not found
+GET : http://localhost/foo
+
+ ✓ |jsx-runtime-default| src/jsx/dom/index.test.tsx (282 tests) 4503ms
+stdout | src/hono.test.ts > Middleware > Basic > internal server error
+GET : http://localhost/error
+
+stdout | src/hono.test.ts > Middleware > Basic > internal server error
+Internal Server Error
+
+ ✓ |main| src/types.test.ts (120 tests) 412ms
+ ✓ |main| src/hono.test.ts (211 tests) 846ms
+ ✓ |main| src/client/client.test.ts (118 tests) 720ms
+ ✓ |jsx-runtime-dom| src/jsx/dom/index.test.tsx (282 tests) 4848ms
+       ✓ should be O(N) for each additional element  394ms
+ ✓ |main| src/validator/validator.test.ts (56 tests) 274ms
+ ✓ |main| src/jsx/index.test.tsx (266 tests) 409ms
+stdout | src/middleware/cache/index.test.ts > Cache Middleware > Should not be enabled if caches is not defined
+Cache Middleware is not enabled because caches is not defined.
+
+ ✓ |main| src/router/trie-router/node.test.ts (88 tests) 82ms
+ ✓ |main| src/middleware/cache/index.test.ts (151 tests) 580ms
+stdout | src/helper/ssg/ssg.test.tsx > toSSG function > should execute additional processing using afterGenerateHook
+static/index.html
+static/about.html
+static/about/some.txt
+static/bravo.html
+static/Charlie.html
+static/post/1.html
+static/post/2.html
+static/user/1.html
+static/user/2.html
+static/user/3.html
+
+ ✓ |main| src/middleware/jwk/index.test.ts (57 tests) 636ms
+stdout | src/helper/ssg/ssg.test.tsx > toSSG function > should handle asynchronous afterGenerateHook correctly
+Generated 10 files.
+
+ ✓ |main| src/middleware/bearer-auth/index.test.ts (50 tests) 545ms
+stdout | src/helper/ssg/ssg.test.tsx > Combined Generate hooks - AfterGenerateHook > should execute combined AfterGenerateHooks affecting the result
+Generation completed with status: true
+
+ ✓ |main| src/helper/ssg/ssg.test.tsx (44 tests) 487ms
+ ✓ |main| src/middleware/jwt/index.test.ts (44 tests) 295ms
+ ✓ |main| src/utils/jwt/jwt.test.ts (88 tests) 3017ms
+     ✓ RS384 sign & verify  302ms
+ ✓ |main| src/jsx/intrinsic-element/components.test.tsx (40 tests) 28ms
+ ✓ |main| src/jsx/dom/intrinsic-element/components.test.tsx (60 tests) 1793ms
+ ✓ |main| src/request.test.ts (44 tests) 111ms
+ ✓ |main| src/middleware/secure-headers/index.test.ts (31 tests) 125ms
+ ✓ |main| src/compose.test.ts (32 tests) 62ms
+ ✓ |main| src/adapter/aws-lambda/handler.test.ts (38 tests) 125ms
+stdout | src/jsx/streaming.test.tsx > Streaming > reject()
+undefined
+
+ ✓ |main| src/jsx/context-isolation.test.ts (20 tests) 768ms
+ ✓ |main| src/utils/cookie.test.ts (47 tests) 87ms
+ ✓ |main| src/context.test.ts (59 tests) 68ms
+stdout | src/jsx/streaming.test.tsx > Streaming > pops buildDataStack when a deferred re-render rejects
+Error: boom
+    at Content (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/streaming.test.tsx:1078:13)
+    at JSXFunctionNode.toStringToBuffer (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/base.ts:293:40)
+    at render (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/base.ts:199:12)
+    at runWithRenderContext (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/context.ts:164:12)
+    at JSXFunctionNode.toString (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/base.ts:206:12)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/components.ts:18:65
+    at Array.map (<anonymous>)
+    at childrenToString (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/components.ts:18:8)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/streaming.ts:76:20
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/jsx/context.ts:137:22
+
+ ✓ |main| src/jsx/streaming.test.tsx (33 tests) 1490ms
+ ✓ |main| src/middleware/cors/index.test.ts (25 tests) 153ms
+ ✓ |main| src/helper/cookie/index.test.ts (30 tests) 157ms
+ ✓ |main| src/jsx/hooks/dom.test.tsx (27 tests) 1199ms
+ ✓ |main| src/middleware/csrf/index.test.ts (31 tests) 304ms
+ ✓ |main| src/jsx/components.test.tsx (34 tests) 987ms
+ ✓ |main| src/helper/css/index.test.tsx (54 tests) 162ms
+ ✓ |main| src/middleware/jsx-renderer/index.test.tsx (16 tests) 201ms
+ ✓ |main| src/utils/url.test.ts (34 tests) 60ms
+ ✓ |main| src/middleware/etag/index.test.ts (20 tests) 414ms
+ ✓ |main| src/utils/body.test.ts (39 tests) 115ms
+stdout | src/middleware/language/index.test.ts > languageDetector > Debug Mode > should log debug information when enabled
+Language detected from querystring: fr
+
+stdout | src/middleware/language/index.test.ts > languageDetector > Debug Mode > should handle cookie cache errors in debug mode
+Language detected from querystring: fr
+
+ ✓ |main| src/middleware/language/index.test.ts (34 tests) 143ms
+ ✓ |main| src/middleware/trailing-slash/index.test.ts (36 tests) 111ms
+ ✓ |main| src/jsx/utils.test.ts (160 tests) 126ms
+ ✓ |main| src/middleware/basic-auth/index.test.ts (17 tests) 152ms
+ ✓ |main| src/jsx/dom/index.test.tsx (282 tests) 4886ms
+       ✓ should be O(N) for each additional element  319ms
+ ✓ |main| src/helper/streaming/sse.test.tsx (19 tests) 306ms
+ ✓ |main| src/client/utils.test.ts (32 tests) 264ms
+ ✓ |main| src/helper/factory/index.test.ts (17 tests) 135ms
+ ✓ |main| src/helper/proxy/index.test.ts (14 tests) 283ms
+ ✓ |main| src/adapter/lambda-edge/handler.test.ts (16 tests) 172ms
+ ✓ |main| src/middleware/combine/index.test.ts (15 tests) 126ms
+ ✓ |main| src/utils/types.test.ts (39 tests) 12ms
+ ✓ |main| src/middleware/serve-static/index.test.ts (20 tests) 211ms
+ ✓ |main| src/middleware/timing/index.test.ts (16 tests) 319ms
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Complex > Parameter with {.*} regexp
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Duplicate param name > parent
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Duplicate param name > child
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Including slashes > GET /js/main.js
+Skip: This route can not be added with `:label` to RegExpRouter. This is ambiguous
+
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest
+Skip: UnsupportedPath
+
+ ✓ |main| src/middleware/method-not-allowed/index.test.ts (20 tests) 94ms
+stdout | src/router/reg-exp-router/router.test.ts > RegExpRouter > Common > Capture Group > Complex capturing group > GET request
+Skip: UnsupportedPath
+
+ ✓ |main| src/router/reg-exp-router/router.test.ts (120 tests | 7 skipped) 182ms
+ ✓ |main| src/helper/ssg/plugins.test.tsx (9 tests) 53ms
+ ✓ |main| src/adapter/cloudflare-pages/handler.test.ts (15 tests) 102ms
+ ✓ |main| src/helper/accepts/accepts.test.ts (13 tests) 81ms
+ ✓ |main| src/middleware/body-limit/index.test.ts (12 tests) 94ms
+ ✓ |main| src/utils/accept.test.ts (29 tests) 312ms
+ ✓ |main| src/adapter/cloudflare-workers/serve-static.test.ts (16 tests | 1 skipped) 91ms
+ ✓ |main| src/middleware/ip-restriction/index.test.ts (14 tests) 82ms
+ ✓ |main| src/utils/stream.test.ts (14 tests) 42ms
+ ✓ |main| src/helper/route/index.test.ts (8 tests) 62ms
+ ✓ |main| src/middleware/method-override/index.test.ts (12 tests) 102ms
+ ✓ |main| src/jsx/dom/components.test.tsx (22 tests) 644ms
+ ✓ |main| src/utils/ipaddr.test.ts (41 tests) 16ms
+ ✓ |main| src/middleware/request-id/index.test.ts (11 tests) 58ms
+ ✓ |main| src/utils/buffer.test.ts (12 tests | 1 skipped) 60ms
+ ❯ |main| src/helper/dev/index.test.ts (8 tests | 2 failed) 30ms
+     ✓ should return correct data 4ms
+     ✓ should return [handler] also for sub app 1ms
+     × should render simple output 13ms
+     × should render output includes handlers and middlewares 3ms
+     ✓ should render not colorized output 0ms
+     ✓ should render not colorized output 0ms
+     ✓ should render colorized output if colorize: true 0ms
+     ✓ Should return the correct router name 1ms
+ ✓ |main| src/client/types.test.ts (13 tests) 53ms
+ ✓ |main| src/adapter/bun/websocket.test.ts (8 tests) 55ms
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Complex > Parameter with {.*} regexp
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Duplicate param name > parent
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Duplicate param name > child
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Including slashes > GET /js/main.js
+Skip: This route can not be added with `:label` to PreparedRegExpRouter. This is ambiguous
+
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest
+Skip: UnsupportedPath
+
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest
+Skip: UnsupportedPath
+
+ ✓ |main| src/adapter/deno/websocket.test.ts (6 tests) 58ms
+ ✓ |main| src/jsx/dom/server.test.tsx (16 tests) 58ms
+stdout | src/router/reg-exp-router/prepared-router.test.ts > PreparedRegExpRouter > Common > Capture Group > Complex capturing group > GET request
+Skip: UnsupportedPath
+
+ ✓ |main| src/router/reg-exp-router/prepared-router.test.ts (105 tests | 7 skipped) 157ms
+ ❯ |main| src/middleware/compress/index.test.ts (45 tests | 1 failed) 5546ms
+       ✓ should compress large responses with gzip 66ms
+       ✓ should compress large responses with deflate 4ms
+       ✓ should prioritize gzip over deflate when both are accepted 2ms
+       ✓ should not compress small responses 1ms
+       ✓ should not compress when no Accept-Encoding is provided 1ms
+       ✓ should not compress images 1ms
+       ✓ should not compress already compressed responses 1ms
+       ✓ should remove Content-Length when compressing 2ms
+       ✓ should not remove Content-Length when not compressing 1ms
+       ✓ should not compress transfer-encoding: deflate 1ms
+       ✓ should not compress transfer-encoding: chunked 1ms
+       ✓ should not compress 206 Partial Content responses 1ms
+       ✓ should not compress small JSON responses 1ms
+       ✓ should compress large JSON responses 5ms
+       × should compress streaming responses written in multiple chunks 5016ms
+       ✓ should not compress already compressed streaming responses 248ms
+       ✓ should not compress server-sent events 40ms
+       ✓ should convert strong ETag to weak ETag when compressing 16ms
+       ✓ should keep strong ETag when not compressing 1ms
+       ✓ should not modify weak ETag when compressing 1ms
+       ✓ should not add ETag when none exists 1ms
+       ✓ should set Vary: Accept-Encoding when compressing 2ms
+       ✓ should append Accept-Encoding to an existing Vary header 9ms
+       ✓ should not duplicate Accept-Encoding when Vary already lists it 2ms
+       ✓ should leave Vary: * unchanged 2ms
+       ✓ should set Vary on an identity response when Accept-Encoding is absent 2ms
+       ✓ should set Vary on an identity response when no offered encoding is accepted 1ms
+       ✓ should not add a Vary header when the response is not eligible for compression 1ms
+         ✓ should compress when Content-Type matches 32ms
+         ✓ should not compress when Content-Type does not match 8ms
+         ✓ should compress when Content-Type matches 8ms
+         ✓ should not compress when Content-Type does not match 1ms
+       ✓ should not compress responses with Cache-Control: no-transform 1ms
+       ✓ should handle HEAD requests without compression 1ms
+       ✓ should compress custom 404 Not Found responses 42ms
+       ✓ should compress when configured encoding is accepted by the client 2ms
+       ✓ should not compress when configured encoding is not in Accept-Encoding 1ms
+       ✓ should not compress when Accept-Encoding header is absent 1ms
+       ✓ should not compress when configured encoding has q=0 1ms
+       ✓ should fall back to another encoding when the preferred one has q=0 3ms
+       ✓ should compress when Accept-Encoding is the wildcard * 2ms
+       ✓ should compress when Accept-Encoding token differs only in case 2ms
+       ✓ should not treat x-gzip as gzip 1ms
+       ✓ should pick the encoding with the highest q value 5ms
+       ✓ should prefer gzip over deflate when q values are equal 1ms
+ ✓ |main| src/helper/websocket/index.test.ts (11 tests) 74ms
+ ✓ |main| src/adapter/cloudflare-workers/websocket.test.ts (6 tests) 82ms
+ ✓ |main| src/jsx/dom/hooks/index.test.tsx (5 tests) 404ms
+ ✓ |main| src/utils/filepath.test.ts (2 tests) 6ms
+ ✓ |main| src/adapter/service-worker/handler.test.ts (5 tests) 55ms
+ ✓ |main| src/middleware/pretty-json/index.test.ts (6 tests) 61ms
+ ✓ |main| src/adapter/aws-lambda/conninfo.test.ts (5 tests) 40ms
+ ❯ |main| src/middleware/logger/index.test.ts (15 tests | 8 failed) 2188ms
+     × Log status 200 with empty body 58ms
+     × Log status 200 with small body 5ms
+     × Log status 200 with small body and query param 2ms
+     × Log status 200 with big body 2ms
+     × Time in seconds 1021ms
+     × Log status 301 with empty body 3ms
+     × Log status 404 35ms
+     × Log status 511 with empty body 15ms
+     ✓ Log status 100 11ms
+     ✓ Log status 700 2ms
+     ✓ Log status 200 with empty body 17ms
+     ✓ Log status 200 with small body 1ms
+     ✓ Log status 200 with big body 2ms
+     ✓ Time in seconds  1005ms
+     ✓ Log status 404 1ms
+ ✓ |main| src/jsx/dom/context.test.tsx (12 tests) 521ms
+ ✓ |main| src/helper/streaming/stream.test.ts (5 tests) 71ms
+ ✓ |main| src/helper/ssg/utils.test.ts (6 tests) 15ms
+ ✓ |main| src/utils/mime.test.ts (5 tests) 8ms
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Complex > Parameter with {.*} regexp
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Multi match > `params` per a handler > GET /entry/123/show
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a label > GET /abc
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a label > GET /abc/sub
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /abc
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /user/123/profile with the default pattern
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing wildcard after a pattern label > GET /user/123/profile with the default pattern in reverse registration order
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Capture regex pattern has trailing wildcard > GET /foo/bar/file.html
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Capture regex param with trailing wildcard and sibling route > GET /regex-abc/123/ghi
+Skip: UnsupportedPath
+
+stdout | src/router/linear-router/router.test.ts > LinearRouter > Common > Trailing slash > GET /book/
+Skip: LinearRouter allows trailing slashes
+
+ ✓ |main| src/router/linear-router/router.test.ts (101 tests | 15 skipped) 57ms
+ ✓ |main| src/utils/jwt/jwa.test.ts (4 tests) 10ms
+ ✓ |main| src/validator/utils.test.ts (14 tests) 8ms
+ ✓ |main| src/jsx/dom/css.test.tsx (29 tests | 3 skipped) 490ms
+ ✓ |main| src/helper/html/index.test.ts (11 tests) 8ms
+ ✓ |main| src/jsx/dom/client.test.tsx (8 tests) 238ms
+ ✓ |main| src/jsx/jsx-runtime.test.tsx (12 tests) 55ms
+ ✓ |main| src/adapter/bun/conninfo.test.ts (6 tests) 47ms
+ ✓ |main| src/utils/encode.test.ts (44 tests) 16ms
+ ✓ |main| src/jsx/base.test.tsx (6 tests) 13ms
+ ✓ |main| src/utils/concurrent.test.ts (6 tests) 407ms
+ ✓ |main| src/utils/basic-auth.test.ts (6 tests) 46ms
+ ✓ |main| src/middleware/serve-static/path.test.ts (1 test) 7ms
+ ✓ |main| src/helper/testing/index.test.ts (5 tests) 53ms
+ ✓ |main| src/jsx/children.test.ts (6 tests) 10ms
+ ✓ |main| src/utils/crypto.test.ts (5 tests | 1 skipped) 38ms
+ ✓ |main| src/http-exception.test.ts (3 tests) 54ms
+ ✓ |main| src/jsx/hooks/string.test.tsx (3 tests) 12ms
+ ✓ |main| src/helper/adapter/index.test.ts (4 tests) 7ms
+stdout | src/router/pattern-router/router.test.ts > Pattern > Common > Duplicate param name > self
+Skip: UnsupportedPath
+
+stdout | src/router/pattern-router/router.test.ts > Pattern > Common > Trailing slash > GET /book/
+Skip: PatternRouter allows trailing slashes
+
+ ✓ |main| src/router/pattern-router/router.test.ts (100 tests | 2 skipped) 55ms
+ ✓ |main| src/middleware/powered-by/index.test.ts (3 tests) 56ms
+ ✓ |main| src/preset/quick.test.ts (2 tests) 8ms
+ ✓ |main| src/adapter/vercel/handler.test.ts (2 tests) 58ms
+ ✓ |main| src/adapter/cloudflare-workers/utils.test.ts (1 test) 9ms
+ ✓ |main| src/middleware/context-storage/index.test.ts (3 tests) 59ms
+ ✓ |main| src/preset/tiny.test.ts (2 tests) 8ms
+ ❯ |main| src/utils/color.test.ts (3 tests | 1 failed) 835ms
+     × should return true 13ms
+     ✓ should return false 1ms
+     ✓ should build color.ts with esbuild without errors  818ms
+ ✓ |main| src/adapter/netlify/conninfo.test.ts (3 tests) 46ms
+ ✓ |main| src/helper/streaming/text.test.ts (1 test) 26ms
+ ✓ |main| build/validate-exports.test.ts (1 test) 8ms
+ ✓ |main| src/middleware/etag/digest.test.ts (1 test) 37ms
+ ✓ |main| src/adapter/cloudflare-pages/conninfo.test.ts (2 tests) 43ms
+ ✓ |main| src/adapter/deno/conninfo.test.ts (1 test) 43ms
+ ✓ |main| src/adapter/lambda-edge/conninfo.test.ts (1 test) 39ms
+ ✓ |main| src/utils/html.test.ts (1 test) 5ms
+ ✓ |main| src/adapter/cloudflare-workers/conninfo.test.ts (1 test) 40ms
+ ✓ |main| src/adapter/vercel/conninfo.test.ts (1 test) 38ms
+ ✓ |main| src/adapter/bun/server.test.ts (1 test) 44ms
+ ✓ |main| src/router/smart-router/router.test.ts (98 tests) 65ms
+ ✓ |main| src/router/trie-router/router.test.ts (98 tests) 53ms
+ ✓ |main| build/remove-private-fields.test.ts (1 test) 16ms
+ ✓ |node| index.test.ts (14 tests) 191ms
+ ✓ |main| src/middleware/timeout/index.test.ts (4 tests) 4296ms
+     ✓ Should trigger default timeout exception  1062ms
+     ✓ Should apply custom exception with function  1118ms
+     ✓ Error timeout with custom status code and message  1210ms
+     ✓ No Timeout should pass  902ms
+stdout | index.test.ts > workerd
+Your Worker has access to the following bindings:
+Binding                Resource                  Mode
+env.NAME ("Hono")      Environment Variable      local
+
+
+stdout | index.test.ts > workerd
+⎔ Starting local server...
+
+stdout | index.test.ts > workerd > Should return 200 response with the runtime key
+[wrangler:info] Ready on http://127.0.0.1:57569
+
+stdout | index.test.ts > workerd > Should return 200 response with the runtime key
+[wrangler:info] GET / 200 OK (66ms)
+
+stdout | index.test.ts > workerd > Should return 200 response with the environment variable
+[wrangler:info] GET /env 200 OK (3ms)
+
+stdout | index.test.ts > workerd > Should return 200 response with the true message
+[wrangler:info] GET /color 200 OK (4ms)
+
+stdout | index.test.ts > workerd
+⎔ Shutting down local server...
+
+stdout | index.test.ts > workerd with WebSocket > Should handle the WebSocket connection correctly
+⎔ Starting local server...
+
+stdout | index.test.ts > workerd with WebSocket > Should handle the WebSocket connection correctly
+[wrangler:info] Ready on http://127.0.0.1:57601
+
+stdout | index.test.ts > workerd with WebSocket > Should handle the WebSocket connection correctly
+[wrangler:info] GET /ws 101 Switching Protocols (72ms)
+
+stdout | index.test.ts > workerd with WebSocket > Should handle the WebSocket connection correctly
+⎔ Shutting down local server...
+
+stdout | index.test.ts > workerd with NO_COLOR
+Your Worker has access to the following bindings:
+Binding                  Resource                  Mode
+env.NO_COLOR (true)      Environment Variable      local
+
+
+stdout | index.test.ts > workerd with NO_COLOR
+⎔ Starting local server...
+
+stdout | index.test.ts > workerd with NO_COLOR > Should return 200 response with the false message
+[wrangler:info] Ready on http://127.0.0.1:57621
+
+stdout | index.test.ts > workerd with NO_COLOR > Should return 200 response with the false message
+[wrangler:info] GET /color 200 OK (63ms)
+
+stdout | index.test.ts > workerd with NO_COLOR
+⎔ Shutting down local server...
+
+ ✓ |workerd| index.test.ts (5 tests) 6439ms
+
+ Test Files  4 failed | 143 passed (147)
+      Tests  12 failed | 4922 passed | 44 skipped (4978)
+   Start at  07:47:05
+   Duration  30.86s (transform 20.71s, setup 346ms, import 69.79s, tests 70.85s, environment 28ms)
+
+
+stderr | src/jsx/dom/server.test.tsx > renderToString > Should omit options
+options are not supported yet
+
+stderr | src/jsx/dom/server.test.tsx > renderToReadableStream > Should omit options, except onError
+options are not supported yet, except onError
+
+stderr | src/jsx/dom/server.test.tsx > renderToString > Should omit options
+options are not supported yet
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be fired onError event
+Error: Could not load script: "http://localhost/invalid.js"
+    at QueueItem.onErrorWrapped [as onError] (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\per-document-resource-loader.js:38:19)
+    at AsyncResourceQueue._check (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:37:22)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:94:20 Invalid URL
+
+stderr | src/jsx/dom/server.test.tsx > renderToReadableStream > Should omit options, except onError
+options are not supported yet, except onError
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be inserted into body if has no props
+Error: Not implemented: window.alert
+    at module.exports (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\Window.js:897:7
+    at about:blank:1:1
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at processJavaScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21) undefined
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be fired onError event
+Error: Could not load script: "http://localhost/invalid.js"
+    at QueueItem.onErrorWrapped [as onError] (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\per-document-resource-loader.js:38:19)
+    at AsyncResourceQueue._check (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:37:22)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:94:20 Invalid URL
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be inserted into body if has no props
+Error: Not implemented: window.alert
+    at module.exports (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\Window.js:897:7
+    at about:blank:1:1
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at processJavaScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21) undefined
+
+stderr | index.test.ts > streamHandle function > Should streamHandle a GET request and return a 200 response (LambdaFunctionUrlEvent)
+Error processing request: TypeError: Cannot read properties of undefined (reading 'from')
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:178:55
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/runtime-tests/lambda/mock.ts:28:5
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/runtime-tests/lambda/index.test.ts:971:5
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | index.test.ts > streamHandle function > Should handle a GET request for an SSE stream and return the correct chunks
+Error processing request: TypeError: Cannot read properties of undefined (reading 'from')
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:178:55
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/runtime-tests/lambda/mock.ts:28:5
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/runtime-tests/lambda/index.test.ts:1016:5
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/client/client.test.ts > Basic - JSON > Should get an error response
+TypeError: Do not know how to serialize a BigInt
+    at JSON.stringify (<anonymous>)
+    at HttpResponse.json (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/HttpResponse.mjs:57:31)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/client/client.test.ts:103:27
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/handlers/RequestHandler.mjs:191:26
+    at HttpHandler.run (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/handlers/RequestHandler.mjs:157:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at executeHandlers (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/utils/executeHandlers.mjs:11:14)
+    at until (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/until-async/lib/index.js:14:17)
+    at InterceptorHttpNetworkFrame.resolve (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/experimental/frames/http-frame.mjs:81:41)
+    at Emitter.<anonymous> (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/experimental/define-network.mjs:80:11)
+[MSW] Encountered an unhandled exception during the handler lookup for "GET http://localhost/bigint". Please see the original error above.
+
+stderr | src/hono.test.ts > Middleware > Basic > internal server error
+Error: Error!
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1099:13
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:46
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1056:13
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:46
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1051:13
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:23:12
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:31
+
+stderr | src/hono.test.ts > Error handling in middleware > Should handle the error in middleware
+Error: Error message
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1595:11
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:46
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1576:11
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:23:12
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:31
+    at Hono.#dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:466:6)
+    at Hono.fetch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:485:17)
+    at Hono.request (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:510:17)
+
+stderr | src/hono.test.ts > Error handling in middleware > Should handle the error in middleware - async
+Error: Error message
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1599:11
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:46
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono.test.ts:1584:11
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:23:12
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:31
+    at Hono.#dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:466:6)
+    at Hono.fetch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:485:17)
+    at Hono.request (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:510:17)
+
+stderr | src/client/client.test.ts > Redirect response - only types > Should infer response type correctly
+TypeError: Failed to parse URL from /
+    at HttpResponse.redirect (node:internal/deps/undici/undici:11386:17)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/client/client.test.ts:1719:27
+    ... 6 lines matching cause stack trace ...
+    at Emitter.<anonymous> (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/experimental/define-network.mjs:80:11)
+    at Emitter.emitAsPromise (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/rettime/build/index.mjs:177:24) {
+  [cause]: TypeError: Invalid URL
+      at new URL (node:internal/url:840:25)
+      at HttpResponse.redirect (node:internal/deps/undici/undici:11384:23)
+      at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/client/client.test.ts:1719:27
+      at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/handlers/RequestHandler.mjs:191:26
+      at HttpHandler.run (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/handlers/RequestHandler.mjs:157:35)
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at executeHandlers (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/utils/executeHandlers.mjs:11:14)
+      at until (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/until-async/lib/index.js:14:17)
+      at InterceptorHttpNetworkFrame.resolve (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/experimental/frames/http-frame.mjs:81:41)
+      at Emitter.<anonymous> (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/msw/lib/core/experimental/define-network.mjs:80:11) {
+    code: 'ERR_INVALID_URL',
+    input: '/'
+  }
+}
+[MSW] Encountered an unhandled exception during the handler lookup for "GET http://localhost/". Please see the original error above.
+
+stderr | src/middleware/jwk/index.test.ts > JWK > Credentials in header > Should return a server error if options.jwks_uri returns a 404
+Error: failed to fetch JWKS from http://localhost/.well-known/404-jwks.json
+    at Object.verifyWithJwks (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/utils/jwt/jwt.ts:233:13)
+    at jwk (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/jwk.ts:144:17)
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:17)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:25
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/index.test.ts:244:19
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/middleware/jwk/index.test.ts > JWK > Credentials in header > Should return a server error if the remotely fetched keys from options.jwks_uri are missing
+Error: invalid JWKS response. "keys" field is missing
+    at Object.verifyWithJwks (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/utils/jwt/jwt.ts:237:13)
+    at jwk (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/jwk.ts:144:17)
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:17)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:25
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/index.test.ts:253:19
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/middleware/jwk/index.test.ts > JWK > Credentials in header > Should return a server error if the remotely fetched keys from options.jwks_uri are malformed
+Error: invalid JWKS response. "keys" field is not an array
+    at Object.verifyWithJwks (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/utils/jwt/jwt.ts:240:13)
+    at jwk (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/jwk.ts:144:17)
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:17)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:25
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/jwk/index.test.ts:262:19
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be fired onError event
+Error: Could not load script: "http://localhost/invalid.js"
+    at QueueItem.onErrorWrapped [as onError] (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\per-document-resource-loader.js:38:19)
+    at AsyncResourceQueue._check (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:37:22)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\async-resource-queue.js:94:20 Invalid URL
+
+stderr | src/jsx/dom/intrinsic-element/components.test.tsx > intrinsic element > document metadata > script element > should be inserted into body if has no props
+Error: Not implemented: window.alert
+    at module.exports (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\Window.js:897:7
+    at about:blank:1:1
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at processJavaScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21) undefined
+
+stderr | src/request.test.ts > Body methods with caching > req.parseBody() > should not break body methods after parseBody() with non-form content-type > formData()
+Promise returned by `expect(actual).rejects.toThrow()` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in the next Vitest major. Please remember to await the assertion.
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/request.test.ts:457:31
+
+stderr | src/adapter/aws-lambda/handler.test.ts > handle > Should return 400 when request contains invalid header names (v2)
+Error processing request: TypeError: Headers.set: "a"a" is an invalid header name.
+    at Object.webidl.errors.exception (node:internal/deps/undici/undici:4802:14)
+    at Object.webidl.errors.invalidArgument (node:internal/deps/undici/undici:4813:28)
+    at _Headers.set (node:internal/deps/undici/undici:11220:31)
+    at EventV2Processor.getHeaders (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:433:19)
+    at EventV2Processor.createRequest (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:325:26)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:257:23
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.test.ts:464:26
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+
+stderr | src/adapter/aws-lambda/handler.test.ts > handle > Should return 400 when request contains invalid header names (v1)
+Error processing request: TypeError: Headers.append: "a"a" is an invalid header name.
+    at Object.webidl.errors.exception (node:internal/deps/undici/undici:4802:14)
+    at Object.webidl.errors.invalidArgument (node:internal/deps/undici/undici:4813:28)
+    at appendHeader (node:internal/deps/undici/undici:10907:29)
+    at _Headers.append (node:internal/deps/undici/undici:11158:16)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:480:41
+    at Array.forEach (<anonymous>)
+    at EventV1Processor.getHeaders (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:480:18)
+    at EventV1Processor.createRequest (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:325:26)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.ts:257:23
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/aws-lambda/handler.test.ts:541:26
+
+stderr | src/helper/css/index.test.tsx > CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters
+Invalid slug: h-hero-section!
+Invalid slug: h-hero-section?
+
+stderr | src/helper/css/index.test.tsx > CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters
+Invalid slug: name!
+
+stderr | src/helper/css/index.test.tsx > CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number
+Invalid slug: 1hero
+
+stderr | src/helper/css/index.test.tsx > CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword
+Invalid slug: none
+
+stderr | src/middleware/language/index.test.ts > languageDetector > Debug Mode > should log errors in debug mode
+Error in querystring detector: Error: Simulated error
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/index.test.ts:437:15
+    at detectFromQuery (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/node_modules/@vitest/spy/dist/index.js:332:34)
+    at detectLanguage (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/language.ts:245:22)
+    at languageDetector (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/language.ts:305:18)
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:23:12
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:31
+    at Hono.#dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:466:6)
+    at Hono.fetch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:485:17)
+    at Hono.request (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:510:17)
+
+stderr | src/middleware/language/index.test.ts > languageDetector > Debug Mode > should handle cookie cache errors in debug mode
+Failed to cache language: Error: Invalid cookie name
+    at _serialize (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/utils/cookie.ts:175:11)
+    at serialize (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/utils/cookie.ts:267:10)
+    at generateCookie (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/cookie/index.ts:94:14)
+    at setCookie (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/cookie/index.ts:100:18)
+    at cacheLanguage (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/language.ts:227:5)
+    at detectLanguage (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/language.ts:263:5)
+    at languageDetector (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/middleware/language/language.ts:305:18)
+    at dispatch (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:51:23)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/compose.ts:23:12
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/hono-base.ts:455:31
+
+stderr | src/client/utils.test.ts > parseResponse > should throw error matching snapshots
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET http://localhost/noRoute
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/jsx/dom/server.test.tsx > renderToString > Should omit options
+options are not supported yet
+
+stderr | src/jsx/dom/server.test.tsx > renderToReadableStream > Should omit options, except onError
+options are not supported yet, except onError
+
+stderr | src/helper/websocket/index.test.ts > defineWebSocketHelper > When upgrading failed and use it in handler, it should throw error
+Promise returned by `expect(actual).rejects.toThrow()` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in the next Vitest major. Please remember to await the assertion.
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.test.ts:54:42
+
+stderr | src/adapter/cloudflare-workers/websocket.test.ts > upgradeWebSocket middleware > Should receive message and readyState is valid
+RangeError: init["status"] must be in the range of 200 to 599, inclusive.
+    at initializeResponse (node:internal/deps/undici/undici:11658:15)
+    at new Response (node:internal/deps/undici/undici:11416:9)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.ts:48:10
+    at Array.upgradeWebSocket (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.ts:123:30)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.test.ts:32:5
+
+stderr | src/adapter/cloudflare-workers/websocket.test.ts > upgradeWebSocket middleware > Should call onClose when close event fires
+RangeError: init["status"] must be in the range of 200 to 599, inclusive.
+    at initializeResponse (node:internal/deps/undici/undici:11658:15)
+    at new Response (node:internal/deps/undici/undici:11416:9)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.ts:48:10
+    at Array.upgradeWebSocket (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.ts:123:30)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.test.ts:72:5
+
+stderr | src/adapter/cloudflare-workers/websocket.test.ts > upgradeWebSocket middleware > Should call onError when error event fires
+RangeError: init["status"] must be in the range of 200 to 599, inclusive.
+    at initializeResponse (node:internal/deps/undici/undici:11658:15)
+    at new Response (node:internal/deps/undici/undici:11416:9)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.ts:48:10
+    at Array.upgradeWebSocket (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.ts:123:30)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.test.ts:95:5
+
+stderr | src/adapter/cloudflare-workers/websocket.test.ts > upgradeWebSocket middleware > Should call server.send when ws.send is called
+RangeError: init["status"] must be in the range of 200 to 599, inclusive.
+    at initializeResponse (node:internal/deps/undici/undici:11658:15)
+    at new Response (node:internal/deps/undici/undici:11416:9)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.ts:48:10
+    at Array.upgradeWebSocket (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.ts:123:30)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.test.ts:120:5
+
+stderr | src/adapter/cloudflare-workers/websocket.test.ts > upgradeWebSocket middleware > Should call server.close when ws.close is called
+RangeError: init["status"] must be in the range of 200 to 599, inclusive.
+    at initializeResponse (node:internal/deps/undici/undici:11658:15)
+    at new Response (node:internal/deps/undici/undici:11416:9)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.ts:48:10
+    at Array.upgradeWebSocket (C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/helper/websocket/index.ts:123:30)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/hono/src/adapter/cloudflare-workers/websocket.test.ts:149:5
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |main| src/utils/color.test.ts > getColorEnabled() / getColorEnabledAsync() - With colors enabled > should return true
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/utils/color.test.ts:6:31
+      4| describe('getColorEnabled() / getColorEnabledAsync() - With colors ena…
+      5|   it('should return true', async () => {
+      6|     expect(getColorEnabled()).toBe(true)
+       |                               ^
+      7|     expect(await getColorEnabledAsync()).toBe(true)
+      8|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  |main| src/helper/dev/index.test.ts > showRoutes() > should render simple output
+AssertionError: expected [ 'GET      /', …(7) ] to deeply equal [ …(8) ]
+
+- Expected
++ Received
+
+  [
+-   "[32mGET[0m      /",
+-   "[32mGET[0m      /named",
+-   "[32mPOST[0m     /",
+-   "[32mPUT[0m      /",
+-   "[32mPATCH[0m    /",
+-   "[32mDELETE[0m   /",
+-   "[32mOPTIONS[0m  /",
+-   "[32mGET[0m      /static",
++   "GET      /",
++   "GET      /named",
++   "POST     /",
++   "PUT      /",
++   "PATCH    /",
++   "DELETE   /",
++   "OPTIONS  /",
++   "GET      /static",
+  ]
+
+ ❯ src/helper/dev/index.test.ts:76:18
+     74|   it('should render simple output', async () => {
+     75|     showRoutes(app)
+     76|     expect(logs).toEqual([
+       |                  ^
+     77|       '\x1b[32mGET\x1b[0m      /',
+     78|       '\x1b[32mGET\x1b[0m      /named',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  |main| src/helper/dev/index.test.ts > showRoutes() > should render output includes handlers and middlewares
+AssertionError: expected [ 'ALL      /*', …(19) ] to deeply equal [ …(20) ]
+
+- Expected
++ Received
+
+  [
+-   "[32mALL[0m      /*",
++   "ALL      /*",
+    "           [middleware]",
+-   "[32mGET[0m      /",
++   "GET      /",
+    "           [middleware]",
+    "           [handler]",
+-   "[32mGET[0m      /named",
++   "GET      /named",
+    "           namedMiddleware",
+    "           namedHandler",
+-   "[32mPOST[0m     /",
++   "POST     /",
+    "           [handler]",
+-   "[32mPUT[0m      /",
++   "PUT      /",
+    "           [handler]",
+-   "[32mPATCH[0m    /",
++   "PATCH    /",
+    "           [handler]",
+-   "[32mDELETE[0m   /",
++   "DELETE   /",
+    "           [handler]",
+-   "[32mOPTIONS[0m  /",
++   "OPTIONS  /",
+    "           [handler]",
+-   "[32mGET[0m      /static",
++   "GET      /static",
+    "           [handler]",
+  ]
+
+ ❯ src/helper/dev/index.test.ts:90:18
+     88|   it('should render output includes handlers and middlewares', async (…
+     89|     showRoutes(app, { verbose: true })
+     90|     expect(logs).toEqual([
+       |                  ^
+     91|       '\x1b[32mALL\x1b[0m      /*',
+     92|       '           [middleware]',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  |main| src/middleware/compress/index.test.ts > Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/middleware/compress/index.test.ts:193:5
+    191|
+    192|   describe('Streaming Responses', () => {
+    193|     it('should compress streaming responses written in multiple chunks…
+       |     ^
+    194|       const res = await testCompression('/stream', 'gzip', 'gzip')
+    195|       const decompressed = await decompressResponse(res)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 200 with empty body
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:48:65
+     46|     expect(res).not.toBeNull()
+     47|     expect(res.status).toBe(200)
+     48|     expect(log.startsWith('--> GET /empty \x1b[32m200\x1b[0m')).toBe(t…
+       |                                                                 ^
+     49|     expect(log).toMatch(/m?s$/)
+     50|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 200 with small body
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:56:65
+     54|     expect(res).not.toBeNull()
+     55|     expect(res.status).toBe(200)
+     56|     expect(log.startsWith('--> GET /short \x1b[32m200\x1b[0m')).toBe(t…
+       |                                                                 ^
+     57|     expect(log).toMatch(/m?s$/)
+     58|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 200 with small body and query param
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:64:73
+     62|     expect(res).not.toBeNull()
+     63|     expect(res.status).toBe(200)
+     64|     expect(log.startsWith('--> GET /short?foo=bar \x1b[32m200\x1b[0m')…
+       |                                                                         ^
+     65|     expect(log).toMatch(/m?s$/)
+     66|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 200 with big body
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:72:64
+     70|     expect(res).not.toBeNull()
+     71|     expect(res.status).toBe(200)
+     72|     expect(log.startsWith('--> GET /long \x1b[32m200\x1b[0m')).toBe(tr…
+       |                                                                ^
+     73|     expect(log).toMatch(/m?s$/)
+     74|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Time in seconds
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:80:67
+     78|     expect(res).not.toBeNull()
+     79|     expect(res.status).toBe(200)
+     80|     expect(log.startsWith('--> GET /seconds \x1b[32m200\x1b[0m')).toBe…
+       |                                                                   ^
+     81|     expect(log).toMatch(/1s/)
+     82|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 301 with empty body
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:88:68
+     86|     expect(res).not.toBeNull()
+     87|     expect(res.status).toBe(301)
+     88|     expect(log.startsWith('--> GET /redirect \x1b[36m301\x1b[0m')).toB…
+       |                                                                    ^
+     89|     expect(log).toMatch(/m?s$/)
+     90|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 404
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:100:68
+     98|     expect(res).not.toBeNull()
+     99|     expect(res.status).toBe(404)
+    100|     expect(log.startsWith('--> GET /notfound \x1b[33m404\x1b[0m')).toB…
+       |                                                                    ^
+    101|     expect(log).toMatch(/m?s$/)
+    102|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  |main| src/middleware/logger/index.test.ts > Logger by Middleware > Log status 511 with empty body
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/middleware/logger/index.test.ts:108:72
+    106|     expect(res).not.toBeNull()
+    107|     expect(res.status).toBe(511)
+    108|     expect(log.startsWith('--> GET /server-error \x1b[31m511\x1b[0m'))…
+       |                                                                        ^
+    109|     expect(log).toMatch(/m?s$/)
+    110|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+

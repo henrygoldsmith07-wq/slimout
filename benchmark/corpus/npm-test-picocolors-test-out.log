@@ -1,0 +1,5 @@
+
+> picocolors@1.1.1 test
+> node tests/test.js
+
+✗ color matching

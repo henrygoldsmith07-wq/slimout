@@ -1,0 +1,12 @@
+lib/command.js(168,23): error TS2345: Argument of type 'string | object' is not assignable to parameter of type 'string'.
+  Type 'object' is not assignable to type 'string'.
+lib/command.js(171,14): error TS2339: Property 'isDefault' does not exist on type 'object'.
+lib/command.js(172,27): error TS2339: Property 'noHelp' does not exist on type 'object'.
+lib/command.js(172,42): error TS2339: Property 'hidden' does not exist on type 'object'.
+lib/command.js(173,32): error TS2339: Property 'executableFile' does not exist on type 'object'.
+lib/command.js(296,14): error TS2339: Property 'isDefault' does not exist on type 'object'.
+lib/command.js(297,14): error TS2339: Property 'noHelp' does not exist on type 'object'.
+lib/command.js(297,29): error TS2339: Property 'hidden' does not exist on type 'object'.
+lib/command.js(1136,15): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'object'.
+lib/command.js(2096,53): error TS2367: This comparison appears to be unintentional because the types 'object' and 'boolean' have no overlap.
+

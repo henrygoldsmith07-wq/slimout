@@ -1,0 +1,4 @@
+
+> ms@4.0.0 test
+> pnpm run test:nodejs && pnpm run test:edge
+

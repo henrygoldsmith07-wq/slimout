@@ -1,0 +1,81 @@
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\page-react.tsx
+  4:29  warning  'jsx' is defined but never used. Allowed unused args must match /^_/u       @typescript-eslint/no-unused-vars
+  4:34  warning  'Fragment' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  4:53  warning  Unexpected any. Specify a different type                                    @typescript-eslint/no-explicit-any
+  4:68  warning  Unexpected any. Specify a different type                                    @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\page.tsx
+  4:29  warning  'jsx' is defined but never used. Allowed unused args must match /^_/u       @typescript-eslint/no-unused-vars
+  4:34  warning  'Fragment' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  4:53  warning  Unexpected any. Specify a different type                                    @typescript-eslint/no-explicit-any
+  4:68  warning  Unexpected any. Specify a different type                                    @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\preact.ts
+  5:81  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\react-jsx\preact.ts
+  4:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\react-jsx\react.ts
+  4:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\benchmarks\jsx\src\react.ts
+  5:93  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\adapter\bun\websocket.ts
+  48:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\adapter\cloudflare-workers\websocket.test.ts
+   64:17  warning  'evt' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+   64:22  warning  'ws' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+   87:17  warning  'evt' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+   87:22  warning  'ws' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+  105:28  warning  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+  109:19  warning  'evt' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  134:29  warning  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+  138:19  warning  'evt' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\client\client.test.ts
+  2008:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\client\fetch-result-please.ts
+  14:80  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  16:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  22:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  54:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  58:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  62:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  66:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  66:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  66:69  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\client\types.ts
+  285:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  285:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  285:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  312:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  312:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\helper\factory\index.test.ts
+   71:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  350:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  350:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  350:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\middleware\jwt\index.test.ts
+  742:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\middleware\language\index.test.ts
+  408:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\request.test.ts
+  122:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\hono\src\validator\validator.ts
+  28:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  28:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 46 problems (0 errors, 46 warnings)
+

@@ -1,0 +1,7 @@
+
+> hono@4.13.3 build
+> bun run --shell bun remove-dist && bun ./build/build.ts && bun run copy:package.cjs.json
+
+
+'bun' is not recognized as an internal or external command,
+operable program or batch file.

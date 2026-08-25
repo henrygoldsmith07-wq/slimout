@@ -1,0 +1,12 @@
+[33mWarning: Invalid input options (1 issue found)
+- For the "define". Invalid key: Expected never but received "define". [0m
+
+ ERROR  Error: Build failed with 1 error:
+
+[plugin rolldown-plugin-dts:generate]
+TypeError: Cannot read properties of undefined (reading 'length')
+    at LoadPluginContextImpl.handler (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown-plugin-dts/dist/index.js:781:24)
+    at plugin (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown/dist/shared/bindingify-input-options-COG1sboO.mjs:1569:30)
+    at file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown/dist/shared/bindingify-input-options-COG1sboO.mjs:1928:21
+    at plugin.<computed> (file:///C:/Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown/dist/shared/bindingify-input-options-COG1sboO.mjs:2125:18)
+

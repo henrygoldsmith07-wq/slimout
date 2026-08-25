@@ -1,0 +1,26 @@
+
+up to date in 2s
+
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm http cache https://registry.npmjs.org/fsevents 18ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-aix-ppc64 7ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-darwin-arm64 6ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-darwin-x64 10ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-freebsd-arm64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-freebsd-x64 7ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-arm 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-arm64 10ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-loong64 6ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-mips64el 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-ppc64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-riscv64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-s390x 4ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-linux-x64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-netbsd-arm64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-netbsd-x64 3ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-openbsd-arm64 6ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-openbsd-x64 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-sunos-x64 7ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2ftypescript-win32-arm64 5ms (cache hit)
+npm info ok

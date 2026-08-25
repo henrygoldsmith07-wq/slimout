@@ -1,0 +1,53 @@
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm http cache https://registry.npmjs.org/nanoid 18ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/picocolors 91ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/source-map-js 29ms (cache revalidated)
+npm http cache https://registry.npmjs.org/@logux%2feslint-config 5ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/eslint 35ms (cache revalidated)
+npm http cache https://registry.npmjs.org/jiti 4ms (cache hit)
+npm http cache https://registry.npmjs.org/eslint-plugin-svelte 11ms (cache hit)
+npm http cache https://registry.npmjs.org/svelte 15ms (cache hit)
+npm http cache https://registry.npmjs.org/svelte-eslint-parser 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@logux%2foxc-configs 9ms (cache hit)
+npm http cache https://registry.npmjs.org/oxlint 5ms (cache hit)
+npm http cache https://registry.npmjs.org/oxlint-tsgolint 5ms (cache hit)
+npm http cache https://registry.npmjs.org/vite-plus 11ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-playwright 3ms (cache hit)
+npm http cache https://registry.npmjs.org/playwright 30ms (cache hit)
+npm http cache https://registry.npmjs.org/vitest 7ms (cache hit)
+npm http cache https://registry.npmjs.org/@edge-runtime%2fvm 4ms (cache hit)
+npm http cache https://registry.npmjs.org/@opentelemetry%2fapi 3ms (cache hit)
+npm http cache https://registry.npmjs.org/@types%2fnode 25ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-preview 16ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-webdriverio 8ms (cache hit)
+npm http cache https://registry.npmjs.org/webdriverio 8ms (cache hit)
+npm http cache https://registry.npmjs.org/puppeteer-core 7ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fcoverage-istanbul 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fcoverage-v8 4ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fui 5ms (cache hit)
+npm http cache https://registry.npmjs.org/happy-dom 10ms (cache hit)
+npm http cache https://registry.npmjs.org/jsdom 5ms (cache hit)
+npm http cache https://registry.npmjs.org/canvas 4ms (cache hit)
+npm http cache https://registry.npmjs.org/typescript 27ms (cache hit)
+npm http cache https://registry.npmjs.org/typescript 29ms (cache hit)
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: postcss@8.5.26
+npm error Found: typescript@5.9.3
+npm error node_modules/typescript
+npm error   dev typescript@"^5.9.3" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer typescript@"^6.0.2 || ^7.0.0" from @logux/oxc-configs@1.1.0
+npm error node_modules/@logux/oxc-configs
+npm error   dev @logux/oxc-configs@"^1.1.0" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error C:\Users\henry\AppData\Local\npm-cache\_logs\2026-08-24T07_00_06_920Z-eresolve-report.txt
+npm error A complete log of this run can be found in: C:\Users\henry\AppData\Local\npm-cache\_logs\2026-08-24T07_00_06_920Z-debug-0.log

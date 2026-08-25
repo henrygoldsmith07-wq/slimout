@@ -1,0 +1,123 @@
+
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview 14ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/oxfmt 77ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/svelte 32ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/vite-plus 176ms (cache revalidated)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-playwright 4ms (cache hit)
+npm http cache https://registry.npmjs.org/playwright 25ms (cache hit)
+npm http cache https://registry.npmjs.org/vitest 8ms (cache hit)
+npm http cache https://registry.npmjs.org/@edge-runtime%2fvm 24ms (cache hit)
+npm http cache https://registry.npmjs.org/@opentelemetry%2fapi 8ms (cache hit)
+npm http cache https://registry.npmjs.org/@types%2fnode 25ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-preview 3ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser-webdriverio 7ms (cache hit)
+npm http cache https://registry.npmjs.org/webdriverio 10ms (cache hit)
+npm http cache https://registry.npmjs.org/puppeteer-core 19ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fcoverage-istanbul 4ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fcoverage-v8 4ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fbrowser 5ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fui 6ms (cache hit)
+npm http cache https://registry.npmjs.org/happy-dom 9ms (cache hit)
+npm http cache https://registry.npmjs.org/jsdom 4ms (cache hit)
+npm http cache https://registry.npmjs.org/canvas 5ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/oxlint 27ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/oxlint-tsgolint 176ms (cache revalidated)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-linux-arm 22ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-win32-x64 30ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-darwin-x64 39ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-linux-x64 57ms (cache hit)
+npm http cache https://registry.npmjs.org/tinypool 61ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-darwin-arm64 64ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-win32-arm64 68ms (cache hit)
+npm http cache https://registry.npmjs.org/@typescript%2fnative-preview-linux-arm64 78ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-freebsd-x64 141ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-arm64-gnu 97ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-x64-musl 121ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-android-arm-eabi 36ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-s390x-gnu 107ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-arm64-musl 36ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-darwin-x64 204ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-riscv64-gnu 44ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-openharmony-arm64 47ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-arm-gnueabihf 48ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-darwin-arm64 298ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-android-arm64 293ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-x64-gnu 291ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-freebsd-x64 77ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-riscv64-musl 171ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-darwin-arm64 88ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-win32-x64-msvc 353ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-arm-musleabihf 189ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-android-arm64 97ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-x64-gnu 104ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-x64-musl 101ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-win32-arm64-msvc 272ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-arm64-gnu 54ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-darwin-x64 219ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-win32-x64-msvc 80ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-linux-ppc64-gnu 387ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-win32-ia32-msvc 41ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-s390x-gnu 48ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-arm64-musl 38ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxfmt%2fbinding-win32-ia32-msvc 396ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-android-arm-eabi 55ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-riscv64-gnu 47ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-win32-arm64-msvc 52ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-arm-musleabihf 39ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2flinux-x64 39ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-arm-gnueabihf 58ms (cache revalidated)
+npm http cache https://registry.npmjs.org/obug 16ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-openharmony-arm64 82ms (cache revalidated)
+npm http cache https://registry.npmjs.org/pathe 18ms (cache hit)
+npm http cache https://registry.npmjs.org/std-env 18ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2flinux-arm64 53ms (cache revalidated)
+npm http cache https://registry.npmjs.org/vite 81ms (cache hit)
+npm http cache https://registry.npmjs.org/tinyexec 178ms (cache hit)
+npm http cache https://registry.npmjs.org/picomatch 177ms (cache hit)
+npm http cache https://registry.npmjs.org/tinybench 175ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2fdarwin-x64 242ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2fdarwin-arm64 230ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2fwin32-x64 250ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint-tsgolint%2fwin32-arm64 236ms (cache revalidated)
+npm http cache https://registry.npmjs.org/tinyglobby 187ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fspy 29ms (cache hit)
+npm http cache https://registry.npmjs.org/expect-type 32ms (cache hit)
+npm http cache https://registry.npmjs.org/tinyrainbow 33ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fexpect 25ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2frunner 26ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2futils 38ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fmocker 39ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/magic-string 56ms (cache revalidated)
+npm http cache https://registry.npmjs.org/@vitest%2fsnapshot 40ms (cache hit)
+npm http cache https://registry.npmjs.org/why-is-node-running 36ms (cache hit)
+npm http cache https://registry.npmjs.org/@vitest%2fpretty-format 36ms (cache hit)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-ppc64-gnu 374ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/@oxlint%2fbinding-linux-riscv64-musl 340ms (cache revalidated)
+npm http fetch GET 200 https://registry.npmjs.org/es-module-lexer 65ms (cache revalidated)
+npm error code ERESOLVE
+npm error ERESOLVE could not resolve
+npm error
+npm error While resolving: oxlint@1.79.0
+npm error Found: oxlint-tsgolint@0.22.1
+npm error node_modules/oxlint-tsgolint
+npm error   dev oxlint-tsgolint@"^0.22.1" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peerOptional oxlint-tsgolint@">=7.0.2001" from oxlint@1.79.0
+npm error node_modules/oxlint
+npm error   dev oxlint@"^1.68.0" from the root project
+npm error
+npm error Conflicting peer dependency: oxlint-tsgolint@7.0.2001
+npm error node_modules/oxlint-tsgolint
+npm error   peerOptional oxlint-tsgolint@">=7.0.2001" from oxlint@1.79.0
+npm error   node_modules/oxlint
+npm error     dev oxlint@"^1.68.0" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error C:\Users\henry\AppData\Local\npm-cache\_logs\2026-08-24T07_00_33_499Z-eresolve-report.txt
+npm error A complete log of this run can be found in: C:\Users\henry\AppData\Local\npm-cache\_logs\2026-08-24T07_00_33_499Z-debug-0.log

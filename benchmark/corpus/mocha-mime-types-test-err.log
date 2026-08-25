@@ -1,0 +1,10 @@
+Mime-score logic changes extension->type mappings for the following:
+* asc -> application/pgp-signature is now application/pgp-keys
+* mpp -> application/vnd.ms-project is now application/dash-patch+xml
+* ac -> application/vnd.nokia.n-gage.ac+xml is now application/pkix-attr-cert
+* bdoc -> application/x-bdoc is now application/bdoc
+* wmz -> application/x-msmetafile is now application/x-ms-wmz
+* xsl -> application/xslt+xml is now application/xml
+* wav -> audio/wave is now audio/wav
+* rtf -> text/rtf is now application/rtf
+* xml -> text/xml is now application/xml

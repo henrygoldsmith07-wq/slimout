@@ -1,0 +1,12 @@
+TypeError: util.isDate is not a function
+Occurred while linting C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\test.js:3
+    at _deepEqual (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\core-assert\index.js:174:19)
+    at module.exports (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\deep-strict-equal\index.js:5:9)
+    at VariableDeclarator (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint-plugin-ava\create-ava-rule.js:73:23)
+    at C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\util\safe-emitter.js:45:58
+    at Array.forEach (<anonymous>)
+    at Object.emit (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\util\safe-emitter.js:45:38)
+    at NodeEventGenerator.applySelector (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\util\node-event-generator.js:251:26)
+    at NodeEventGenerator.applySelectors (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\util\node-event-generator.js:280:22)
+    at NodeEventGenerator.enterNode (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\util\node-event-generator.js:294:14)
+    at CodePathAnalyzer.enterNode (C:\Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\debug\node_modules\eslint\lib\code-path-analysis\code-path-analyzer.js:632:23)

@@ -1,0 +1,6 @@
+
+> kleur@4.1.5 build
+> node build
+
+convert "index.mjs" ~> "index.js"
+convert "colors.mjs" ~> "colors.js"
