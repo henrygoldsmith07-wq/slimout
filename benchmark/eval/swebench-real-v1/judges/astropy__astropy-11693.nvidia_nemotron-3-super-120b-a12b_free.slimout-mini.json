@@ -1,0 +1,37 @@
+{
+  "taskId": "astropy__astropy-11693",
+  "model": "nvidia/nemotron-3-super-120b-a12b:free",
+  "framework": "slimout-mini",
+  "judgedAt": "2026-08-25T07:15:27.451Z",
+  "judge": "z-ai/glm-5.2:free",
+  "verdicts": {
+    "raw": {
+      "taskId": "astropy__astropy-11693",
+      "arm": "raw",
+      "model": "nvidia/nemotron-3-super-120b-a12b:free",
+      "judge": "z-ai/glm-5.2:free",
+      "verdict": "unverifiable",
+      "error": "HTTP 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day"
+    },
+    "slimout": {
+      "taskId": "astropy__astropy-11693",
+      "arm": "slimout",
+      "model": "nvidia/nemotron-3-super-120b-a12b:free",
+      "judge": "z-ai/glm-5.2:free",
+      "verdict": "unverifiable",
+      "error": "HTTP 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day"
+    }
+  },
+  "records": {
+    "raw": {
+      "success": false,
+      "failureMode": "no-fix",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-11693-raw-LuPe6Z\\out\\transcript.txt"
+    },
+    "slimout": {
+      "success": false,
+      "failureMode": "crash",
+      "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-11693-slimout-89Er8q\\out\\transcript.txt"
+    }
+  }
+}

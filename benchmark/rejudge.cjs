@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Re-judge completed raw/rtk pairs in an external-eval out directory using a
+ * Re-judge completed raw/slimout pairs in an external-eval out directory using a
  * (possibly different) judge model — without re-running any agent.
  *
  * Usage: node benchmark/rejudge.cjs --manifest <bundle> --out <dir> --judge-model <id>
@@ -37,22 +37,22 @@ async function main() {
   }
 
   let judged = 0;
-  const tally = { raw: {}, rtk: {} };
+  const tally = { raw: {}, slimout: {} };
   for (const [key, pair] of groups) {
-    if (!pair.raw || !pair.rtk) continue;
+    if (!pair.raw || !pair.slimout) continue;
     const [taskId] = key.split('|');
     try {
       const bundle = await pipeline.judgeOnePair(
-        { raw: pair.raw, rtk: pair.rtk, taskId, model: pair.raw.model, framework: pair.raw.framework, task: taskById.get(taskId) },
+        { raw: pair.raw, slimout: pair.slimout, taskId, model: pair.raw.model, framework: pair.raw.framework, task: taskById.get(taskId) },
         { judge: setup.judge, callModel: setup.callModel },
       );
       pipeline.writeVerdictFile(path.join(outDir, 'judges'), bundle);
-      for (const arm of ['raw', 'rtk']) {
+      for (const arm of ['raw', 'slimout']) {
         const v = bundle.verdicts?.[arm]?.verdict || 'unverifiable';
         tally[arm][v] = (tally[arm][v] || 0) + 1;
       }
       judged++;
-      console.log(`judged ${taskId}: raw=${bundle.verdicts?.raw?.verdict} rtk=${bundle.verdicts?.rtk?.verdict}`);
+      console.log(`judged ${taskId}: raw=${bundle.verdicts?.raw?.verdict} slimout=${bundle.verdicts?.slimout?.verdict}`);
     } catch (e) {
       console.error(`judge failed for ${key}: ${e.message}`);
     }

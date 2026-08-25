@@ -3,20 +3,20 @@
 const fs = require('fs');
 const path = require('path');
 
-const MARKER = '<!-- rtk:init -->';
+const MARKER = '<!-- slimout:init -->';
 const SNIPPET = `
 ${MARKER}
-## Token-saving commands (rtk)
-Route noisy or log-heavy commands through \`rtk\` instead of running them directly:
-- Tests/builds: \`rtk err <command>\` — one line on success, only failing details on failure (15+ parsers: vitest/jest, tsc, next, eslint, pytest, ruff, mypy, cargo, go test, gradle/maven, docker, k8s, terraform, npm/yarn/pnpm, git, GHA).
-- Anything else verbose (git, find, grep, cat, ls, etc.): \`rtk <command>\` — same output, long runs truncated.
-- Pipe mode: \`cat log | rtk err --stdin --json\` or \`rtk err --stdin < log\` — composable in shell pipelines, streaming-safe.
-- Config: \`.rtk/config.json\` or \`.rtkrc.json\` (repo-local) and \`~/.config/rtk/config.json\` (global). Keys: \`aggressiveness\` (conservative|balanced|aggressive), \`contextWindow\` (0-10), \`preset\` (claude-code|codex|cursor), \`preservation\` (user file:line patterns that are never dropped).
-- Agent presets: \`rtk err --preset=claude-code\` (also \`RTK_PRESET\` env or \`config.preset\`) tunes defaults for Claude Code vs Codex etc.
-- Dry-run: \`rtk err --dry-run <command>\` shows parser/level/preset without running.
-- Tokens: \`rtk gain\` and \`rtk err --stats --json\` report tokenizer-accurate tokens (o200k_base when js-tiktoken installed) + $ saved.
-- Completion: \`rtk completion <bash|zsh|fish>\` — also supports \`--preset\`, \`--context-window\`, \`--dry-run\`, \`--otel\`.
-Run \`rtk gain\` any time to see cumulative token savings. Claude Code / Codex / Freebuff: this repo prefers \`rtk err\` for test/build tool calls and \`rtk\` for verbose listings — stats in \`.rtk/stats.json\`, raw logs in \`.rtk/raw/\`.
+## Token-saving commands (slimout)
+Route noisy or log-heavy commands through \`slimout\` instead of running them directly:
+- Tests/builds: \`slimout err <command>\` — one line on success, only failing details on failure (15+ parsers: vitest/jest, tsc, next, eslint, pytest, ruff, mypy, cargo, go test, gradle/maven, docker, k8s, terraform, npm/yarn/pnpm, git, GHA).
+- Anything else verbose (git, find, grep, cat, ls, etc.): \`slimout <command>\` — same output, long runs truncated.
+- Pipe mode: \`cat log | slimout err --stdin --json\` or \`slimout err --stdin < log\` — composable in shell pipelines, streaming-safe.
+- Config: \`.slimout/config.json\` or \`.slimoutrc.json\` (repo-local) and \`~/.config/slimout/config.json\` (global). Keys: \`aggressiveness\` (conservative|balanced|aggressive), \`contextWindow\` (0-10), \`preset\` (claude-code|codex|cursor), \`preservation\` (user file:line patterns that are never dropped).
+- Agent presets: \`slimout err --preset=claude-code\` (also \`SLIMOUT_PRESET\` env or \`config.preset\`) tunes defaults for Claude Code vs Codex etc.
+- Dry-run: \`slimout err --dry-run <command>\` shows parser/level/preset without running.
+- Tokens: \`slimout gain\` and \`slimout err --stats --json\` report tokenizer-accurate tokens (o200k_base when js-tiktoken installed) + $ saved.
+- Completion: \`slimout completion <bash|zsh|fish>\` — also supports \`--preset\`, \`--context-window\`, \`--dry-run\`, \`--otel\`.
+Run \`slimout gain\` any time to see cumulative token savings. Claude Code / Codex / Freebuff: this repo prefers \`slimout err\` for test/build tool calls and \`slimout\` for verbose listings — stats in \`.slimout/stats.json\`, raw logs in \`.slimout/raw/\`.
 `;
 
 function ensureGitignore(cwd) {
@@ -24,10 +24,10 @@ function ensureGitignore(cwd) {
   try {
     const content = fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : '';
     const lines = content.split('\n').map((l) => l.trim());
-    if (!lines.includes('.rtk/')) {
-      // `--raw` writes full UNREDACTED output into .rtk/raw/ — a fresh clone
+    if (!lines.includes('.slimout/')) {
+      // `--raw` writes full UNREDACTED output into .slimout/raw/ — a fresh clone
       // of an initialized repo must never commit that.
-      fs.writeFileSync(giPath, content + (content.endsWith('\n') || !content ? '' : '\n') + '.rtk/\n');
+      fs.writeFileSync(giPath, content + (content.endsWith('\n') || !content ? '' : '\n') + '.slimout/\n');
       return true;
     }
   } catch {}
@@ -37,37 +37,39 @@ function ensureGitignore(cwd) {
 function init(cwd) {
   let failed = false;
   try {
-    fs.mkdirSync(path.join(cwd, '.rtk'), { recursive: true });
-    const configPath = path.join(cwd, '.rtk', 'config.json');
+    fs.mkdirSync(path.join(cwd, '.slimout'), { recursive: true });
+    const configPath = path.join(cwd, '.slimout', 'config.json');
     if (!fs.existsSync(configPath)) {
-      fs.writeFileSync(configPath, JSON.stringify({ aggressiveness: 'balanced', contextWindow: 2, structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true } }, null, 2));
+      fs.writeFileSync(configPath, JSON.stringify({ aggressiveness: 'adaptive', contextWindow: 2, structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true } }, null, 2));
     }
   } catch (e) {
-    console.error(`[rtk] could not write .rtk/config: ${e.message}`);
+    console.error(`[slimout] could not write .slimout/config: ${e.message}`);
     failed = true;
   }
-  // Also ensure .rtk/plugins dir exists (for plugin discovery)
-  try { fs.mkdirSync(path.join(cwd, '.rtk', 'plugins'), { recursive: true }); } catch {}
+  // Also ensure .slimout/plugins dir exists (for plugin discovery)
+  try { fs.mkdirSync(path.join(cwd, '.slimout', 'plugins'), { recursive: true }); } catch {}
 
-  if (ensureGitignore(cwd)) console.log('[ok] Added .rtk/ to .gitignore');
+  if (ensureGitignore(cwd)) console.log('[ok] Added .slimout/ to .gitignore');
 
   const claudeMdPath = path.join(cwd, 'CLAUDE.md');
   let content = '';
   try {
     content = fs.existsSync(claudeMdPath) ? fs.readFileSync(claudeMdPath, 'utf8') : '';
   } catch {}
-  if (content.includes(MARKER)) {
-    console.log('[ok] rtk already initialized (CLAUDE.md unchanged, config ensured)');
+  // Repos initialized before the rename carry `<!-- rtk:init -->`; treat the
+  // legacy marker as satisfied so re-running init never duplicates sections.
+  if (content.includes(MARKER) || content.includes('<!-- rtk:init -->')) {
+    console.log('[ok] slimout already initialized (CLAUDE.md unchanged, config ensured)');
     if (failed) process.exitCode = 1;
     return;
   }
   try {
     fs.writeFileSync(claudeMdPath, content + SNIPPET);
-    console.log('[ok] Added rtk instructions to CLAUDE.md');
+    console.log('[ok] Added slimout instructions to CLAUDE.md');
   } catch (e) {
     // CLAUDE.md may exist as a directory or the tree may be read-only —
     // previously this crashed with a raw stack trace after partial setup.
-    console.error(`[rtk] failed to update CLAUDE.md: ${e.message}`);
+    console.error(`[slimout] failed to update CLAUDE.md: ${e.message}`);
     process.exitCode = 1;
     return;
   }
@@ -75,13 +77,13 @@ function init(cwd) {
   // Native integrations: Codex + Freebuff hints (AGENTS.md)
   const agentsPath = path.join(cwd, 'AGENTS.md');
   if (!fs.existsSync(agentsPath)) {
-    try { fs.writeFileSync(agentsPath, `# Agents\n\nThis repo uses \`rtk\` for token-saving tool calls. See \`CLAUDE.md\` rtk section.\n`); } catch {}
+    try { fs.writeFileSync(agentsPath, `# Agents\n\nThis repo uses \`slimout\` for token-saving tool calls. See \`CLAUDE.md\` slimout section.\n`); } catch {}
   }
   const codexPath = path.join(cwd, '.codex', 'config.toml');
   try {
     if (!fs.existsSync(codexPath)) {
       fs.mkdirSync(path.join(cwd, '.codex'), { recursive: true });
-      fs.writeFileSync(codexPath, '# Codex — prefer rtk for test/build tool calls\n# rtk err npm test  # filtered\n# rtk err --json --stats npm test  # machine-readable\n');
+      fs.writeFileSync(codexPath, '# Codex — prefer slimout for test/build tool calls\n# slimout err npm test  # filtered\n# slimout err --json --stats npm test  # machine-readable\n');
     }
   } catch {}
 
@@ -90,7 +92,7 @@ function init(cwd) {
     const ocPath = path.join(cwd, '.opencode', 'instructions.md');
     if (!fs.existsSync(ocPath)) {
       fs.mkdirSync(path.join(cwd, '.opencode'), { recursive: true });
-      fs.writeFileSync(ocPath, '# OpenCode\n\nThis repo uses `rtk` for token-saving tool calls. See the `CLAUDE.md` rtk section.\n');
+      fs.writeFileSync(ocPath, '# OpenCode\n\nThis repo uses `slimout` for token-saving tool calls. See the `CLAUDE.md` slimout section.\n');
       console.log('[ok] OpenCode instructions written to .opencode/instructions.md');
     }
   } catch {}

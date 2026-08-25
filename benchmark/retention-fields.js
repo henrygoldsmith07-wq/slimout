@@ -2,7 +2,7 @@
 
 /**
  * Information-retention benchmark — per-field accuracy.
- * Measures whether rtk preserves: filename, path, line/col, error type,
+ * Measures whether slimout preserves: filename, path, line/col, error type,
  * failed test name, expected/actual, stack frame, exit status, command,
  * warning type, root-cause, remediation. Reports per field and per parser family.
  *
@@ -112,10 +112,10 @@ function evaluate() {
 
 function render(perCase, agg, perParser, prov) {
   const lines=[];
-  lines.push('# RTK retention — per-field accuracy');
+  lines.push('# SLIMOUT retention — per-field accuracy');
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
-  lines.push(`RTK commit: ${prov.rtkCommit}`);
+  lines.push(`SLIMOUT commit: ${prov.slimoutCommit}`);
   lines.push(`Corpus version: ${prov.corpusVersion}`);
   lines.push(`Tokenizer: ${require('../src/tokens').encodingName()}`);
   lines.push('');
@@ -172,7 +172,7 @@ function render(perCase, agg, perParser, prov) {
   lines.push('## Provenance');
   lines.push('');
   lines.push('```');
-  lines.push(`rtk commit: ${prov.rtkCommit}`);
+  lines.push(`slimout commit: ${prov.slimoutCommit}`);
   lines.push(`benchmark: ${prov.benchmarkVersion}`);
   lines.push(`corpus: ${prov.corpusVersion}`);
   lines.push(`os: ${prov.operatingSystem}`);
@@ -197,15 +197,15 @@ if(require.main===module){
   const write=process.argv.includes('--write');
   const {perCase, agg, markdown}=run({write});
   console.log(markdown);
-  if(write) console.log('[rtk retention-fields] wrote benchmark/retention-fields.md + retention-fields.json');
+  if(write) console.log('[slimout retention-fields] wrote benchmark/retention-fields.md + retention-fields.json');
   // Fail only if truly critical failure-indicating fields are lost.
   // filename/line/stack are noisy: passing-test filenames and internal frames are
   // intentionally dropped, so overall pct is low by design. The parser guarantee
   // is about error-indicating fields.
   const critical=['error_type','failed_test_name'];
   const failed=critical.filter(fid=> agg[fid].retentionPct!=null && agg[fid].retentionPct < 95);
-  if(failed.length) { console.error(`[rtk retention-fields] FAIL — critical fields below 95%: ${failed.join(', ')}`); process.exitCode=1; }
-  else console.log(`[rtk retention-fields] PASS — all critical fields ≥95% across ${perCase.length} cases`);
+  if(failed.length) { console.error(`[slimout retention-fields] FAIL — critical fields below 95%: ${failed.join(', ')}`); process.exitCode=1; }
+  else console.log(`[slimout retention-fields] PASS — all critical fields ≥95% across ${perCase.length} cases`);
 }
 
 module.exports={run, evaluate};

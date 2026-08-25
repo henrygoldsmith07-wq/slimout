@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-08-21T20:38:10.564Z",
+  "generatedAt": "2026-08-25T06:27:59.353Z",
   "provenance": {
-    "rtkCommit": "8caf81ce61662952bb1f10581eac3d80e0575b07",
-    "benchmarkVersion": "0.3.0",
-    "corpusVersion": "corpus-50-777a244a"
+    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-52-f25f6ab5"
   },
   "headline": {
     "overallReductionPct": 99,
@@ -16,7 +16,7 @@
   },
   "reduction": {
     "tokenizer": "o200k_base",
-    "generatedAt": "2026-08-13T15:08:57.699Z",
+    "generatedAt": "2026-08-25T06:17:09.219Z",
     "cases": 35,
     "totals": {
       "rawTokens": 117086,
@@ -423,24 +423,24 @@
         "level": "aggressive",
         "total": 300,
         "rawSuccessRate": 0.97,
-        "rtkSuccessRate": 0.97,
-        "avgReduction": 97,
+        "slimoutSuccessRate": 0.97,
+        "avgReduction": 98,
         "equivalent": true
       },
       {
         "level": "balanced",
         "total": 300,
         "rawSuccessRate": 0.97,
-        "rtkSuccessRate": 0.97,
-        "avgReduction": 97,
+        "slimoutSuccessRate": 0.97,
+        "avgReduction": 98,
         "equivalent": true
       },
       {
         "level": "conservative",
         "total": 300,
         "rawSuccessRate": 0.97,
-        "rtkSuccessRate": 0.97,
-        "avgReduction": 97,
+        "slimoutSuccessRate": 0.97,
+        "avgReduction": 98,
         "equivalent": true
       }
     ]
@@ -452,9 +452,9 @@
     "stats": {
       "total": 300,
       "rawSuccesses": 291,
-      "rtkSuccesses": 291,
+      "slimoutSuccesses": 291,
       "rawSuccessRate": 0.97,
-      "rtkSuccessRate": 0.97,
+      "slimoutSuccessRate": 0.97,
       "pairedDifference": 0,
       "discordant": 0,
       "confidenceInterval": {
@@ -464,8 +464,8 @@
       "margin": 0.05,
       "equivalent": true,
       "avgRawTokens": 4190,
-      "avgRtkTokens": 106,
-      "avgReduction": 97
+      "avgSlimoutTokens": 103,
+      "avgReduction": 98
     },
     "equivalence": {
       "n": 300,
@@ -481,11 +481,42 @@
       "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
     },
     "economics": {
-      "net": 1224996,
-      "netPct": 0.9747,
+      "net": 1226050,
+      "netPct": 0.9755,
       "extraRetries": 0,
       "profitable": true,
-      "note": "Saved 1225.0k tokens with no additional retries."
+      "note": "Saved 1226.0k tokens with no additional retries."
+    },
+    "netSavings": {
+      "primary": {
+        "name": "Net Agent Token Reduction",
+        "ratio": 0.02450803713719902,
+        "reductionPct": 0.9755,
+        "rawInputTokens": 1256853,
+        "slimoutInputTokens": 30803
+      },
+      "adjustments": [
+        {
+          "kind": "retryAdjusted",
+          "available": true,
+          "note": "1226.0k tokens saved gross with no additional round trips."
+        },
+        {
+          "kind": "costAdjusted",
+          "available": true,
+          "note": "Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set."
+        },
+        {
+          "kind": "latencyAdjusted",
+          "available": true,
+          "note": "SLIMOUT averaged 3.97ms vs raw 14ms (3.60×); reduction adjusted to 351.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock."
+        },
+        {
+          "kind": "successAdjusted",
+          "available": true,
+          "note": "Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed."
+        }
+      ]
     },
     "wilson": {
       "alpha": 0.05,
@@ -494,7 +525,7 @@
         "lower": 0.944,
         "upper": 0.9841
       },
-      "rtk": {
+      "slimout": {
         "point": 0.97,
         "lower": 0.944,
         "upper": 0.9841
@@ -503,22 +534,29 @@
   },
   "evidence": {
     "corpusInventory": {
-      "total": 49,
+      "total": 51,
       "byProvenance": {
         "synthetic": 29,
         "adversarial": 14,
-        "captured": 6
+        "captured": 8
       }
     },
     "pairedCount": 300
   },
   "retention": {
-    "cases": 19,
-    "criticalRetained": 19,
+    "cases": 50,
+    "criticalRetained": 50,
     "missed": []
   },
   "retentionFields": {
     "fields": [
+      {
+        "field": "positional_ref",
+        "label": "VS-style positional ref",
+        "retentionPct": 100,
+        "casesPerfectRate": 100,
+        "casesApplicable": 1
+      },
       {
         "field": "failed_test_name",
         "label": "failed test name",
@@ -529,9 +567,9 @@
       {
         "field": "error_type",
         "label": "error type",
-        "retentionPct": 96,
-        "casesPerfectRate": 95,
-        "casesApplicable": 44
+        "retentionPct": 98,
+        "casesPerfectRate": 98,
+        "casesApplicable": 47
       },
       {
         "field": "exit_status",
@@ -548,74 +586,74 @@
         "casesApplicable": 6
       },
       {
+        "field": "remediation",
+        "label": "actionable remediation clues",
+        "retentionPct": 78,
+        "casesPerfectRate": 71,
+        "casesApplicable": 7
+      },
+      {
         "field": "expected_value",
         "label": "expected value",
-        "retentionPct": 80,
-        "casesPerfectRate": 80,
-        "casesApplicable": 5
+        "retentionPct": 77,
+        "casesPerfectRate": 78,
+        "casesApplicable": 9
       },
       {
         "field": "actual_value",
         "label": "actual value",
-        "retentionPct": 75,
-        "casesPerfectRate": 67,
-        "casesApplicable": 3
+        "retentionPct": 67,
+        "casesPerfectRate": 60,
+        "casesApplicable": 5
       },
       {
         "field": "command",
         "label": "command",
-        "retentionPct": 67,
-        "casesPerfectRate": 63,
-        "casesApplicable": 8
-      },
-      {
-        "field": "remediation",
-        "label": "actionable remediation clues",
-        "retentionPct": 60,
-        "casesPerfectRate": 50,
-        "casesApplicable": 8
+        "retentionPct": 63,
+        "casesPerfectRate": 56,
+        "casesApplicable": 9
       },
       {
         "field": "path",
         "label": "path",
-        "retentionPct": 57,
+        "retentionPct": 58,
         "casesPerfectRate": 82,
-        "casesApplicable": 33
+        "casesApplicable": 34
+      },
+      {
+        "field": "root_cause",
+        "label": "root-cause context",
+        "retentionPct": 45,
+        "casesPerfectRate": 67,
+        "casesApplicable": 6
+      },
+      {
+        "field": "filename",
+        "label": "filename",
+        "retentionPct": 33,
+        "casesPerfectRate": 73,
+        "casesApplicable": 49
       },
       {
         "field": "line_number",
         "label": "line number",
-        "retentionPct": 41,
+        "retentionPct": 33,
         "casesPerfectRate": 76,
         "casesApplicable": 37
       },
       {
         "field": "column",
         "label": "column",
-        "retentionPct": 40,
+        "retentionPct": 32,
         "casesPerfectRate": 73,
         "casesApplicable": 33
       },
       {
         "field": "stack_frame",
         "label": "relevant stack frame",
-        "retentionPct": 36,
+        "retentionPct": 27,
         "casesPerfectRate": 78,
         "casesApplicable": 23
-      },
-      {
-        "field": "root_cause",
-        "label": "root-cause context",
-        "retentionPct": 36,
-        "casesPerfectRate": 50,
-        "casesApplicable": 6
-      },
-      {
-        "field": "filename",
-        "label": "filename",
-        "retentionPct": 35,
-        "casesPerfectRate": 77,
-        "casesApplicable": 48
       }
     ]
   },

@@ -15,7 +15,7 @@ test('hand-checked MOVER bounds: 5/10 vs 4/10 gives ciLower ~ -0.4898', () => {
   assert.equal(ni.nonInferiority(5, 10, 4, 10, 0.4).passes, false);
 });
 
-test('spec case: raw 0.90 vs rtk 0.88 at n=1600 passes delta .05, fails delta .01', () => {
+test('spec case: raw 0.90 vs slimout 0.88 at n=1600 passes delta .05, fails delta .01', () => {
   const passesWide = ni.nonInferiority(1440, 1600, 1408, 1600, 0.05);
   assert.equal(passesWide.passes, true);
   assert.ok(passesWide.ciLower > -0.05 && passesWide.ciLower < -0.03, `ciLower was ${passesWide.ciLower}`);
@@ -123,8 +123,8 @@ test('extra fields in the actual config do not count against the promise', () =>
 });
 
 test('deep structures must match exactly to pass validation', () => {
-  const prereq = ni.preregister({ arms: ['raw', 'rtk'], thresholds: { low: 1, high: 5 } });
-  assert.equal(ni.validatePreregistration(prereq, { arms: ['raw', 'rtk'], thresholds: { high: 5, low: 1 } }).ok, true);
-  assert.equal(ni.validatePreregistration(prereq, { arms: ['rtk', 'raw'], thresholds: { low: 1, high: 5 } }).ok, false);
-  assert.equal(ni.validatePreregistration(prereq, { arms: ['raw', 'rtk'], thresholds: { low: 1, high: 6 } }).ok, false);
+  const prereq = ni.preregister({ arms: ['raw', 'slimout'], thresholds: { low: 1, high: 5 } });
+  assert.equal(ni.validatePreregistration(prereq, { arms: ['raw', 'slimout'], thresholds: { high: 5, low: 1 } }).ok, true);
+  assert.equal(ni.validatePreregistration(prereq, { arms: ['slimout', 'raw'], thresholds: { low: 1, high: 5 } }).ok, false);
+  assert.equal(ni.validatePreregistration(prereq, { arms: ['raw', 'slimout'], thresholds: { low: 1, high: 6 } }).ok, false);
 });

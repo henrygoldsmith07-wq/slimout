@@ -1,4 +1,4 @@
-.rtk/
+.slimout/
 *.tgz
 node_modules/
 benchmark/.tmp-capture/
@@ -8,3 +8,4 @@ benchmark/data/
 
 .corpus-cache/
 benchmark/.grow-state.json
+benchmark/eval/**/attempts/

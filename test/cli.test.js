@@ -7,13 +7,13 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
 function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-cli-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-cli-test-'));
 }
 
-test('rtk err reports a one-line success summary for a passing command', () => {
+test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
   const out = execFileSync('node', [BIN, 'err', 'node', '-e', "console.log('5 tests passed')"], {
@@ -25,7 +25,7 @@ test('rtk err reports a one-line success summary for a passing command', () => {
   assert.match(out, /passed/);
 });
 
-test('rtk err surfaces failure details and a non-zero exit code', () => {
+test('slimout err surfaces failure details and a non-zero exit code', () => {
   const cwd = tempDir();
 
   assert.throws(() => {
@@ -37,7 +37,7 @@ test('rtk err surfaces failure details and a non-zero exit code', () => {
   }, /Command failed/);
 });
 
-test('rtk gain reflects commands run through the CLI', () => {
+test('slimout gain reflects commands run through the CLI', () => {
   const cwd = tempDir();
 
   execFileSync('node', [BIN, 'err', 'node', '-e', "console.log('ok')"], { cwd, encoding: 'utf8' });

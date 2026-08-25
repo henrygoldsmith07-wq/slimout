@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { pickParser, PARSERS } = require('../src/parsers');
 
-// Labeled corpus: argv (as the CLI would see it, incl. the wrapper `rtk`)
+// Labeled corpus: argv (as the CLI would see it, incl. the wrapper `slimout`)
 // plus the output the tool produced. `expected` is the parser the CLI should
 // select. Includes argv-fast-path cases AND output-sniff cases.
 function buildCases() {
@@ -68,7 +68,7 @@ function evaluate(cases) {
 
 function render(rows) {
   const lines = [];
-  lines.push('# RTK benchmark — parser-detection accuracy');
+  lines.push('# SLIMOUT benchmark — parser-detection accuracy');
   lines.push('');
   lines.push(`Generated: ${new Date().toISOString()}`);
   lines.push('');
@@ -103,13 +103,13 @@ if (require.main === module) {
   const write = process.argv.includes('--write');
   const { rows, markdown } = run({ writeArtifacts: write });
   console.log(markdown);
-  if (write) console.log('[rtk detection] wrote benchmark/detection.md and detection.json');
+  if (write) console.log('[slimout detection] wrote benchmark/detection.md and detection.json');
   const misses = rows.filter((r) => !r.ok);
   if (misses.length) {
-    console.error(`[rtk detection] FAIL — ${misses.length} miss(es): ${misses.map((r) => `${r.label} (expected ${r.expectedName}, got ${r.gotName})`).join('; ')}`);
+    console.error(`[slimout detection] FAIL — ${misses.length} miss(es): ${misses.map((r) => `${r.label} (expected ${r.expectedName}, got ${r.gotName})`).join('; ')}`);
     process.exitCode = 1;
   } else {
-    console.log(`[rtk detection] PASS — ${rows.length}/${rows.length} cases detected correctly`);
+    console.log(`[slimout detection] PASS — ${rows.length}/${rows.length} cases detected correctly`);
   }
 }
 

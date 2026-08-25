@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-21T14:27:43.665Z",
+  "generatedAt": "2026-08-25T06:27:52.034Z",
   "provenance": {
-    "rtkCommit": "8caf81ce61662952bb1f10581eac3d80e0575b07",
-    "rtkShortCommit": "8caf81c",
-    "benchmarkVersion": "0.3.0",
-    "corpusVersion": "corpus-50-b5bd6ac2",
-    "repositoryCommit": "8caf81ce61662952bb1f10581eac3d80e0575b07",
+    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "slimoutShortCommit": "860730d",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-52-f25f6ab5",
+    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,16 +21,16 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-21T14:27:43.665Z",
+    "executionDate": "2026-08-25T06:27:52.034Z",
     "nodeVersion": "v24.16.0",
     "benchmarkName": "evidence"
   },
   "corpusInventory": {
-    "total": 49,
+    "total": 51,
     "byProvenance": {
       "synthetic": 29,
       "adversarial": 14,
-      "captured": 6
+      "captured": 8
     }
   },
   "paired": {
@@ -38,9 +38,9 @@
     "stats": {
       "total": 300,
       "rawSuccesses": 291,
-      "rtkSuccesses": 291,
+      "slimoutSuccesses": 291,
       "rawSuccessRate": 0.97,
-      "rtkSuccessRate": 0.97,
+      "slimoutSuccessRate": 0.97,
       "pairedDifference": 0,
       "discordant": 0,
       "discordantPairs": {
@@ -54,14 +54,14 @@
       "margin": 0.05,
       "equivalent": true,
       "rawToolTokens": 1256853,
-      "rtkToolTokens": 31857,
+      "slimoutToolTokens": 30803,
       "avgRawTokens": 4190,
-      "avgRtkTokens": 106,
-      "avgReduction": 97,
-      "totalLatencyRaw": 2109.8833000000004,
-      "totalLatencyRtk": 645.0390000000017,
-      "avgLatencyRaw": 7.032944333333335,
-      "avgLatencyRtk": 2.1501300000000056
+      "avgSlimoutTokens": 103,
+      "avgReduction": 98,
+      "totalLatencyRaw": 5311.841500000003,
+      "totalLatencySlimout": 1351.3644999999942,
+      "avgLatencyRaw": 17.706138333333342,
+      "avgLatencySlimout": 4.5045483333333145
     },
     "equivalence": {
       "n": 300,
@@ -107,43 +107,51 @@
   "retention": {
     "filename": {
       "label": "filename",
-      "casesApplicable": 48,
-      "total": 300,
-      "retained": 65,
-      "retentionPct": 22,
-      "casesPerfectRate": 75
+      "casesApplicable": 49,
+      "total": 198,
+      "retained": 66,
+      "retentionPct": 33,
+      "casesPerfectRate": 73
     },
     "path": {
       "label": "path",
-      "casesApplicable": 33,
-      "total": 80,
-      "retained": 46,
-      "retentionPct": 57,
+      "casesApplicable": 34,
+      "total": 81,
+      "retained": 47,
+      "retentionPct": 58,
       "casesPerfectRate": 82
     },
     "line_number": {
       "label": "line number",
       "casesApplicable": 37,
       "total": 329,
-      "retained": 135,
-      "retentionPct": 41,
+      "retained": 107,
+      "retentionPct": 33,
       "casesPerfectRate": 76
     },
     "column": {
       "label": "column",
       "casesApplicable": 33,
       "total": 323,
-      "retained": 130,
-      "retentionPct": 40,
+      "retained": 102,
+      "retentionPct": 32,
       "casesPerfectRate": 73
+    },
+    "positional_ref": {
+      "label": "VS-style positional ref",
+      "casesApplicable": 1,
+      "total": 1,
+      "retained": 1,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "error_type": {
       "label": "error type",
-      "casesApplicable": 44,
-      "total": 52,
-      "retained": 50,
-      "retentionPct": 96,
-      "casesPerfectRate": 95
+      "casesApplicable": 47,
+      "total": 62,
+      "retained": 61,
+      "retentionPct": 98,
+      "casesPerfectRate": 98
     },
     "failed_test_name": {
       "label": "failed test name",
@@ -155,33 +163,33 @@
     },
     "expected_value": {
       "label": "expected value",
-      "casesApplicable": 5,
-      "total": 5,
-      "retained": 4,
-      "retentionPct": 80,
-      "casesPerfectRate": 80
+      "casesApplicable": 9,
+      "total": 13,
+      "retained": 10,
+      "retentionPct": 77,
+      "casesPerfectRate": 78
     },
     "actual_value": {
       "label": "actual value",
-      "casesApplicable": 3,
-      "total": 4,
-      "retained": 3,
-      "retentionPct": 75,
-      "casesPerfectRate": 67
+      "casesApplicable": 5,
+      "total": 6,
+      "retained": 4,
+      "retentionPct": 67,
+      "casesPerfectRate": 60
     },
     "stack_frame": {
       "label": "relevant stack frame",
       "casesApplicable": 23,
       "total": 288,
-      "retained": 105,
-      "retentionPct": 36,
+      "retained": 77,
+      "retentionPct": 27,
       "casesPerfectRate": 78
     },
     "exit_status": {
       "label": "exit status",
       "casesApplicable": 13,
-      "total": 18,
-      "retained": 17,
+      "total": 16,
+      "retained": 15,
       "retentionPct": 94,
       "casesPerfectRate": 92
     },
@@ -189,9 +197,9 @@
       "label": "command",
       "casesApplicable": 9,
       "total": 16,
-      "retained": 9,
-      "retentionPct": 56,
-      "casesPerfectRate": 44
+      "retained": 10,
+      "retentionPct": 63,
+      "casesPerfectRate": 56
     },
     "warning_type": {
       "label": "warning type",
@@ -205,17 +213,17 @@
       "label": "root-cause context",
       "casesApplicable": 6,
       "total": 11,
-      "retained": 4,
-      "retentionPct": 36,
-      "casesPerfectRate": 50
+      "retained": 5,
+      "retentionPct": 45,
+      "casesPerfectRate": 67
     },
     "remediation": {
       "label": "actionable remediation clues",
-      "casesApplicable": 8,
-      "total": 10,
-      "retained": 6,
-      "retentionPct": 60,
-      "casesPerfectRate": 50
+      "casesApplicable": 7,
+      "total": 9,
+      "retained": 7,
+      "retentionPct": 78,
+      "casesPerfectRate": 71
     }
   },
   "failures": {

@@ -51,11 +51,19 @@ test('confidence is the mean of coverage and retention', () => {
 });
 
 test('field retention measures exact fractions of critical fields kept', () => {
-  const raw = ['a/src/one.ts', 'b/src/two.ts', 'c/src/three.ts', 'd/src/four.ts'].join('\n');
-  assert.equal(fieldRetention(raw, 'only a/src/one.ts survives'), 0.25);
-  assert.equal(fieldRetention(raw, 'a/src/one.ts and d/src/four.ts survive'), 0.5);
-  assert.equal(fieldRetention(raw, 'a/src/one.ts b/src/two.ts c/src/three.ts d/src/four.ts'), 1);
+  // Fields only count when they sit on a failure-grade line. Each fixture
+  // line contributes its filename plus the shared `FAIL` error_type token,
+  // so five distinct field values exist across the four lines.
+  const raw = ['FAIL a/src/one.ts', 'FAIL b/src/two.ts', 'FAIL c/src/three.ts', 'FAIL d/src/four.ts'].join('\n');
+  assert.equal(fieldRetention(raw, 'only a/src/one.ts survives'), 0.2);   // 1 of 5
+  assert.equal(fieldRetention(raw, 'a/src/one.ts and d/src/four.ts survive'), 0.4);
+  assert.equal(fieldRetention(raw, 'a/src/one.ts b/src/two.ts c/src/three.ts d/src/four.ts'), 0.8);
   assert.equal(fieldRetention(raw, 'nothing survived here'), 0);
+});
+
+test('fields confined to passing-noise lines are vacuous, not lost', () => {
+  const noiseOnly = ['✓ ok src/passing-one.ts', '✓ ok src/passing-two.ts'].join('\n');
+  assert.equal(fieldRetention(noiseOnly, ''), 1);
 });
 
 test('empty or signal-free raw is vacuously confident', () => {

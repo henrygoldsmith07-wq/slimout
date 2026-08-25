@@ -26,7 +26,7 @@ function runCommand(argv) {
   if (result.error) {
     // Previously a failed spawn produced empty output + exit 1 with zero
     // diagnostics; surface what actually went wrong.
-    console.error(`[rtk] failed to spawn "${cmd}": ${result.error.message}`);
+    console.error(`[slimout] failed to spawn "${cmd}": ${result.error.message}`);
     return { output: '', exitCode: 127 };
   }
   // Normalize stdout to end with a newline before appending stderr — gluing

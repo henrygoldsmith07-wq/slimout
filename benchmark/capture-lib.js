@@ -27,19 +27,19 @@ const CATALOG = [
   { tool: 'npm', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'npm', scenario: 'fail', requires: ['--version'],
-    argv: ['run', 'rtk-missing-script-xyz'], skipIfMissing: true,
+    argv: ['run', 'slimout-missing-script-xyz'], skipIfMissing: true,
   },
 
   { tool: 'pnpm', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'pnpm', scenario: 'fail', requires: ['--version'],
-    argv: ['run', 'rtk-missing-script-xyz'], skipIfMissing: true,
+    argv: ['run', 'slimout-missing-script-xyz'], skipIfMissing: true,
   },
 
   { tool: 'bun', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'bun', scenario: 'fail', requires: ['--version'],
-    argv: ['run', 'rtk-missing-script-xyz'], skipIfMissing: true,
+    argv: ['run', 'slimout-missing-script-xyz'], skipIfMissing: true,
   },
 
   { tool: 'pytest', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
@@ -118,7 +118,7 @@ const CATALOG = [
   { tool: 'gradle', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'gradle', scenario: 'fail', requires: ['--version'],
-    argv: ['--console=plain', 'rtkNoSuchTask'], skipIfMissing: true,
+    argv: ['--console=plain', 'slimoutNoSuchTask'], skipIfMissing: true,
     timeoutMs: 120000,
   },
 
@@ -171,13 +171,13 @@ const CATALOG = [
   { tool: 'aws', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'aws', scenario: 'fail', requires: ['--version'],
-    argv: ['rtk-invalid-service-xyz', 'describe-things'], skipIfMissing: true,
+    argv: ['slimout-invalid-service-xyz', 'describe-things'], skipIfMissing: true,
   },
 
   { tool: 'gcloud', scenario: 'pass', requires: ['--version'], argv: ['--version'], skipIfMissing: true },
   {
     tool: 'gcloud', scenario: 'fail', requires: ['--version'],
-    argv: ['rtk-invalid-group', 'list'], skipIfMissing: true,
+    argv: ['slimout-invalid-group', 'list'], skipIfMissing: true,
   },
 
   {
@@ -187,7 +187,7 @@ const CATALOG = [
   },
   {
     tool: 'az', scenario: 'fail', requires: ['--version'],
-    argv: ['rtk-invalid-group', 'list'], skipIfMissing: true,
+    argv: ['slimout-invalid-group', 'list'], skipIfMissing: true,
     env: { AZURE_CLI_DISABLE_VERSION_CHECK: '1' },
   },
 
@@ -267,7 +267,7 @@ const CATALOG = [
     tool: 'gcc', scenario: 'pass', requires: ['--version'],
     argv: ['-Wall', '-o', 'hello.out', 'hello.c'], skipIfMissing: true,
     setup: {
-      'hello.c': '#include <stdio.h>\n\nint main(void) {\n  printf("hello rtk\\n");\n  return 0;\n}\n',
+      'hello.c': '#include <stdio.h>\n\nint main(void) {\n  printf("hello slimout\\n");\n  return 0;\n}\n',
     },
   },
   {
@@ -282,7 +282,7 @@ const CATALOG = [
     tool: 'cc', scenario: 'pass', requires: ['--version'],
     argv: ['-Wall', '-o', 'hello.out', 'hello.c'], skipIfMissing: true,
     setup: {
-      'hello.c': '#include <stdio.h>\n\nint main(void) {\n  printf("hello rtk\\n");\n  return 0;\n}\n',
+      'hello.c': '#include <stdio.h>\n\nint main(void) {\n  printf("hello slimout\\n");\n  return 0;\n}\n',
     },
   },
   {
@@ -297,7 +297,7 @@ const CATALOG = [
     tool: 'javac', scenario: 'pass', requires: ['-version'],
     argv: ['Hello.java'], skipIfMissing: true,
     setup: {
-      'Hello.java': 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello rtk");\n  }\n}\n',
+      'Hello.java': 'public class Hello {\n  public static void main(String[] args) {\n    System.out.println("hello slimout");\n  }\n}\n',
     },
   },
   {
@@ -314,7 +314,7 @@ const CATALOG = [
     tool: 'cargo', scenario: 'clippy-warn', requires: ['--version'],
     argv: ['clippy', '--quiet'], skipIfMissing: true,
     setup: {
-      'Cargo.toml': '[package]\nname = "rtk-clippy-fixture"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n',
+      'Cargo.toml': '[package]\nname = "slimout-clippy-fixture"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n',
       'src/main.rs': 'fn main() {\n    let _unused = ((1 + 1));\n    println!("hi");\n}\n',
     },
     timeoutMs: 120000,
@@ -323,7 +323,7 @@ const CATALOG = [
     tool: 'cargo', scenario: 'clippy-fail', requires: ['--version'],
     argv: ['clippy', '--quiet', '--', '-D', 'warnings'], skipIfMissing: true,
     setup: {
-      'Cargo.toml': '[package]\nname = "rtk-clippy-fixture"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n',
+      'Cargo.toml': '[package]\nname = "slimout-clippy-fixture"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n',
       'src/main.rs': 'fn main() {\n    let _unused = ((1 + 1));\n    println!("hi");\n}\n',
     },
     timeoutMs: 120000,
@@ -343,7 +343,7 @@ const CATALOG = [
   {
     tool: 'pylint', scenario: 'pass', requires: ['--version'],
     argv: ['good.py'], skipIfMissing: true,
-    setup: { 'good.py': 'def main():\n    print("hello rtk")\n\n\nif __name__ == "__main__":\n    main()\n' },
+    setup: { 'good.py': 'def main():\n    print("hello slimout")\n\n\nif __name__ == "__main__":\n    main()\n' },
     timeoutMs: 45000,
   },
   {
@@ -356,7 +356,7 @@ const CATALOG = [
   {
     tool: 'flake8', scenario: 'pass', requires: ['--version'],
     argv: ['good.py'], skipIfMissing: true,
-    setup: { 'good.py': 'def main():\n    print("hello rtk")\n\n\nif __name__ == "__main__":\n    main()\n' },
+    setup: { 'good.py': 'def main():\n    print("hello slimout")\n\n\nif __name__ == "__main__":\n    main()\n' },
   },
   {
     tool: 'flake8', scenario: 'violations', requires: ['--version'],

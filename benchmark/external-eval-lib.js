@@ -5,7 +5,7 @@
  * Statistical machinery is reused from src/equivalence.js (Wilson, TOST,
  * McNemar); model tiers from src/providers.js; pricing from src/tokens.js.
  *
- * The harness evaluates raw-vs-RTK on independently-sourced coding-agent
+ * The harness evaluates raw-vs-SLIMOUT on independently-sourced coding-agent
  * tasks across model tiers and agent frameworks. A task may only support an
  * EXTERNAL claim when its `source` is 'independent'; anything else
  * ('internal', 'internal-sample', ...) is flagged separately and can never be
@@ -14,11 +14,12 @@
 
 const { wilsonInterval, tostPaired, mcnemarExact } = require('../src/equivalence');
 const { MODEL_REGISTRY, TIER_ORDER } = require('../src/providers');
+const { agentSavings } = require('../src/net-savings');
 
 let COST_TABLE = {};
 try { ({ COST_TABLE } = require('../src/tokens')); } catch { /* pricing optional */ }
 
-const ARMS = ['raw', 'rtk'];
+const ARMS = ['raw', 'slimout'];
 const FAILURE_TAXONOMY = ['timeout', 'crash', 'wrong-fix', 'no-fix', 'infinite-loop', 'tool-misuse', 'context-overflow', 'other'];
 
 // ---------------------------------------------------------------------------
@@ -49,7 +50,7 @@ function osCompatible(task, hostOs) {
 /**
  * Validates a tasks manifest (array or {tasks: []}).
  * Schema per task: {id, source, url|origin, taskDir|prompt,
- * tests {pass, fail}, frozenVersions {rtk, corpus, harness}, notes}.
+ * tests {pass, fail}, frozenVersions {slimout, corpus, harness}, notes}.
  * `source` must be a non-empty string; only 'independent' supports external
  * claims — every other value is counted as internal in summaries.
  */
@@ -76,7 +77,7 @@ function validateTasksManifest(input) {
       : typeof tests === 'string' && !!tests.trim();
     if (!testsOk) errors.push(`${t.id}: missing tests pass/fail commands`);
     const fv = t.frozenVersions || {};
-    for (const key of ['rtk', 'corpus', 'harness']) {
+    for (const key of ['slimout', 'corpus', 'harness']) {
       if (!fv[key] || typeof fv[key] !== 'string') errors.push(`${t.id}: frozenVersions.${key} pin missing`);
     }
     tasks.push({ ...t });
@@ -115,7 +116,7 @@ function shuffleWithSeed(arr, seed) {
 /** Per-pair arm assignment (which arm runs first) derived from the same seed. */
 function assignArmOrder(items, seed) {
   const rand = mulberry32(seed ^ 0x9E3779B9);
-  return items.map((item) => ({ item, first: rand() < 0.5 ? 'raw' : 'rtk' }));
+  return items.map((item) => ({ item, first: rand() < 0.5 ? 'raw' : 'slimout' }));
 }
 
 // ---------------------------------------------------------------------------
@@ -128,7 +129,7 @@ const VENDOR_WORDS = ['anthropic', 'openai', 'sonnet', 'haiku', 'opus', 'gemini'
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function baseScrubTokens() {
-  const tokens = new Set(['rtk', 'filtered', 'raw']);
+  const tokens = new Set(['slimout', 'filtered', 'raw']);
   for (const m of MODEL_REGISTRY) {
     tokens.add(String(m.id).toLowerCase());
     if (m.costKey) tokens.add(String(m.costKey).toLowerCase());
@@ -141,12 +142,12 @@ const BASE_SCRUB_TOKENS = baseScrubTokens();
 
 /**
  * Removes every arm/model/framework identifier from free text so a judge
- * cannot tell which condition produced it. Handles '[rtk]' log prefixes,
+ * cannot tell which condition produced it. Handles '[slimout]' log prefixes,
  * registry ids/cost keys/labels and framework markers; all become '[AGENT]'.
  * Non-identifying content is preserved verbatim.
  */
 function scrubForBlindJudging(text, identity = {}) {
-  let out = String(text).replace(/\[rtk\]/gi, '[AGENT]');
+  let out = String(text).replace(/\[slimout\]/gi, '[AGENT]');
   const extra = [identity.arm, identity.model, identity.framework]
     .filter(Boolean).map((s) => String(s).toLowerCase());
   const tokens = [...new Set([...BASE_SCRUB_TOKENS, ...extra])].sort((a, b) => b.length - a.length);
@@ -227,37 +228,68 @@ function wilsonCI(successes, n) {
 }
 
 /**
- * Raw-vs-RTK comparison: per-arm aggregates with Wilson CIs plus a paired
+ * Raw-vs-SLIMOUT comparison: per-arm aggregates with Wilson CIs plus a paired
  * TOST equivalence verdict (and McNemar difference test) over shared taskIds.
  * Fully machine-readable; safe to JSON.stringify into summary.json.
  */
-function compareArms(rawRuns = [], rtkRuns = []) {
+function compareArms(rawRuns = [], slimoutRuns = []) {
   const raw = aggregateMetrics(rawRuns);
-  const rtk = aggregateMetrics(rtkRuns);
+  const slimout = aggregateMetrics(slimoutRuns);
   const rawByTask = new Map(rawRuns.map((r) => [r.taskId, r]));
   const pairs = [];
-  for (const r of rtkRuns) {
+  for (const r of slimoutRuns) {
     const rawRun = rawByTask.get(r.taskId);
-    if (rawRun) pairs.push({ raw: !!metricOf(rawRun, 'success'), rtk: !!metricOf(r, 'success') });
+    if (rawRun) pairs.push({ raw: !!metricOf(rawRun, 'success'), slimout: !!metricOf(r, 'success') });
   }
   const counts = { a: 0, b: 0, c: 0, d: 0 };
   for (const p of pairs) {
-    if (p.raw && p.rtk) counts.a += 1;
+    if (p.raw && p.slimout) counts.a += 1;
     else if (p.raw) counts.b += 1;
-    else if (p.rtk) counts.c += 1;
+    else if (p.slimout) counts.c += 1;
     else counts.d += 1;
   }
   const tost = tostPaired(pairs);
   const mcnemar = mcnemarExact(counts.b, counts.c);
   const verdict = pairs.length === 0 ? 'no-paired-data' : tost.equivalent ? 'equivalent' : 'not-demonstrated';
-  const regDelta = raw.meanRegressionRate !== null && rtk.meanRegressionRate !== null
-    ? rtk.meanRegressionRate - raw.meanRegressionRate
+  const regDelta = raw.meanRegressionRate !== null && slimout.meanRegressionRate !== null
+    ? slimout.meanRegressionRate - raw.meanRegressionRate
     : null;
+
+  // Net agent savings over WHOLE agent runs: real usage tokens from the model,
+  // measured provider costs, end-to-end wall clock and observed retries.
+  // This is the primary metric plus its four adjustments; compression-style
+  // reduction on tool strings is not computed here at all.
+  const armTotals = (a) => ({
+    inputTokens: a.meanInputTokens * a.n,
+    outputTokens: a.meanOutputTokens * a.n,
+    retries: a.n ? a.meanRetries * a.n : null,
+    costUsd: a.totalCostUsd || null,
+    wallClockMs: a.meanWallClockMs * a.n,
+    attempts: a.n,
+  });
+  const savingsPairs = [];
+  for (const r of slimoutRuns) {
+    const rawRun = rawByTask.get(r.taskId);
+    if (!rawRun) continue;
+    savingsPairs.push({
+      taskId: r.taskId,
+      rawSuccess: !!metricOf(rawRun, 'success'),
+      slimoutSuccess: !!metricOf(r, 'success'),
+      rawInputTokens: metricOf(rawRun, 'inputTokens'),
+      slimoutInputTokens: metricOf(r, 'inputTokens'),
+    });
+  }
+  const netSavings = agentSavings({
+    raw: armTotals(raw),
+    slimout: armTotals(slimout),
+    pairs: savingsPairs,
+  });
+
   return {
     raw: { ...raw, wilson: wilsonCI(raw.successes, raw.n) },
-    rtk: { ...rtk, wilson: wilsonCI(rtk.successes, rtk.n) },
+    slimout: { ...slimout, wilson: wilsonCI(slimout.successes, slimout.n) },
     difference: {
-      point: rtk.successRate - raw.successRate,
+      point: slimout.successRate - raw.successRate,
       lower: tost.lower,
       upper: tost.upper,
       margin: tost.margin,
@@ -265,14 +297,15 @@ function compareArms(rawRuns = [], rtkRuns = []) {
     },
     regressionRate: {
       raw: raw.meanRegressionRate,
-      rtk: rtk.meanRegressionRate,
+      slimout: slimout.meanRegressionRate,
       delta: regDelta,
-      estimated: raw.regressionRateEstimated || rtk.regressionRateEstimated,
+      estimated: raw.regressionRateEstimated || slimout.regressionRateEstimated,
     },
     pairs: { n: pairs.length, ...counts, discordant: counts.b + counts.c },
     tost,
     mcnemar,
     verdict,
+    netSavings,
   };
 }
 
@@ -404,7 +437,7 @@ const FRAMEWORKS = {
   opencode: { bin: 'opencode', template: 'opencode run --model {model} "{task}" > "{outdir}/transcript.txt"' },
   'deepseek-harness': { bin: 'deepseek', template: 'deepseek-harness --model {model} --task "{task}" --out "{outdir}"' },
   generic: { bin: null, template: null },
-  'rtk-mini': { bin: 'builtin', template: null, note: 'in-process terminal agent via providers.callModel; needs a provider API key' },
+  'slimout-mini': { bin: 'builtin', template: null, note: 'in-process terminal agent via providers.callModel; needs a provider API key' },
 };
 
 /**

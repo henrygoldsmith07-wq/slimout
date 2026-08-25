@@ -37,10 +37,10 @@ function runLevels({ count = 300, seed = 0xC0FFEE } = {}) {
 
 function render({ count, seed, perLevel }, prov) {
   const lines = [];
-  lines.push('# RTK compression levels — conservative vs balanced vs aggressive');
+  lines.push('# SLIMOUT compression levels — conservative vs balanced vs aggressive');
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
-  lines.push(`RTK commit: ${prov.rtkCommit}`);
+  lines.push(`SLIMOUT commit: ${prov.slimoutCommit}`);
   lines.push(`Benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`Corpus version: ${prov.corpusVersion}`);
   lines.push(`Operating system: ${prov.operatingSystem}`);
@@ -49,12 +49,12 @@ function render({ count, seed, perLevel }, prov) {
   lines.push('');
   lines.push('## Cross-level summary');
   lines.push('');
-  lines.push('| Level | Raw success | RTK success | Difference (RTK−raw) | 90% CI | Discordant (raw-only) | Token reduction | Net tokens |');
+  lines.push('| Level | Raw success | SLIMOUT success | Difference (SLIMOUT−raw) | 90% CI | Discordant (raw-only) | Token reduction | Net tokens |');
   lines.push('| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |');
   for (const level of LEVELS) {
     const { stats, equivalence, economics } = perLevel[level];
     const ci = `${(equivalence.lower * 100).toFixed(2)} to ${(equivalence.upper * 100).toFixed(2)}`;
-    lines.push(`| ${level} | ${(stats.rawSuccessRate * 100).toFixed(1)}% | ${(stats.rtkSuccessRate * 100).toFixed(1)}% | ${(equivalence.difference * 100).toFixed(2)} pts | ${ci} | ${equivalence.b} | ${stats.avgReduction}% | ${economics.net > 0 ? '+' : ''}${economics.net.toLocaleString()} |`);
+    lines.push(`| ${level} | ${(stats.rawSuccessRate * 100).toFixed(1)}% | ${(stats.slimoutSuccessRate * 100).toFixed(1)}% | ${(equivalence.difference * 100).toFixed(2)} pts | ${ci} | ${equivalence.b} | ${stats.avgReduction}% | ${economics.net > 0 ? '+' : ''}${economics.net.toLocaleString()} |`);
   }
   lines.push('');
   lines.push('## Equivalence per level (TOST ±5 points)');
@@ -77,10 +77,10 @@ function render({ count, seed, perLevel }, prov) {
     const reds = LEVELS.map(level => {
       const rows = perLevel[level].results.filter(r => r.tool === tool);
       const avgRaw = rows.reduce((s, r) => s + r.rawTokens, 0);
-      const avgRtk = rows.reduce((s, r) => s + r.rtkTokens, 0);
-      return avgRaw ? `${Math.round((1 - avgRtk / avgRaw) * 100)}%` : '—';
+      const avgSlimout = rows.reduce((s, r) => s + r.slimoutTokens, 0);
+      return avgRaw ? `${Math.round((1 - avgSlimout / avgRaw) * 100)}%` : '—';
     });
-    const losses = perLevel.aggressive.results.filter(r => r.tool === tool && r.rawSuccess && !r.rtkSuccess).length;
+    const losses = perLevel.aggressive.results.filter(r => r.tool === tool && r.rawSuccess && !r.slimoutSuccess).length;
     lines.push(`| ${tool} | ${n} | ${reds[0]} | ${reds[1]} | ${reds[2]} | ${losses} |`);
   }
   lines.push('');
@@ -88,7 +88,7 @@ function render({ count, seed, perLevel }, prov) {
   // Failure detail for the level that loses cases
   lines.push('## Where aggressive loses cases (raw succeeds, aggressive fails)');
   lines.push('');
-  const aggLosses = perLevel.aggressive.results.filter(r => r.rawSuccess && !r.rtkSuccess);
+  const aggLosses = perLevel.aggressive.results.filter(r => r.rawSuccess && !r.slimoutSuccess);
   if (!aggLosses.length) {
     lines.push('> Aggressive retained all needles on this corpus — the loss budget is untested here. Real-corpus failures will be harsher.');
   } else {
@@ -115,7 +115,7 @@ function render({ count, seed, perLevel }, prov) {
   lines.push('## Provenance');
   lines.push('');
   lines.push('```');
-  lines.push(`rtk commit: ${prov.rtkCommit}`);
+  lines.push(`slimout commit: ${prov.slimoutCommit}`);
   lines.push(`benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`corpus version: ${prov.corpusVersion}`);
   lines.push(`execution date: ${prov.executionDate}`);
@@ -140,7 +140,7 @@ function run(opts = {}) {
         stats,
         equivalence,
         economics: { grossSaved: economics.grossSaved, extraRetries: economics.extraRetries, net: economics.net },
-        losses: data.perLevel[level].results.filter(r => r.rawSuccess && !r.rtkSuccess).map(r => ({ id: r.taskId, tool: r.tool, missing: r.missingNeedles })),
+        losses: data.perLevel[level].results.filter(r => r.rawSuccess && !r.slimoutSuccess).map(r => ({ id: r.taskId, tool: r.tool, missing: r.missingNeedles })),
       }];
     })),
   };
@@ -160,16 +160,16 @@ if (require.main === module) {
   const seed = seedArg ? parseInt(seedArg, 10) : 0xC0FFEE;
   const { markdown, perLevel } = run({ count, seed, write });
   console.log(markdown);
-  if (write) console.log(`[rtk levels] wrote benchmark/levels.md and levels.json (${count} tasks × 3 levels)`);
+  if (write) console.log(`[slimout levels] wrote benchmark/levels.md and levels.json (${count} tasks × 3 levels)`);
 
   // CI gate: balanced must not lose anything; report aggressive separately.
-  const balancedLosses = perLevel.balanced.results.filter(r => r.rawSuccess && !r.rtkSuccess);
+  const balancedLosses = perLevel.balanced.results.filter(r => r.rawSuccess && !r.slimoutSuccess);
   if (balancedLosses.length) {
-    console.error(`[rtk levels] FAIL — balanced lost ${balancedLosses.length} case(s): ${balancedLosses.slice(0, 5).map(f => f.taskId).join(', ')}`);
+    console.error(`[slimout levels] FAIL — balanced lost ${balancedLosses.length} case(s): ${balancedLosses.slice(0, 5).map(f => f.taskId).join(', ')}`);
     process.exitCode = 1;
   } else {
-    const aggLosses = perLevel.aggressive.results.filter(r => r.rawSuccess && !r.rtkSuccess);
-    console.log(`[rtk levels] PASS — balanced clean; aggressive ${aggLosses.length ? `lost ${aggLosses.length} case(s) (documented, not gated)` : 'clean'}`);
+    const aggLosses = perLevel.aggressive.results.filter(r => r.rawSuccess && !r.slimoutSuccess);
+    console.log(`[slimout levels] PASS — balanced clean; aggressive ${aggLosses.length ? `lost ${aggLosses.length} case(s) (documented, not gated)` : 'clean'}`);
   }
 }
 

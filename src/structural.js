@@ -293,7 +293,7 @@ function compressSarif(output) {
       run.results = failures.length > 30
         ? [...failures.slice(0, 15), { _omitted: `… ${failures.length - 20} results omitted …` }, ...failures.slice(-5)]
         : failures;
-      run._rtkSarifNote = `${origLen - failures.length} non-error results omitted; ${failures.length} failures kept`;
+      run._slimoutSarifNote = `${origLen - failures.length} non-error results omitted; ${failures.length} failures kept`;
     }
     // Drop tool.driver notifications, keep tool
     if (run.tool && run.tool.driver && run.tool.driver.notifications) delete run.tool.driver.notifications;

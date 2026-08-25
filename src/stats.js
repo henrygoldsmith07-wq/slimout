@@ -3,26 +3,26 @@
 const fs = require('fs');
 const path = require('path');
 
-function findRtkDir(startDir) {
+function findSlimoutDir(startDir) {
   let dir = startDir;
   while (true) {
-    const candidate = path.join(dir, '.rtk');
+    const candidate = path.join(dir, '.slimout');
     if (fs.existsSync(candidate)) return candidate;
     const parent = path.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
-  return path.join(startDir, '.rtk');
+  return path.join(startDir, '.slimout');
 }
 
-// Only writes create .rtk/ — read-only commands (gain) must not mutate the tree.
-function ensureRtkDir(dir) {
+// Only writes create .slimout/ — read-only commands (gain) must not mutate the tree.
+function ensureSlimoutDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
 
 function statsPath(cwd) {
-  return path.join(findRtkDir(cwd), 'stats.json');
+  return path.join(findSlimoutDir(cwd), 'stats.json');
 }
 
 function load(cwd) {
@@ -36,7 +36,7 @@ function load(cwd) {
 }
 
 function save(cwd, data) {
-  const dir = ensureRtkDir(findRtkDir(cwd));
+  const dir = ensureSlimoutDir(findSlimoutDir(cwd));
   const file = path.join(dir, 'stats.json');
   // Atomic replace: a crash mid-write must never leave a torn stats.json
   // (a torn file would parse-fail on next load and wipe all history).
@@ -47,7 +47,7 @@ function save(cwd, data) {
   } catch (e) {
     // Stats are best-effort telemetry — never crash the wrapped command
     // (and never clobber its exit code) because stats can't be written.
-    console.error(`[rtk] warning: could not save stats (${e.message})`);
+    console.error(`[slimout] warning: could not save stats (${e.message})`);
   }
 }
 
@@ -74,7 +74,7 @@ function miniBar(pct, width = 10) {
 function formatGain(data) {
   const labels = Object.keys(data.commands);
   if (!labels.length) {
-    return 'rtk gain: no commands recorded yet. Run some commands through `rtk` first.';
+    return 'slimout gain: no commands recorded yet. Run some commands through `slimout` first.';
   }
 
   let totalRaw = 0;
@@ -103,7 +103,7 @@ function formatGain(data) {
   const bar = miniBar(totalPct, 20);
 
   const lines = [
-    'rtk gain — cumulative token savings',
+    'slimout gain — cumulative token savings',
     '',
     `  efficiency     [${bar}] ${totalPct}%`,
     `  commands run   ${totalInvocations}`,
@@ -125,4 +125,4 @@ function formatGain(data) {
   return lines.join('\n');
 }
 
-module.exports = { findRtkDir, ensureRtkDir, statsPath, load, save, record, formatGain };
+module.exports = { findSlimoutDir, ensureSlimoutDir, statsPath, load, save, record, formatGain };

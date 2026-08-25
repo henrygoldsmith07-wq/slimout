@@ -1,6 +1,76 @@
-# rtk — cut tool-call tokens, keep the signal
+# slimout — AI-agent tool-output compression
 
-A small CLI that filters noisy command output to what an LLM agent (or a human) actually needs. Per-tool parsers keep every critical failure line while collapsing passing-test spam. Structural compression (JSON schema-aware, diff, stack, dedup), configurable aggressiveness, and pipe composability — with preservation guarantees.
+**slimout** (formerly `rtk` — renamed to avoid the well-known `rtk` binary-name collision) filters noisy command output down to what an LLM agent actually needs: one line on success, only failure-critical detail on failure. Per-tool parsers, structural compression (JSON/diff/stack/JUnit/SARIF), adaptive per-call aggressiveness learned from benchmark evidence, and pipe composability — with preservation guarantees.
+
+## Renamed from rtk — migration
+
+The name `rtk` collides with at least two other installed binaries (see rtk-ai/rtk's own collision warnings). This project is now **slimout**. What changes:
+
+| Before | After |
+| --- | --- |
+| `npm i -g rtk` | `npm i -g slimout` |
+| `rtk err npm test` | `slimout err npm test` |
+| `.rtk/config.json`, `.rtkrc.json`, `.rtk/` | `.slimout/config.json`, `.slimoutrc.json`, `.slimout/` |
+| `RTK_AGGRESSIVENESS`, `RTK_CONTEXT_WINDOW`, `RTK_PRESET` env vars | `SLIMOUT_*` (old names still read as deprecated aliases) |
+
+Old config files are still discovered read-only, so an existing setup keeps working until you run `slimout init` to write the new one. Savings counters start fresh under `.slimout/stats.json`.
+
+## Invisible integrations — agents don't need to remember slimout
+
+The successful version of this tool never requires the agent to type a special
+prefix. slimout installs itself into the agent loop, so an ordinary `npm test`
+becomes: **agent → slimout → npm test → compressed result → agent**, with exit
+codes passed through untouched.
+
+```bash
+slimout init --agents=claude,opencode,cursor,codex   # project scope
+slimout init --agents=claude -g                      # global (~/.claude)
+slimout init --show                                  # what's installed
+slimout init --agents=claude,cursor --uninstall      # clean removal
+```
+
+| Agent | Mechanism | Installed to |
+| --- | --- | --- |
+| Claude Code | PreToolUse hook rewrites Bash/PowerShell commands (`permissionDecision: allow` + `updatedInput`, per the hooks reference) and adds one context line noting the output was compressed | `.claude/settings.json` or `~/.claude/settings.json` |
+| OpenCode | Plugin mutates `args.command` in `tool.execute.before` (thin delegator to the binary) | `.opencode/plugins/slimout.js` |
+| Cursor | MCP registration exposing `slimout_run` / `slimout_filter` | `.cursor/mcp.json` or `~/.cursor/mcp.json` |
+| Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml` |
+| Any MCP client | stdio server: `node bin/slimout.js mcp` | your client's config |
+
+Rewrite policy is conservative by design: known-noisy commands only (tests,
+builds, linters, package installs, log-like listings); never compound
+pipelines, redirects, `sudo`, interactive programs, or slimout itself. The
+hook handler fail-opens on any surprise — a missed compression is cheap, a
+broken session is not. Existing settings are backed up (`*.bak-slimout`) on
+first modification, other hooks/MCP servers are preserved, and everything is
+idempotent across repeated installs.
+
+Without `--agents`, plain `slimout init` keeps the classic behaviour: writing
+a slimout instructions block into `./CLAUDE.md`.
+
+## Adaptive compression — the design principle
+
+**Compress as much as the evidence says is safe.** `conservative` / `balanced` /
+`aggressive` are not three settings you must pick between; they are rungs of a
+ladder every call walks, strongest first (`src/adaptive.js`). Each attempt is
+measured with the same machinery the benchmarks are graded on — critical-line
+coverage and failure-relevant field retention — and the first rung whose
+measured confidence clears its acceptance bar wins:
+
+```
+parser confidence 0.95, known output format, fields intact  → aggressive
+confidence 0.85, partially recognised                       → balanced
+confidence 0.50, unknown structure                          → conservative
+nothing retained enough signal                              → passthrough (raw)
+```
+
+The bars are not hand-picked: `npm run benchmark:thresholds` sweeps candidate
+thresholds across the paired corpus + fixture set under a **zero-critical-loss
+constraint**, maximizes characters saved among feasible candidates, and commits
+the winners to `src/thresholds.json` with full provenance. Runtime validates
+that artifact and falls back to documented defaults if it is missing or
+malformed. The payload's `compression.adaptive` block records which thresholds
+were used and how the ladder walked, so every adaptive decision is auditable.
 
 ## Evidence
 
@@ -18,19 +88,19 @@ Deterministic synthetic fixtures shaped like real tool output (`benchmark/fixtur
 | Search JSON (120 hits) | structural | ~45,000 | ~4,000 | ~91% | ✓ 100% |
 | Diff (4 files) | structural | ~1,800 | ~600 | ~67% | ✓ 100% |
 
-\* `tsc pass` prints nothing on success (raw ≈ shell wrapper); rtk collapses it to one `✓` line. `tsc failure` has no passing noise to strip — 0% reduction and 100% retention is the correct outcome. Full table with line counts + tokenizer tokens + cost + latency: `benchmark/results.md` (generated, committed as evidence artifact). Representative datasets (GitHub, logs, JSON, search, CLI, diff, stack, NDJSON, JUnit, SARIF, ANSI, Unicode) live in `benchmark/datasets.js`; large corpus in `benchmark/corpus/`.
+\* `tsc pass` prints nothing on success (raw ≈ shell wrapper); slimout collapses it to one `✓` line. `tsc failure` has no passing noise to strip — 0% reduction and 100% retention is the correct outcome. Full table with line counts + tokenizer tokens + cost + latency: `benchmark/results.md` (generated, committed as evidence artifact). Representative datasets (GitHub, logs, JSON, search, CLI, diff, stack, NDJSON, JUnit, SARIF, ANSI, Unicode) live in `benchmark/datasets.js`; large corpus in `benchmark/corpus/`.
 
 Reproduce:
 
 ```bash
 npm run benchmark            # 34-case evidence table with tokenizer tokens + cost + latency
 npm run benchmark:write      # also writes benchmark/results.md + results.json
-node benchmark/agent-solve.js   # raw vs RTK fixability (no LLM calls, tokenizer-accurate)
-node benchmark/agent-live.js    # live LLM task-success raw vs RTK (skips gracefully when no keys)
-node benchmark/paired.js --count=300   # large paired raw-vs-RTK benchmark (250–500+ tasks, TOST + McNemar)
+node benchmark/agent-solve.js   # raw vs SLIMOUT fixability (no LLM calls, tokenizer-accurate)
+node benchmark/agent-live.js    # live LLM task-success raw vs SLIMOUT (skips gracefully when no keys)
+node benchmark/paired.js --count=300   # large paired raw-vs-SLIMOUT benchmark (250–500+ tasks, TOST + McNemar)
 node benchmark/levels.js               # conservative vs balanced vs aggressive compression comparison
 node benchmark/retention-fields.js     # per-field information-retention accuracy (filename/line/error type/…)
-node benchmark/failure-corpus.js       # raw-succeeds-RTK-fails capture + cause classification
+node benchmark/failure-corpus.js       # raw-succeeds-SLIMOUT-fails capture + cause classification
 node benchmark/retention.js     # retention on real corpus/ + synthetic tsc
 node benchmark/perf.js          # latency p50/p95 + memory + very-large output
 node benchmark/agent-live.js --tier=frontier --corpus 20   # live with a capability tier
@@ -52,7 +122,7 @@ node benchmark/evidence.js --write         # the full evidence audit (see benchm
 ```
 
 ```
-# rtk err npm test — 3 lines, 76 chars
+# slimout err npm test — 3 lines, 76 chars
  Test Files  10 passed (10)
       Tests  200 passed (200)
    Duration  3.21s
@@ -61,7 +131,7 @@ node benchmark/evidence.js --write         # the full evidence audit (see benchm
 **Vitest — 2 failures (raw buries the fix in 1,173 lines of passing noise):**
 
 ```
-# rtk err npm test — 15 lines, 491 chars — every FAIL, assertion, stack, total retained
+# slimout err npm test — 15 lines, 491 chars — every FAIL, assertion, stack, total retained
 FAIL src/lib/billing.test.ts > createInvoice > case 0
 AssertionError: expected 9000 to equal 8000
 Expected: 8000
@@ -75,25 +145,60 @@ Received: 9000
 
 ```
 # raw: 45k chars — full pretty JSON with empty facets, nulls, verbose snippets
-# rtk err --stdin (structural json): 4k chars — nulls/empties pruned, long arrays capped, long strings truncated, errors preserved
+# slimout err --stdin (structural json): 4k chars — nulls/empties pruned, long arrays capped, long strings truncated, errors preserved
 ```
 
 **Diff — 4 files (unchanged hunks collapsed):**
 
 ```
 # raw: 1,800 chars — 20 unchanged context lines per hunk
-# rtk err --stdin: 600 chars — ... 14 unchanged lines omitted ... around each change
+# slimout err --stdin: 600 chars — ... 14 unchanged lines omitted ... around each change
 ```
+
+## Net Agent Token Reduction — the primary metric
+
+Compression percentage is a property of a *string*. What an agent operator pays
+for is the whole *run* — and the two can move in opposite directions. A filter
+that deletes 95% of a command's output but hides the line the model needed does
+not save money: the agent re-runs the command unfiltered, asks for the raw log,
+and burns extra reasoning turns. The run gets more expensive while the filter
+reports record compression.
+
+So the headline number SLIMOUT reports — in `benchmark/paired.md`,
+`benchmark/evidence.md` and the external-eval summary — is measured over
+entire agent runs, both arms, identical tasks:
+
+```
+Net Agent Token Reduction = 1 − (Σ agent input tokens with SLIMOUT)
+                                / (Σ agent input tokens without SLIMOUT)
+```
+
+Every token entering model context counts: system prompt, history, every tool
+result across every turn. Output compression is still printed, but as a
+diagnostic — never as the headline (`src/net-savings.js` enforces this).
+
+The ratio is then stress-tested along four independent dimensions, each asking
+whether the savings survive a specific failure mode:
+
+| Adjustment | Question it answers |
+| --- | --- |
+| **Retry-adjusted** | Do savings survive extra round trips? Each SLIMOUT-caused retry costs a full raw-arm round trip re-read plus completion. |
+| **Cost-adjusted** | Do they survive dollar pricing? Measured provider usage when available; input **and** output tokens priced otherwise — output growth from confused agents erodes savings that input metrics can't see. |
+| **Latency-adjusted** | Do they survive end-to-end wall clock? Reduction is scaled by raw/SLIMOUT time per task, so slower runs shrink credited savings. |
+| **Success-adjusted** | Do they survive task success? Tokens "saved" on tasks SLIMOUT failed are excluded — only pairs both arms solved count. |
+
+A tool can look excellent on compression and negative on net; reporting all five
+numbers side by side is what makes that visible instead of hideable.
 
 ## What the evidence does *not* yet show
 
-The reduction table above is real and reproducible. The claim RTK wants to make
+The reduction table above is real and reproducible. The claim SLIMOUT wants to make
 is stronger than reduction — *"50–90% fewer tool-result tokens with
 statistically equivalent task success"* — and the second half is not currently
 supported. `npm run benchmark:evidence` says so in detail; the short version:
 
 **"No significant difference" is not equivalence.** The agent benchmark reports
-raw and RTK scoring identically and asserts "RTK must not lose success vs raw".
+raw and SLIMOUT scoring identically and asserts "SLIMOUT must not lose success vs raw".
 That is a comparison of two counts. Upgrading it to a significance test and
 reading p > 0.05 as equivalence would be the classic error: a non-significant
 result is also what a sample this size produces when the arms *do* differ.
@@ -102,7 +207,7 @@ Equivalence has to be tested directly, against a margin fixed in advance (TOST,
 `src/equivalence.js`). Run against the current fixtures:
 
 ```
-Difference (RTK − raw): 0.0 points, 90% CI -60.0 to 60.0
+Difference (SLIMOUT − raw): 0.0 points, 90% CI -60.0 to 60.0
 Equivalence (TOST, ±5 points): NOT demonstrated
   No case differed between arms, but 5 pairs only bound the difference at
   ±60.0 points, which is wider than the ±5-point margin. More cases needed.
@@ -115,7 +220,7 @@ why the corpus target is 1000, not 100.
 The paired harness now exists at scale: `benchmark/paired.js` runs **300
 deterministic synthetic tasks** (extensible to 500+) through both arms and
 computes TOST, exact McNemar, Wilson intervals and the required sample size.
-On that corpus RTK shows **0 discordant pairs at ~97% token reduction**
+On that corpus SLIMOUT shows **0 discordant pairs at ~97% token reduction**
 (equivalence demonstrated on synthetic data). That result is real and CI-gated,
 and it is still not the headline claim — see below for why.
 
@@ -123,7 +228,8 @@ Two further gaps the current benchmarks cannot see:
 
 - **Retries.** A filter that removes the line an agent needed does not fail
   silently; the agent re-runs the command unfiltered and pays for another turn.
-  `src/verdict.js` counts that and reports the *net* effect, because an 86%
+  `src/verdict.js` counts that and `src/net-savings.js` folds it into the
+  retry-adjusted figure above, because an 86%
   reduction that causes retries on one call in eight is a net token **loss**
   while still reporting 86%.
 - **Fixtures measure fixtures.** The generated cases were written by the same
@@ -154,7 +260,7 @@ inferred.
 
 ## Preservation guarantees
 
-On failure (`exitCode != 0`), rtk **never drops**:
+On failure (`exitCode != 0`), slimout **never drops**:
 
 - `FAIL` / `Error` / `AssertionError` / `Type error` / `Failed to compile` headers
 - File references (`src/foo.ts:line:col`, `./src/app/page.tsx:42:10`)
@@ -167,106 +273,115 @@ Structural helpers (dedup, stack, diff, JSON) are conservative: they only collap
 
 ```bash
 # tests/builds: one line on success, only failing details on failure
-rtk err npm test
-rtk err npm run build
+slimout err npm test
+slimout err npm run build
 
 # anything else verbose: same output, long runs truncated (head/tail)
-rtk git status
-rtk find . -name "*.js"
+slimout git status
+slimout find . -name "*.js"
 
 # pipe mode — composable in shell pipelines (stdin/stdout, binary-safe: NUL → [NUL])
-cat build.log | rtk err --stdin --json
-cat results.json | rtk err --stdin --explain
-echo "$output" | rtk --stdin
+cat build.log | slimout err --stdin --json
+cat results.json | slimout err --stdin --explain
+echo "$output" | slimout --stdin
 
 # cumulative savings
-rtk gain
-rtk gain --json
+slimout gain
+slimout gain --json
 
 # per-tool parsers (auto-selected from argv + output sniffing; 15+ tools)
 #   vitest/jest/eslint, tsc, next, pytest/ruff/mypy, cargo, go test, gradle/maven, docker, k8s, terraform, pm (npm/yarn/pnpm), git, GHA → specific parser, else → generic
-rtk err npx tsc --noEmit
-rtk err npm run build   # next build when next is in the command
+slimout err npx tsc --noEmit
+slimout err npm run build   # next build when next is in the command
 
-# aggressiveness: conservative (keep more), balanced (default), aggressive (trim more)
-rtk err --level=conservative npm test
-rtk err --aggressive npm test
-# also: .rtk/config.json { "aggressiveness": "balanced" } or env RTK_AGGRESSIVENESS
+# adaptive compression (default): strength chosen per call from measured evidence
+#   aggressive  ← confidence ≥ accept.aggressive   (known format, fields intact)
+#   balanced    ← confidence ≥ accept.balanced     (partially recognised)
+#   conservative← confidence ≥ accept.conservative (unknown structure)
+#   passthrough ← nothing cleared its bar          (possible information loss)
+slimout err npm test
+slimout err --auto npm test            # same ladder, explicit alias
+# force a FIXED level instead (disables adaptivity):
+slimout err --level=conservative npm test
+slimout err --aggressive npm test
+# also: .slimout/config.json { "aggressiveness": "adaptive" } or env SLIMOUT_AGGRESSIVENESS
 
 # structured output for CI / tool calls (+ --stats for tokenizer tokens + cost + latency)
-rtk err --json --stats npm test
+slimout err --json --stats npm test
 # → {"parser":"vitest","exitCode":1,"rawChars":57281,"emittedChars":491,"reductionPct":99,"rawLines":1173,"emittedLines":15,"tokensSaved":14197,"output":"…","redacted":false,"rawLog":null}
 
 # raw logs (full unfiltered output, never truncated)
-rtk err --raw npm test
-# → writes .rtk/raw/<timestamp>__<cmd>.log + prints filtered output
+slimout err --raw npm test
+# → writes .slimout/raw/<timestamp>__<cmd>.log + prints filtered output
 
 # debug: why each line was kept or dropped (+ --stats)
-rtk err --explain npm test
-rtk err --explain --json --stats npm test   # structured explain: { explain: [{i, kept, reason, line}] }
+slimout err --explain npm test
+slimout err --explain --json --stats npm test   # structured explain: { explain: [{i, kept, reason, line}] }
 
 # secret redaction (on by default; covers api_key, bearer, ghp_*, npm_*, AKIA*, slack, stripe, …)
-rtk err npm test              # redacts
-rtk err --no-redact npm test  # disable for this run
+slimout err npm test              # redacts
+slimout err --no-redact npm test  # disable for this run
 
 # shell completion
-rtk completion bash   # also: zsh, fish
-# add to ~/.bashrc: eval "$(rtk completion bash)"
+slimout completion bash   # also: zsh, fish
+# add to ~/.bashrc: eval "$(slimout completion bash)"
 
-# wire a project up so Claude Code / Codex / Freebuff picks rtk on its own
-rtk init                 # creates .rtk/ + .rtk/config.json + appends to ./CLAUDE.md (idempotent)
+# wire a project up so Claude Code / Codex / Freebuff picks slimout on its own
+slimout init                 # creates .slimout/ + .slimout/config.json + appends to ./CLAUDE.md (idempotent)
 
-rtk version / rtk --help
+slimout version / slimout --help
 ```
 
-`rtk err` inspects the exit code; `rtk <command>` truncates long stdout/stderr to head/tail (configurable via `.rtk/config.json` `truncate`). Every invocation logs raw vs. emitted sizes to `.rtk/stats.json` (tokenizer-accurate when js-tiktoken installed) (nearest ancestor `.rtk/` or cwd); `rtk gain` reports totals, efficiency bar, tokens saved (~chars/4), and per-command breakdown.
+`slimout err` inspects the exit code; `slimout <command>` truncates long stdout/stderr to head/tail (configurable via `.slimout/config.json` `truncate`). Every invocation logs raw vs. emitted sizes to `.slimout/stats.json` (tokenizer-accurate when js-tiktoken installed) (nearest ancestor `.slimout/` or cwd); `slimout gain` reports totals, efficiency bar, tokens saved (~chars/4), and per-command breakdown.
 
-Raw logs live in `.rtk/raw/` and are never emitted to the agent — they’re the ground truth for debugging. Exit codes are always passed through unchanged so `set -e` and CI behave identically.
+Raw logs live in `.slimout/raw/` and are never emitted to the agent — they’re the ground truth for debugging. Exit codes are always passed through unchanged so `set -e` and CI behave identically.
 
 ## Config
 
-`.rtk/config.json` (or `.rtkrc.json` in the repo root), also `RTK_AGGRESSIVENESS` env:
+`.slimout/config.json` (or `.slimoutrc.json` in the repo root), also `SLIMOUT_AGGRESSIVENESS` env:
 
 ```json
 {
-  "aggressiveness": "balanced",
+  "aggressiveness": "adaptive",
   "truncate": { "headLines": 20, "tailLines": 5, "maxChars": 4000 },
   "structural": { "json": true, "diff": true, "stack": true, "dedup": true },
   "parsers": { "vitest": { "maxLines": 60 } }
 }
 ```
 
-Levels: `conservative` (head 30/tail 10/maxLines 80), `balanced` (20/5/60), `aggressive` (12/3/25).
+Levels: `adaptive` (default — per-call confidence ladder, thresholds learned from
+the benchmark corpus), or a fixed rung: `conservative` (head 30/tail 10/maxLines 80),
+`balanced` (20/5/60), `aggressive` (12/3/25).
 
 ## Install
 
 ```bash
-cd apps/rtk
-npm link              # exposes `rtk` on PATH (dev)
-npm pack && npm i -g rtk-*.tgz   # local tarball install
+cd apps/slimout
+npm link              # exposes `slimout` on PATH (dev)
+npm pack && npm i -g slimout-*.tgz   # local tarball install
 # when published:
-npm i -g rtk
+npm i -g slimout
 # or one-off:
-npx rtk err npm test
+npx slimout err npm test
 ```
 
-Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/rtk.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling. Startup is < 30ms (single `require`, no async).
+Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling. Startup is < 30ms (single `require`, no async).
 
 ## Compatibility
 
-See [COMPATIBILITY.md](./COMPATIBILITY.md). CI (`.github/workflows/rtk.yml`) runs the full suite on **Ubuntu, Windows and macOS** at Node 20, plus Node 18/22 on Linux — type-check + `npm test` + `benchmark/run.js` + `benchmark/families.js` + `benchmark/detection.js` + `benchmark/retention.js` + `benchmark/retention-fields.js` + `benchmark/paired.js --count=250` + `benchmark/levels.js --count=250` + `benchmark/agent-solve.js` + `benchmark/agent-live.js` + `benchmark/perf.js` + `npm pack --dry-run`.
+See [COMPATIBILITY.md](./COMPATIBILITY.md). CI (`.github/workflows/slimout.yml`) runs the full suite on **Ubuntu, Windows and macOS** at Node 20, plus Node 18/22 on Linux — type-check + `npm test` + `benchmark/run.js` + `benchmark/families.js` + `benchmark/detection.js` + `benchmark/retention.js` + `benchmark/retention-fields.js` + `benchmark/paired.js --count=250` + `benchmark/levels.js --count=250` + `benchmark/thresholds.js` (zero-loss gate on the learned adaptive bars) + `benchmark/agent-solve.js` + `benchmark/agent-live.js` + `benchmark/perf.js` + `npm pack --dry-run`.
 
 ## Development
 
 ```bash
 npm test                  # node --test (regression + structural + tokenizer + fuzz + adversarial + pathological + cross-platform)
 npm run benchmark         # 34-case evidence table with tokens + cost + latency; asserts 100% retention
-node benchmark/paired.js --help      # large paired raw-vs-RTK harness (TOST/McNemar built in)
+node benchmark/paired.js --help      # large paired raw-vs-SLIMOUT harness (TOST/McNemar built in)
 node benchmark/agent-live.js --help  # live LLM task-success (needs OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY)
 ```
 
 ## Integrations
 
-- **Claude Code**: `rtk init` writes to `CLAUDE.md`; `rtk err` is the preferred wrapper for test/build tool calls.
-- **Codex / Freebuff / other agents**: same `CLAUDE.md` hint; `rtk gain --json` and `rtk err --json --stats` are machine-readable.
-- **Shell**: `rtk completion <bash|zsh|fish>` for completion; stdin/stdout pipe mode for `|` composability.
+- **Claude Code**: `slimout init` writes to `CLAUDE.md`; `slimout err` is the preferred wrapper for test/build tool calls.
+- **Codex / Freebuff / other agents**: same `CLAUDE.md` hint; `slimout gain --json` and `slimout err --json --stats` are machine-readable.
+- **Shell**: `slimout completion <bash|zsh|fish>` for completion; stdin/stdout pipe mode for `|` composability.

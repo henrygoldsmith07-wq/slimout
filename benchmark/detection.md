@@ -1,6 +1,6 @@
-# RTK benchmark — parser-detection accuracy
+# SLIMOUT benchmark — parser-detection accuracy
 
-Generated: 2026-08-13T15:09:00.509Z
+Generated: 2026-08-25T06:17:15.353Z
 
 **Accuracy: 32/32 (100%)** — every labeled (argv, output) pair must pick the right parser.
 

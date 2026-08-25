@@ -1,13 +1,13 @@
 'use strict';
 
 /**
- * MCP stdio server for rtk (Model Context Protocol, JSON-RPC 2.0).
+ * MCP stdio server for slimout (Model Context Protocol, JSON-RPC 2.0).
  * Newline-delimited JSON over process.stdin/stdout. stderr stays free for logs.
  *
  * Methods:
  *   initialize              -> protocol/capabilities handshake
  *   notifications/initialized (notification, ignored)
- *   tools/list              -> rtk_filter, rtk_gain, rtk_version
+ *   tools/list              -> slimout_filter, slimout_run, slimout_gain, slimout_version
  *   tools/call              -> dispatch by params.name
  */
 
@@ -17,7 +17,7 @@ const PROTOCOL_VERSION = '2024-11-05';
 function toolDefinitions() {
   return [
     {
-      name: 'rtk_filter',
+      name: 'slimout_filter',
       description: 'Filter one buffer of noisy command output (vitest/jest/tsc/next/eslint/pytest/cargo/go/gradle/maven/docker/k8s/terraform/git/GHA...) down to what an agent needs.',
       inputSchema: {
         type: 'object',
@@ -33,13 +33,25 @@ function toolDefinitions() {
       },
     },
     {
-      name: 'rtk_gain',
-      description: 'Report cumulative token/char savings recorded by rtk so far.',
+      name: 'slimout_run',
+      description: 'Run a shell command and return the COMPRESSED output (failures kept, passing noise collapsed). Prefer this over running noisy commands (tests/builds/git/docker/kubectl) directly — same exit code, a fraction of the tokens.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          command: { type: 'string', description: 'Command line to execute, e.g. "npm test"' },
+          cwd: { type: 'string', description: 'Working directory (defaults to server cwd)' },
+        },
+        required: ['command'],
+      },
+    },
+    {
+      name: 'slimout_gain',
+      description: 'Report cumulative token/char savings recorded by slimout so far.',
       inputSchema: { type: 'object', properties: {} },
     },
     {
-      name: 'rtk_version',
-      description: 'Return the rtk version served over MCP.',
+      name: 'slimout_version',
+      description: 'Return the slimout version served over MCP.',
       inputSchema: { type: 'object', properties: {} },
     },
   ];
@@ -68,7 +80,7 @@ function dispatch(id, method, params) {
     ok(id, {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {} },
-      serverInfo: { name: 'rtk', version: pkg.version },
+      serverInfo: { name: 'slimout', version: pkg.version },
     });
     return;
   }
@@ -91,9 +103,9 @@ function dispatch(id, method, params) {
     let result;
     try {
       switch (params.name) {
-        case 'rtk_filter': {
+        case 'slimout_filter': {
           if (typeof args.output !== 'string') {
-            fail(id, -32602, "Invalid params: rtk_filter requires string 'output'");
+            fail(id, -32602, "Invalid params: slimout_filter requires string 'output'");
             return;
           }
           result = require('../src/api').filterOutput({
@@ -106,13 +118,43 @@ function dispatch(id, method, params) {
           });
           break;
         }
-        case 'rtk_gain': {
+        case 'slimout_run': {
+          if (typeof args.command !== 'string' || !args.command.trim()) {
+            fail(id, -32602, "Invalid params: slimout_run requires string 'command'");
+            return;
+          }
+          const { runCommand } = require('../src/run');
+          const api = require('../src/api');
+          const stats = require('../src/stats');
+          const cwd = typeof args.cwd === 'string' && args.cwd ? args.cwd : process.cwd();
+          const prevCwd = process.cwd();
+          try { process.chdir(cwd); } catch {}
+          try {
+            // Tokenize on whitespace; runCommand handles Windows .cmd shims.
+            const argv = args.command.trim().split(/\s+/);
+            const r = runCommand(argv);
+            const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode });
+            try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
+            result = {
+              exitCode: r.exitCode,
+              rawChars: r.output.length,
+              emittedChars: filtered.output.length,
+              reductionPct: r.output.length ? Math.round((1 - filtered.output.length / r.output.length) * 100) : 0,
+              parser: filtered.parser,
+              output: filtered.output || '(no output)',
+            };
+          } finally {
+            try { process.chdir(prevCwd); } catch {}
+          }
+          break;
+        }
+        case 'slimout_gain': {
           const stats = require('../src/stats');
           result = { text: stats.formatGain(stats.load(process.cwd())) };
           break;
         }
-        case 'rtk_version':
-          result = { name: 'rtk', version: pkg.version };
+        case 'slimout_version':
+          result = { name: 'slimout', version: pkg.version };
           break;
         default:
           fail(id, -32602, `Unknown tool: ${params.name}`);

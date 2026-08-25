@@ -19,7 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getRtkCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
+const { getSlimoutCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
 
 const EQUIV = (() => { try { return require('../src/equivalence'); } catch { return {}; } })();
 
@@ -132,7 +132,7 @@ function buildLevels(doc) {
         level: k,
         total: num(stats.total),
         rawSuccessRate: round4(num(stats.rawSuccessRate)),
-        rtkSuccessRate: round4(num(stats.rtkSuccessRate)),
+        slimoutSuccessRate: round4(num(stats.slimoutSuccessRate)),
         avgReduction: num(stats.avgReduction),
         equivalent: !!eq.equivalent,
       };
@@ -148,16 +148,16 @@ function buildPaired(doc) {
 
   const total = num(stats.total);
   const rawS = num(stats.rawSuccesses);
-  const rtkS = num(stats.rtkSuccesses);
+  const slimoutS = num(stats.slimoutSuccesses);
   let wilson = null;
   if (typeof EQUIV.wilsonInterval === 'function' && total != null && total > 0
-      && rawS != null && rtkS != null) {
+      && rawS != null && slimoutS != null) {
     const raw = EQUIV.wilsonInterval(rawS, total);
-    const rtk = EQUIV.wilsonInterval(rtkS, total);
+    const slimout = EQUIV.wilsonInterval(slimoutS, total);
     wilson = {
       alpha: 0.05,
       raw: { point: round4(raw.point), lower: round4(raw.lower), upper: round4(raw.upper) },
-      rtk: { point: round4(rtk.point), lower: round4(rtk.lower), upper: round4(rtk.upper) },
+      slimout: { point: round4(slimout.point), lower: round4(slimout.lower), upper: round4(slimout.upper) },
     };
   }
 
@@ -168,16 +168,16 @@ function buildPaired(doc) {
     stats: {
       total,
       rawSuccesses: rawS,
-      rtkSuccesses: rtkS,
+      slimoutSuccesses: slimoutS,
       rawSuccessRate: round4(num(stats.rawSuccessRate)),
-      rtkSuccessRate: round4(num(stats.rtkSuccessRate)),
+      slimoutSuccessRate: round4(num(stats.slimoutSuccessRate)),
       pairedDifference: round4(num(stats.pairedDifference)),
       discordant: num(stats.discordant),
       confidenceInterval: stats.confidenceInterval || null,
       margin: round4(num(stats.margin)),
       equivalent: !!stats.equivalent,
       avgRawTokens: num(stats.avgRawTokens),
-      avgRtkTokens: num(stats.avgRtkTokens),
+      avgSlimoutTokens: num(stats.avgSlimoutTokens),
       avgReduction: num(stats.avgReduction),
     },
     equivalence: equivalence && typeof equivalence === 'object' ? {
@@ -195,6 +195,19 @@ function buildPaired(doc) {
       profitable: !!economics.profitable,
       note: economics.note != null ? String(economics.note) : null,
     } : null,
+    netSavings: doc.netSavings && typeof doc.netSavings === 'object' && doc.netSavings.primary
+      ? {
+        primary: {
+          name: String(doc.netSavings.primary.name || 'Net Agent Token Reduction'),
+          ratio: num(doc.netSavings.primary.ratio),
+          reductionPct: round4(num(doc.netSavings.primary.reductionPct)),
+          rawInputTokens: num(doc.netSavings.primary.rawInputTokens),
+          slimoutInputTokens: num(doc.netSavings.primary.slimoutInputTokens),
+        },
+        adjustments: ['retryAdjusted', 'costAdjusted', 'latencyAdjusted', 'successAdjusted']
+          .map((k) => ({ kind: k, available: !!(doc.netSavings[k] && doc.netSavings[k].available), note: doc.netSavings[k] ? String(doc.netSavings[k].note || '') : '' })),
+      }
+      : null,
     wilson,
   };
 }
@@ -254,15 +267,15 @@ function collectFailureStats(failuresDir) {
 function computeProvenance(docs, override) {
   if (override && typeof override === 'object') {
     return {
-      rtkCommit: override.rtkCommit != null ? String(override.rtkCommit) : 'unknown',
+      slimoutCommit: override.slimoutCommit != null ? String(override.slimoutCommit) : 'unknown',
       benchmarkVersion: override.benchmarkVersion != null ? String(override.benchmarkVersion) : 'unknown',
       corpusVersion: override.corpusVersion != null ? String(override.corpusVersion) : 'unknown',
     };
   }
   const embedded = (docs.paired && docs.paired.provenance) || (docs.evidence && docs.evidence.provenance) || {};
   return {
-    rtkCommit: embedded.rtkCommit != null ? String(embedded.rtkCommit)
-      : safeGetter(getRtkCommit, 'unknown'),
+    slimoutCommit: embedded.slimoutCommit != null ? String(embedded.slimoutCommit)
+      : safeGetter(getSlimoutCommit, 'unknown'),
     benchmarkVersion: embedded.benchmarkVersion != null ? String(embedded.benchmarkVersion)
       : safeGetter(getBenchmarkVersion, 'unknown'),
     corpusVersion: embedded.corpusVersion != null ? String(embedded.corpusVersion)
@@ -407,14 +420,14 @@ function renderHtml(data) {
   out.push('<head>');
   out.push('<meta charset="utf-8">');
   out.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
-  out.push(`<title>RTK benchmark dashboard${prov.rtkCommit && prov.rtkCommit !== 'unknown' ? ' @ ' + escapeHtml(prov.rtkCommit.slice(0, 7)) : ''}</title>`);
+  out.push(`<title>SLIMOUT benchmark dashboard${prov.slimoutCommit && prov.slimoutCommit !== 'unknown' ? ' @ ' + escapeHtml(prov.slimoutCommit.slice(0, 7)) : ''}</title>`);
   out.push(`<style>${CSS}</style>`);
   out.push('</head>');
   out.push('<body><div class="wrap">');
 
   out.push('<header>');
-  out.push('<h1>RTK benchmark dashboard</h1>');
-  out.push(`<p class="sub">Token savings and safety of RTK output filtering &mdash; generated ${escapeHtml(d.generatedAt || '')}</p>`);
+  out.push('<h1>SLIMOUT benchmark dashboard</h1>');
+  out.push(`<p class="sub">Token savings and safety of SLIMOUT output filtering &mdash; generated ${escapeHtml(d.generatedAt || '')}</p>`);
   out.push('</header>');
 
   // headline numbers
@@ -468,7 +481,7 @@ function renderHtml(data) {
   } else out.push(missingNote('detection'));
 
   // paired evaluation with CI ranges
-  out.push('<h2 id="paired">Paired evaluation (raw vs RTK)</h2>');
+  out.push('<h2 id="paired">Paired evaluation (raw vs SLIMOUT)</h2>');
   if (d.paired) {
     const p = d.paired;
     const s = p.stats || {};
@@ -476,13 +489,23 @@ function renderHtml(data) {
     out.push(`<p class="sub">${fmtInt(p.count)} tasks, level ${escapeHtml(p.level || 'default')}${p.seed != null ? `, seed ${fmtInt(p.seed)}` : ''} &mdash; both arms attempt every task; only discordant pairs carry signal.</p>`);
     out.push('<table><thead><tr><th>Arm</th><th class="n">Tasks</th><th class="n">Success rate</th><th>Wilson 95% CI</th></tr></thead><tbody>');
     out.push(`<tr><td>Raw tool output</td><td class="n">${fmtInt(s.total)}</td><td class="n">${fmtRate(s.rawSuccessRate)}</td><td>${fmtCi(p.wilson && p.wilson.raw)}</td></tr>`);
-    out.push(`<tr><td>RTK-filtered output</td><td class="n">${fmtInt(s.total)}</td><td class="n">${fmtRate(s.rtkSuccessRate)}</td><td>${fmtCi(p.wilson && p.wilson.rtk)}</td></tr>`);
+    out.push(`<tr><td>SLIMOUT-filtered output</td><td class="n">${fmtInt(s.total)}</td><td class="n">${fmtRate(s.slimoutSuccessRate)}</td><td>${fmtCi(p.wilson && p.wilson.slimout)}</td></tr>`);
     out.push('</tbody></table>');
     if (eq) {
       const verdict = eq.equivalent
         ? '<span class="badge ok">equivalent &#10003;</span>'
         : '<span class="badge warn">equivalence not established</span>';
       out.push(`<p>${verdict} Difference ${(eq.difference * 100).toFixed(1)}pp (90% CI ${fmtCi({ lower: eq.lower, upper: eq.upper })}) within &plusmn;${((eq.margin || 0) * 100).toFixed(0)}pp margin.${eq.note ? ` <span class="muted">${escapeHtml(eq.note)}</span>` : ''}</p>`);
+    }
+    if (p.netSavings && p.netSavings.primary && p.netSavings.primary.ratio != null) {
+      const ns = p.netSavings;
+      const red = ns.primary.reductionPct != null ? (ns.primary.reductionPct * 100).toFixed(1) : null;
+      out.push(`<div class="note"><strong>${escapeHtml(ns.primary.name)}: ${red == null ? 'undefined' : red + '% reduction'}</strong> &mdash; SLIMOUT ${fmtInt(ns.primary.slimoutInputTokens)} vs raw ${fmtInt(ns.primary.rawInputTokens)} agent input tokens (ratio ${(ns.primary.ratio).toFixed(3)}). This whole-run ratio, not output compression, is the headline number.`);
+      out.push('<ul>');
+      for (const a of ns.adjustments) {
+        out.push(`<li><em>${escapeHtml(a.kind.replace('Adjusted', '-adjusted'))}:</em> ${a.available ? escapeHtml(a.note) : `<span class="muted">${escapeHtml(a.note)}</span>`}</li>`);
+      }
+      out.push('</ul></div>');
     }
     if (p.economics && p.economics.net != null) {
       out.push(`<p class="note">Net economics: ${fmtInt(p.economics.net)} tokens saved per run (${p.economics.profitable ? '<span class="ok">profitable</span>' : '<span class="bad">unprofitable</span>'}), ${fmtInt(p.economics.extraRetries)} extra retries attributed to filtering.${p.economics.note ? ` ${escapeHtml(p.economics.note)}` : ''}</p>`);
@@ -492,9 +515,9 @@ function renderHtml(data) {
   // levels sweep
   if (d.levels && Array.isArray(d.levels.levels)) {
     out.push('<h2 id="levels">Filtering levels sweep</h2>');
-    out.push('<table><thead><tr><th>Level</th><th class="n">Tasks</th><th class="n">RTK success</th><th class="n">Avg reduction</th><th>Equivalent</th></tr></thead><tbody>');
+    out.push('<table><thead><tr><th>Level</th><th class="n">Tasks</th><th class="n">SLIMOUT success</th><th class="n">Avg reduction</th><th>Equivalent</th></tr></thead><tbody>');
     for (const l of d.levels.levels) {
-      out.push(`<tr><td>${escapeHtml(l.level)}</td><td class="n">${fmtInt(l.total)}</td><td class="n">${fmtRate(l.rtkSuccessRate)}</td><td class="n">${fmtPct(l.avgReduction)}</td><td>${l.equivalent ? '<span class="ok">&#10003;</span>' : '<span class="warn">?</span>'}</td></tr>`);
+      out.push(`<tr><td>${escapeHtml(l.level)}</td><td class="n">${fmtInt(l.total)}</td><td class="n">${fmtRate(l.slimoutSuccessRate)}</td><td class="n">${fmtPct(l.avgReduction)}</td><td>${l.equivalent ? '<span class="ok">&#10003;</span>' : '<span class="warn">?</span>'}</td></tr>`);
     }
     out.push('</tbody></table>');
   }
@@ -503,13 +526,13 @@ function renderHtml(data) {
   out.push('<h2 id="corpus">Failure corpus</h2>');
   const fc = d.failureCorpus || { count: 0, byCategory: {} };
   const cats = Object.entries(fc.byCategory || {}).sort((a, b) => b[1] - a[1]);
-  out.push(`<p><strong>${fmtInt(fc.count)}</strong> confirmed failure(s) captured where the raw tool succeeded but RTK did not.`);
+  out.push(`<p><strong>${fmtInt(fc.count)}</strong> confirmed failure(s) captured where the raw tool succeeded but SLIMOUT did not.`);
   out.push(cats.length ? ` Categories: ${cats.map(([c, n]) => `<span class="badge">${escapeHtml(c)} &times; ${fmtInt(n)}</span>`).join(' ')}</p>` : '</p>');
   out.push('<p class="note">Public sanitized export: <code>public/failure-corpus.json</code> and <code>public/failure-corpus.md</code> (secrets redacted, local paths stripped via <code>benchmark/export-failure-corpus.js</code>).</p>');
 
   // provenance footer
   out.push('<footer id="provenance">');
-  out.push(`<p>rtk commit <code>${escapeHtml((prov.rtkCommit || '').slice(0, 7) || 'unknown')}</code> (<code>${escapeHtml(prov.rtkCommit || 'unknown')}</code>) &middot; benchmark version <code>${escapeHtml(prov.benchmarkVersion || 'unknown')}</code> &middot; corpus version <code>${escapeHtml(prov.corpusVersion || 'unknown')}</code></p>`);
+  out.push(`<p>slimout commit <code>${escapeHtml((prov.slimoutCommit || '').slice(0, 7) || 'unknown')}</code> (<code>${escapeHtml(prov.slimoutCommit || 'unknown')}</code>) &middot; benchmark version <code>${escapeHtml(prov.benchmarkVersion || 'unknown')}</code> &middot; corpus version <code>${escapeHtml(prov.corpusVersion || 'unknown')}</code></p>`);
   out.push(`<p>Generated ${escapeHtml(d.generatedAt || '')} &middot; sources: ${Object.keys(src).map((k) => `<span class="badge ${src[k] === 'ok' ? 'ok' : 'muted'}">${escapeHtml(k)}: ${escapeHtml(src[k])}</span>`).join('')}</p>`);
   out.push('</footer>');
 

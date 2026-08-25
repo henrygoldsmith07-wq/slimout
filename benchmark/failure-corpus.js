@@ -2,7 +2,7 @@
 
 /**
  * Failure corpus manager.
- * Whenever raw succeeds and RTK fails, capture the case, classify cause,
+ * Whenever raw succeeds and SLIMOUT fails, capture the case, classify cause,
  * and persist to benchmark/failures/<id>.json for regression.
  *
  * Categories: filename lost, context removed, incorrect deduplication,
@@ -22,10 +22,10 @@ const FAILURES_DIR = path.join(__dirname,'failures');
 
 function ensureDir() { fs.mkdirSync(FAILURES_DIR,{recursive:true}); }
 
-function recordFailure({ taskId, tool, parser, rawOutput, rtkOutput, missingNeedles, provenance }) {
+function recordFailure({ taskId, tool, parser, rawOutput, slimoutOutput, missingNeedles, provenance }) {
   ensureDir();
   const prov = provenance || collectProvenance({benchmarkName:'failure-corpus'});
-  const classification = classifyFailure({ missingNeedles, rawOutput, rtkOutput });
+  const classification = classifyFailure({ missingNeedles, rawOutput, slimoutOutput });
   const record = {
     id: taskId || `fail-${Date.now()}`,
     tool, parser,
@@ -34,10 +34,10 @@ function recordFailure({ taskId, tool, parser, rawOutput, rtkOutput, missingNeed
     capturedAt: new Date().toISOString(),
     provenance: prov,
     rawChars: String(rawOutput).length,
-    rtkChars: String(rtkOutput).length,
+    slimoutChars: String(slimoutOutput).length,
     // Store truncated outputs to keep file small (full logs in separate file if needed)
     rawSample: String(rawOutput).slice(0, 4000),
-    rtkSample: String(rtkOutput).slice(0, 4000),
+    slimoutSample: String(slimoutOutput).slice(0, 4000),
   };
   const file=path.join(FAILURES_DIR, `${record.id}.json`);
   fs.writeFileSync(file, JSON.stringify(record,null,2));
@@ -63,14 +63,14 @@ function renderMarkdown() {
   const {total, byCause, failures}=summary();
   const prov=collectProvenance({benchmarkName:'failure-corpus'});
   const lines=[];
-  lines.push('# RTK failure corpus — raw succeeds, RTK fails');
+  lines.push('# SLIMOUT failure corpus — raw succeeds, SLIMOUT fails');
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
-  lines.push(`RTK commit: ${prov.rtkCommit}`);
+  lines.push(`SLIMOUT commit: ${prov.slimoutCommit}`);
   lines.push(`Corpus version: ${prov.corpusVersion}`);
   lines.push('');
   if (total===0) {
-    lines.push('> **No confirmed RTK-caused failures** — every case fixable from raw was also fixable from RTK in the last synthetic run. This corpus is empty by design for synthetic shaped like parsers; real-world failures will appear here when live benchmarks run against captured logs.');
+    lines.push('> **No confirmed SLIMOUT-caused failures** — every case fixable from raw was also fixable from SLIMOUT in the last synthetic run. This corpus is empty by design for synthetic shaped like parsers; real-world failures will appear here when live benchmarks run against captured logs.');
   } else {
     lines.push(`> **${total} failure(s)** — each is a regression test:`);
     lines.push('');
@@ -104,7 +104,7 @@ if(require.main===module){
   if(args.includes('--list')) {
     console.log(renderMarkdown());
     const s=summary();
-    console.log(`\n[rtk failure-corpus] ${s.total} failures`);
+    console.log(`\n[slimout failure-corpus] ${s.total} failures`);
   } else if(args.includes('--capture')) {
     // Run paired benchmark and capture new failures
     const {generateSyntheticTasks, evaluatePaired}=require('./paired');
@@ -112,12 +112,12 @@ if(require.main===module){
     const evalResult=evaluatePaired(tasks);
     let captured=0;
     for(const r of evalResult.results) {
-      if(r.rawSuccess && !r.rtkSuccess) {
-        recordFailure({ taskId:r.taskId, tool:r.tool, parser:r.parser, rawOutput: tasks.find(t=>t.id===r.taskId)?.output || '', rtkOutput: '', missingNeedles:r.missingNeedles });
+      if(r.rawSuccess && !r.slimoutSuccess) {
+        recordFailure({ taskId:r.taskId, tool:r.tool, parser:r.parser, rawOutput: tasks.find(t=>t.id===r.taskId)?.output || '', slimoutOutput: '', missingNeedles:r.missingNeedles });
         captured++;
       }
     }
-    console.log(`[rtk failure-corpus] captured ${captured} new failures (if any)`);
+    console.log(`[slimout failure-corpus] captured ${captured} new failures (if any)`);
     console.log(renderMarkdown());
   } else {
     console.log(renderMarkdown());

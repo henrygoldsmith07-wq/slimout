@@ -8,7 +8,7 @@ const path = require('path');
 const { record, load, formatGain } = require('../src/stats');
 
 function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-stats-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-stats-test-'));
 }
 
 test('record accumulates invocations and chars per label', () => {

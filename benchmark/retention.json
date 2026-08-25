@@ -1,11 +1,21 @@
 {
-  "generatedAt": "2026-08-13T15:09:00.551Z",
+  "generatedAt": "2026-08-25T06:17:27.374Z",
   "rows": [
+    {
+      "label": "corpus/ansi-heavy.log",
+      "parser": "vitest",
+      "rawChars": 2488,
+      "emittedChars": 608,
+      "reductionPct": 76,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
     {
       "label": "corpus/ansi.log",
       "parser": "vitest",
-      "rawChars": 113,
-      "emittedChars": 113,
+      "rawChars": 115,
+      "emittedChars": 115,
       "reductionPct": 0,
       "criticalNeedles": [
         "FAIL",
@@ -17,9 +27,9 @@
     {
       "label": "corpus/cargo-build-fail.log",
       "parser": "cargo",
-      "rawChars": 596,
+      "rawChars": 614,
       "emittedChars": 178,
-      "reductionPct": 70,
+      "reductionPct": 71,
       "criticalNeedles": [
         "error[E0308]",
         "src/main.rs:10:5"
@@ -30,8 +40,8 @@
     {
       "label": "corpus/diff-4files.log",
       "parser": "generic",
-      "rawChars": 5575,
-      "emittedChars": 599,
+      "rawChars": 5750,
+      "emittedChars": 623,
       "reductionPct": 89,
       "criticalNeedles": [
         "diff --git",
@@ -41,11 +51,31 @@
       "missing": []
     },
     {
+      "label": "corpus/docker-fail.log",
+      "parser": "vitest",
+      "rawChars": 168,
+      "emittedChars": 95,
+      "reductionPct": 43,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/duplicate-messages.log",
+      "parser": "vitest",
+      "rawChars": 3462,
+      "emittedChars": 3462,
+      "reductionPct": 0,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/eslint-scan.log",
       "parser": "eslint",
-      "rawChars": 576,
+      "rawChars": 584,
       "emittedChars": 574,
-      "reductionPct": 0,
+      "reductionPct": 2,
       "criticalNeedles": [
         "F401",
         "5 problems"
@@ -56,9 +86,9 @@
     {
       "label": "corpus/generic-fail.log",
       "parser": "vitest",
-      "rawChars": 85,
-      "emittedChars": 65,
-      "reductionPct": 24,
+      "rawChars": 89,
+      "emittedChars": 67,
+      "reductionPct": 25,
       "criticalNeedles": [
         "Error:",
         "1 failed"
@@ -69,8 +99,8 @@
     {
       "label": "corpus/gha-fail.log",
       "parser": "gha",
-      "rawChars": 1968,
-      "emittedChars": 162,
+      "rawChars": 2002,
+      "emittedChars": 166,
       "reductionPct": 92,
       "criticalNeedles": [
         "Error:",
@@ -82,8 +112,8 @@
     {
       "label": "corpus/gha-real-fail.log",
       "parser": "gha",
-      "rawChars": 397,
-      "emittedChars": 315,
+      "rawChars": 406,
+      "emittedChars": 319,
       "reductionPct": 21,
       "criticalNeedles": [
         "Process completed with exit code",
@@ -93,9 +123,69 @@
       "missing": []
     },
     {
+      "label": "corpus/git-conflict.log",
+      "parser": "vitest",
+      "rawChars": 171,
+      "emittedChars": 96,
+      "reductionPct": 44,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/go-fail.log",
+      "parser": "vitest",
+      "rawChars": 136,
+      "emittedChars": 101,
+      "reductionPct": 26,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/gradle-fail.log",
+      "parser": "vitest",
+      "rawChars": 205,
+      "emittedChars": 177,
+      "reductionPct": 14,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/huge-log.log",
+      "parser": "vitest",
+      "rawChars": 288558,
+      "emittedChars": 2579,
+      "reductionPct": 99,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/interleaved-parallel.log",
+      "parser": "vitest",
+      "rawChars": 3248,
+      "emittedChars": 2353,
+      "reductionPct": 28,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/invalid-utf8.log",
+      "parser": "vitest",
+      "rawChars": 81,
+      "emittedChars": 47,
+      "reductionPct": 42,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/json-search.log",
       "parser": "vitest",
-      "rawChars": 28434,
+      "rawChars": 29241,
       "emittedChars": 31,
       "reductionPct": 100,
       "criticalNeedles": [],
@@ -103,11 +193,71 @@
       "missing": []
     },
     {
+      "label": "corpus/k8s-crash.log",
+      "parser": "vitest",
+      "rawChars": 225,
+      "emittedChars": 118,
+      "reductionPct": 48,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/malformed-json.log",
+      "parser": "vitest",
+      "rawChars": 34,
+      "emittedChars": 29,
+      "reductionPct": 15,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/malformed-output.log",
+      "parser": "vitest",
+      "rawChars": 98,
+      "emittedChars": 80,
+      "reductionPct": 18,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/massive-stack.log",
+      "parser": "vitest",
+      "rawChars": 18101,
+      "emittedChars": 1970,
+      "reductionPct": 89,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/maven-fail.log",
+      "parser": "vitest",
+      "rawChars": 176,
+      "emittedChars": 70,
+      "reductionPct": 60,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/ndjson.log",
       "parser": "vitest",
-      "rawChars": 3114,
-      "emittedChars": 55,
+      "rawChars": 3213,
+      "emittedChars": 56,
       "reductionPct": 98,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/nested-failure.log",
+      "parser": "vitest",
+      "rawChars": 217,
+      "emittedChars": 217,
+      "reductionPct": 0,
       "criticalNeedles": [],
       "criticalRetained": true,
       "missing": []
@@ -115,8 +265,8 @@
     {
       "label": "corpus/next-fail.log",
       "parser": "vitest",
-      "rawChars": 236,
-      "emittedChars": 100,
+      "rawChars": 243,
+      "emittedChars": 103,
       "reductionPct": 58,
       "criticalNeedles": [
         "Failed to compile"
@@ -125,10 +275,20 @@
       "missing": []
     },
     {
+      "label": "corpus/next-pass.log",
+      "parser": "vitest",
+      "rawChars": 380,
+      "emittedChars": 30,
+      "reductionPct": 92,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/npm-ci-fail.log",
       "parser": "pm",
-      "rawChars": 869,
-      "emittedChars": 829,
+      "rawChars": 889,
+      "emittedChars": 845,
       "reductionPct": 5,
       "criticalNeedles": [
         "ERESOLVE",
@@ -138,11 +298,41 @@
       "missing": []
     },
     {
+      "label": "corpus/npm-fail.log",
+      "parser": "vitest",
+      "rawChars": 565,
+      "emittedChars": 172,
+      "reductionPct": 70,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/npm-pass.log",
+      "parser": "vitest",
+      "rawChars": 11,
+      "emittedChars": 29,
+      "reductionPct": -164,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/partial-truncated.log",
+      "parser": "vitest",
+      "rawChars": 126,
+      "emittedChars": 89,
+      "reductionPct": 29,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/playwright-fail.log",
       "parser": "generic",
-      "rawChars": 444,
-      "emittedChars": 168,
-      "reductionPct": 62,
+      "rawChars": 462,
+      "emittedChars": 222,
+      "reductionPct": 52,
       "criticalNeedles": [
         "toEqual",
         "Expected:",
@@ -154,9 +344,9 @@
     {
       "label": "corpus/pytest-traceback.log",
       "parser": "pytest",
-      "rawChars": 633,
-      "emittedChars": 230,
-      "reductionPct": 64,
+      "rawChars": 649,
+      "emittedChars": 313,
+      "reductionPct": 52,
       "criticalNeedles": [
         "AssertionError",
         "test_billing.py:8",
@@ -166,10 +356,70 @@
       "missing": []
     },
     {
+      "label": "corpus/real-git-diff.log",
+      "parser": "generic",
+      "rawChars": 1831,
+      "emittedChars": 30,
+      "reductionPct": 98,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/real-git-log.log",
+      "parser": "vitest",
+      "rawChars": 432,
+      "emittedChars": 29,
+      "reductionPct": 93,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/real-git-status.log",
+      "parser": "vitest",
+      "rawChars": 5090,
+      "emittedChars": 865,
+      "reductionPct": 83,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/real-node-test-fail.log",
+      "parser": "vitest",
+      "rawChars": 685,
+      "emittedChars": 537,
+      "reductionPct": 22,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/real-npm-version.log",
+      "parser": "vitest",
+      "rawChars": 9,
+      "emittedChars": 29,
+      "reductionPct": -222,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/real-tsc-fail.log",
+      "parser": "tsc",
+      "rawChars": 104,
+      "emittedChars": 103,
+      "reductionPct": 1,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/stack.log",
       "parser": "vitest",
-      "rawChars": 182,
-      "emittedChars": 182,
+      "rawChars": 187,
+      "emittedChars": 187,
       "reductionPct": 0,
       "criticalNeedles": [
         "Error: boom"
@@ -178,10 +428,30 @@
       "missing": []
     },
     {
+      "label": "corpus/terraform-fail.log",
+      "parser": "vitest",
+      "rawChars": 282,
+      "emittedChars": 93,
+      "reductionPct": 67,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/truncated-log.log",
+      "parser": "vitest",
+      "rawChars": 8188,
+      "emittedChars": 149,
+      "reductionPct": 98,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/tsc-fail.log",
       "parser": "tsc",
-      "rawChars": 522,
-      "emittedChars": 522,
+      "rawChars": 530,
+      "emittedChars": 530,
       "reductionPct": 0,
       "criticalNeedles": [
         "error TS2322"
@@ -190,10 +460,20 @@
       "missing": []
     },
     {
+      "label": "corpus/tsc-pass.log",
+      "parser": "tsc",
+      "rawChars": 14,
+      "emittedChars": 38,
+      "reductionPct": -171,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/unicode.log",
       "parser": "vitest",
-      "rawChars": 73,
-      "emittedChars": 73,
+      "rawChars": 74,
+      "emittedChars": 74,
       "reductionPct": 0,
       "criticalNeedles": [
         "Error: boom",
@@ -203,10 +483,30 @@
       "missing": []
     },
     {
+      "label": "corpus/unix-paths.log",
+      "parser": "vitest",
+      "rawChars": 114,
+      "emittedChars": 114,
+      "reductionPct": 0,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/unusual-unicode.log",
+      "parser": "vitest",
+      "rawChars": 88,
+      "emittedChars": 88,
+      "reductionPct": 0,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
       "label": "corpus/vitest-fail.log",
       "parser": "vitest",
-      "rawChars": 37523,
-      "emittedChars": 491,
+      "rawChars": 38295,
+      "emittedChars": 505,
       "reductionPct": 99,
       "criticalNeedles": [
         "FAIL",
@@ -218,9 +518,19 @@
     {
       "label": "corpus/vitest-pass.log",
       "parser": "vitest",
-      "rawChars": 40613,
-      "emittedChars": 76,
+      "rawChars": 41412,
+      "emittedChars": 78,
       "reductionPct": 100,
+      "criticalNeedles": [],
+      "criticalRetained": true,
+      "missing": []
+    },
+    {
+      "label": "corpus/windows-paths.log",
+      "parser": "vitest",
+      "rawChars": 171,
+      "emittedChars": 61,
+      "reductionPct": 64,
       "criticalNeedles": [],
       "criticalRetained": true,
       "missing": []

@@ -1,7 +1,7 @@
 'use strict';
 
 // Tokenizer: js-tiktoken with per-model-family encodings, default o200k_base (GPT-4o family).
-// Lazy-loaded so `rtk --help`, `rtk init`, `rtk gain` stay <30ms.
+// Lazy-loaded so `slimout --help`, `slimout init`, `slimout gain` stay <30ms.
 // No native build, pure JS. Falls back to chars/4 if dep missing or WASM fails.
 
 let enc = null;

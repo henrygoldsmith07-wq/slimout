@@ -27,7 +27,7 @@ function run(){
     {label:'diff 4 files', output: d.diffLog({files:4}), parser:'generic', exitCode:1},
     {label:'json 120 hits', output: d.jsonSearchResults({hits:120}), parser:'generic', exitCode:0},
   ];
-  console.log('# RTK perf — latency (p50/p95/avg ms) + memory heap delta');
+  console.log('# SLIMOUT perf — latency (p50/p95/avg ms) + memory heap delta');
   console.log('');
   console.log('| Case | p50 | p95 | avg | iters | heapΔ |');
   console.log('| --- | ---: | ---: | ---: | ---: | ---: |');
@@ -46,7 +46,7 @@ function run(){
   // Streaming
   try {
     const { Transform } = require('stream');
-    console.log('\nStreaming: use `cat log | rtk err --stdin --json` (chunked stdin, 64k buffers, binary-safe).');
+    console.log('\nStreaming: use `cat log | slimout err --stdin --json` (chunked stdin, 64k buffers, binary-safe).');
   } catch {}
   // Startup
   const start = performance.now();

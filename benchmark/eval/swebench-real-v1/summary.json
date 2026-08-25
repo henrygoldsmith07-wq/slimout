@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "generatedAt": "2026-08-25T07:15:27.457Z",
+    "seed": 0,
+    "frameworks": [
+      "slimout-mini"
+    ],
+    "models": [
+      "nvidia/nemotron-3-super-120b-a12b:free"
+    ],
+    "banner": "> ## HONESTY BANNER\n> Task sources: 2 independent, 0 internal/synthetic.\n> Only the 2 independent task(s) support external claims; internal rows are shown for plumbing diagnostics only.",
+    "hostOS": "windows",
+    "manifestPin": {
+      "manifestId": "swebench-real-v1",
+      "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da"
+    },
+    "failures": {
+      "discordantPairs": 0,
+      "regressions": 0,
+      "wins": 0,
+      "histogram": {},
+      "sampleIds": [],
+      "totalInCorpus": 0
+    },
+    "judge": {
+      "model": "z-ai/glm-5.2:free",
+      "provider": "openrouter",
+      "status": "ok",
+      "judgedPairs": 2,
+      "verdictCounts": {
+        "raw": {
+          "correct": 0,
+          "partial": 0,
+          "incorrect": 0,
+          "unverifiable": 2
+        },
+        "slimout": {
+          "correct": 0,
+          "partial": 0,
+          "incorrect": 0,
+          "unverifiable": 2
+        }
+      },
+      "agreement": {
+        "raw": {
+          "n": 2,
+          "agreed": 2,
+          "rate": 1,
+          "wilson": {
+            "point": 1,
+            "lower": 0.3423802271436074,
+            "upper": 1
+          }
+        },
+        "slimout": {
+          "n": 2,
+          "agreed": 2,
+          "rate": 1,
+          "wilson": {
+            "point": 1,
+            "lower": 0.3423802271436074,
+            "upper": 1
+          }
+        },
+        "overall": {
+          "n": 4,
+          "agreed": 4,
+          "rate": 1,
+          "wilson": {
+            "point": 1,
+            "lower": 0.5101091631424628,
+            "upper": 1
+          }
+        }
+      }
+    },
+    "coverage": {
+      "total": 2,
+      "byLanguage": {
+        "js": 0,
+        "ts": 0,
+        "py": 2,
+        "rs": 0,
+        "go": 0,
+        "java": 0,
+        "kt": 0,
+        "c": 0,
+        "cpp": 0,
+        "rb": 0,
+        "other": 0
+      },
+      "byOs": {
+        "linux": 2,
+        "macos": 2,
+        "windows": 2
+      },
+      "bySourceKind": {
+        "independent": 2,
+        "internal-sample": 0
+      },
+      "byDifficulty": {
+        "1": 0,
+        "2": 1,
+        "3": 1,
+        "4": 0,
+        "5": 0
+      }
+    },
+    "skips": []
+  },
+  "compare": {
+    "raw": {
+      "n": 2,
+      "successes": 0,
+      "testPasses": 0,
+      "successRate": 0,
+      "testPassRate": 0,
+      "meanRetries": 3,
+      "meanToolCalls": 5,
+      "meanWallClockMs": 164613,
+      "meanInputTokens": 28641,
+      "meanOutputTokens": 9750.5,
+      "meanContextTokens": 262144,
+      "totalCostUsd": 0,
+      "meanRegressionRate": null,
+      "regressionRateEstimated": true,
+      "failureModes": {
+        "timeout": 0,
+        "crash": 0,
+        "wrong-fix": 0,
+        "no-fix": 2,
+        "infinite-loop": 0,
+        "tool-misuse": 0,
+        "context-overflow": 0,
+        "other": 0
+      },
+      "wilson": {
+        "point": 0,
+        "lower": 0,
+        "upper": 0.6576197728563925
+      }
+    },
+    "slimout": {
+      "n": 2,
+      "successes": 0,
+      "testPasses": 0,
+      "successRate": 0,
+      "testPassRate": 0,
+      "meanRetries": 1.5,
+      "meanToolCalls": 3,
+      "meanWallClockMs": 50435.5,
+      "meanInputTokens": 20881.5,
+      "meanOutputTokens": 4052,
+      "meanContextTokens": 262144,
+      "totalCostUsd": 0,
+      "meanRegressionRate": null,
+      "regressionRateEstimated": true,
+      "failureModes": {
+        "timeout": 0,
+        "crash": 1,
+        "wrong-fix": 0,
+        "no-fix": 1,
+        "infinite-loop": 0,
+        "tool-misuse": 0,
+        "context-overflow": 0,
+        "other": 0
+      },
+      "wilson": {
+        "point": 0,
+        "lower": 0,
+        "upper": 0.6576197728563925
+      }
+    },
+    "difference": {
+      "point": 0,
+      "lower": -1.5,
+      "upper": 1.5,
+      "margin": 0.05,
+      "regressionRateDelta": null
+    },
+    "regressionRate": {
+      "raw": null,
+      "slimout": null,
+      "delta": null,
+      "estimated": true
+    },
+    "pairs": {
+      "n": 2,
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 2,
+      "discordant": 0
+    },
+    "tost": {
+      "n": 2,
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 2,
+      "discordant": 0,
+      "difference": 0,
+      "lower": -1.5,
+      "upper": 1.5,
+      "equivalent": false,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "p": 1,
+      "reason": "No case differed between arms, but 2 pairs only bound the difference at ±150.0 points, which is wider than the ±5-point margin. More cases needed.",
+      "note": "Not demonstrated. No case differed between arms, but 2 pairs only bound the difference at ±150.0 points, which is wider than the ±5-point margin. More cases needed."
+    },
+    "mcnemar": {
+      "p": 1,
+      "note": "No discordant pairs — no evidence of a difference either way."
+    },
+    "verdict": "not-demonstrated",
+    "netSavings": {
+      "primary": {
+        "name": "Net Agent Token Reduction",
+        "rawInputTokens": 57282,
+        "slimoutInputTokens": 41763,
+        "ratio": 0.7290771970252435,
+        "reductionPct": 0.27092280297475646,
+        "savedTokens": 15519,
+        "note": "SLIMOUT runs used 72.9% of the input tokens raw runs used (0.729×)."
+      },
+      "retryAdjusted": {
+        "available": true,
+        "extraRetries": -3,
+        "retryUnitCostTokens": 38392,
+        "retryCostTokens": -115174,
+        "grossSavedTokens": 15519,
+        "netSavedTokens": 130694,
+        "savingsPct": 2.2815806012359903,
+        "profitable": true,
+        "note": "15.5k tokens saved gross, plus 3 round trips avoided vs raw — net 130.7k saved."
+      },
+      "costAdjusted": {
+        "available": true,
+        "source": "priced",
+        "model": "gpt-4o (default)",
+        "rawCostUsd": 0.338215,
+        "slimoutCostUsd": 0.1854475,
+        "savedUsd": 0.1527675,
+        "savingsPct": 0.4516875360347708,
+        "note": "Priced at gpt-4o (default) rates: raw $0.3382 vs SLIMOUT $0.1854 — saved $0.1528 per matched run set."
+      },
+      "latencyAdjusted": {
+        "available": true,
+        "rawMsPerTask": 164613,
+        "slimoutMsPerTask": 50435.5,
+        "deltaMsPerTask": 114177.5,
+        "latencyFactor": 3.264,
+        "faster": true,
+        "latencyAdjustedReductionPct": 0.8842465201313279,
+        "note": "SLIMOUT averaged 50436ms vs raw 164613ms (3.26×); reduction adjusted to 88.4%."
+      },
+      "successAdjusted": {
+        "available": true,
+        "estimated": false,
+        "rawSuccessRate": 0,
+        "slimoutSuccessRate": 0,
+        "solvedPairs": 0,
+        "lostPairs": 0,
+        "savingsOnSolvedPairs": 0,
+        "grossSavingFromLostPairs": 0,
+        "slimoutTokensSpentOnLostPairs": 0,
+        "savingsPct": 0,
+        "note": "Savings counted only where both arms solved the task: 0 of 15.5k gross survives (0/2 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed."
+      }
+    }
+  }
+}

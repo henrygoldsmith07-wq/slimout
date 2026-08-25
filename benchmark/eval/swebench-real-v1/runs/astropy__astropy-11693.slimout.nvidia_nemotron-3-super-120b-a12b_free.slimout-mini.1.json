@@ -1,0 +1,43 @@
+{
+  "taskId": "astropy__astropy-11693",
+  "arm": "slimout",
+  "model": "nvidia/nemotron-3-super-120b-a12b:free",
+  "tier": "medium",
+  "framework": "slimout-mini",
+  "attempt": 1,
+  "metrics": {
+    "success": false,
+    "testPass": null,
+    "exitCode": 1,
+    "retries": 0,
+    "toolCalls": 1,
+    "wallClockMs": 20087,
+    "inputTokens": 1526,
+    "outputTokens": 701,
+    "contextTokens": 262144,
+    "costUsd": 0,
+    "costEstimated": false,
+    "regressionRate": null,
+    "regressionEstimated": true,
+    "failureMode": "crash",
+    "submissionOnly": true,
+    "agentError": "model skipped: HTTP 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day"
+  },
+  "hostOS": "win32",
+  "manifest": {
+    "manifestId": "swebench-real-v1",
+    "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da"
+  },
+  "provenance": {
+    "frozenVersions": {
+      "slimout": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+      "corpus": "corpus-52-f25f6ab5",
+      "harness": "0.4.0"
+    },
+    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "corpusVersion": "corpus-52-f25f6ab5",
+    "benchmarkVersion": "0.4.0",
+    "seed": 0
+  },
+  "transcriptPath": "benchmark\\eval\\swebench-real-v1\\attempts\\astropy__astropy-11693-slimout-89Er8q\\out\\transcript.txt"
+}

@@ -67,7 +67,7 @@ test('parseVerdictJson returns null on garbage and on out-of-enum verdicts', () 
 function record(overrides = {}) {
   return {
     taskId: 't9',
-    arm: 'rtk',
+    arm: 'slimout',
     model: 'gpt-4o',
     task: { prompt: 'do the thing', tests: { pass: 'npm test' } },
     transcriptScrubbed: 'scrubbed lines here',
@@ -87,7 +87,7 @@ test('judgeRun returns a parsed verdict via injected callModel', async () => {
   });
   assert.match(capturedPrompt, /^claude-3-haiku:/);
   assert.equal(out.taskId, 't9');
-  assert.equal(out.arm, 'rtk');
+  assert.equal(out.arm, 'slimout');
   assert.equal(out.judge, 'claude-3-haiku');
   assert.equal(out.verdict, 'partial');
   assert.equal(out.error, undefined);

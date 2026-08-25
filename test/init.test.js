@@ -8,18 +8,18 @@ const path = require('path');
 const { init, MARKER } = require('../src/init');
 
 function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-init-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-init-test-'));
 }
 
-test('init creates .rtk dir and appends instructions to a fresh CLAUDE.md', () => {
+test('init creates .slimout dir and appends instructions to a fresh CLAUDE.md', () => {
   const cwd = tempDir();
 
   init(cwd);
 
-  assert.ok(fs.existsSync(path.join(cwd, '.rtk')));
+  assert.ok(fs.existsSync(path.join(cwd, '.slimout')));
   const content = fs.readFileSync(path.join(cwd, 'CLAUDE.md'), 'utf8');
   assert.ok(content.includes(MARKER));
-  assert.ok(content.includes('rtk err'));
+  assert.ok(content.includes('slimout err'));
 });
 
 test('init preserves existing CLAUDE.md content and is idempotent', () => {

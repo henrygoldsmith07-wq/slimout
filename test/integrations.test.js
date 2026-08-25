@@ -1,0 +1,161 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const {
+  decide,
+  rewriteCommand,
+  handleClaudeHook,
+  handleOpencodeHook,
+  integrateClaude,
+  uninstallClaude,
+  integrateOpencode,
+  integrateCursor,
+  uninstallCursor,
+  integrateCodex,
+} = require('../src/integrations');
+
+// --- Rewrite policy -----------------------------------------------------------
+
+test('wraps known-noisy failure-mode commands in err mode', () => {
+  for (const cmd of ['npm test', 'npm ci', 'npx tsc --noEmit', 'cargo test', 'pytest -q', 'go test ./...', 'vitest run']) {
+    const d = decide(cmd);
+    assert.equal(d.wrap, true, cmd);
+    assert.equal(d.mode, 'err', cmd);
+    assert.equal(rewriteCommand(cmd), `slimout err ${cmd}`, cmd);
+  }
+});
+
+test('wraps long listings in plain mode', () => {
+  assert.equal(decide('git status').mode, 'plain');
+  assert.equal(decide('git diff HEAD~1').wrap, true);
+  assert.equal(rewriteCommand('kubectl get pods'), 'slimout kubectl get pods');
+});
+
+test('never wraps compound pipelines, redirects, or command substitution', () => {
+  for (const cmd of ['npm test && echo done', 'npm test | tee log', 'tsc; eslint .', 'go test > out.txt', 'echo $(npm test)']) {
+    assert.equal(rewriteCommand(cmd), null, cmd);
+  }
+});
+
+test('never wraps slimout itself, sudo, cd, or interactive programs', () => {
+  for (const cmd of ['slimout err npm test', 'sudo apt install x', 'cd src', 'export FOO=1', 'vim file.txt', 'ssh host']) {
+    assert.equal(rewriteCommand(cmd), null, cmd);
+  }
+});
+
+test('leaves ordinary quiet commands untouched', () => {
+  for (const cmd of ['node server.js', 'git commit -m "x"', 'mkdir build']) {
+    assert.equal(rewriteCommand(cmd), null, cmd);
+  }
+});
+
+// --- Claude Code adapter -------------------------------------------------------
+
+function claudeEvent(command, extraInput) {
+  return JSON.stringify({ tool_name: 'Bash', tool_input: { command, description: 'run tests', ...extraInput } });
+}
+
+test('claude hook rewrites and preserves unrelated tool_input fields', () => {
+  const { code, stdout } = handleClaudeHook(claudeEvent('npm test'));
+  assert.equal(code, 0);
+  const out = JSON.parse(stdout);
+  assert.equal(out.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.equal(out.hookSpecificOutput.permissionDecision, 'allow');
+  // updatedInput REPLACES the whole input object — original fields must survive.
+  assert.equal(out.hookSpecificOutput.updatedInput.command, 'slimout err npm test');
+  assert.equal(out.hookSpecificOutput.updatedInput.description, 'run tests');
+});
+
+test('claude hook stays silent for non-matching commands, tools, garbage', () => {
+  assert.deepEqual(handleClaudeHook(claudeEvent('node server.js')), { code: 0, stdout: '' });
+  assert.equal(handleClaudeHook(JSON.stringify({ tool_name: 'Read', tool_input: { path: 'x' } })).stdout, '');
+  assert.equal(handleClaudeHook('not json at all').stdout, '');
+  assert.equal(handleClaudeHook('').stdout, '');
+});
+
+test('claude hook also serves the PowerShell tool matcher', () => {
+  const evt = JSON.stringify({ tool_name: 'PowerShell', tool_input: { command: 'npm test' } });
+  const out = JSON.parse(handleClaudeHook(evt).stdout);
+  assert.equal(out.hookSpecificOutput.updatedInput.command, 'slimout err npm test');
+});
+
+// --- OpenCode delegator ---------------------------------------------------------
+
+test('opencode delegator returns rewritten command on one line', () => {
+  const { code, stdout } = handleOpencodeHook(JSON.stringify({ command: 'cargo test' }));
+  assert.equal(code, 0);
+  assert.equal(stdout.trim(), 'slimout err cargo test');
+  assert.equal(handleOpencodeHook(JSON.stringify({ command: 'ls' })).stdout, '');
+});
+
+// --- Config writers (idempotent + backed up + removable) ------------------------
+
+function tmpDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-int-'));
+}
+
+test('claude settings merge is idempotent, backs up, and uninstalls cleanly', () => {
+  const cwd = tmpDir();
+  const first = integrateClaude({ scope: 'project', cwd });
+  assert.equal(fs.existsSync(first.backup), false); // fresh file, nothing to back up
+  const settings = JSON.parse(fs.readFileSync(first.path, 'utf8'));
+  assert.equal(settings.hooks.PreToolUse.length, 2); // Bash + PowerShell groups
+
+  // Pre-existing user hook survives a re-install.
+  settings.hooks.PreToolUse.push({ matcher: 'Bash', hooks: [{ type: 'command', command: 'user-own-hook.sh' }] });
+  fs.writeFileSync(first.path, JSON.stringify(settings));
+  integrateClaude({ scope: 'project', cwd });
+  const after = JSON.parse(fs.readFileSync(first.path, 'utf8'));
+  const userHooks = after.hooks.PreToolUse.flatMap((g) => g.hooks).filter((h) => h.command === 'user-own-hook.sh');
+  assert.equal(userHooks.length, 1, 'user hook must be preserved exactly once');
+  const slimoutGroups = after.hooks.PreToolUse.filter(
+    (g) => g.hooks.some((h) => String(h.command || '').includes('hook claude'))
+  );
+  assert.equal(slimoutGroups.length, 2, 'exactly one Bash + one PowerShell slimout group');
+  assert.ok(fs.existsSync(`${first.path}.bak-slimout`), 'backup created on rewrite');
+
+  const removed = uninstallClaude({ scope: 'project', cwd });
+  assert.equal(removed.removed, true);
+  const finalSettings = JSON.parse(fs.readFileSync(first.path, 'utf8'));
+  assert.equal(finalSettings.hooks.PreToolUse.some((g) => g.hooks.some((h) => /hook claude/.test(h.command || ''))), false);
+});
+
+test('cursor mcp merge is idempotent and uninstallable', () => {
+  const cwd = tmpDir();
+  const r1 = integrateCursor({ scope: 'project', cwd });
+  const cfg1 = JSON.parse(fs.readFileSync(r1.path, 'utf8'));
+  assert.equal(cfg1.mcpServers.slimout.args.length, 1);
+  integrateCursor({ scope: 'project', cwd });
+  const cfg2 = JSON.parse(fs.readFileSync(r1.path, 'utf8'));
+  assert.deepEqual(Object.keys(cfg2.mcpServers), ['slimout']);
+  assert.equal(uninstallCursor({ scope: 'project', cwd }).removed, true);
+  assert.equal(JSON.parse(fs.readFileSync(r1.path, 'utf8')).mcpServers.slimout, undefined);
+});
+
+test('codex toml gains exactly one mcp_servers block across double-install', () => {
+  const sandbox = tmpDir();
+  const realHomedir = os.homedir;
+  os.homedir = () => sandbox;
+  try {
+    integrateCodex();
+    integrateCodex();
+    const toml = fs.readFileSync(path.join(sandbox, '.codex', 'config.toml'), 'utf8');
+    assert.equal(toml.match(/\[mcp_servers\.slimout\]/g).length, 1);
+    assert.match(toml, /command = /);
+  } finally {
+    os.homedir = realHomedir;
+  }
+});
+
+test('opencode plugin file is generated as ESM delegating to the binary', () => {
+  const cwd = tmpDir();
+  const r = integrateOpencode({ scope: 'project', cwd });
+  const src = fs.readFileSync(r.path, 'utf8');
+  assert.match(src, /export const SlimoutPlugin/);
+  assert.match(src, /tool\.execute\.before/);
+  assert.match(src, /'hook', 'opencode'/);
+});

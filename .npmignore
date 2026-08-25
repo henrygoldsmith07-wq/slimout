@@ -1,4 +1,4 @@
-.rtk/
+.slimout/
 test/
 benchmark/results.*
 *.tgz

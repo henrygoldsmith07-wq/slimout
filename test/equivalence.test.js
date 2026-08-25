@@ -11,12 +11,12 @@ const {
 } = require('../src/equivalence');
 
 /** n pairs where both arms succeed, plus explicit discordant pairs. */
-function pairs({ both = 0, rawOnly = 0, rtkOnly = 0, neither = 0 }) {
+function pairs({ both = 0, rawOnly = 0, slimoutOnly = 0, neither = 0 }) {
   const out = [];
-  for (let i = 0; i < both; i += 1) out.push({ raw: true, rtk: true });
-  for (let i = 0; i < rawOnly; i += 1) out.push({ raw: true, rtk: false });
-  for (let i = 0; i < rtkOnly; i += 1) out.push({ raw: false, rtk: true });
-  for (let i = 0; i < neither; i += 1) out.push({ raw: false, rtk: false });
+  for (let i = 0; i < both; i += 1) out.push({ raw: true, slimout: true });
+  for (let i = 0; i < rawOnly; i += 1) out.push({ raw: true, slimout: false });
+  for (let i = 0; i < slimoutOnly; i += 1) out.push({ raw: false, slimout: true });
+  for (let i = 0; i < neither; i += 1) out.push({ raw: false, slimout: false });
   return out;
 }
 
@@ -50,30 +50,30 @@ test('a large run with no disagreement does demonstrate equivalence', () => {
   assert.match(result.note, /within ±5 points/);
 });
 
-test('equivalence fails when RTK loses materially more cases than it wins', () => {
-  const result = tostPaired(pairs({ both: 300, rawOnly: 40, rtkOnly: 5 }));
+test('equivalence fails when SLIMOUT loses materially more cases than it wins', () => {
+  const result = tostPaired(pairs({ both: 300, rawOnly: 40, slimoutOnly: 5 }));
   assert.equal(result.equivalent, false);
   assert.ok(result.difference < 0);
   assert.match(result.reason, /may be worse/);
 });
 
-test('equivalence also fails when RTK is materially better', () => {
+test('equivalence also fails when SLIMOUT is materially better', () => {
   // Equivalence is two-sided on purpose: a filter that changes success in
   // either direction is not behaving like a transparent one.
-  const result = tostPaired(pairs({ both: 300, rawOnly: 5, rtkOnly: 40 }));
+  const result = tostPaired(pairs({ both: 300, rawOnly: 5, slimoutOnly: 40 }));
   assert.equal(result.equivalent, false);
   assert.match(result.reason, /may be better/);
 });
 
 test('a handful of balanced disagreements at scale is still equivalent', () => {
-  const result = tostPaired(pairs({ both: 480, rawOnly: 10, rtkOnly: 10 }));
+  const result = tostPaired(pairs({ both: 480, rawOnly: 10, slimoutOnly: 10 }));
   assert.equal(result.equivalent, true);
   assert.equal(result.discordant, 20);
 });
 
 test('only discordant pairs carry information about the difference', () => {
-  const a = tostPaired(pairs({ both: 200, rawOnly: 5, rtkOnly: 5 }));
-  const b = tostPaired(pairs({ both: 100, neither: 100, rawOnly: 5, rtkOnly: 5 }));
+  const a = tostPaired(pairs({ both: 200, rawOnly: 5, slimoutOnly: 5 }));
+  const b = tostPaired(pairs({ both: 100, neither: 100, rawOnly: 5, slimoutOnly: 5 }));
   assert.equal(a.difference, b.difference);
   assert.equal(a.discordant, b.discordant);
 });
@@ -99,7 +99,7 @@ test('mcnemar detects a real one-sided difference', () => {
 test('no-difference and not-equivalent can both be true at once', () => {
   // The combination that means "not enough data", and the reason both tests
   // are reported rather than either alone.
-  const sample = pairs({ both: 20, rawOnly: 1, rtkOnly: 1 });
+  const sample = pairs({ both: 20, rawOnly: 1, slimoutOnly: 1 });
   const tost = tostPaired(sample);
   const mc = mcnemarExact(1, 1);
   assert.equal(tost.equivalent, false);

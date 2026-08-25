@@ -14,6 +14,11 @@ const { completionScript } = require('./completion');
 
 const VERSION = '0.3.0';
 
+// SLIMOUT_* preferred; RTK_* kept as a deprecated alias across the rename.
+function envFirst(newName, oldName) {
+  return process.env[newName] != null ? process.env[newName] : process.env[oldName];
+}
+
 function commandLabel(argv) {
   return argv.slice(0, 2).join(' ') || argv[0];
 }
@@ -49,9 +54,9 @@ function parseFlags(argv) {
     exitCode: null, help: false,
   };
   const rest = [];
-  // rtk owns flags up to the wrapped command; the subcommand is allowed one
+  // slimout owns flags up to the wrapped command; the subcommand is allowed one
   // non-flag token, and everything after that belongs to the child verbatim.
-  // Scanning the whole argv stole the child's flags (`rtk err npx vitest run
+  // Scanning the whole argv stole the child's flags (`slimout err npx vitest run
   // --json` consumed --json instead of passing it to vitest).
   let i = 0;
   let sawSub = false;
@@ -86,6 +91,10 @@ function parseFlags(argv) {
         const n = parseInt(a.split('=')[1], 10);
         flags.exitCode = isNaN(n) ? null : n;
       }
+      else if (a.startsWith('--agents=')) flags.agents = a.split('=')[1];
+      else if (a === '--global') flags.global = true;
+      else if (a === '--uninstall') flags.uninstall = true;
+      else if (a === '--show') flags.show = true;
       i++;
       continue;
     }
@@ -97,42 +106,44 @@ function parseFlags(argv) {
 }
 
 function printHelp() {
-  console.log(`rtk v${VERSION} — cut tool-call tokens, keep the signal
+  console.log(`slimout v${VERSION} — cut tool-call tokens, keep the signal
 
 Usage:
-  rtk init                          add rtk instructions to ./CLAUDE.md
-  rtk err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
+  slimout init [--agents=claude,opencode,cursor,codex] [-g] [--uninstall] [--show]
+                                    install invisible integrations (hooks/MCP) that auto-compress agent commands
+  slimout hook <claude|opencode>    internal: PreToolUse/plugin adapter (JSON on stdin)
+  slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
                                     run <command>; one-line summary on success, only failing details on failure
-  rtk gain [--json]                 show cumulative token savings (tokenizer-accurate + cost)
-  rtk doctor [--json]               environment/config health checks; exit 1 if any check FAILs
-  rtk preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
-                                    dry compression report for a file or stdin — no stats recorded, no .rtk writes
-  rtk completion <bash|zsh|fish>    print shell completion script
-  rtk version                       print version
-  rtk [--json] [--raw] [--stats] [--stdin] <command>
+  slimout gain [--json]                 show cumulative token savings (tokenizer-accurate + cost)
+  slimout doctor [--json]               environment/config health checks; exit 1 if any check FAILs
+  slimout preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
+                                    dry compression report for a file or stdin — no stats recorded, no .slimout writes
+  slimout completion <bash|zsh|fish>    print shell completion script
+  slimout version                       print version
+  slimout [--json] [--raw] [--stats] [--stdin] <command>
                                     run <command>; long output truncated (head/tail)
-  echo \"\\$output\" | rtk err --stdin --json   pipe mode
+  echo \"\\$output\" | slimout err --stdin --json   pipe mode
 
 Flags:
   --json        structured JSON { parser, rawChars, emittedChars, tokens, reductionPct, exitCode, output }
                 err payloads also carry compression { confidence, criticalCoverage, fieldRetention, fallbackUsed, level }
   --explain     per-line retention trace (why each line was kept or dropped) — richer with scores
-  --raw         also write full unfiltered output to .rtk/raw/<timestamp>__<cmd>.log
+  --raw         also write full unfiltered output to .slimout/raw/<timestamp>__<cmd>.log
   --no-redact   disable secret redaction (default: on)
   --stats       include { rawLines, emittedLines, tokens, tokensSaved, costSaved, latencyMs } in --json
-   --level=X     conservative | balanced | aggressive (also: .rtk/config.json, env RTK_AGGRESSIVENESS)
-   --aggressive / --conservative / --safe / --balanced  shorthand for --level
-    --auto        pick the level from output shape (small→pass-through, huge→aggressive)
+   --level=X     adaptive (default) | conservative | balanced | aggressive (also .slimout/config.json, env SLIMOUT_AGGRESSIVENESS)
+   --aggressive / --conservative / --safe / --balanced  force a FIXED level (disables adaptivity)
+    --auto        alias for adaptive: per-call confidence ladder, thresholds learned from the benchmark corpus
    --stdin       read output from stdin instead of running a command
    --exit-code=N force the exit code in --stdin mode (default: sniffed from output)
-   --dry-run     show what rtk would do without running the command
+   --dry-run     show what slimout would do without running the command
    --file=X      preview: read input from a file instead of stdin
    --parser=X    preview: force a parser by name (e.g. vitest, tsc, pytest)
-  --preset=X    agent preset: claude-code | codex | cursor | generic (also: env RTK_PRESET, config.preset)
-  --context-window=N  lines of context around each error (also: config.contextWindow, env RTK_CONTEXT_WINDOW)
+  --preset=X    agent preset: claude-code | codex | cursor | generic (also: env SLIMOUT_PRESET, config.preset)
+  --context-window=N  lines of context around each error (also: config.contextWindow, env SLIMOUT_CONTEXT_WINDOW)
   --otel        force OTel/metrics emission for this run (also: config.otel.enabled, env OTEL_EXPORTER_OTLP_ENDPOINT)
 
-Config file (.rtk/config.json or .rtkrc.json, also ~/.config/rtk/config.json):
+Config file (.slimout/config.json or .slimoutrc.json, also ~/.config/slimout/config.json):
   { \"aggressiveness\": \"balanced\", \"contextWindow\": 2, \"preset\": \"claude-code\",
     \"truncate\": { \"headLines\": 20 }, \"structural\": { \"json\": true, \"ndjson\": true, \"xml\": true, \"sarif\": true },
     \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }], \"plugins\": [\"./my-parser.js\"] }
@@ -140,27 +151,27 @@ Config file (.rtk/config.json or .rtkrc.json, also ~/.config/rtk/config.json):
 Raw-output fallback (config.rawFallback — defaults shown):
   { \"enabled\": true, \"maxRawChars\": 20000, \"minConfidence\": 0.4, \"minReductionPct\": 10 }
   When a filtering pass saves < minReductionPct% of chars OR its compression confidence drops below
-  minConfidence, and the raw output is <= maxRawChars chars, rtk emits the redacted raw output instead
+  minConfidence, and the raw output is <= maxRawChars chars, slimout emits the redacted raw output instead
   of the filtered text (payload.compression.fallbackUsed = true). Raw fallback still obeys plain-mode
   truncation limits.
 
 Examples:
-  rtk err npm test
-  rtk err --json --stats npm test
-  rtk err --explain npm test
-  rtk err --dry-run npm test
-  rtk err --preset=codex --context-window=3 npm test
-  cat build.log | rtk err --stdin --json
-  cat build.log | rtk preview --level=aggressive --json
-  rtk preview --file=build.log --parser=tsc
-  rtk doctor --json
-  rtk gain --json
+  slimout err npm test
+  slimout err --json --stats npm test
+  slimout err --explain npm test
+  slimout err --dry-run npm test
+  slimout err --preset=codex --context-window=3 npm test
+  cat build.log | slimout err --stdin --json
+  cat build.log | slimout preview --level=aggressive --json
+  slimout preview --file=build.log --parser=tsc
+  slimout doctor --json
+  slimout gain --json
 
 Tips:
-  • Prefer \`rtk err\` for test/build commands so pass noise disappears.
+  • Prefer \`slimout err\` for test/build commands so pass noise disappears.
   • Failed non-JSON runs prepend \`$ <command>\` as the first line so agents know what produced the log.
   • Top-scored critical lines missing after filtering are appended back automatically (critical-line guarantee).
-  • Stats live in .rtk/stats.json (nearest ancestor or current dir); raw logs in .rtk/raw/.
+  • Stats live in .slimout/stats.json (nearest ancestor or current dir); raw logs in .slimout/raw/.
   • Token counts use js-tiktoken o200k_base (≈ GPT-4o) when installed, else chars/4 fallback.
 `);
 }
@@ -178,7 +189,7 @@ function main(argv) {
   const [sub, ...restRaw] = afterGlobal;
 
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
-    console.error(`[rtk] unknown level "${globalFlags.level}" (expected: conservative|balanced|aggressive)`);
+    console.error(`[slimout] unknown level "${globalFlags.level}" (expected: conservative|balanced|aggressive)`);
     process.exitCode = 2;
     return;
   }
@@ -190,14 +201,14 @@ function main(argv) {
 
   if (sub === '--version' || sub === '-v' || sub === 'version') {
     if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
-    else console.log(`rtk ${VERSION}`);
+    else console.log(`slimout ${VERSION}`);
     return;
   }
 
   if (sub === 'completion') {
     const shell = (restRaw[0] || '').toLowerCase();
     if (!shell || !['bash', 'zsh', 'fish'].includes(shell)) {
-      console.error('Usage: rtk completion <bash|zsh|fish>');
+      console.error('Usage: slimout completion <bash|zsh|fish>');
       process.exitCode = 1;
       return;
     }
@@ -205,8 +216,57 @@ function main(argv) {
     return;
   }
 
+  if (sub === 'hook') {
+    // Invisible-integration adapters. Read full stdin JSON, emit decision.
+    const agent = (restRaw[0] || '').toLowerCase();
+    let raw = '';
+    try { raw = require('fs').readFileSync(0, 'utf8'); } catch { raw = ''; }
+    const { handleClaudeHook, handleOpencodeHook } = require('./integrations');
+    const out = agent === 'claude' ? handleClaudeHook(raw)
+      : agent === 'opencode' ? handleOpencodeHook(raw)
+      : null;
+    if (!out) {
+      console.error('Usage: slimout hook <claude|opencode>  (hook JSON on stdin)');
+      process.exitCode = 2;
+      return;
+    }
+    if (out.stdout) process.stdout.write(out.stdout);
+    process.exitCode = out.code || 0;
+    return;
+  }
+
   if (sub === 'init') {
     if (restRaw.includes('--help') || restRaw.includes('-h')) { printHelp(); return; }
+    // Flags may arrive on either side of the subcommand: parseFlags hoists
+    // recognized ones into globalFlags; scan restRaw as the fallback path.
+    const agentsArg = globalFlags.agents
+      ? `--agents=${globalFlags.agents}`
+      : restRaw.find((a) => a.startsWith('--agents='));
+    const uninstall = restRaw.includes('--uninstall') || !!globalFlags.uninstall;
+    const show = restRaw.includes('--show') || !!globalFlags.show;
+    const scope = restRaw.includes('-g') || restRaw.includes('--global') || globalFlags.global ? 'global' : 'project';
+    if (agentsArg || uninstall || show) {
+      const { integrateAgents } = require('./integrations');
+      const agents = agentsArg
+        ? agentsArg.split('=')[1].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+        : ['claude', 'opencode', 'cursor', 'codex'];
+      if (show) {
+        console.log(`slimout integrations (scope: ${scope})`);
+        for (const r of integrateAgents(agents, { scope, remove: false })) {
+          // --show probes paths without rewriting; report what exists today.
+          console.log(`  ${r.agent}: ${r.ok ? JSON.stringify(r) : 'error: ' + r.error}`);
+        }
+        return;
+      }
+      for (const r of integrateAgents(agents, { scope, remove: uninstall })) {
+        if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+        if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
+        else if (uninstall) console.log(`[ok] removed ${r.agent} integration (${r.path})`);
+        else console.log(`[ok] ${r.agent}: installed -> ${r.path}${r.note ? ` (${r.note})` : ''}`);
+      }
+      if (!uninstall) console.log('[ok] restart your agent session so hooks/MCP servers reload');
+      return;
+    }
     init(process.cwd());
     return;
   }
@@ -260,29 +320,29 @@ function main(argv) {
       } else if (!process.stdin.isTTY) {
         input = fsMod.readFileSync(0, 'utf8');
       } else {
-        console.error('rtk preview: provide --file=<path> or pipe input via stdin');
+        console.error('slimout preview: provide --file=<path> or pipe input via stdin');
         process.exitCode = 2;
         return;
       }
     } catch (e) {
-      console.error(`[rtk] cannot read ${source}: ${e.message}`);
+      console.error(`[slimout] cannot read ${source}: ${e.message}`);
       process.exitCode = 2;
       return;
     }
 
     if (pf.level && !VALID_LEVELS.includes(pf.level)) {
-      console.error(`[rtk] unknown level "${pf.level}" (expected: conservative|balanced|aggressive)`);
+      console.error(`[slimout] unknown level "${pf.level}" (expected: conservative|balanced|aggressive)`);
       process.exitCode = 2;
       return;
     }
 
-    // Config + level resolution — same precedence as `rtk err` (flag > env > config).
+    // Config + level resolution — same precedence as `slimout err` (flag > env > config).
     const pcwd = process.cwd();
     let pConfig = loadConfig(pcwd).config;
     try {
       const { resolvePreset, applyPreset } = require('./presets');
-      const presetName = globalFlags.preset || process.env.RTK_PRESET || pConfig.preset;
-      const preset = resolvePreset(presetName, process.env.RTK_PRESET, pConfig.preset);
+      const presetName = globalFlags.preset || envFirst('SLIMOUT_PRESET','RTK_PRESET') || pConfig.preset;
+      const preset = resolvePreset(presetName, envFirst('SLIMOUT_PRESET','RTK_PRESET'), pConfig.preset);
       if (preset) pConfig = applyPreset(pConfig, preset);
     } catch {}
     if (globalFlags.contextWindow != null && !isNaN(globalFlags.contextWindow)) {
@@ -309,7 +369,7 @@ function main(argv) {
       config: pConfig,
     });
     if (report.error) {
-      console.error(`[rtk] ${report.error}`);
+      console.error(`[slimout] ${report.error}`);
       process.exitCode = 2;
       return;
     }
@@ -317,7 +377,7 @@ function main(argv) {
       console.log(JSON.stringify(report));
     } else {
       const out = [
-        'rtk preview — dry compression report (no side effects)',
+        'slimout preview — dry compression report (no side effects)',
         `  source        ${inFile ? `file ${inFile}` : 'stdin'}`,
         `  parser        ${report.parser}`,
         `  level         ${report.level}`,
@@ -346,8 +406,8 @@ function main(argv) {
   // Preset resolution (flag > env > config)
   try {
     const { resolvePreset, applyPreset } = require('./presets');
-    const presetName = globalFlags.preset || process.env.RTK_PRESET || baseConfig.preset;
-    const preset = resolvePreset(presetName, process.env.RTK_PRESET, baseConfig.preset);
+    const presetName = globalFlags.preset || envFirst('SLIMOUT_PRESET','RTK_PRESET') || baseConfig.preset;
+    const preset = resolvePreset(presetName, envFirst('SLIMOUT_PRESET','RTK_PRESET'), baseConfig.preset);
     if (preset) baseConfig = applyPreset(baseConfig, preset);
   } catch {}
   // Context window override
@@ -360,7 +420,7 @@ function main(argv) {
     if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
     const { flags, rest } = parseFlags(restRaw);
     if (flags.level && !VALID_LEVELS.includes(flags.level)) {
-      console.error(`[rtk] unknown level "${flags.level}" (expected: conservative|balanced|aggressive)`);
+      console.error(`[slimout] unknown level "${flags.level}" (expected: conservative|balanced|aggressive)`);
       process.exitCode = 2;
       return;
     }
@@ -386,8 +446,8 @@ function main(argv) {
     // apply preset again for err subcommand
     try {
       const { resolvePreset, applyPreset } = require('./presets');
-      const presetName = flags.preset || globalFlags.preset || process.env.RTK_PRESET || config.preset;
-      const preset = resolvePreset(presetName, process.env.RTK_PRESET, config.preset);
+      const presetName = flags.preset || globalFlags.preset || envFirst('SLIMOUT_PRESET','RTK_PRESET') || config.preset;
+      const preset = resolvePreset(presetName, envFirst('SLIMOUT_PRESET','RTK_PRESET'), config.preset);
       if (preset) config = applyPreset(config, preset);
     } catch {}
     if (flags.contextWindow != null && !isNaN(flags.contextWindow)) config.contextWindow = Math.max(0, Math.min(10, Math.round(flags.contextWindow)));
@@ -408,7 +468,7 @@ function main(argv) {
       const payload = {
         dryRun: true,
         parser: proposedParser.name,
-        level: finalLevel,
+        level: finalLevel === 'adaptive' ? 'adaptive (per-call)' : finalLevel,
         contextWindow: config.contextWindow,
         preset: config.preset || null,
         command: flags.stdin ? 'stdin' : (rest.join(' ') || '(no command)'),
@@ -418,10 +478,10 @@ function main(argv) {
       };
       if (flags.json) console.log(JSON.stringify(payload, null, 2));
       else {
-        console.log(`[rtk dry-run] parser=${payload.parser} level=${payload.level} preset=${payload.preset || 'none'} contextWindow=${payload.contextWindow}`);
-        console.log(`[rtk dry-run] command: ${payload.command}`);
-        if (payload.configPath) console.log(`[rtk dry-run] config: ${payload.configPath}`);
-        console.log(`[rtk dry-run] redact=${payload.wouldRedact} raw=${payload.wouldWriteRaw}`);
+        console.log(`[slimout dry-run] parser=${payload.parser} level=${payload.level} preset=${payload.preset || 'none'} contextWindow=${payload.contextWindow}`);
+        console.log(`[slimout dry-run] command: ${payload.command}`);
+        if (payload.configPath) console.log(`[slimout dry-run] config: ${payload.configPath}`);
+        console.log(`[slimout dry-run] redact=${payload.wouldRedact} raw=${payload.wouldWriteRaw}`);
       }
       return;
     }
@@ -447,7 +507,7 @@ function main(argv) {
       if (output.includes('\u0000')) output = output.replace(/\u0000/g, '[NUL]');
     } else {
       if (!rest.length) {
-        console.error('rtk err: missing command. Example: rtk err npm test  (or: cat log | rtk err --stdin)');
+        console.error('slimout err: missing command. Example: slimout err npm test  (or: cat log | slimout err --stdin)');
         process.exitCode = 1;
         return;
       }
@@ -467,25 +527,9 @@ function main(argv) {
     } catch { var outputStripped = output; }
 
     const rawChars = outputStripped.length;
-    // Adaptive strength: choose the level from the captured output itself,
-    // overriding any pre-run level decision.
-    if (flags.auto) {
-      try {
-        const { pickAutoLevel } = require('./autoLevel');
-        finalLevel = pickAutoLevel(outputStripped, exitCode);
-        config.aggressiveness = finalLevel;
-        const bound = finalLevel === 'conservative' ? 80 : 25;
-        for (const k of Object.keys(config.parsers)) {
-          config.parsers[k].maxLines = finalLevel === 'conservative'
-            ? Math.max(config.parsers[k].maxLines, bound)
-            : Math.min(config.parsers[k].maxLines, bound);
-        }
-        config.truncate.headLines = finalLevel === 'conservative' ? Math.max(config.truncate.headLines, 30)
-          : finalLevel === 'aggressive' ? Math.min(config.truncate.headLines, 12) : config.truncate.headLines;
-        config.truncate.tailLines = finalLevel === 'conservative' ? Math.max(config.truncate.tailLines, 10)
-          : finalLevel === 'aggressive' ? Math.min(config.truncate.tailLines, 3) : config.truncate.tailLines;
-      } catch {}
-    }
+    // NOTE: level selection is no longer a pre-run guess from output size.
+    // In adaptive mode (the default) the strength is chosen per call, after
+    // parser detection, by walking the confidence ladder in src/adaptive.js.
     let parser = flags.stdin ? pickParser(['npm', 'test'], outputStripped) : pickParser(rest.length ? rest : ['npm', 'test'], outputStripped);
     let effectiveParser = parser;
     if (flags.stdin) {
@@ -520,10 +564,26 @@ function main(argv) {
     const rawTokens = countTokens(outputStripped);
 
     // Filter
+    let adaptiveResult = null;
     let filtered;
     try {
       const maxLines = (config.parsers[effectiveParser.name] && config.parsers[effectiveParser.name].maxLines) || 60;
-      filtered = effectiveParser.filter(outputStripped, exitCode, { maxLines, contextWindow: config.contextWindow, preservationRules });
+      if (flags.auto || finalLevel === 'adaptive') {
+        // Core algorithm: walk aggressive → balanced → conservative, keep the
+        // strongest rung whose measured confidence clears its learned bar,
+        // pass through raw when nothing does. `--auto` is an alias.
+        const { filterAdaptive } = require('./adaptive');
+        adaptiveResult = filterAdaptive({
+          output: outputStripped,
+          exitCode,
+          parser: effectiveParser,
+          contextWindow: config.contextWindow,
+          preservationRules,
+        });
+        filtered = { emitted: adaptiveResult.output, parser: effectiveParser.name };
+      } else {
+        filtered = effectiveParser.filter(outputStripped, exitCode, { maxLines, contextWindow: config.contextWindow, preservationRules });
+      }
     } catch (e) {
       filtered = { emitted: outputStripped.split('\n').slice(-30).join('\n'), parser: effectiveParser.name };
     }
@@ -617,13 +677,28 @@ function main(argv) {
       }
     } catch {}
 
+    // The level that actually ran: in adaptive mode this is what the ladder
+    // chose, not what the user or config named.
+    const effectiveLevel = adaptiveResult ? adaptiveResult.level : finalLevel;
+
     const compression = {
       confidence: compressionConfidence != null ? Math.round(compressionConfidence * 1000) / 1000 : null,
       criticalCoverage: compressionCoverage != null ? Math.round(compressionCoverage * 1000) / 1000 : null,
       fieldRetention: compressionFieldRetention != null ? Math.round(compressionFieldRetention * 1000) / 1000 : null,
       fallbackUsed,
-      level: finalLevel,
+      level: effectiveLevel,
     };
+    if (adaptiveResult) {
+      compression.adaptive = {
+        thresholdsSource: adaptiveResult.thresholdsUsed.source,
+        accept: adaptiveResult.thresholdsUsed.accept,
+        passthroughBelow: adaptiveResult.thresholdsUsed.passthroughBelow,
+        ladder: (adaptiveResult.attempts || []).map((a) => ({
+          level: a.level, confidence: a.confidence, threshold: a.threshold, accepted: a.accepted,
+        })),
+        reason: adaptiveResult.reason || null,
+      };
+    }
 
     // Command header preservation: failing non-JSON output gets `$ <command>`
     // as its first line so agents know what produced it (skipped for stdin).
@@ -671,7 +746,7 @@ function main(argv) {
         latencyFormatted: `${latencyMs}ms`,
         contextWindow: config.contextWindow,
         preset: config.preset || null,
-        level: finalLevel,
+        level: effectiveLevel,
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
@@ -681,7 +756,7 @@ function main(argv) {
         output: redactedCore,
         explain: explained,
       };
-      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, level: finalLevel });
+      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, level: effectiveLevel });
       console.log(JSON.stringify(payload));
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -697,7 +772,7 @@ function main(argv) {
       } catch {}
       const trace = formatExplain(explained);
       console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
-      if (flags.stats) console.error(`[rtk] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizer} ${latencyMs}ms`);
+      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizer} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -721,7 +796,7 @@ function main(argv) {
         costSaved,
         tokenizer,
         latencyMs,
-        level: finalLevel,
+        level: effectiveLevel,
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
         removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
@@ -732,19 +807,19 @@ function main(argv) {
         rawLog: rawPath,
         output: redactedCore,
       };
-      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer, latencyMs, level: finalLevel });
+      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer, latencyMs, level: effectiveLevel });
       console.log(JSON.stringify(payload));
     } else {
       if (redactedCore) console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore);
-      if (flags.stats) console.error(`[rtk] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizer}, ${formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
-      if (rawPath) console.error(`[rtk] raw log: ${rawPath}`);
+      if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizer}, ${formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
+      if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
     }
     record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
     process.exitCode = exitCode;
     return;
   }
 
-  // Plain `rtk <command>` — truncate (+ stdin pipe)
+  // Plain `slimout <command>` — truncate (+ stdin pipe)
   const commandArgv = afterGlobal;
   if (globalFlags.stdin && !commandArgv.length) {
     const fs = require('fs');
@@ -763,8 +838,8 @@ function main(argv) {
       console.log(JSON.stringify({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }));
     } else {
       process.stdout.write(redacted.endsWith('\n') ? redacted : `${redacted}\n`);
-      if (rawInfo) console.error(`[rtk] raw log: ${rawInfo.path}`);
-      if (globalFlags.stats) console.error(`[rtk] stats: ${stdin.length}→${redacted.length} chars (~${Math.max(0, rawTokens-emittedTokens)} tokens ${encodingName()} saved)`);
+      if (rawInfo) console.error(`[slimout] raw log: ${rawInfo.path}`);
+      if (globalFlags.stats) console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${Math.max(0, rawTokens-emittedTokens)} tokens ${encodingName()} saved)`);
     }
     record(cwd, 'stdin', stdin.length, redacted.length);
     return;
@@ -780,7 +855,7 @@ function main(argv) {
   if (globalFlags.dryRun) {
     const payload = { dryRun: true, parser: 'truncate', level: effLevel, command: commandArgv.join(' '), configPath: loadConfig(cwd).path };
     if (mergeJson) console.log(JSON.stringify(payload, null, 2));
-    else console.log(`[rtk dry-run] truncate level=${effLevel} command: ${payload.command}`);
+    else console.log(`[slimout dry-run] truncate level=${effLevel} command: ${payload.command}`);
     return;
   }
 
@@ -807,9 +882,9 @@ function main(argv) {
       let ct, en;
       try { ({ countTokens: ct, encodingName: en } = require('./tokens')); } catch { ct=(s)=>Math.round(String(s).length/4); en=()=>'chars/4'; }
       const saved = Math.max(0, ct(safeOutput)-ct(emitted));
-      console.error(`[rtk] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${en()} saved)`);
+      console.error(`[slimout] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${en()} saved)`);
     }
-    if (rawPath) console.error(`[rtk] raw log: ${rawPath}`);
+    if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
   }
   record(cwd, commandLabel(commandArgv), safeOutput.length, emitted.length);
   process.exitCode = exitCode;

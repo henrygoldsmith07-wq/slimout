@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-08-11T09:07:20.075Z",
+  "generatedAt": "2026-08-25T06:17:43.000Z",
   "tokenizer": "o200k_base",
   "rows": [
     {
       "label": "Vitest — wrong discount math (assertion diff + stack)",
       "parser": "vitest",
       "rawChars": 57281,
-      "rtkChars": 491,
+      "slimoutChars": 491,
       "rawTokens": 20012,
-      "rtkTokens": 168,
+      "slimoutTokens": 168,
       "tokensSaved": 19844,
       "costSaved": 0.04961,
       "savingPct": 99,
@@ -21,18 +21,18 @@
         "Duration"
       ],
       "rawHas": true,
-      "rtkHas": true,
+      "slimoutHas": true,
       "rawMissing": [],
-      "rtkMissing": [],
+      "slimoutMissing": [],
       "fixable": true
     },
     {
       "label": "tsc — 4 type errors (file:line + TS code)",
       "parser": "tsc",
       "rawChars": 522,
-      "rtkChars": 522,
+      "slimoutChars": 522,
       "rawTokens": 169,
-      "rtkTokens": 169,
+      "slimoutTokens": 169,
       "tokensSaved": 0,
       "costSaved": 0,
       "savingPct": 0,
@@ -41,18 +41,18 @@
         "Found 4 errors"
       ],
       "rawHas": true,
-      "rtkHas": true,
+      "slimoutHas": true,
       "rawMissing": [],
-      "rtkMissing": [],
+      "slimoutMissing": [],
       "fixable": true
     },
     {
       "label": "Next build — type error in page (Failed to compile + file ref)",
       "parser": "next",
       "rawChars": 236,
-      "rtkChars": 191,
+      "slimoutChars": 191,
       "rawTokens": 61,
-      "rtkTokens": 46,
+      "slimoutTokens": 46,
       "tokensSaved": 15,
       "costSaved": 0.000037500000000000003,
       "savingPct": 25,
@@ -62,18 +62,18 @@
         "page.tsx:42"
       ],
       "rawHas": true,
-      "rtkHas": true,
+      "slimoutHas": true,
       "rawMissing": [],
-      "rtkMissing": [],
+      "slimoutMissing": [],
       "fixable": true
     },
     {
       "label": "Generic tool failure (Error + totals)",
       "parser": "generic",
       "rawChars": 85,
-      "rtkChars": 65,
+      "slimoutChars": 65,
       "rawTokens": 33,
-      "rtkTokens": 23,
+      "slimoutTokens": 23,
       "tokensSaved": 10,
       "costSaved": 0.000025,
       "savingPct": 30,
@@ -82,18 +82,18 @@
         "1 failed"
       ],
       "rawHas": true,
-      "rtkHas": true,
+      "slimoutHas": true,
       "rawMissing": [],
-      "rtkMissing": [],
+      "slimoutMissing": [],
       "fixable": true
     },
     {
       "label": "tsc — single TS error with context line (true TS shape)",
       "parser": "tsc",
       "rawChars": 146,
-      "rtkChars": 146,
+      "slimoutChars": 146,
       "rawTokens": 47,
-      "rtkTokens": 47,
+      "slimoutTokens": 47,
       "tokensSaved": 0,
       "costSaved": 0,
       "savingPct": 0,
@@ -103,9 +103,9 @@
         "Found 1 error"
       ],
       "rawHas": true,
-      "rtkHas": true,
+      "slimoutHas": true,
       "rawMissing": [],
-      "rtkMissing": [],
+      "slimoutMissing": [],
       "fixable": true
     }
   ]

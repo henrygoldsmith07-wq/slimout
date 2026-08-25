@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * Export a sanitized public bundle of the RTK failure corpus.
+ * Export a sanitized public bundle of the SLIMOUT failure corpus.
  *
- * Reads benchmark/failures/*.json (raw succeeded, RTK failed), redacts secrets
+ * Reads benchmark/failures/*.json (raw succeeded, SLIMOUT failed), redacts secrets
  * via src/redact.js, strips absolute local paths (C:\Users\..., /home/...,
  * temp dirs), and writes:
  *   <out>/failure-corpus.json
@@ -71,11 +71,11 @@ function sanitizeEntry(entry) {
     tool: e.tool != null ? String(e.tool) : 'unknown',
     category: String(e.classification || e.category || 'unknown'),
     rawSucceeded: e.rawSucceeded !== undefined ? !!e.rawSucceeded : true,
-    rtkFailed: e.rtkFailed !== undefined ? !!e.rtkFailed : true,
+    slimoutFailed: e.slimoutFailed !== undefined ? !!e.slimoutFailed : true,
     minimalRepro: {
       missingNeedles: needles,
       raw: clip(sanitizeText(e.rawSample || ''), SAMPLE_LIMIT),
-      rtk: clip(sanitizeText(e.rtkSample || ''), SAMPLE_LIMIT),
+      slimout: clip(sanitizeText(e.slimoutSample || ''), SAMPLE_LIMIT),
     },
     addedAt: e.capturedAt || e.addedAt || null,
   };
@@ -122,9 +122,9 @@ function loadEntries(failuresDir) {
 
 function renderMarkdown(bundle) {
   const lines = [];
-  lines.push('# RTK public failure corpus');
+  lines.push('# SLIMOUT public failure corpus');
   lines.push('');
-  lines.push(`Sanitized export: ${bundle.entries.length} confirmed failure(s) where the raw tool output allowed progress but RTK-filtered output did not.`);
+  lines.push(`Sanitized export: ${bundle.entries.length} confirmed failure(s) where the raw tool output allowed progress but SLIMOUT-filtered output did not.`);
   lines.push('');
   if (!bundle.entries.length) {
     lines.push('> Registry is empty.');

@@ -9,12 +9,12 @@ function safeExec(cmd, cwd) {
   try { return execSync(cmd, { encoding: 'utf8', cwd, stdio: ['ignore','pipe','ignore'] }).trim(); } catch { return 'unknown'; }
 }
 
-function getRtkCommit(cwd) {
+function getSlimoutCommit(cwd) {
   const dir = cwd || path.join(__dirname, '..');
   return safeExec('git rev-parse HEAD', dir);
 }
 
-function getRtkShortCommit(cwd) {
+function getSlimoutShortCommit(cwd) {
   const dir = cwd || path.join(__dirname, '..');
   return safeExec('git rev-parse --short HEAD', dir);
 }
@@ -57,12 +57,12 @@ function getEnvironment() {
 
 function collectProvenance(opts = {}) {
   const cwd = opts.cwd || process.cwd();
-  const rtkCommit = getRtkCommit(path.join(__dirname, '..','..','..'));
-  // fallback to local rtk dir
-  const rtkCommitLocal = rtkCommit === 'unknown' ? safeExec('git rev-parse HEAD', path.join(__dirname,'..')) : rtkCommit;
+  const slimoutCommit = getSlimoutCommit(path.join(__dirname, '..','..','..'));
+  // fallback to local slimout dir
+  const slimoutCommitLocal = slimoutCommit === 'unknown' ? safeExec('git rev-parse HEAD', path.join(__dirname,'..')) : slimoutCommit;
   return {
-    rtkCommit: rtkCommitLocal,
-    rtkShortCommit: rtkCommitLocal !== 'unknown' ? rtkCommitLocal.slice(0,7) : 'unknown',
+    slimoutCommit: slimoutCommitLocal,
+    slimoutShortCommit: slimoutCommitLocal !== 'unknown' ? slimoutCommitLocal.slice(0,7) : 'unknown',
     benchmarkVersion: getBenchmarkVersion(),
     corpusVersion: getCorpusVersion(),
     repositoryCommit: safeExec('git rev-parse HEAD', cwd),
@@ -79,7 +79,7 @@ function collectProvenance(opts = {}) {
 
 function provenanceHeader(prov) {
   return [
-    `rtk commit: ${prov.rtkCommit}`,
+    `slimout commit: ${prov.slimoutCommit}`,
     `benchmark version: ${prov.benchmarkVersion}`,
     `corpus version: ${prov.corpusVersion}`,
     `repository commit: ${prov.repositoryCommit}`,
@@ -89,4 +89,4 @@ function provenanceHeader(prov) {
   ].join('\n');
 }
 
-module.exports = { collectProvenance, provenanceHeader, getRtkCommit, getBenchmarkVersion, getCorpusVersion, getEnvironment };
+module.exports = { collectProvenance, provenanceHeader, getSlimoutCommit, getBenchmarkVersion, getCorpusVersion, getEnvironment };

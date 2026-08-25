@@ -32,7 +32,7 @@ function vitestFailFixture({ lines = 800, fails = 2 } = {}) {
 
 function tscPassFixture() {
   // tsc --noEmit on a clean project prints nothing; the shell wrapper + cwd/prefix
-  // lines are the only noise rtk has to suppress. Synthetic 2-line wrapper is realistic.
+  // lines are the only noise slimout has to suppress. Synthetic 2-line wrapper is realistic.
   return ['tsc --noEmit', ''].join('\n');
 }
 
@@ -60,7 +60,7 @@ function nextBuildFailFixture() {
 }
 
 function nextBuildPassFixture() {
-  // Successful next build is ~400 chars of route table / summary — rtk keeps it.
+  // Successful next build is ~400 chars of route table / summary — slimout keeps it.
   // Reduction is intentionally modest on success; the value is on failure.
   return [
     'Creating an optimized production build...',

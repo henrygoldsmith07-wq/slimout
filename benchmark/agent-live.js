@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Live LLM agent benchmark: raw vs RTK task success across GPT / Claude / Gemini.
+ * Live LLM agent benchmark: raw vs SLIMOUT task success across GPT / Claude / Gemini.
  * Uses provider-agnostic registry (src/providers.js) with frontier/medium/small tiers.
  * When no keys present, falls back to precondition (needle retention) so CI stays green.
  * Supports: --tier=frontier|medium|small, --providers=..., --models=..., --corpus=N
@@ -74,7 +74,7 @@ async function runLive({ providers = null, models = null, tier = null, corpus = 
     const { emitted } = c.parser.filter(c.output, c.exitCode);
     const variants = [
       { kind: 'raw', text: c.output },
-      { kind: 'rtk', text: emitted },
+      { kind: 'slimout', text: emitted },
     ];
     for (const v of variants) {
       const prompt = buildPrompt(v.text, c.fixNeedles);
@@ -113,10 +113,10 @@ async function runLive({ providers = null, models = null, tier = null, corpus = 
 
 function renderMarkdown(results, meta) {
   const lines = [];
-  lines.push('# RTK live agent benchmark — raw vs RTK task success');
+  lines.push('# SLIMOUT live agent benchmark — raw vs SLIMOUT task success');
   lines.push('');
   lines.push(`Generated: ${meta.prov.executionDate}`);
-  lines.push(`RTK commit: ${meta.prov.rtkCommit}`);
+  lines.push(`SLIMOUT commit: ${meta.prov.slimoutCommit}`);
   lines.push(`Corpus version: ${meta.prov.corpusVersion}`);
   lines.push(`Tokenizer: ${meta.tokenizer}`);
   lines.push(`Providers: ${meta.providers || meta.models || meta.tier || 'all'}`);
@@ -127,7 +127,7 @@ function renderMarkdown(results, meta) {
     lines.push('> No live API keys detected (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY). Results below are precondition needle-retention checks (same as `benchmark/agent-solve.js`), not live model calls. Add keys and re-run to get true task-success numbers.');
     lines.push('');
   } else {
-    lines.push('> Each case sends the same prompt to each model with raw vs RTK output; success = model listed all fixNeedles. Latency and usage are from the provider response. Multi-tier comparison shows whether compression safety differs by model capability.');
+    lines.push('> Each case sends the same prompt to each model with raw vs SLIMOUT output; success = model listed all fixNeedles. Latency and usage are from the provider response. Multi-tier comparison shows whether compression safety differs by model capability.');
     lines.push('');
   }
   lines.push('| Case | Kind | Model/Provider | Tier | Success | Latency | Needles |');
@@ -148,9 +148,9 @@ function renderMarkdown(results, meta) {
   }
   lines.push('');
   const rawSuccess = results.filter(r => r.kind === 'raw' && r.success).length;
-  const rtkSuccess = results.filter(r => r.kind === 'rtk' && r.success).length;
+  const slimoutSuccess = results.filter(r => r.kind === 'slimout' && r.success).length;
   const totalKinds = results.filter(r => r.kind === 'raw').length;
-  lines.push(`> Summary: raw ${rawSuccess}/${totalKinds} fixable, RTK ${rtkSuccess}/${totalKinds} fixable. RTK must not lose success vs raw.`);
+  lines.push(`> Summary: raw ${rawSuccess}/${totalKinds} fixable, SLIMOUT ${slimoutSuccess}/${totalKinds} fixable. SLIMOUT must not lose success vs raw.`);
   // Per-tier summary if multiple tiers present
   const tiersPresent = [...new Set(results.map(r=>r.tier).filter(Boolean))];
   if (tiersPresent.length>0) {
@@ -181,16 +181,16 @@ async function main() {
     const outJson = path.join(__dirname, 'agent-live.json');
     fs.writeFileSync(outMd, md);
     fs.writeFileSync(outJson, JSON.stringify({ generatedAt: prov.executionDate, provenance: prov, meta: { providers: providersArg, models: modelsArg, tier: tierArg, hasKeys, tokenizer: enc }, results }, null, 2));
-    console.log(`[rtk agent-live] wrote ${outMd} and ${outJson}`);
+    console.log(`[slimout agent-live] wrote ${outMd} and ${outJson}`);
   }
   const rawWins = new Set(results.filter(r => r.kind === 'raw' && r.success).map(r => r.label));
-  const rtkWins = new Set(results.filter(r => r.kind === 'rtk' && r.success).map(r => r.label));
-  const lost = [...rawWins].filter(l => !rtkWins.has(l));
+  const slimoutWins = new Set(results.filter(r => r.kind === 'slimout' && r.success).map(r => r.label));
+  const lost = [...rawWins].filter(l => !slimoutWins.has(l));
   if (lost.length) {
-    console.error(`[rtk agent-live] FAIL — RTK lost fixability for: ${lost.join(', ')}`);
+    console.error(`[slimout agent-live] FAIL — SLIMOUT lost fixability for: ${lost.join(', ')}`);
     process.exitCode = 1;
   } else {
-    console.log(`[rtk agent-live] PASS — RTK retained all fixable cases (${rawWins.size} raw, ${rtkWins.size} rtk) provider(s): ${providersArg||modelsArg||tierArg||'precondition'}`);
+    console.log(`[slimout agent-live] PASS — SLIMOUT retained all fixable cases (${rawWins.size} raw, ${slimoutWins.size} slimout) provider(s): ${providersArg||modelsArg||tierArg||'precondition'}`);
   }
 }
 

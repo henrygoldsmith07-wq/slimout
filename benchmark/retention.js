@@ -94,7 +94,7 @@ function run() {
   const cases = [...corpusCases(), syntheticTscFailCase()];
   const rows = cases.map(statsFor);
   const lines = [];
-  lines.push('# RTK retention on real-world failure logs');
+  lines.push('# SLIMOUT retention on real-world failure logs');
   lines.push('');
   lines.push(`Generated: ${new Date().toISOString()}`);
   lines.push('');
@@ -118,11 +118,11 @@ if (require.main === module) {
   if (write) {
     fs.writeFileSync(path.join(__dirname, 'retention.md'), markdown);
     fs.writeFileSync(path.join(__dirname, 'retention.json'), JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2));
-    console.log('[rtk retention] wrote benchmark/retention.md and retention.json');
+    console.log('[slimout retention] wrote benchmark/retention.md and retention.json');
   }
   const broken = rows.filter(r => r.criticalNeedles.length && !r.criticalRetained);
   if (broken.length) {
-    console.error(`[rtk retention] FAIL — critical lost in: ${broken.map(r => r.label).join(', ')}`);
+    console.error(`[slimout retention] FAIL — critical lost in: ${broken.map(r => r.label).join(', ')}`);
     process.exitCode = 1;
   }
 }

@@ -1,14 +1,14 @@
-name: RTK
+name: SLIMOUT
 
 on:
   push:
     paths:
       - "**"
-      - ".github/workflows/rtk.yml"
+      - ".github/workflows/slimout.yml"
   pull_request:
     paths:
       - "**"
-      - ".github/workflows/rtk.yml"
+      - ".github/workflows/slimout.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -3,9 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const VALID_LEVELS = ['conservative', 'balanced', 'aggressive'];
+const VALID_LEVELS = ['conservative', 'balanced', 'aggressive', 'adaptive'];
 const DEFAULTS = {
-  aggressiveness: 'balanced',
+  aggressiveness: 'adaptive',
   redact: true,
   truncate: { headLines: 20, tailLines: 5, maxChars: 4000 },
   parsers: {
@@ -42,27 +42,43 @@ const DEFAULTS = {
 function findConfig(cwd) {
   let search = cwd;
   while (true) {
-    const cand = path.join(search, '.rtk', 'config.json');
+    const cand = path.join(search, '.slimout', 'config.json');
     if (fs.existsSync(cand)) return cand;
-    const cand2 = path.join(search, '.rtkrc.json');
+    const cand2 = path.join(search, '.slimoutrc.json');
     if (fs.existsSync(cand2)) return cand2;
+    // Legacy locations (pre-rename): still honored read-only so an existing
+    // setup keeps working until `slimout init` writes the new one.
+    const legacy1 = path.join(search, '.rtk', 'config.json');
+    if (fs.existsSync(legacy1)) return legacy1;
+    const legacy2 = path.join(search, '.rtkrc.json');
+    if (fs.existsSync(legacy2)) return legacy2;
     const parent = path.dirname(search);
     if (parent === search) break;
     search = parent;
   }
-  // Global fallback: ~/.config/rtk/config.json and ~/.rtkrc.json
+  // Global fallback: ~/.config/slimout/config.json and ~/.slimoutrc.json
   try {
     const home = os.homedir();
-    const g1 = path.join(home, '.config', 'rtk', 'config.json');
+    const g1 = path.join(home, '.config', 'slimout', 'config.json');
     if (fs.existsSync(g1)) return g1;
-    const g2 = path.join(home, '.rtkrc.json');
+    const g2 = path.join(home, '.slimoutrc.json');
     if (fs.existsSync(g2)) return g2;
+    const lg1 = path.join(home, '.config', 'rtk', 'config.json');
+    if (fs.existsSync(lg1)) return lg1;
+    const lg2 = path.join(home, '.rtkrc.json');
+    if (fs.existsSync(lg2)) return lg2;
   } catch {}
   return null;
 }
 
 function globalConfigPath() {
-  try { return path.join(os.homedir(), '.config', 'rtk', 'config.json'); } catch { return null; }
+  try { return path.join(os.homedir(), '.config', 'slimout', 'config.json'); } catch { return null; }
+}
+
+// Env reads prefer the SLIMOUT_* names; RTK_* kept as a deprecated alias so
+// existing shell profiles and CI keep working across the rename.
+function envFirst(newName, oldName) {
+  return process.env[newName] != null ? process.env[newName] : process.env[oldName];
 }
 
 function loadConfig(cwd) {
@@ -74,7 +90,7 @@ function loadConfig(cwd) {
     } catch (e) {
       // A typo'd config silently reverting every setting is worse than an
       // honest warning — the user believes aggressive/preservation rules are active.
-      console.error(`[rtk] warning: ignoring unreadable config ${cfgPath}: ${e.message}`);
+      console.error(`[slimout] warning: ignoring unreadable config ${cfgPath}: ${e.message}`);
       user = {};
     }
   }
@@ -107,13 +123,15 @@ function loadConfig(cwd) {
     rawFallback: { ...DEFAULTS.rawFallback, ...(user.rawFallback || {}) },
     otel: { ...DEFAULTS.otel, ...(user.otel || {}) },
   };
-  // Env aggressiveness override
-  const envLevel = process.env.RTK_AGGRESSIVENESS;
+  // Env aggressiveness override (SLIMOUT_* preferred, RTK_* deprecated alias)
+  const envLevel = envFirst('SLIMOUT_AGGRESSIVENESS', 'RTK_AGGRESSIVENESS');
   if (envLevel && VALID_LEVELS.includes(envLevel)) merged.aggressiveness = envLevel;
   // Env context window override
-  const envWindow = process.env.RTK_CONTEXT_WINDOW;
+  const envWindow = envFirst('SLIMOUT_CONTEXT_WINDOW', 'RTK_CONTEXT_WINDOW');
   if (envWindow != null && /^\d+$/.test(String(envWindow))) merged.contextWindow = Math.max(0, Math.min(10, parseInt(envWindow, 10)));
-  if (!VALID_LEVELS.includes(merged.aggressiveness)) merged.aggressiveness = 'balanced';
+  if (!VALID_LEVELS.includes(merged.aggressiveness)) merged.aggressiveness = 'adaptive';
+  // 'adaptive' needs no static cap rewriting: the level is chosen per call by
+  // src/adaptive.js from measured confidence, not fixed in config.
   if (merged.aggressiveness === 'conservative') {
     merged.truncate.headLines = Math.max(merged.truncate.headLines, 30);
     merged.truncate.tailLines = Math.max(merged.truncate.tailLines, 10);

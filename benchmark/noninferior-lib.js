@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * Non-inferiority testing for raw-vs-RTK success rates.
+ * Non-inferiority testing for raw-vs-SLIMOUT success rates.
  *
  * TOST (src/equivalence.js) answers "are the arms within ±Δ of each other?"
  * Non-inferiority answers the cheaper, one-sided question the product actually
- * needs: "is RTK at most Δ WORSE than raw?" A token-reduction tool does not
+ * needs: "is SLIMOUT at most Δ WORSE than raw?" A token-reduction tool does not
  * need to prove it can also be better; it needs to bound how much worse it can
  * be. One-sided claims get one-sided tests.
  *
@@ -27,23 +27,23 @@ function validateCounts(label, successes, n) {
 }
 
 /**
- * One-sided non-inferiority: H0 is p_rtk <= p_raw - delta; we pass when the
- * lower confidence bound of (p_rtk - p_raw) clears -delta. The MOVER width
+ * One-sided non-inferiority: H0 is p_slimout <= p_raw - delta; we pass when the
+ * lower confidence bound of (p_slimout - p_raw) clears -delta. The MOVER width
  * combines each arm's distance from its own Wilson bound:
- *   lower = diff - sqrt((p_raw - l_raw)^2 + (u_rtk - p_rtk)^2)
+ *   lower = diff - sqrt((p_raw - l_raw)^2 + (u_slimout - p_slimout)^2)
  * alpha defaults to 0.05 per arm (a 95% two-sided Wilson => one-sided 97.5%),
  * matching the repo's TOST convention of paying for the claim being made.
  */
-function nonInferiority(rawS, rawN, rtkS, rtkN, delta, opts = {}) {
+function nonInferiority(rawS, rawN, slimoutS, slimoutN, delta, opts = {}) {
   validateCounts('raw', rawS, rawN);
-  validateCounts('rtk', rtkS, rtkN);
+  validateCounts('slimout', slimoutS, slimoutN);
   if (!Number.isFinite(delta) || delta < 0) throw new Error('delta must be a non-negative finite number');
   const alpha = opts.alpha ?? DEFAULT_ALPHA;
   const wRaw = wilsonInterval(rawS, rawN, alpha);
-  const wRtk = wilsonInterval(rtkS, rtkN, alpha);
-  const diff = wRtk.point - wRaw.point;
-  const ciLower = diff - Math.sqrt((wRaw.point - wRaw.lower) ** 2 + (wRtk.upper - wRtk.point) ** 2);
-  const ciUpper = diff + Math.sqrt((wRaw.upper - wRaw.point) ** 2 + (wRtk.point - wRtk.lower) ** 2);
+  const wSlimout = wilsonInterval(slimoutS, slimoutN, alpha);
+  const diff = wSlimout.point - wRaw.point;
+  const ciLower = diff - Math.sqrt((wRaw.point - wRaw.lower) ** 2 + (wSlimout.upper - wSlimout.point) ** 2);
+  const ciUpper = diff + Math.sqrt((wRaw.upper - wRaw.point) ** 2 + (wSlimout.point - wSlimout.lower) ** 2);
   return {
     delta,
     diff,

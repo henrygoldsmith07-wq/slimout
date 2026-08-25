@@ -1,0 +1,44 @@
+{
+  "source": "learned",
+  "accept": {
+    "aggressive": 0.91,
+    "balanced": 0.71,
+    "conservative": 0.41
+  },
+  "passthroughBelow": 0.13,
+  "provenance": {
+    "learnedAt": "2026-08-25T06:26:56.513Z",
+    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-52-f25f6ab5",
+    "operatingSystem": "Windows_NT 10.0.26200 x64",
+    "evaluationSet": {
+      "size": 305
+    },
+    "constraint": {
+      "maxNeedleLosses": 0,
+      "minCushion": 0.01
+    },
+    "result": {
+      "losses": 0,
+      "savedChars": 3418035,
+      "minCushion": 0.09,
+      "levelCounts": {
+        "aggressive": 280,
+        "balanced": 18,
+        "conservative": 5,
+        "passthrough": 2
+      }
+    },
+    "defaultsComparison": {
+      "accept": {
+        "aggressive": 0.99,
+        "balanced": 0.82,
+        "conservative": 0.55
+      },
+      "passthroughBelow": 0.2,
+      "savedChars": 3410490,
+      "losses": 0
+    }
+  }
+}

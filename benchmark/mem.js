@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Memory benchmark: runs the real rtk pipeline (pickParser -> parser.filter ->
+ * Memory benchmark: runs the real slimout pipeline (pickParser -> parser.filter ->
  * applyStructural) over scaled copies of benchmark/corpus/vitest-fail.log
  * (x1, x25, x100, capped ~50MB) and reports duration + memory deltas.
  * --write saves benchmark/mem.json and benchmark/mem.md.

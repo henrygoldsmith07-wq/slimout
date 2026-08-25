@@ -72,23 +72,23 @@ function mdRow(cells) { return `| ${cells.join(' | ')} |`; }
 
 function render(rows, agg, stabilityInfo) {
   const lines = [];
-  lines.push('# RTK benchmark — token savings across model families');
+  lines.push('# SLIMOUT benchmark — token savings across model families');
   lines.push('');
   lines.push(`Generated: ${new Date().toISOString()}`);
   lines.push(`Commit: ${(() => { try { return require('child_process').execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })()}`);
   lines.push('');
   lines.push(`Same ${rows.length} evidence cases as benchmark/run.js, scored with every js-tiktoken encoding: o200k_base (GPT-4o/o1), cl100k_base (GPT-4/3.5), p50k_base (Codex), r50k_base (text-davinci), gpt2.`);
   lines.push('');
-  lines.push(mdRow(['Family', 'Encoding', 'Headline model', 'Raw tokens', 'RTK tokens', 'Tokens saved', 'Reduction', '$ saved / 1k runs*']));
+  lines.push(mdRow(['Family', 'Encoding', 'Headline model', 'Raw tokens', 'SLIMOUT tokens', 'Tokens saved', 'Reduction', '$ saved / 1k runs*']));
   lines.push(mdRow(['---', '---', '---', '---:', '---:', '---:', '---:', '---:']));
   for (const f of TOKENIZER_FAMILIES) {
     const a = agg[f.id];
     lines.push(mdRow([f.label, f.encoding, a.price.replace(' @ ', ' @ '), a.rawTokens.toLocaleString(), a.emittedTokens.toLocaleString(), a.tokensSaved.toLocaleString(), `${a.reductionPct}%`, formatCost(a.costPer1kRuns)]));
   }
   lines.push('');
-  lines.push(`**Stability:** reduction spread across families = ${stabilityInfo.spreadPct} pts (min ${stabilityInfo.minPct}%, max ${stabilityInfo.maxPct}%, avg ${stabilityInfo.avgPct}%). A low spread means RTK's savings hold regardless of which model's tokenizer bills the context.`);
+  lines.push(`**Stability:** reduction spread across families = ${stabilityInfo.spreadPct} pts (min ${stabilityInfo.minPct}%, max ${stabilityInfo.maxPct}%, avg ${stabilityInfo.avgPct}%). A low spread means SLIMOUT's savings hold regardless of which model's tokenizer bills the context.`);
   lines.push('');
-  lines.push('Per-case reduction % by family (raw → RTK):');
+  lines.push('Per-case reduction % by family (raw → SLIMOUT):');
   lines.push('');
   lines.push(mdRow(['Case', 'Parser', ...TOKENIZER_FAMILIES.map((f) => f.id)]));
   lines.push(mdRow(['---', '---', ...TOKENIZER_FAMILIES.map(() => '---:')]));
@@ -126,13 +126,13 @@ if (require.main === module) {
   const write = process.argv.includes('--write');
   const { markdown, agg } = run({ writeArtifacts: write });
   console.log(markdown);
-  if (write) console.log('[rtk families] wrote benchmark/families.md and families.json');
+  if (write) console.log('[slimout families] wrote benchmark/families.md and families.json');
   const broken = TOKENIZER_FAMILIES.filter((f) => agg[f.id].tokensSaved <= 0 || agg[f.id].reductionPct < 40);
   if (broken.length) {
-    console.error(`[rtk families] FAIL — savings collapsed in: ${broken.map((f) => `${f.id} (${agg[f.id].reductionPct}%, ${agg[f.id].tokensSaved} tokens)`).join(', ')}`);
+    console.error(`[slimout families] FAIL — savings collapsed in: ${broken.map((f) => `${f.id} (${agg[f.id].reductionPct}%, ${agg[f.id].tokensSaved} tokens)`).join(', ')}`);
     process.exitCode = 1;
   } else {
-    console.log(`[rtk families] PASS — savings across ${TOKENIZER_FAMILIES.length} families: spread ${stabilityOf(agg).spreadPct} pts, ${agg.o200k.reductionPct}% (o200k) / ${agg.cl100k.reductionPct}% (cl100k)`);
+    console.log(`[slimout families] PASS — savings across ${TOKENIZER_FAMILIES.length} families: spread ${stabilityOf(agg).spreadPct} pts, ${agg.o200k.reductionPct}% (o200k) / ${agg.cl100k.reductionPct}% (cl100k)`);
   }
 }
 

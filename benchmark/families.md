@@ -1,11 +1,11 @@
-# RTK benchmark — token savings across model families
+# SLIMOUT benchmark — token savings across model families
 
-Generated: 2026-08-13T15:09:00.421Z
-Commit: 86c0b42
+Generated: 2026-08-25T06:17:15.097Z
+Commit: 860730d
 
 Same 35 evidence cases as benchmark/run.js, scored with every js-tiktoken encoding: o200k_base (GPT-4o/o1), cl100k_base (GPT-4/3.5), p50k_base (Codex), r50k_base (text-davinci), gpt2.
 
-| Family | Encoding | Headline model | Raw tokens | RTK tokens | Tokens saved | Reduction | $ saved / 1k runs* |
+| Family | Encoding | Headline model | Raw tokens | SLIMOUT tokens | Tokens saved | Reduction | $ saved / 1k runs* |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | GPT-4o / GPT-4.1 / o1 family | o200k_base | gpt-4o @ $2.5/1M input | 117,086 | 1,664 | 115,427 | 99% | $288.57 |
 | GPT-4 / GPT-3.5 family | cl100k_base | gpt-4 @ $30/1M input | 117,084 | 1,647 | 115,442 | 99% | $3463.26 |
@@ -13,9 +13,9 @@ Same 35 evidence cases as benchmark/run.js, scored with every js-tiktoken encodi
 | GPT-3 / text-davinci family | r50k_base | text-davinci-003 @ $2/1M input | 137,486 | 1,941 | 135,550 | 99% | $271.10 |
 | GPT-2 base | gpt2 | gpt-3.5-turbo @ $0.5/1M input | 137,486 | 1,941 | 135,550 | 99% | $67.78 |
 
-**Stability:** reduction spread across families = 0 pts (min 99%, max 99%, avg 99%). A low spread means RTK's savings hold regardless of which model's tokenizer bills the context.
+**Stability:** reduction spread across families = 0 pts (min 99%, max 99%, avg 99%). A low spread means SLIMOUT's savings hold regardless of which model's tokenizer bills the context.
 
-Per-case reduction % by family (raw → RTK):
+Per-case reduction % by family (raw → SLIMOUT):
 
 | Case | Parser | o200k | cl100k | p50k | r50k | gpt2 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

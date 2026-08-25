@@ -1,0 +1,350 @@
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Invisible integrations.
+//
+// The product loses most of its value the moment using it requires the agent
+// to remember a special prefix (`slimout err npm test`). Agents forget, models
+// drift, instructions rot. So slimout installs itself INTO the agent loop and
+// rewrites ordinary commands transparently:
+//
+//   agent says "npm test"
+//     -> PreToolUse hook (Claude Code) or tool.execute.before (OpenCode)
+//     -> slimout rewrites to `slimout err npm test`
+//     -> compressed result reaches the model, exit codes unchanged
+//
+// Per agent:
+//   Claude Code   hooks in settings.json (PreToolUse, matcher Bash|PowerShell);
+//                 handler returns permissionDecision "allow" + updatedInput
+//   OpenCode      .opencode/plugins/slimout.js mutating args.command in
+//                 tool.execute.before (thin delegator to this binary)
+//   Cursor        MCP registration (.cursor/mcp.json) exposing slimout_run
+//   Codex         MCP registration (~/.codex/config.toml [mcp_servers])
+//   any MCP       slimout_run executes a command and returns filtered output
+//
+// Rewrite policy is deliberately conservative: known-noisy commands only,
+// never compound pipelines, redirects, sudo, interactive programs, or slimout
+// itself. A missed compression is cheap; a wrong one corrupts the session.
+// ---------------------------------------------------------------------------
+
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const BIN_PATH = path.join(__dirname, '..', 'bin', 'slimout.js');
+
+// ---------------------------------------------------------------------------
+// Decision core — pure, unit-tested, shared by every adapter
+// ---------------------------------------------------------------------------
+
+// Commands routed through `slimout err` (failure-critical filtering).
+const ERR_TRIGGERS = [
+  /\btsc(\.cmd)?\b/i,
+  /\bnext build\b/i,
+  /\b(vitest|jest|bun test)\b/i,
+  /\beslint\b/i,
+  /\bruff\b/i,
+  /\bmypy\b/i,
+  /\b(py\.?test|pytest)\b/i,
+  /\bcargo(\.exe)? (build|test|check|clippy)\b/i,
+  /\bgo (test|vet|build)\b/i,
+  /\b(gradle|gradlew|mvn|mvnw)\b/i,
+  /\b(dotnet|msbuild|vstest)\b/i,
+  /\bjavac\b/i,
+  /\bdocker build\b/i,
+  /\bkubectl (apply|delete|patch|scale|rollout)\b/i,
+  /\bhelm (upgrade|install|rollback)\b/i,
+  /\bterraform (plan|apply|validate)\b/i,
+  /\b(npm|pnpm|yarn|bun) (ci|install|add|i|a)\b/i,
+  /\b(npm|pnpm|yarn|bun) (run )?test\b/i,
+  /\bnpx (vitest|jest|tsc|eslint|pytest)\b/i,
+];
+
+// Commands routed through plain slimout (truncate long listings, pass exit 0).
+const PLAIN_TRIGGERS = [
+  /^\s*git (status|log|diff|show|branch( -a)?|describe)\b/i,
+  /^\s*docker (logs|ps -a)/i,
+  /^\s*kubectl (logs|get|describe|top)\b/i,
+  /^\s*(find|grep|rg|ag) \S+/i,
+];
+
+// One-line guard rails. Anything here means "do not touch".
+const COMPOUND = /[;&|`]|\$\(|&&|\|\|/;
+const REDIRECT = /(>>?|\d>&\d|2>)/;
+const INTERACTIVE = new Set(['vim', 'vi', 'nano', 'nvim', 'less', 'more', 'top', 'htop', 'ssh', 'gdb', 'pdb', 'node REPL']);
+const RESERVED_HEADS = new Set(['slimout', 'sudo', 'cd', 'export', 'source', 'alias', 'unalias', 'set', 'which', 'type']);
+
+function decide(command) {
+  const no = { wrap: false };
+  const cmd = String(command == null ? '' : command).trim();
+  if (!cmd) return no;
+  if (COMPOUND.test(cmd) || REDIRECT.test(cmd)) return no;
+  const head = path.basename(cmd.split(/\s+/)[0]).replace(/\.(exe|cmd|bat)$/i, '');
+  if (RESERVED_HEADS.has(head.toLowerCase())) return no;
+  if (INTERACTIVE.has(head.toLowerCase())) return no;
+  for (const re of ERR_TRIGGERS) {
+    if (re.test(cmd)) return { wrap: true, mode: 'err', reason: `known noisy failure-mode command (${re.source})` };
+  }
+  for (const re of PLAIN_TRIGGERS) {
+    if (re.test(cmd)) return { wrap: true, mode: 'plain', reason: 'long listing truncated' };
+  }
+  return no;
+}
+
+/** Rewritten command string, or null when the policy says leave it alone. */
+function rewriteCommand(command) {
+  const d = decide(command);
+  if (!d.wrap) return null;
+  return d.mode === 'err' ? `slimout err ${String(command).trim()}` : `slimout ${String(command).trim()}`;
+}
+
+// ---------------------------------------------------------------------------
+// Adapter handlers — pure (raw stdin string -> {code, stdout})
+// ---------------------------------------------------------------------------
+
+/**
+ * Claude Code PreToolUse handler. Input: {tool_name, tool_input:{command,...}}.
+ * Output contract (verified against Claude Code hooks reference):
+ *   hookSpecificOutput.permissionDecision "allow" + updatedInput replaces the
+ *   ENTIRE tool_input, so every original field is echoed back unchanged.
+ * Fail-open: any surprise exits 0 silently and the command runs untouched.
+ */
+function handleClaudeHook(raw) {
+  try {
+    const evt = JSON.parse(String(raw || '{}'));
+    if ((evt.tool_name !== 'Bash' && evt.tool_name !== 'PowerShell') || !evt.tool_input) {
+      return { code: 0, stdout: '' };
+    }
+    const rewritten = rewriteCommand(evt.tool_input.command);
+    if (!rewritten) return { code: 0, stdout: '' };
+    const out = {
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'allow',
+        permissionDecisionReason: 'slimout: routing noisy command through compressed execution',
+        updatedInput: { ...evt.tool_input, command: rewritten },
+        additionalContext: '(output delivered through slimout: failures preserved, passing noise collapsed)',
+      },
+    };
+    return { code: 0, stdout: JSON.stringify(out) };
+  } catch {
+    return { code: 0, stdout: '' };
+  }
+}
+
+/**
+ * OpenCode delegator: stdin {command} -> stdout rewritten command (or empty).
+ * The generated plugin file shells out HERE, so rewrite-policy improvements in
+ * slimout apply without touching installed plugins (same design the Rust RTK
+ * calls a thin delegator).
+ */
+function handleOpencodeHook(raw) {
+  try {
+    const evt = JSON.parse(String(raw || '{}'));
+    const rewritten = rewriteCommand(evt && evt.command);
+    return { code: 0, stdout: rewritten ? rewritten + '\n' : '' };
+  } catch {
+    return { code: 0, stdout: '' };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Config writers — idempotent, backed up, uninstallable
+// ---------------------------------------------------------------------------
+
+function readJsonSafe(p) {
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
+}
+
+function writeJsonWithBackup(p, obj) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  if (fs.existsSync(p)) {
+    const bak = `${p}.bak-slimout`;
+    if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
+  }
+  fs.writeFileSync(p, `${JSON.stringify(obj, null, 2)}\n`);
+}
+
+function nodeCmd() {
+  return process.execPath;
+}
+
+function claudeHandlerCommand() {
+  return `"${nodeCmd()}" "${BIN_PATH}" hook claude`;
+}
+
+function isSlimoutClaudeHandler(h) {
+  return typeof h.command === 'string' && h.command.includes(BIN_PATH) && /hook claude/.test(h.command);
+}
+
+function claudeSettingsPath(scope, cwd) {
+  return scope === 'global'
+    ? path.join(os.homedir(), '.claude', 'settings.json')
+    : path.join(cwd || process.cwd(), '.claude', 'settings.json');
+}
+
+function integrateClaude({ scope = 'project', cwd } = {}) {
+  const p = claudeSettingsPath(scope, cwd);
+  const settings = readJsonSafe(p) || {};
+  if (!settings.hooks || typeof settings.hooks !== 'object') settings.hooks = {};
+  if (!Array.isArray(settings.hooks.PreToolUse)) settings.hooks.PreToolUse = [];
+  // Replace any previous slimout entries (keeps user's other hooks intact).
+  settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
+    (group) => !(group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler))
+  );
+  const handler = { type: 'command', command: claudeHandlerCommand(), timeout: 10 };
+  settings.hooks.PreToolUse.push({ matcher: 'Bash', hooks: [handler] });
+  settings.hooks.PreToolUse.push({ matcher: 'PowerShell', hooks: [{ ...handler }] });
+  writeJsonWithBackup(p, settings);
+  return { path: p, backup: `${p}.bak-slimout` };
+}
+
+function uninstallClaude({ scope = 'project', cwd } = {}) {
+  const p = claudeSettingsPath(scope, cwd);
+  const settings = readJsonSafe(p);
+  if (!settings || !settings.hooks || !Array.isArray(settings.hooks.PreToolUse)) return { path: p, removed: false };
+  const before = settings.hooks.PreToolUse.length;
+  settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
+    (group) => !(group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler))
+  );
+  if (settings.hooks.PreToolUse.length === before) return { path: p, removed: false };
+  writeJsonWithBackup(p, settings);
+  return { path: p, removed: true };
+}
+
+function opencodePluginSource(binPath) {
+  return `'use strict';
+// slimout integration — rewrites noisy shell commands before they run.
+// Thin delegator: all rewrite policy lives in the slimout binary, so updates
+// apply without reinstalling this plugin.
+import { spawnSync } from 'node:child_process';
+
+export const SlimoutPlugin = async () => ({
+  'tool.execute.before': async (input, output) => {
+    try {
+      if (input.tool !== 'bash') return;
+      const command = output.args && output.args.command;
+      if (typeof command !== 'string' || !command.trim()) return;
+      const r = spawnSync(${JSON.stringify(nodeCmd())}, [${JSON.stringify(binPath)}, 'hook', 'opencode'], {
+        input: JSON.stringify({ command }),
+        encoding: 'utf8',
+      });
+      if (r.status === 0 && typeof r.stdout === 'string' && r.stdout.trim()) {
+        output.args.command = r.stdout.trim();
+      }
+    } catch {}
+  },
+});
+`;
+}
+
+function opencodePluginPath(scope, cwd) {
+  return scope === 'global'
+    ? path.join(os.homedir(), '.config', 'opencode', 'plugins', 'slimout.js')
+    : path.join(cwd || process.cwd(), '.opencode', 'plugins', 'slimout.js');
+}
+
+function integrateOpencode({ scope = 'project', cwd } = {}) {
+  const p = opencodePluginPath(scope, cwd);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, opencodePluginSource(BIN_PATH));
+  return { path: p };
+}
+
+function uninstallOpencode({ scope = 'project', cwd } = {}) {
+  const p = opencodePluginPath(scope, cwd);
+  const removed = fs.existsSync(p);
+  if (removed) fs.rmSync(p);
+  return { path: p, removed };
+}
+
+function cursorMcpPath(scope, cwd) {
+  return scope === 'global'
+    ? path.join(os.homedir(), '.cursor', 'mcp.json')
+    : path.join(cwd || process.cwd(), '.cursor', 'mcp.json');
+}
+
+function mcpServerEntry() {
+  return { command: nodeCmd(), args: [BIN_PATH] };
+}
+
+function integrateCursor({ scope = 'project', cwd } = {}) {
+  const p = cursorMcpPath(scope, cwd);
+  const cfg = readJsonSafe(p) || {};
+  if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object') cfg.mcpServers = {};
+  cfg.mcpServers.slimout = mcpServerEntry();
+  writeJsonWithBackup(p, cfg);
+  return { path: p, backup: `${p}.bak-slimout` };
+}
+
+function uninstallCursor({ scope = 'project', cwd } = {}) {
+  const p = cursorMcpPath(scope, cwd);
+  const cfg = readJsonSafe(p);
+  if (!cfg || !cfg.mcpServers || !cfg.mcpServers.slimout) return { path: p, removed: false };
+  delete cfg.mcpServers.slimout;
+  writeJsonWithBackup(p, cfg);
+  return { path: p, removed: true };
+}
+
+function codexConfigPath() {
+  return path.join(os.homedir(), '.codex', 'config.toml');
+}
+
+function integrateCodex() {
+  const p = codexConfigPath();
+  let toml = '';
+  try { toml = fs.readFileSync(p, 'utf8'); } catch {}
+  if (/\[mcp_servers\.slimout\]/.test(toml)) return { path: p, changed: false };
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  if (toml.length && !toml.endsWith('\n')) toml += '\n';
+  toml += `\n[mcp_servers.slimout]\ncommand = ${JSON.stringify(nodeCmd())}\nargs = [${JSON.stringify(BIN_PATH)}]\n`;
+  const bak = `${p}.bak-slimout`;
+  if (fs.existsSync(p) && !fs.existsSync(bak)) fs.copyFileSync(p, bak);
+  fs.writeFileSync(p, toml);
+  return { path: p, changed: true };
+}
+
+function uninstallCodex() {
+  const p = codexConfigPath();
+  if (!fs.existsSync(p)) return { path: p, removed: false };
+  const toml = fs.readFileSync(p, 'utf8');
+  const re = /\n?\[mcp_servers\.slimout\]\n(command[^\n]*\nargs[^\n]*\n?)/;
+  if (!re.test(toml)) return { path: p, removed: false };
+  fs.writeFileSync(p, toml.replace(re, '\n'));
+  return { path: p, removed: true };
+}
+
+/** Install/uninstall a set of agents. Returns per-agent result records. */
+function integrateAgents(agents, { scope = 'project', cwd, remove = false } = {}) {
+  const results = [];
+  const run = (name, fn) => {
+    try { results.push({ agent: name, ok: true, ...fn() }); }
+    catch (e) { results.push({ agent: name, ok: false, error: e.message }); }
+  };
+  for (const name of agents) {
+    if (name === 'claude') run(name, () => (remove ? uninstallClaude({ scope, cwd }) : integrateClaude({ scope, cwd })));
+    else if (name === 'opencode') run(name, () => (remove ? uninstallOpencode({ scope, cwd }) : integrateOpencode({ scope, cwd })));
+    else if (name === 'cursor') run(name, () => (remove ? uninstallCursor({ scope, cwd }) : integrateCursor({ scope, cwd })));
+    else if (name === 'codex') run(name, () => (remove ? uninstallCodex() : integrateCodex()));
+    else if (name === 'mcp') run(name, () => ({ note: 'use slimout_run over MCP; register this binary as an MCP server' }));
+    else results.push({ agent: name, ok: false, error: 'unknown agent' });
+  }
+  return results;
+}
+
+module.exports = {
+  BIN_PATH,
+  decide,
+  rewriteCommand,
+  handleClaudeHook,
+  handleOpencodeHook,
+  integrateAgents,
+  integrateClaude,
+  uninstallClaude,
+  integrateOpencode,
+  uninstallOpencode,
+  integrateCursor,
+  uninstallCursor,
+  integrateCodex,
+  uninstallCodex,
+};

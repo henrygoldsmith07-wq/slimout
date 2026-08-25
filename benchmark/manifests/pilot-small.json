@@ -6,7 +6,7 @@
   "name": "SWE-bench (Princeton NLP) — real GitHub issues + human-validated PR fixes",
   "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
   "pinnedRef": "princeton-nlp/SWE-bench@e48e2bd1e9fe,princeton-nlp/SWE-bench_Lite@6ec7bb89b934,princeton-nlp/SWE-bench_Verified@c104f840cc67",
-  "independenceNote": "Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to rtk development."
+  "independenceNote": "Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to slimout development."
  },
  "generator": "pilot subset of swebench-real-v1",
  "tasks": [

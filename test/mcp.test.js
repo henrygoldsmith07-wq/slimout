@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const path = require('path');
 
-const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
 
 function startServer() {
@@ -73,30 +73,50 @@ test('mcp server: initialize handshake', async () => {
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.error, undefined);
     assert.equal(res.result.protocolVersion, '2024-11-05');
-    assert.equal(res.result.serverInfo.name, 'rtk');
+    assert.equal(res.result.serverInfo.name, 'slimout');
     assert.equal(typeof res.result.serverInfo.version, 'string');
     assert.ok(res.result.capabilities.tools);
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/list exposes exactly the three rtk tools', async () => {
+test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
     s.notify('notifications/initialized');
     const res = await s.request('tools/list', {});
     const names = res.result.tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ['rtk_filter', 'rtk_gain', 'rtk_version']);
+    assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/call rtk_filter returns filtered output shape', async () => {
+test('mcp server: slimout_run executes a command and returns compressed output', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
     const res = await s.request('tools/call', {
-      name: 'rtk_filter',
+      name: 'slimout_run',
+      arguments: { command: 'node -e "console.error(\'FAIL src/a.test.js > x\'); console.error(\'AssertionError: boom\'); process.exit(1)"' },
+    });
+    assert.equal(res.error, undefined);
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.exitCode, 1);
+    assert.ok(parsed.output.includes('FAIL') || parsed.output.includes('AssertionError'), parsed.output);
+    assert.equal(typeof parsed.reductionPct, 'number');
+    assert.equal(typeof parsed.parser, 'string');
+
+    const bad = await s.request('tools/call', { name: 'slimout_run', arguments: {} });
+    assert.equal(bad.error.code, -32602);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: tools/call slimout_filter returns filtered output shape', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_filter',
       arguments: { argv: ['npx', 'vitest', 'run'], output: FAILING_OUTPUT, exitCode: 1 },
     });
     assert.equal(res.error, undefined);
@@ -113,15 +133,15 @@ test('mcp server: tools/call rtk_filter returns filtered output shape', async ()
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/call rtk_version and rtk_gain return text results', async () => {
+test('mcp server: tools/call slimout_version and slimout_gain return text results', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
-    const vres = await s.request('tools/call', { name: 'rtk_version', arguments: {} });
+    const vres = await s.request('tools/call', { name: 'slimout_version', arguments: {} });
     const v = JSON.parse(vres.result.content[0].text);
     assert.equal(v.version, PKG_VERSION);
 
-    const gres = await s.request('tools/call', { name: 'rtk_gain', arguments: {} });
+    const gres = await s.request('tools/call', { name: 'slimout_gain', arguments: {} });
     const g = JSON.parse(gres.result.content[0].text);
     assert.equal(typeof g.text, 'string');
     assert.ok(g.text.length > 0);
@@ -138,7 +158,7 @@ test('mcp server: unknown method -> -32601; unknown tool and bad params -> -3260
     const unknownTool = await s.request('tools/call', { name: 'definitely_not_a_tool', arguments: {} });
     assert.equal(unknownTool.error.code, -32602);
 
-    const missingOutput = await s.request('tools/call', { name: 'rtk_filter', arguments: {} });
+    const missingOutput = await s.request('tools/call', { name: 'slimout_filter', arguments: {} });
     assert.equal(missingOutput.error.code, -32602);
   } finally { await s.stop(); }
 });

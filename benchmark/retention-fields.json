@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-21T14:27:41.502Z",
+  "generatedAt": "2026-08-25T06:17:30.711Z",
   "provenance": {
-    "rtkCommit": "8caf81ce61662952bb1f10581eac3d80e0575b07",
-    "rtkShortCommit": "8caf81c",
-    "benchmarkVersion": "0.3.0",
-    "corpusVersion": "corpus-50-777a244a",
-    "repositoryCommit": "8caf81ce61662952bb1f10581eac3d80e0575b07",
+    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "slimoutShortCommit": "860730d",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-52-f25f6ab5",
+    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,50 +21,58 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-21T14:27:41.502Z",
+    "executionDate": "2026-08-25T06:17:30.711Z",
     "nodeVersion": "v24.16.0",
     "benchmarkName": "retention-fields"
   },
   "agg": {
     "filename": {
       "label": "filename",
-      "casesApplicable": 48,
-      "total": 184,
-      "retained": 64,
-      "retentionPct": 35,
-      "casesPerfectRate": 77
+      "casesApplicable": 49,
+      "total": 198,
+      "retained": 66,
+      "retentionPct": 33,
+      "casesPerfectRate": 73
     },
     "path": {
       "label": "path",
-      "casesApplicable": 33,
-      "total": 80,
-      "retained": 46,
-      "retentionPct": 57,
+      "casesApplicable": 34,
+      "total": 81,
+      "retained": 47,
+      "retentionPct": 58,
       "casesPerfectRate": 82
     },
     "line_number": {
       "label": "line number",
       "casesApplicable": 37,
       "total": 329,
-      "retained": 135,
-      "retentionPct": 41,
+      "retained": 107,
+      "retentionPct": 33,
       "casesPerfectRate": 76
     },
     "column": {
       "label": "column",
       "casesApplicable": 33,
       "total": 323,
-      "retained": 130,
-      "retentionPct": 40,
+      "retained": 102,
+      "retentionPct": 32,
       "casesPerfectRate": 73
+    },
+    "positional_ref": {
+      "label": "VS-style positional ref",
+      "casesApplicable": 1,
+      "total": 1,
+      "retained": 1,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "error_type": {
       "label": "error type",
-      "casesApplicable": 44,
-      "total": 52,
-      "retained": 50,
-      "retentionPct": 96,
-      "casesPerfectRate": 95
+      "casesApplicable": 47,
+      "total": 62,
+      "retained": 61,
+      "retentionPct": 98,
+      "casesPerfectRate": 98
     },
     "failed_test_name": {
       "label": "failed test name",
@@ -76,43 +84,43 @@
     },
     "expected_value": {
       "label": "expected value",
-      "casesApplicable": 5,
-      "total": 5,
-      "retained": 4,
-      "retentionPct": 80,
-      "casesPerfectRate": 80
+      "casesApplicable": 9,
+      "total": 13,
+      "retained": 10,
+      "retentionPct": 77,
+      "casesPerfectRate": 78
     },
     "actual_value": {
       "label": "actual value",
-      "casesApplicable": 3,
-      "total": 4,
-      "retained": 3,
-      "retentionPct": 75,
-      "casesPerfectRate": 67
+      "casesApplicable": 5,
+      "total": 6,
+      "retained": 4,
+      "retentionPct": 67,
+      "casesPerfectRate": 60
     },
     "stack_frame": {
       "label": "relevant stack frame",
       "casesApplicable": 23,
       "total": 288,
-      "retained": 105,
-      "retentionPct": 36,
+      "retained": 77,
+      "retentionPct": 27,
       "casesPerfectRate": 78
     },
     "exit_status": {
       "label": "exit status",
       "casesApplicable": 13,
-      "total": 18,
-      "retained": 17,
+      "total": 16,
+      "retained": 15,
       "retentionPct": 94,
       "casesPerfectRate": 92
     },
     "command": {
       "label": "command",
-      "casesApplicable": 8,
-      "total": 15,
+      "casesApplicable": 9,
+      "total": 16,
       "retained": 10,
-      "retentionPct": 67,
-      "casesPerfectRate": 63
+      "retentionPct": 63,
+      "casesPerfectRate": 56
     },
     "warning_type": {
       "label": "warning type",
@@ -126,17 +134,17 @@
       "label": "root-cause context",
       "casesApplicable": 6,
       "total": 11,
-      "retained": 4,
-      "retentionPct": 36,
-      "casesPerfectRate": 50
+      "retained": 5,
+      "retentionPct": 45,
+      "casesPerfectRate": 67
     },
     "remediation": {
       "label": "actionable remediation clues",
-      "casesApplicable": 8,
-      "total": 10,
-      "retained": 6,
-      "retentionPct": 60,
-      "casesPerfectRate": 50
+      "casesApplicable": 7,
+      "total": 9,
+      "retained": 7,
+      "retentionPct": 78,
+      "casesPerfectRate": 71
     }
   },
   "perParser": {
@@ -145,10 +153,11 @@
       "path": 33,
       "line_number": 65,
       "column": 67,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": 100,
-      "expected_value": 67,
-      "actual_value": 100,
+      "expected_value": 89,
+      "actual_value": 67,
       "stack_frame": 100,
       "exit_status": 100,
       "command": null,
@@ -157,26 +166,28 @@
       "remediation": null
     },
     "generic": {
-      "filename": 21,
-      "path": 59,
-      "line_number": 33,
-      "column": 33,
-      "error_type": 89,
+      "filename": 20,
+      "path": 61,
+      "line_number": 83,
+      "column": 83,
+      "positional_ref": null,
+      "error_type": 100,
       "failed_test_name": null,
-      "expected_value": 100,
+      "expected_value": 33,
       "actual_value": 50,
-      "stack_frame": 33,
+      "stack_frame": 85,
       "exit_status": 80,
-      "command": 70,
+      "command": 64,
       "warning_type": 100,
       "root_cause": 100,
-      "remediation": 83
+      "remediation": 100
     },
     "tsc": {
       "filename": 63,
       "path": 50,
       "line_number": 77,
       "column": 77,
+      "positional_ref": 100,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -193,6 +204,7 @@
       "path": 100,
       "line_number": 100,
       "column": 100,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -209,6 +221,7 @@
       "path": null,
       "line_number": 67,
       "column": 67,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -225,6 +238,7 @@
       "path": 100,
       "line_number": 100,
       "column": 100,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -241,6 +255,7 @@
       "path": 100,
       "line_number": null,
       "column": null,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -257,6 +272,7 @@
       "path": 100,
       "line_number": 100,
       "column": 100,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": 100,
       "expected_value": null,
@@ -265,14 +281,15 @@
       "exit_status": 100,
       "command": null,
       "warning_type": null,
-      "root_cause": 0,
-      "remediation": 0
+      "root_cause": 100,
+      "remediation": 100
     },
     "k8s": {
       "filename": null,
       "path": null,
       "line_number": null,
       "column": null,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -289,6 +306,7 @@
       "path": null,
       "line_number": null,
       "column": null,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -305,11 +323,29 @@
       "path": null,
       "line_number": 100,
       "column": null,
-      "error_type": null,
+      "positional_ref": null,
+      "error_type": 100,
       "failed_test_name": 100,
       "expected_value": null,
       "actual_value": null,
       "stack_frame": null,
+      "exit_status": null,
+      "command": null,
+      "warning_type": null,
+      "root_cause": null,
+      "remediation": null
+    },
+    "ruff": {
+      "filename": 100,
+      "path": null,
+      "line_number": 1,
+      "column": 1,
+      "positional_ref": null,
+      "error_type": 0,
+      "failed_test_name": null,
+      "expected_value": null,
+      "actual_value": null,
+      "stack_frame": 1,
       "exit_status": null,
       "command": null,
       "warning_type": null,
@@ -321,6 +357,7 @@
       "path": 100,
       "line_number": 100,
       "column": 100,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": null,
       "expected_value": null,
@@ -337,10 +374,11 @@
       "path": 100,
       "line_number": 100,
       "column": null,
+      "positional_ref": null,
       "error_type": 100,
       "failed_test_name": 100,
       "expected_value": 100,
-      "actual_value": null,
+      "actual_value": 100,
       "stack_frame": null,
       "exit_status": null,
       "command": null,
@@ -380,10 +418,16 @@
           "retained": 4,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -394,8 +438,8 @@
         },
         "expected_value": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "actual_value": {
@@ -412,8 +456,8 @@
         },
         "exit_status": {
           "applicable": true,
-          "total": 2,
-          "retained": 2,
+          "total": 1,
+          "retained": 1,
           "retentionPct": 100
         },
         "command": {
@@ -467,6 +511,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -564,6 +614,12 @@
           "retained": 4,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -651,6 +707,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -748,6 +810,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -835,6 +903,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -932,6 +1006,12 @@
           "retained": 2,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -1024,6 +1104,12 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": false,
           "total": 0,
@@ -1095,8 +1181,8 @@
         "filename": {
           "applicable": true,
           "total": 3,
-          "retained": 3,
-          "retentionPct": 100
+          "retained": 2,
+          "retentionPct": 67
         },
         "path": {
           "applicable": true,
@@ -1115,6 +1201,12 @@
           "total": 4,
           "retained": 3,
           "retentionPct": 75
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -1203,6 +1295,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -1300,6 +1398,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": false,
           "total": 0,
@@ -1392,6 +1496,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": false,
           "total": 0,
@@ -1479,6 +1589,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -1576,10 +1692,16 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -1589,10 +1711,10 @@
           "retentionPct": null
         },
         "expected_value": {
-          "applicable": false,
-          "total": 0,
-          "retained": 0,
-          "retentionPct": null
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "actual_value": {
           "applicable": false,
@@ -1667,6 +1789,12 @@
           "total": 1,
           "retained": 1,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -1760,6 +1888,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -1847,6 +1981,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -1944,6 +2084,12 @@
           "retained": 2,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 2,
@@ -2036,6 +2182,12 @@
           "retained": 1,
           "retentionPct": 50
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -2050,9 +2202,9 @@
         },
         "expected_value": {
           "applicable": true,
-          "total": 1,
+          "total": 3,
           "retained": 1,
-          "retentionPct": 100
+          "retentionPct": 33
         },
         "actual_value": {
           "applicable": true,
@@ -2127,6 +2279,12 @@
           "total": 5,
           "retained": 5,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -2220,6 +2378,12 @@
           "retained": 0,
           "retentionPct": 0
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 3,
@@ -2312,6 +2476,12 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -2331,10 +2501,10 @@
           "retentionPct": 0
         },
         "actual_value": {
-          "applicable": false,
-          "total": 0,
+          "applicable": true,
+          "total": 1,
           "retained": 0,
-          "retentionPct": null
+          "retentionPct": 0
         },
         "stack_frame": {
           "applicable": false,
@@ -2399,6 +2569,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -2496,6 +2672,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 2,
@@ -2547,14 +2729,14 @@
         "root_cause": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -2583,6 +2765,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -2680,6 +2868,12 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 2,
@@ -2767,6 +2961,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -2864,11 +3064,17 @@
           "retained": 0,
           "retentionPct": null
         },
-        "error_type": {
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
           "retentionPct": null
+        },
+        "error_type": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "failed_test_name": {
           "applicable": true,
@@ -2956,6 +3162,12 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -3022,7 +3234,7 @@
       "file": "massive-stack.log",
       "provenance": "adversarial",
       "tool": "generic",
-      "parser": "generic",
+      "parser": "ruff",
       "retention": {
         "filename": {
           "applicable": true,
@@ -3039,14 +3251,20 @@
         "line_number": {
           "applicable": true,
           "total": 200,
-          "retained": 30,
-          "retentionPct": 15
+          "retained": 2,
+          "retentionPct": 1
         },
         "column": {
           "applicable": true,
           "total": 200,
-          "retained": 30,
-          "retentionPct": 15
+          "retained": 2,
+          "retentionPct": 1
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -3075,8 +3293,8 @@
         "stack_frame": {
           "applicable": true,
           "total": 200,
-          "retained": 30,
-          "retentionPct": 15
+          "retained": 2,
+          "retentionPct": 1
         },
         "exit_status": {
           "applicable": false,
@@ -3139,6 +3357,12 @@
           "total": 2,
           "retained": 2,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -3227,6 +3451,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -3324,10 +3554,16 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -3337,10 +3573,10 @@
           "retentionPct": 100
         },
         "expected_value": {
-          "applicable": false,
-          "total": 0,
-          "retained": 0,
-          "retentionPct": null
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "actual_value": {
           "applicable": false,
@@ -3415,6 +3651,12 @@
           "total": 2,
           "retained": 2,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -3508,10 +3750,16 @@
           "retained": 40,
           "retentionPct": 80
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -3600,10 +3848,16 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -3613,10 +3867,10 @@
           "retentionPct": 100
         },
         "expected_value": {
-          "applicable": false,
-          "total": 0,
-          "retained": 0,
-          "retentionPct": null
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "actual_value": {
           "applicable": false,
@@ -3687,6 +3941,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -3784,10 +4044,16 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -3875,6 +4141,12 @@
           "total": 3,
           "retained": 1,
           "retentionPct": 33
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -3968,6 +4240,12 @@
           "retained": 1,
           "retentionPct": 50
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -4059,6 +4337,12 @@
           "total": 1,
           "retained": 1,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -4152,6 +4436,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -4244,6 +4534,12 @@
           "retained": 1,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -4314,9 +4610,9 @@
       "retention": {
         "filename": {
           "applicable": true,
-          "total": 53,
-          "retained": 0,
-          "retentionPct": 0
+          "total": 63,
+          "retained": 2,
+          "retentionPct": 3
         },
         "path": {
           "applicable": false,
@@ -4336,11 +4632,17 @@
           "retained": 0,
           "retentionPct": null
         },
-        "error_type": {
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
           "retentionPct": null
+        },
+        "error_type": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "failed_test_name": {
           "applicable": false,
@@ -4391,10 +4693,10 @@
           "retentionPct": null
         },
         "remediation": {
-          "applicable": true,
-          "total": 1,
+          "applicable": false,
+          "total": 0,
           "retained": 0,
-          "retentionPct": 0
+          "retentionPct": null
         }
       }
     },
@@ -4428,11 +4730,17 @@
           "retained": 0,
           "retentionPct": null
         },
-        "error_type": {
-          "applicable": true,
-          "total": 1,
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
           "retained": 0,
-          "retentionPct": 0
+          "retentionPct": null
+        },
+        "error_type": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "failed_test_name": {
           "applicable": false,
@@ -4498,7 +4806,7 @@
       "retention": {
         "filename": {
           "applicable": true,
-          "total": 23,
+          "total": 25,
           "retained": 0,
           "retentionPct": 0
         },
@@ -4515,6 +4823,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -4557,10 +4871,10 @@
           "retentionPct": null
         },
         "command": {
-          "applicable": false,
-          "total": 0,
+          "applicable": true,
+          "total": 1,
           "retained": 0,
-          "retentionPct": null
+          "retentionPct": 0
         },
         "warning_type": {
           "applicable": false,
@@ -4611,6 +4925,12 @@
           "total": 0,
           "retained": 0,
           "retentionPct": null
+        },
+        "positional_ref": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "error_type": {
           "applicable": true,
@@ -4699,6 +5019,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -4796,6 +5122,208 @@
           "retained": 2,
           "retentionPct": 25
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "error_type": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
+        },
+        "failed_test_name": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "expected_value": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
+        },
+        "actual_value": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "stack_frame": {
+          "applicable": true,
+          "total": 2,
+          "retained": 2,
+          "retentionPct": 100
+        },
+        "exit_status": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "command": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "warning_type": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "root_cause": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "remediation": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        }
+      }
+    },
+    {
+      "file": "npm-pass.log",
+      "provenance": "captured",
+      "tool": "npm",
+      "parser": "generic",
+      "retention": {
+        "filename": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "path": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "line_number": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "error_type": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "failed_test_name": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "expected_value": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "actual_value": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "stack_frame": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "exit_status": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "command": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "warning_type": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "root_cause": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "remediation": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        }
+      }
+    },
+    {
+      "file": "npm-fail.log",
+      "provenance": "captured",
+      "tool": "npm",
+      "parser": "generic",
+      "retention": {
+        "filename": {
+          "applicable": true,
+          "total": 2,
+          "retained": 2,
+          "retentionPct": 100
+        },
+        "path": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
+        },
+        "line_number": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -4821,10 +5349,10 @@
           "retentionPct": null
         },
         "stack_frame": {
-          "applicable": true,
-          "total": 2,
-          "retained": 2,
-          "retentionPct": 100
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "exit_status": {
           "applicable": false,
@@ -4887,6 +5415,12 @@
           "total": 4,
           "retained": 4,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -4980,10 +5514,16 @@
           "retained": 4,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "failed_test_name": {
@@ -4994,8 +5534,8 @@
         },
         "expected_value": {
           "applicable": true,
-          "total": 1,
-          "retained": 1,
+          "total": 2,
+          "retained": 2,
           "retentionPct": 100
         },
         "actual_value": {
@@ -5012,8 +5552,8 @@
         },
         "exit_status": {
           "applicable": true,
-          "total": 2,
-          "retained": 2,
+          "total": 1,
+          "retained": 1,
           "retentionPct": 100
         },
         "command": {
@@ -5071,6 +5611,12 @@
           "total": 1,
           "retained": 1,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -5164,6 +5710,12 @@
           "retained": 5,
           "retentionPct": 100
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 2,
@@ -5256,6 +5808,12 @@
           "retained": 0,
           "retentionPct": null
         },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
         "error_type": {
           "applicable": true,
           "total": 1,
@@ -5275,10 +5833,10 @@
           "retentionPct": 100
         },
         "actual_value": {
-          "applicable": false,
-          "total": 0,
-          "retained": 0,
-          "retentionPct": null
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "stack_frame": {
           "applicable": false,
@@ -5347,6 +5905,12 @@
           "total": 2,
           "retained": 2,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -5440,11 +6004,17 @@
           "retained": 0,
           "retentionPct": null
         },
-        "error_type": {
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
           "retentionPct": null
+        },
+        "error_type": {
+          "applicable": true,
+          "total": 1,
+          "retained": 1,
+          "retentionPct": 100
         },
         "failed_test_name": {
           "applicable": true,
@@ -5511,8 +6081,8 @@
         "filename": {
           "applicable": true,
           "total": 3,
-          "retained": 3,
-          "retentionPct": 100
+          "retained": 2,
+          "retentionPct": 67
         },
         "path": {
           "applicable": true,
@@ -5531,6 +6101,12 @@
           "total": 4,
           "retained": 3,
           "retentionPct": 75
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,
@@ -5619,6 +6195,12 @@
           "retentionPct": null
         },
         "column": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
+        },
+        "positional_ref": {
           "applicable": false,
           "total": 0,
           "retained": 0,
@@ -5715,6 +6297,12 @@
           "total": 1,
           "retained": 1,
           "retentionPct": 100
+        },
+        "positional_ref": {
+          "applicable": false,
+          "total": 0,
+          "retained": 0,
+          "retentionPct": null
         },
         "error_type": {
           "applicable": true,

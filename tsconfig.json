@@ -14,5 +14,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.js", "bin/**/*.js", "benchmark/**/*.js", "test/**/*.js"],
-  "exclude": ["node_modules", ".rtk", "src/tokens.js"]
+  "exclude": ["node_modules", ".slimout", "src/tokens.js"]
 }

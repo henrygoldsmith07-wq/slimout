@@ -1,13 +1,13 @@
 'use strict';
 
-// rtk doctor — environment/config health checks. Read-only by design:
-// never creates .rtk, never writes anything. Probes only.
+// slimout doctor — environment/config health checks. Read-only by design:
+// never creates .slimout, never writes anything. Probes only.
 
 const fs = require('fs');
 const path = require('path');
 
 const { loadConfig, findConfig, VALID_LEVELS } = require('./config');
-const { findRtkDir } = require('./stats');
+const { findSlimoutDir } = require('./stats');
 const parsers = require('./parsers');
 const { PATTERNS: REDACTION_PATTERNS } = require('./redact');
 
@@ -90,11 +90,11 @@ function checkConfig(cwd) {
 }
 
 function checkStatsDir(cwd) {
-  const dir = findRtkDir(cwd); // walks ancestors; never creates
+  const dir = findSlimoutDir(cwd); // walks ancestors; never creates
   if (!fs.existsSync(dir)) {
     return { name: 'stats-dir', status: 'warn', detail: `${dir} does not exist yet (created on first recorded run)` };
   }
-  const probe = path.join(dir, `.rtk-doctor-probe-${process.pid}-${Date.now()}`);
+  const probe = path.join(dir, `.slimout-doctor-probe-${process.pid}-${Date.now()}`);
   try {
     fs.writeFileSync(probe, 'probe');
     try { fs.unlinkSync(probe); } catch {}
@@ -106,8 +106,8 @@ function checkStatsDir(cwd) {
 }
 
 function checkPlugins(config) {
-  const gateOn = process.env.RTK_ALLOW_PLUGINS === '1';
-  const gateNote = `auto-dir .rtk/plugins loads only with RTK_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
+  const gateOn = process.env.SLIMOUT_ALLOW_PLUGINS === '1';
+  const gateNote = `auto-dir .slimout/plugins loads only with SLIMOUT_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
   const listed = Array.isArray(config.plugins) ? config.plugins : [];
   if (!listed.length) {
     return { name: 'plugins', status: 'ok', detail: `none configured — ${gateNote}` };
@@ -136,7 +136,7 @@ function checkCorpusManifest(repoRoot) {
   if (fs.existsSync(manifestPath)) {
     return { name: 'corpus-manifest', status: 'ok', detail: path.relative(repoRoot, manifestPath) + ' present' };
   }
-  return { name: 'corpus-manifest', status: 'warn', detail: `${manifestPath} not found (only meaningful inside an rtk repo checkout)` };
+  return { name: 'corpus-manifest', status: 'warn', detail: `${manifestPath} not found (only meaningful inside an slimout repo checkout)` };
 }
 
 function checkRedactionPatterns() {
@@ -190,7 +190,7 @@ function doctorJson(report) {
 function formatDoctorReport(report) {
   const width = Math.max(12, ...report.rows.map((r) => r.name.length));
   const lines = [
-    `rtk doctor — environment checks (${report.cwd})`,
+    `slimout doctor — environment checks (${report.cwd})`,
     '',
     `  ${'STATUS'.padEnd(6)}${'CHECK'.padEnd(width)}  DETAIL`,
     `  ${'─'.repeat(6)}${'─'.repeat(width)}  ${'─'.repeat(40)}`,

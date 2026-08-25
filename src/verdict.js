@@ -5,7 +5,7 @@ const { tostPaired, mcnemarExact, requiredPairs, DEFAULT_MARGIN } = require('./e
 // ---------------------------------------------------------------------------
 // What the token saving actually cost.
 //
-// "RTK saved 43k tokens" is only half a sentence. Filtering removes context,
+// "SLIMOUT saved 43k tokens" is only half a sentence. Filtering removes context,
 // and an agent that has been denied the line it needed does not fail silently
 // — it runs the command again without the filter, or asks for more. That
 // retry costs a full round trip: the raw output it was trying to avoid, plus
@@ -14,12 +14,12 @@ const { tostPaired, mcnemarExact, requiredPairs, DEFAULT_MARGIN } = require('./e
 // So a token saving is not a saving until the retries are counted. The
 // arithmetic that matters is:
 //
-//   net = (raw tool tokens - rtk tool tokens) - (extra retries × retry cost)
+//   net = (raw tool tokens - slimout tool tokens) - (extra retries × retry cost)
 //
 // and a filter aggressive enough to cause retries on one call in eight is
 // usually *losing* tokens overall while reporting a 90% reduction on the call
 // it did filter. That failure mode is invisible to a benchmark that measures
-// only the filtered output, which is what RTK's benchmarks currently do.
+// only the filtered output, which is what SLIMOUT's benchmarks currently do.
 //
 // This module measures the other half, and gates the headline claim on it.
 //
@@ -31,7 +31,7 @@ const { tostPaired, mcnemarExact, requiredPairs, DEFAULT_MARGIN } = require('./e
  *
  * Lexical and therefore imperfect — it will miss a model that silently
  * re-runs a command without narrating it. The bias is towards under-counting
- * retries, which flatters RTK, so `retriesFrom` reports its own confidence
+ * retries, which flatters SLIMOUT, so `retriesFrom` reports its own confidence
  * rather than presenting a count as complete.
  */
 const RETRY_MARKERS = [
@@ -122,16 +122,16 @@ function retriesFrom(cases) {
 function netTokenEffect(input) {
   const {
     rawToolTokens,
-    rtkToolTokens,
+    slimoutToolTokens,
     rawRetries = 0,
-    rtkRetries = 0,
+    slimoutRetries = 0,
     calls = 1,
     completionTokens = 400,
   } = input;
 
   const retryCostTokens = rawToolTokens / Math.max(calls, 1) + completionTokens;
-  const grossSaved = rawToolTokens - rtkToolTokens;
-  const extraRetries = rtkRetries - rawRetries;
+  const grossSaved = rawToolTokens - slimoutToolTokens;
+  const extraRetries = slimoutRetries - rawRetries;
   const retryCost = extraRetries * retryCostTokens;
   const net = grossSaved - retryCost;
 
@@ -170,9 +170,9 @@ function fmt(n) {
 const CLAIMED_MIN_REDUCTION = 0.5;
 
 /**
- * Produce the sentence RTK is allowed to say about itself — or refuse.
+ * Produce the sentence SLIMOUT is allowed to say about itself — or refuse.
  *
- * The suggestion in the brief — "RTK saved 43k tokens but caused 0 additional
+ * The suggestion in the brief — "SLIMOUT saved 43k tokens but caused 0 additional
  * retries" — is exactly right as a *format*, and it is a claim about two
  * measured quantities and one statistical inference. Every part has to hold
  * before the sentence can be printed:
@@ -191,9 +191,9 @@ function headlineVerdict(input) {
   const {
     pairs = [],
     rawToolTokens = 0,
-    rtkToolTokens = 0,
+    slimoutToolTokens = 0,
     rawRetries = 0,
-    rtkRetries = 0,
+    slimoutRetries = 0,
     calls = 1,
     margin = DEFAULT_MARGIN,
     corpusIsReal = false,
@@ -201,7 +201,7 @@ function headlineVerdict(input) {
 
   const equivalence = tostPaired(pairs, { margin });
   const difference = mcnemarExact(equivalence.b, equivalence.c);
-  const economics = netTokenEffect({ rawToolTokens, rtkToolTokens, rawRetries, rtkRetries, calls });
+  const economics = netTokenEffect({ rawToolTokens, slimoutToolTokens, rawRetries, slimoutRetries, calls });
 
   const blockers = [];
 
@@ -212,7 +212,7 @@ function headlineVerdict(input) {
     blockers.push(`Task-success equivalence is not demonstrated. ${equivalence.reason}`);
   }
   if (economics.extraRetries > 0) {
-    blockers.push(`RTK caused ${economics.extraRetries} more retr${economics.extraRetries === 1 ? 'y' : 'ies'} than raw.`);
+    blockers.push(`SLIMOUT caused ${economics.extraRetries} more retr${economics.extraRetries === 1 ? 'y' : 'ies'} than raw.`);
   }
   if (economics.grossPct < CLAIMED_MIN_REDUCTION) {
     blockers.push(`Reduction is ${(economics.grossPct * 100).toFixed(1)}%, below the ${(CLAIMED_MIN_REDUCTION * 100).toFixed(0)}% floor the product claims.`);
@@ -234,7 +234,7 @@ function headlineVerdict(input) {
   }
 
   const claim =
-    `RTK cut tool-result tokens by ${(economics.grossPct * 100).toFixed(0)}% ` +
+    `SLIMOUT cut tool-result tokens by ${(economics.grossPct * 100).toFixed(0)}% ` +
     `(${fmt(economics.grossSaved)} tokens across ${equivalence.n} tasks) ` +
     `with no additional retries and task success statistically equivalent to raw ` +
     `(difference within ±${(margin * 100).toFixed(0)} points, 90% CI ` +

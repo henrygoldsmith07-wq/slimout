@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What RTK is currently entitled to claim.
+ * What SLIMOUT is currently entitled to claim.
  *
  * The other benchmark scripts measure reduction, retention, levels and paired
  * equivalence on synthetic corpora. This one asks the question those cannot
@@ -23,6 +23,7 @@ const { buildCases } = require('./agent-solve');
 const { generateSyntheticTasks, evaluatePaired } = require('./paired');
 const { tostPaired, mcnemarExact, requiredPairs, wilsonInterval } = require('../src/equivalence');
 const { headlineVerdict, retriesFrom } = require('../src/verdict');
+const { renderMarkdown: renderNetSavings } = require('../src/net-savings');
 const { emptyAgentCorpus, emptyCiCorpus, corpusReport } = require('../src/corpus');
 const { collectProvenance } = require('../src/provenance');
 
@@ -74,9 +75,9 @@ function main() {
   const cases = buildCases();
   const pairs = [];
   const rawResponses = [];
-  const rtkResponses = [];
+  const slimoutResponses = [];
   let rawToolTokens = 0;
-  let rtkToolTokens = 0;
+  let slimoutToolTokens = 0;
 
   for (const c of cases) {
     const raw = c.output;
@@ -84,25 +85,25 @@ function main() {
     const text = String(emitted ?? '');
     const has = (hay) => c.fixNeedles.every((n) => String(hay).includes(n));
     const rawOk = has(raw);
-    const rtkOk = has(text);
-    pairs.push({ raw: rawOk, rtk: rtkOk, label: c.label });
+    const slimoutOk = has(text);
+    pairs.push({ raw: rawOk, slimout: slimoutOk, label: c.label });
     rawResponses.push({ label: c.label, response: '', foundNeedles: rawOk });
-    rtkResponses.push({ label: c.label, response: '', foundNeedles: rtkOk });
+    slimoutResponses.push({ label: c.label, response: '', foundNeedles: slimoutOk });
     rawToolTokens += Math.ceil(raw.length / 4);
-    rtkToolTokens += Math.ceil(text.length / 4);
+    slimoutToolTokens += Math.ceil(text.length / 4);
   }
 
   const equivalence = tostPaired(pairs);
   const difference = mcnemarExact(equivalence.b, equivalence.c);
   const rawRetries = retriesFrom(rawResponses);
-  const rtkRetries = retriesFrom(rtkResponses);
+  const slimoutRetries = retriesFrom(slimoutResponses);
 
   const verdict = headlineVerdict({
     pairs,
     rawToolTokens,
-    rtkToolTokens,
+    slimoutToolTokens,
     rawRetries: rawRetries.retries,
-    rtkRetries: rtkRetries.retries,
+    slimoutRetries: slimoutRetries.retries,
     calls: cases.length,
     // The only agent-task corpus that exists today is generated.
     corpusIsReal: false,
@@ -122,13 +123,13 @@ function main() {
   const need = requiredPairs();
 
   const rawCi = wilsonInterval(pairs.filter((p) => p.raw).length, pairs.length);
-  const rtkCi = wilsonInterval(pairs.filter((p) => p.rtk).length, pairs.length);
+  const slimoutCi = wilsonInterval(pairs.filter((p) => p.slimout).length, pairs.length);
 
   const lines = [];
-  lines.push('# RTK evidence audit — what can actually be claimed');
+  lines.push('# SLIMOUT evidence audit — what can actually be claimed');
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
-  lines.push(`rtk commit: ${prov.rtkCommit}`);
+  lines.push(`slimout commit: ${prov.slimoutCommit}`);
   lines.push(`benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`corpus version: ${prov.corpusVersion}`);
   lines.push(`operating system: ${prov.operatingSystem}`);
@@ -152,11 +153,20 @@ function main() {
   lines.push('');
   lines.push(`- Paired tasks: **${pStats.total}** (deterministic seed, extensible: \`--count=500\`)`);
   lines.push(`- Raw success rate: **${(pStats.rawSuccessRate * 100).toFixed(1)}%** (${pStats.rawSuccesses}/${pStats.total}, Wilson 90% CI ${(wilsonInterval(pStats.rawSuccesses, pStats.total).lower * 100).toFixed(1)}–${(wilsonInterval(pStats.rawSuccesses, pStats.total).upper * 100).toFixed(1)})`);
-  lines.push(`- RTK success rate: **${(pStats.rtkSuccessRate * 100).toFixed(1)}%** (${pStats.rtkSuccesses}/${pStats.total}, Wilson 90% CI ${(wilsonInterval(pStats.rtkSuccesses, pStats.total).lower * 100).toFixed(1)}–${(wilsonInterval(pStats.rtkSuccesses, pStats.total).upper * 100).toFixed(1)})`);
-  lines.push(`- Paired difference (RTK − raw): **${(pEq.difference * 100).toFixed(2)} points**, 90% CI ${(pEq.lower * 100).toFixed(2)} to ${(pEq.upper * 100).toFixed(2)}`);
-  lines.push(`- Discordant pairs: **${pEq.discordant}** (${pEq.b} raw-only, ${pEq.c} RTK-only)`);
+  lines.push(`- SLIMOUT success rate: **${(pStats.slimoutSuccessRate * 100).toFixed(1)}%** (${pStats.slimoutSuccesses}/${pStats.total}, Wilson 90% CI ${(wilsonInterval(pStats.slimoutSuccesses, pStats.total).lower * 100).toFixed(1)}–${(wilsonInterval(pStats.slimoutSuccesses, pStats.total).upper * 100).toFixed(1)})`);
+  lines.push(`- Paired difference (SLIMOUT − raw): **${(pEq.difference * 100).toFixed(2)} points**, 90% CI ${(pEq.lower * 100).toFixed(2)} to ${(pEq.upper * 100).toFixed(2)}`);
+  lines.push(`- Discordant pairs: **${pEq.discordant}** (${pEq.b} raw-only, ${pEq.c} SLIMOUT-only)`);
   lines.push(`- Equivalence (TOST, ±5 points): **${pEq.equivalent ? 'demonstrated' : 'NOT demonstrated'}**`);
-  lines.push(`- Token reduction across the run: **${pStats.avgReduction}%** (${pStats.rawToolTokens.toLocaleString()} → ${pStats.rtkToolTokens.toLocaleString()} tokens)`);
+  lines.push('');
+  lines.push('### Net agent savings (primary metric)');
+  lines.push('');
+  lines.push('**Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT.** Reported in preference to compression %: a filter can shrink a string by 95% and still make the agent more expensive via retries, extra output tokens, or lost task success. The four adjustments below test whether the savings survive each of those failure modes.');
+  lines.push('');
+  for (const l of renderNetSavings(pairedEval.netSavings)) lines.push(l);
+  lines.push('');
+  lines.push('> Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.');
+  lines.push('');
+  lines.push(`- Tool-token reduction across the run (diagnostic only): **${pStats.avgReduction}%** (${pStats.rawToolTokens.toLocaleString()} → ${pStats.slimoutToolTokens.toLocaleString()} tokens)`);
   lines.push('');
   lines.push('> These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.');
   lines.push('');
@@ -176,10 +186,10 @@ function main() {
   }
   lines.push('');
 
-  lines.push('## Failure corpus (raw succeeds, RTK fails)');
+  lines.push('## Failure corpus (raw succeeds, SLIMOUT fails)');
   lines.push('');
   if (failures.total === 0) {
-    lines.push('- Confirmed RTK-caused failures: **0** (empty on the synthetic corpus — expected, since fixtures were written alongside the parsers)');
+    lines.push('- Confirmed SLIMOUT-caused failures: **0** (empty on the synthetic corpus — expected, since fixtures were written alongside the parsers)');
     lines.push('- Unresolved failure categories: none recorded yet; the taxonomy (`benchmark/failure-corpus.js`) covers filename lost, context removed, incorrect deduplication, parser bug, stack over-compression, ordering changed, warning removed, malformed transformation, unknown');
   } else {
     lines.push(`- Confirmed failures: **${failures.total}**`);
@@ -194,9 +204,9 @@ function main() {
   lines.push('| Arm | Success | 90% CI (Wilson) |');
   lines.push('| --- | ---: | --- |');
   lines.push(`| raw | ${pairs.filter((p) => p.raw).length}/${pairs.length} | ${pct(rawCi.lower)}–${pct(rawCi.upper)} |`);
-  lines.push(`| rtk | ${pairs.filter((p) => p.rtk).length}/${pairs.length} | ${pct(rtkCi.lower)}–${pct(rtkCi.upper)} |`);
+  lines.push(`| slimout | ${pairs.filter((p) => p.slimout).length}/${pairs.length} | ${pct(slimoutCi.lower)}–${pct(slimoutCi.upper)} |`);
   lines.push('');
-  lines.push(`- Difference (RTK − raw): **${(equivalence.difference * 100).toFixed(1)} points**, 90% CI ${(equivalence.lower * 100).toFixed(1)} to ${(equivalence.upper * 100).toFixed(1)}`);
+  lines.push(`- Difference (SLIMOUT − raw): **${(equivalence.difference * 100).toFixed(1)} points**, 90% CI ${(equivalence.lower * 100).toFixed(1)} to ${(equivalence.upper * 100).toFixed(1)}`);
   lines.push(`- Equivalence (TOST, ±${(equivalence.margin * 100).toFixed(0)} points): **${equivalence.equivalent ? 'demonstrated' : 'NOT demonstrated'}**`);
   lines.push(`- ${difference.note}`);
   lines.push('');
@@ -221,7 +231,8 @@ function main() {
 
   lines.push('## Claims currently supported');
   lines.push('');
-  lines.push('1. **Token reduction on synthetic corpora**: ~97% mean reduction across 300 paired synthetic tasks and the fixture table, tokenizer-measured, reproducible from committed seeds.');
+    const nsPrimary = pairedEval.netSavings && pairedEval.netSavings.primary;
+  lines.push(`1. **Net Agent Token Reduction on synthetic corpora (tool-token proxy)**: ${nsPrimary && nsPrimary.ratio != null ? `${(nsPrimary.reductionPct * 100).toFixed(0)}% net reduction` : 'net reduction computed'} across ${pStats.total} paired synthetic tasks with zero additional retries, tokenizer-measured, reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.`);
   lines.push('2. **Critical-line retention on synthetic corpora**: 100% needle retention on all fixture cases and zero discordant pairs across 300 paired tasks (CI-gated).');
   lines.push('3. **Per-field retention**: error type, failed-test name and exit status ≥95% retained across the labeled corpus (CI-gated at 95%).');
   lines.push('4. **Robustness**: 19 pathological input classes (100k-line logs, 10MB single lines, broken ANSI, invalid UTF-8, Windows/Unix paths, nested causes, interleaved workers, truncated messages) pass without hangs or lost needles — including two real bugs this suite found and fixed (catastrophic regex backtracking; ANSI stripping that ate the first letter after a broken escape).');
@@ -233,9 +244,9 @@ function main() {
   lines.push('');
   lines.push('1. **Task-success equivalence on real agent work** — requires ≥248 paired runs of a live model on real repositories with a captured agent-task corpus. Zero such tasks exist.');
   lines.push('2. **Reduction numbers on real tool output** — the 6 captured logs are too few; targets are 200 CI logs across ≥8 tools and ≥5 repos.');
-  lines.push('3. **Net token effect including retries** — retry detection exists (`src/verdict.js`) but has never been fed live-agent transcripts.');
+  lines.push('3. **End-to-end Net Agent Token Reduction on live agent runs** — the metric machinery exists (`src/net-savings.js`, wired into `paired.js` and `external-eval` compareArms: retry/cost/latency/success-adjusted), but no live-agent corpus large enough to report it has been executed.');
   lines.push('4. **Model-capability differences** — the tiered provider registry (frontier/medium/small) is built, but no live multi-model comparison has been run.');
-  lines.push('5. **Adaptive/aggressive compression as default** — level comparison harness exists (`benchmark/levels.js`); aggressive shows no losses on synthetic data, which is exactly why that result cannot justify a default change.');
+  lines.push('5. **Adaptive compression as default** — `src/adaptive.js` walks a per-call confidence ladder (aggressive → balanced → conservative → passthrough) using criticalCoverage + failure-relevant fieldRetention; acceptance bars are LEARNED by `benchmark/thresholds.js` under a zero-critical-loss constraint over this corpus and committed with provenance in `src/thresholds.json`. Learned on synthetic + fixture corpora; re-learning against captured-real output remains open.');
   lines.push('');
 
   lines.push('## Limitations');

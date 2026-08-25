@@ -5,7 +5,7 @@ const { requiredPairs } = require('./equivalence');
 // ---------------------------------------------------------------------------
 // The real corpus, and why the synthetic one cannot stand in for it.
 //
-// RTK's evidence today comes from `benchmark/fixtures.js` — generated output
+// SLIMOUT's evidence today comes from `benchmark/fixtures.js` — generated output
 // shaped like vitest, tsc and Next. Those fixtures are honest about being
 // generated, and they are genuinely useful: they make the reduction numbers
 // reproducible and they catch regressions.

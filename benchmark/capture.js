@@ -214,7 +214,7 @@ function runCapture(flags) {
   let skippedUnavailable = 0;
   let skippedExisting = 0;
   const newEntries = [];
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-capture-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-capture-'));
   try {
     for (const entry of entries) {
       if (!entry.bin) {

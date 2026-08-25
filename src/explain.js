@@ -25,7 +25,7 @@ function formatExplain(explained) {
     ? '  K score  #  reason                              line (truncated to 120 chars)'
     : '  K  #  reason                              line (truncated to 140 chars)';
   const lines = [
-    `rtk --explain — per-line retention trace (${kept} kept / ${dropped} dropped / ${explained.length} total)${hasScore ? ' — score = semantic priority (100=error, 0=noise)' : ''}`,
+    `slimout --explain — per-line retention trace (${kept} kept / ${dropped} dropped / ${explained.length} total)${hasScore ? ' — score = semantic priority (100=error, 0=noise)' : ''}`,
     header,
     '  ────────────────────────────────────────────────────────────────────────────',
   ];

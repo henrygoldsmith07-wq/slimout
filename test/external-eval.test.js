@@ -21,7 +21,7 @@ function validTask(overrides = {}) {
     origin: 'https://example.org/bench/t1',
     prompt: 'fix the failing test',
     tests: { pass: 'echo ok', fail: 'echo ko' },
-    frozenVersions: { rtk: 'abc123', corpus: 'corpus-1-x', harness: '0.3.0' },
+    frozenVersions: { slimout: 'abc123', corpus: 'corpus-1-x', harness: '0.3.0' },
     notes: 'n',
     ...overrides,
   };
@@ -59,7 +59,7 @@ test('manifest rejects missing ids and empty ids', () => {
 });
 
 test('manifest rejects tasks missing frozenVersions pins, tests or provenance', () => {
-  const noPin = validTask({ id: 'no-pin', frozenVersions: { rtk: 'a', corpus: 'b' } });
+  const noPin = validTask({ id: 'no-pin', frozenVersions: { slimout: 'a', corpus: 'b' } });
   const noTests = validTask({ id: 'no-tests', tests: {} });
   const noOrigin = validTask({ id: 'no-origin', origin: undefined, url: null });
   const noSource = validTask({ id: 'no-source', source: '' });
@@ -99,7 +99,7 @@ test('assignArmOrder is seed-deterministic and covers both arms', () => {
   const first = lib.assignArmOrder(items, 99).map((x) => x.first);
   const again = lib.assignArmOrder(items, 99).map((x) => x.first);
   assert.deepEqual(first, again);
-  assert.ok(first.includes('raw') && first.includes('rtk'));
+  assert.ok(first.includes('raw') && first.includes('slimout'));
 });
 
 test('mulberry32 matches benchmark/paired.js sequence', () => {
@@ -120,15 +120,15 @@ test('mulberry32 matches benchmark/paired.js sequence', () => {
 
 test('scrubber removes every identifier class', () => {
   const dirty = [
-    '[rtk] compressed 70% of tool tokens',
+    '[slimout] compressed 70% of tool tokens',
     'ran under claude-code with model gpt-4o-mini',
-    'the RAW arm vs FILTERED arm vs RTK arm',
+    'the RAW arm vs FILTERED arm vs SLIMOUT arm',
     'codex and opencode and deepseek-harness agents',
     'Anthropic Claude 3 Haiku, GPT-3.5-Turbo, Gemini Flash',
-    'rtk filtered output retained needles',
+    'slimout filtered output retained needles',
   ].join('\n');
-  const clean = lib.scrubForBlindJudging(dirty, { arm: 'rtk', model: 'gpt-4o-mini', framework: 'claude-code' });
-  for (const tell of ['rtk', 'filtered', 'raw arm', 'claude', 'codex', 'opencode', 'deepseek', 'gpt-4o', 'gpt-3.5', 'haiku', 'gemini', 'anthropic']) {
+  const clean = lib.scrubForBlindJudging(dirty, { arm: 'slimout', model: 'gpt-4o-mini', framework: 'claude-code' });
+  for (const tell of ['slimout', 'filtered', 'raw arm', 'claude', 'codex', 'opencode', 'deepseek', 'gpt-4o', 'gpt-3.5', 'haiku', 'gemini', 'anthropic']) {
     assert.ok(!clean.toLowerCase().includes(tell), `scrubbed text still contains '${tell}':\n${clean}`);
   }
 });
@@ -140,7 +140,7 @@ test('scrubber preserves non-identifying content', () => {
 });
 
 test('scrubber handles custom identities and repeated placeholders', () => {
-  const out = lib.scrubForBlindJudging('custom-model wrote [rtk] [rtk] twice', { model: 'CUSTOM-MODEL' });
+  const out = lib.scrubForBlindJudging('custom-model wrote [slimout] [slimout] twice', { model: 'CUSTOM-MODEL' });
   assert.ok(!/custom-model/i.test(out));
   assert.equal((out.match(/\[AGENT\]/gi) || []).length >= 1, true);
   assert.ok(!/\[\s*AGENT\s*\]\s*\[\s*AGENT\s*\]/i.test(out.replace(/\[AGENT\] $/, '')));
@@ -222,15 +222,15 @@ test('compareArms returns CIs plus TOST/McNemar fields over paired taskIds', () 
     fixtureRun({ taskId: 'c', success: false, failureMode: 'timeout' }),
     fixtureRun({ taskId: 'd', success: false }),
   ];
-  const rtkRuns = [
+  const slimoutRuns = [
     fixtureRun({ taskId: 'a', success: true }),
     fixtureRun({ taskId: 'b', success: false, failureMode: 'wrong-fix' }),
     fixtureRun({ taskId: 'c', success: false }),
     fixtureRun({ taskId: 'd', success: false }),
   ];
-  const cmp = lib.compareArms(rawRuns, rtkRuns);
+  const cmp = lib.compareArms(rawRuns, slimoutRuns);
   assert.ok(cmp.raw.wilson.lower <= cmp.raw.wilson.point && cmp.raw.wilson.point <= cmp.raw.wilson.upper);
-  assert.ok(cmp.rtk.wilson.lower <= cmp.rtk.wilson.point && cmp.rtk.wilson.point <= cmp.rtk.wilson.upper);
+  assert.ok(cmp.slimout.wilson.lower <= cmp.slimout.wilson.point && cmp.slimout.wilson.point <= cmp.slimout.wilson.upper);
   assert.equal(cmp.pairs.n, 4);
   assert.equal(cmp.pairs.a, 1);
   assert.equal(cmp.pairs.b, 1);
@@ -311,7 +311,7 @@ const MEDIUM_MODEL = [{ id: 'gpt-4o-mini', provider: 'openai', tier: 'medium' }]
 test('plan matrix is tasks x arms x models x frameworks', () => {
   const plan = runner.buildPlan({
     tasks: tinyTasks(3),
-    arms: ['raw', 'rtk'],
+    arms: ['raw', 'slimout'],
     models: MEDIUM_MODEL,
     frameworks: ['claude-code', 'codex'],
     availability: {},
@@ -326,7 +326,7 @@ test('plan matrix is tasks x arms x models x frameworks', () => {
 test('plan matrix marks available rows when probed and mock never available', () => {
   const plan = runner.buildPlan({
     tasks: tinyTasks(1),
-    arms: ['raw', 'rtk'],
+    arms: ['raw', 'slimout'],
     models: [{ id: 'mock', provider: 'mock', tier: 'small' }],
     frameworks: ['generic'],
     availability: { generic: true },
@@ -365,14 +365,14 @@ test('--gen-sample writes 12 clearly-marked internal-sample placeholder tasks', 
   assert.ok(tasks.every((t) => t.source === 'internal-sample'));
   assert.ok(tasks.every((t) => !lib.isIndependentTask(t)));
   assert.ok(tasks.every((t) => /SYNTHETIC PLACEHOLDER/.test(t.prompt)));
-  assert.ok(tasks.every((t) => t.frozenVersions.rtk && t.frozenVersions.corpus && t.frozenVersions.harness));
+  assert.ok(tasks.every((t) => t.frozenVersions.slimout && t.frozenVersions.corpus && t.frozenVersions.harness));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('run records carry provenance commit/version fields and seed', () => {
   const record = runner.buildRunRecord({
     task: validTask(),
-    arm: 'rtk',
+    arm: 'slimout',
     model: { id: 'gpt-4o-mini', tier: 'medium', provider: 'openai', contextWindow: 128000 },
     framework: 'generic',
     attempt: 3,
@@ -381,15 +381,15 @@ test('run records carry provenance commit/version fields and seed', () => {
     seed: 7,
   });
   assert.equal(record.taskId, 't1');
-  assert.equal(record.arm, 'rtk');
+  assert.equal(record.arm, 'slimout');
   assert.equal(record.attempt, 3);
   assert.equal(record.provenance.seed, 7);
-  assert.equal(typeof record.provenance.rtkCommit, 'string');
-  assert.ok(record.provenance.rtkCommit.length > 0);
+  assert.equal(typeof record.provenance.slimoutCommit, 'string');
+  assert.ok(record.provenance.slimoutCommit.length > 0);
   assert.match(record.provenance.corpusVersion, /^corpus-|unknown|empty/);
   assert.match(record.provenance.benchmarkVersion, /^\d+\.\d+\.\d+|unknown/);
   const fv = record.provenance.frozenVersions;
-  assert.ok(fv.rtk && fv.corpus && fv.harness);
+  assert.ok(fv.slimout && fv.corpus && fv.harness);
 });
 
 test('honesty banner refuses external wording without independent tasks', () => {
@@ -535,7 +535,7 @@ test('--gen-manifest writes a verifiable frozen sample bundle via the CLI', () =
   assert.match(res.stdout, /froze 12 synthetic internal-sample task/);
   const loaded = pipeline.loadFrozenBundle(out);
   assert.equal(loaded.ok, true);
-  assert.equal(loaded.manifest.manifestId, 'rtk-sample-12-seed9');
+  assert.equal(loaded.manifest.manifestId, 'slimout-sample-12-seed9');
   assert.equal(loaded.tasks.length, 12);
 });
 
@@ -597,7 +597,7 @@ test('judgeOnePair scrubs transcripts BEFORE prompting and counts verdicts per a
       taskId: 't1', model: 'm', framework: 'generic',
       task: { prompt: 'do the thing' },
       raw: { metrics: { success: true }, transcriptPath: rawTx },
-      rtk: { metrics: { success: false, failureMode: 'timeout' }, transcriptPath: null },
+      slimout: { metrics: { success: false, failureMode: 'timeout' }, transcriptPath: null },
     },
     { judge: { model: 'j', provider: null, independent: true }, callModel: (id, prompt) => { seen.push(prompt); return '{"verdict":"correct","reason":"ok","evidenceSpan":"x"}'; } },
   );
@@ -606,7 +606,7 @@ test('judgeOnePair scrubs transcripts BEFORE prompting and counts verdicts per a
     assert.ok(!/gpt-4o|claude-code/i.test(p), 'judge saw an unsanitized transcript');
   }
   assert.equal(bundle.verdicts.raw.verdict, 'correct');
-  assert.equal(bundle.verdicts.rtk.verdict, 'correct');
+  assert.equal(bundle.verdicts.slimout.verdict, 'correct');
   const section = pipeline.buildJudgeSection(
     { judge: { model: 'j' }, provider: null, available: true },
     [bundle],
@@ -614,7 +614,7 @@ test('judgeOnePair scrubs transcripts BEFORE prompting and counts verdicts per a
   assert.equal(section.status, 'ok');
   assert.equal(section.judgedPairs, 1);
   assert.equal(section.verdictCounts.raw.correct, 1);
-  assert.equal(section.verdictCounts.rtk.correct, 1);
+  assert.equal(section.verdictCounts.slimout.correct, 1);
   assert.equal(typeof section.agreement.overall.rate, 'number');
 });
 
@@ -622,9 +622,9 @@ test('judgeOnePair scrubs transcripts BEFORE prompting and counts verdicts per a
 
 test('spot-check queue is stratified AND includes failing cells (seeded fixture)', () => {
   const rows = [];
-  for (let i = 0; i < 18; i += 1) rows.push({ taskId: `win-${i}`, arm: i % 2 ? 'raw' : 'rtk', model: 'm', verdict: 'correct', success: true });
+  for (let i = 0; i < 18; i += 1) rows.push({ taskId: `win-${i}`, arm: i % 2 ? 'raw' : 'slimout', model: 'm', verdict: 'correct', success: true });
   rows.push({ taskId: 'fail-a', arm: 'raw', model: 'm', verdict: 'incorrect', success: false });
-  rows.push({ taskId: 'fail-b', arm: 'rtk', model: 'm', verdict: 'incorrect', success: false });
+  rows.push({ taskId: 'fail-b', arm: 'slimout', model: 'm', verdict: 'incorrect', success: false });
 
   const picked = reviewsLib.pickSpotChecks(rows, { rate: 0.5, min: 1, seed: 7 });
   assert.equal(picked.length, 10);
@@ -680,7 +680,7 @@ test('margin-delta produces PASS/FAIL non-inferiority sections in summary.md', (
 test('preregistration registers pre-data and fires loud mismatch warnings on change', () => {
   const dir = tmpdir('prereg');
   const preregPath = path.join(dir, 'analysis.lock.json');
-  const config = () => pipeline.buildPreregistrationConfig({ pin: { manifestId: 'm', bundleHash: 'h1' }, arms: ['raw', 'rtk'], tiers: ['medium'], frameworks: ['generic'], delta: 0.05 });
+  const config = () => pipeline.buildPreregistrationConfig({ pin: { manifestId: 'm', bundleHash: 'h1' }, arms: ['raw', 'slimout'], tiers: ['medium'], frameworks: ['generic'], delta: 0.05 });
 
   const first = pipeline.handlePreregistration(preregPath, config());
   assert.equal(first.mode, 'registered');
@@ -690,7 +690,7 @@ test('preregistration registers pre-data and fires loud mismatch warnings on cha
 
   const changed = pipeline.handlePreregistration(
     preregPath,
-    pipeline.buildPreregistrationConfig({ pin: { manifestId: 'm', bundleHash: 'h1' }, arms: ['raw', 'rtk'], tiers: ['medium'], frameworks: ['generic'], delta: 0.5 }),
+    pipeline.buildPreregistrationConfig({ pin: { manifestId: 'm', bundleHash: 'h1' }, arms: ['raw', 'slimout'], tiers: ['medium'], frameworks: ['generic'], delta: 0.5 }),
   );
   assert.equal(changed.mode, 'validated');
   assert.equal(changed.ok, false);
@@ -734,15 +734,15 @@ test('regression aggregation: mean over known baselines only, estimated flag pro
   assert.equal(agg.regressionRateEstimated, true);
 
   const rawRuns = [regRun('a', 0.5), regRun('b', 0.5)];
-  const rtkRuns = [regRun('a', 0.25), regRun('b', 0.25)];
-  const cmp = lib.compareArms(rawRuns, rtkRuns);
+  const slimoutRuns = [regRun('a', 0.25), regRun('b', 0.25)];
+  const cmp = lib.compareArms(rawRuns, slimoutRuns);
   assert.equal(cmp.regressionRate.raw, 0.5);
-  assert.equal(cmp.regressionRate.rtk, 0.25);
+  assert.equal(cmp.regressionRate.slimout, 0.25);
   assert.equal(cmp.regressionRate.delta, -0.25);
   assert.equal(cmp.difference.regressionRateDelta, -0.25);
   assert.equal(cmp.regressionRate.estimated, false);
   const md = pipeline.renderSummaryMd(cmp, { generatedAt: '', seed: 0, frameworks: [], models: [], banner: '' });
-  assert.match(md, /Mean regression rate .*raw 50\.0% \| rtk 25\.0%/);
+  assert.match(md, /Mean regression rate .*raw 50\.0% \| slimout 25\.0%/);
   // Unknown baselines flip the estimated flag rather than reading as zero.
   const unknownAgg = lib.aggregateMetrics([regRun('a', null)]);
   assert.equal(unknownAgg.meanRegressionRate, null);
@@ -754,52 +754,52 @@ test('regression aggregation: mean over known baselines only, estimated flag pro
 test('failure corpus publishes discordant pairs sanitized, both directions, leak-refusing', () => {
   const dir = tmpdir('corpus');
   const rawTx = path.join(dir, 'raw.txt');
-  const rtkTx = path.join(dir, 'rtk.txt');
+  const slimoutTx = path.join(dir, 'slimout.txt');
   fs.writeFileSync(rawTx, 'progress made; config at C:\\Users\\henry\\secrets\\key.pem and /home/henry/x/y.js');
-  fs.writeFileSync(rtkTx, 'crashed while reading /tmp/w/z.bin');
+  fs.writeFileSync(slimoutTx, 'crashed while reading /tmp/w/z.bin');
 
   const mk = (arm, success, failureMode, transcriptPath) => ({
     taskId: 't1', arm, model: 'm', framework: 'generic', transcriptPath,
     metrics: { success, failureMode: failureMode ?? null },
   });
 
-  // RTK regressed where raw succeeded.
+  // SLIMOUT regressed where raw succeeded.
   let entries = pipeline.buildFailureEntries([
-    mk('raw', true), mk('rtk', false, 'wrong-fix', rtkTx),
+    mk('raw', true), mk('slimout', false, 'wrong-fix', slimoutTx),
   ], { readFileSync: fs.readFileSync }).entries;
   assert.equal(entries.length, 1);
-  assert.equal(entries[0].direction, 'rtk-regression');
-  assert.equal(entries[0].loserArm, 'rtk');
+  assert.equal(entries[0].direction, 'slimout-regression');
+  assert.equal(entries[0].loserArm, 'slimout');
   assert.equal(entries[0].category, 'wrong-fix');
-  assert.ok(entries[0].minimalRepro.rtk.includes('[LOCAL-PATH]'));
+  assert.ok(entries[0].minimalRepro.slimout.includes('[LOCAL-PATH]'));
   assert.ok(!JSON.stringify(entries[0]).match(/henry/i), 'unsanitized local path survived');
   assert.equal(require('../benchmark/export-failure-corpus').entryHasLeak(entries[0]), false);
 
   // Reverse direction is published as a win.
-  entries = pipeline.buildFailureEntries([mk('raw', false, 'timeout', rawTx), mk('rtk', true)], { readFileSync: fs.readFileSync }).entries;
-  assert.equal(entries[0].direction, 'rtk-win');
+  entries = pipeline.buildFailureEntries([mk('raw', false, 'timeout', rawTx), mk('slimout', true)], { readFileSync: fs.readFileSync }).entries;
+  assert.equal(entries[0].direction, 'slimout-win');
   assert.equal(entries[0].loserArm, 'raw');
 
   // Concordant pairs are never published.
-  assert.equal(pipeline.buildFailureEntries([mk('raw', true), mk('rtk', true)]).entries.length, 0);
+  assert.equal(pipeline.buildFailureEntries([mk('raw', true), mk('slimout', true)]).entries.length, 0);
 
   // Summary section inputs + JSONL persistence.
   const compare = lib.compareArms(
-    [mk('raw', true), mk('rtk', false)],
-    [mk('raw', false), mk('rtk', true)],
+    [mk('raw', true), mk('slimout', false)],
+    [mk('raw', false), mk('slimout', true)],
   );
   const regressionPair = [
     { taskId: 't1', arm: 'raw', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: true, failureMode: null } },
-    { taskId: 't1', arm: 'rtk', model: 'm', framework: 'g', transcriptPath: rtkTx, metrics: { success: false, failureMode: 'timeout' } },
+    { taskId: 't1', arm: 'slimout', model: 'm', framework: 'g', transcriptPath: slimoutTx, metrics: { success: false, failureMode: 'timeout' } },
   ];
   const winPair = [
     { taskId: 't2', arm: 'raw', model: 'm', framework: 'g', transcriptPath: rawTx, metrics: { success: false, failureMode: 'timeout' } },
-    { taskId: 't2', arm: 'rtk', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: true, failureMode: null } },
+    { taskId: 't2', arm: 'slimout', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: true, failureMode: null } },
   ];
   const mixed = pipeline.buildFailureEntries([...regressionPair, ...winPair]);
   const crashWinPair = [
     { taskId: 't3', arm: 'raw', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: false, failureMode: 'crash' } },
-    { taskId: 't3', arm: 'rtk', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: true, failureMode: null } },
+    { taskId: 't3', arm: 'slimout', model: 'm', framework: 'g', transcriptPath: null, metrics: { success: true, failureMode: null } },
   ];
   const failures = pipeline.summarizeFailures(compare, [...mixed.entries, ...pipeline.buildFailureEntries(crashWinPair).entries]);
   assert.equal(failures.wins, 2);

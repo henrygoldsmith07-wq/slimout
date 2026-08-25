@@ -1,6 +1,6 @@
 'use strict';
 
-// End-to-end tests for `rtk doctor` and `rtk preview`, plus the --safe alias
+// End-to-end tests for `slimout doctor` and `slimout preview`, plus the --safe alias
 // and the automatic raw-output fallback wiring in the err path.
 
 const test = require('node:test');
@@ -10,9 +10,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
-function tempDir(prefix = 'rtk-docprev-') {
+function tempDir(prefix = 'slimout-docprev-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -29,19 +29,19 @@ function runCli(args, { cwd, input = '' } = {}) {
   }
 }
 
-// ── rtk doctor ──────────────────────────────────────────────────────────────
+// ── slimout doctor ──────────────────────────────────────────────────────────────
 
 test('doctor reports ok/warn/fail rows as a table and exits 0 on a clean tree', () => {
   const cwd = tempDir();
   const res = runCli(['doctor'], { cwd });
   assert.equal(res.status, 0);
-  assert.match(res.stdout, /rtk doctor/);
+  assert.match(res.stdout, /slimout doctor/);
   assert.match(res.stdout, /result: OK/);
   for (const name of ['node', 'tokenizer', 'config', 'stats-dir', 'plugins', 'parsers', 'redaction']) {
     assert.match(res.stdout, new RegExp(`(OK|WARN|FAIL)\\s+${name}\\b`), `row for ${name}`);
   }
-  // Read-only by design: doctor must not create .rtk.
-  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false);
+  // Read-only by design: doctor must not create .slimout.
+  assert.equal(fs.existsSync(path.join(cwd, '.slimout')), false);
 });
 
 test('doctor --json emits a structured report with all expected checks', () => {
@@ -63,8 +63,8 @@ test('doctor --json emits a structured report with all expected checks', () => {
 
 test('doctor fails (exit 1, config row FAIL) when the config cannot be parsed', () => {
   const cwd = tempDir();
-  fs.mkdirSync(path.join(cwd, '.rtk'));
-  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), '{ not valid json !!!');
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(path.join(cwd, '.slimout', 'config.json'), '{ not valid json !!!');
   const res = runCli(['doctor', '--json'], { cwd });
   assert.equal(res.status, 1);
   const report = JSON.parse(res.stdout);
@@ -76,9 +76,9 @@ test('doctor fails (exit 1, config row FAIL) when the config cannot be parsed', 
 
 test('doctor passes with a valid user config including rawFallback overrides', () => {
   const cwd = tempDir();
-  fs.mkdirSync(path.join(cwd, '.rtk'));
+  fs.mkdirSync(path.join(cwd, '.slimout'));
   fs.writeFileSync(
-    path.join(cwd, '.rtk', 'config.json'),
+    path.join(cwd, '.slimout', 'config.json'),
     JSON.stringify({ aggressiveness: 'conservative', rawFallback: { maxRawChars: 12345 } })
   );
   const res = runCli(['doctor', '--json'], { cwd });
@@ -88,7 +88,7 @@ test('doctor passes with a valid user config including rawFallback overrides', (
   assert.equal(cfg.status, 'ok');
 });
 
-// ── rtk preview ─────────────────────────────────────────────────────────────
+// ── slimout preview ─────────────────────────────────────────────────────────────
 
 const SAMPLE_LOG = [
   'FAIL tests/billing.test.ts',
@@ -100,19 +100,19 @@ const SAMPLE_LOG = [
   '     Tests  1 failed | 9 passed (10)',
 ].join('\n');
 
-test('preview records no stats and never creates .rtk (no side effects)', () => {
+test('preview records no stats and never creates .slimout (no side effects)', () => {
   const cwd = tempDir();
   const res = runCli(['preview'], { cwd, input: SAMPLE_LOG });
   assert.equal(res.status, 0);
   assert.match(res.stdout, /no side effects/);
-  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false, '.rtk must not be created');
+  assert.equal(fs.existsSync(path.join(cwd, '.slimout')), false, '.slimout must not be created');
   // Same guarantee in --json and --file modes.
   const resJson = runCli(['preview', '--json'], { cwd, input: SAMPLE_LOG });
   assert.equal(JSON.parse(resJson.stdout).parser.length > 0, true);
   const logPath = path.join(cwd, 'sample.log');
   fs.writeFileSync(logPath, SAMPLE_LOG);
   runCli(['preview', `--file=${logPath}`], { cwd });
-  assert.equal(fs.existsSync(path.join(cwd, '.rtk')), false, '.rtk must not be created via --file');
+  assert.equal(fs.existsSync(path.join(cwd, '.slimout')), false, '.slimout must not be created via --file');
 });
 
 test('preview --json exposes parser, counts, compression block, samples, dropped reasons', () => {
@@ -124,7 +124,8 @@ test('preview --json exposes parser, counts, compression block, samples, dropped
     assert.ok(key in p, `payload missing ${key}`);
   }
   assert.equal(typeof p.parser, 'string');
-  assert.equal(p.level, 'balanced'); // default from config
+  // Adaptive is the default: preview reports the rung the ladder chose.
+  assert.ok(['aggressive', 'balanced', 'conservative'].includes(p.level));
   assert.equal(p.rawChars, SAMPLE_LOG.length); // ANSI-free sample: stripped length matches
   for (const key of ['confidence', 'criticalCoverage', 'fieldRetention', 'fallbackUsed', 'level']) {
     assert.ok(key in p.compression, `compression missing ${key}`);
@@ -176,14 +177,14 @@ test('fallback triggers on low-reduction input within cap and marks fallbackUsed
 
 test('fallback respects config overrides and the maxRawChars cap', () => {
   const cwd = tempDir();
-  fs.mkdirSync(path.join(cwd, '.rtk'));
+  fs.mkdirSync(path.join(cwd, '.slimout'));
   // Cap below the input size disables the fallback even though reduction is ~0.
-  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), JSON.stringify({ rawFallback: { maxRawChars: 5 } }));
+  fs.writeFileSync(path.join(cwd, '.slimout', 'config.json'), JSON.stringify({ rawFallback: { maxRawChars: 5 } }));
   const capped = JSON.parse(runCli(['err', '--stdin', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout);
   assert.equal(capped.compression.fallbackUsed, false);
 
   // Explicit disable wins over everything.
-  fs.writeFileSync(path.join(cwd, '.rtk', 'config.json'), JSON.stringify({ rawFallback: { enabled: false } }));
+  fs.writeFileSync(path.join(cwd, '.slimout', 'config.json'), JSON.stringify({ rawFallback: { enabled: false } }));
   const off = JSON.parse(runCli(['err', '--stdin', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout);
   assert.equal(off.compression.fallbackUsed, false);
 });
@@ -194,7 +195,7 @@ test('compression block appears in explain --json payloads too, with command hea
     runCli(['err', '--stdin', '--explain', '--json', '--exit-code=1'], { cwd, input: TINY_FAIL }).stdout
   );
   assert.equal(explained.compression.fallbackUsed, true);
-  assert.equal(explained.compression.level, 'balanced');
+  assert.ok(['aggressive', 'balanced', 'conservative'].includes(explained.compression.level), `got ${explained.compression.level}`);
 
   // Non-JSON failing output (command known) gets `$ <command>` prepended.
   const plain = runCli(['err', 'node', '-e', "console.log('FAIL x'); process.exit(1)"], { cwd });

@@ -4,11 +4,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { isRetry, retriesFrom, netTokenEffect, headlineVerdict } = require('../src/verdict');
 
-function pairs({ both = 0, rawOnly = 0, rtkOnly = 0 }) {
+function pairs({ both = 0, rawOnly = 0, slimoutOnly = 0 }) {
   const out = [];
-  for (let i = 0; i < both; i += 1) out.push({ raw: true, rtk: true });
-  for (let i = 0; i < rawOnly; i += 1) out.push({ raw: true, rtk: false });
-  for (let i = 0; i < rtkOnly; i += 1) out.push({ raw: false, rtk: true });
+  for (let i = 0; i < both; i += 1) out.push({ raw: true, slimout: true });
+  for (let i = 0; i < rawOnly; i += 1) out.push({ raw: true, slimout: false });
+  for (let i = 0; i < slimoutOnly; i += 1) out.push({ raw: false, slimout: true });
   return out;
 }
 
@@ -40,14 +40,14 @@ test('reports that retry detection under-counts', () => {
 });
 
 test('a saving with no extra retries is reported as a clean saving', () => {
-  const e = netTokenEffect({ rawToolTokens: 50000, rtkToolTokens: 7000, rawRetries: 0, rtkRetries: 0 });
+  const e = netTokenEffect({ rawToolTokens: 50000, slimoutToolTokens: 7000, rawRetries: 0, slimoutRetries: 0 });
   assert.equal(e.extraRetries, 0);
   assert.equal(e.profitable, true);
   assert.match(e.note, /no additional retries/);
 });
 
 test('retries eat into the saving and the net is what is reported', () => {
-  const e = netTokenEffect({ rawToolTokens: 50000, rtkToolTokens: 7000, rtkRetries: 2, calls: 10 });
+  const e = netTokenEffect({ rawToolTokens: 50000, slimoutToolTokens: 7000, slimoutRetries: 2, calls: 10 });
   assert.equal(e.extraRetries, 2);
   assert.ok(e.net < e.grossSaved);
   assert.match(e.note, /net/);
@@ -56,7 +56,7 @@ test('retries eat into the saving and the net is what is reported', () => {
 test('a filter that causes enough retries is a net loss, and says so', () => {
   // The failure mode a filtered-output-only benchmark cannot see: 86% reduction
   // per call, and still losing tokens overall.
-  const e = netTokenEffect({ rawToolTokens: 50000, rtkToolTokens: 7000, rtkRetries: 12, calls: 10 });
+  const e = netTokenEffect({ rawToolTokens: 50000, slimoutToolTokens: 7000, slimoutRetries: 12, calls: 10 });
   assert.equal(e.profitable, false);
   assert.match(e.note, /net LOSS/);
 });
@@ -65,7 +65,7 @@ test('refuses the headline claim on a synthetic corpus however good the numbers'
   const v = headlineVerdict({
     pairs: pairs({ both: 500 }),
     rawToolTokens: 100000,
-    rtkToolTokens: 20000,
+    slimoutToolTokens: 20000,
     corpusIsReal: false,
   });
   assert.equal(v.supported, false);
@@ -77,7 +77,7 @@ test('refuses the headline claim when equivalence is not demonstrated', () => {
   const v = headlineVerdict({
     pairs: pairs({ both: 14 }),
     rawToolTokens: 100000,
-    rtkToolTokens: 20000,
+    slimoutToolTokens: 20000,
     corpusIsReal: true,
   });
   assert.equal(v.supported, false);
@@ -85,12 +85,12 @@ test('refuses the headline claim when equivalence is not demonstrated', () => {
   assert.match(v.note, /paired cases are needed/);
 });
 
-test('refuses the headline claim when RTK caused extra retries', () => {
+test('refuses the headline claim when SLIMOUT caused extra retries', () => {
   const v = headlineVerdict({
     pairs: pairs({ both: 500 }),
     rawToolTokens: 100000,
-    rtkToolTokens: 20000,
-    rtkRetries: 3,
+    slimoutToolTokens: 20000,
+    slimoutRetries: 3,
     corpusIsReal: true,
   });
   assert.equal(v.supported, false);
@@ -101,7 +101,7 @@ test('refuses the headline claim when the reduction is below the claimed floor',
   const v = headlineVerdict({
     pairs: pairs({ both: 500 }),
     rawToolTokens: 100000,
-    rtkToolTokens: 80000,
+    slimoutToolTokens: 80000,
     corpusIsReal: true,
   });
   assert.equal(v.supported, false);
@@ -110,11 +110,11 @@ test('refuses the headline claim when the reduction is below the claimed floor',
 
 test('makes the claim when every condition actually holds', () => {
   const v = headlineVerdict({
-    pairs: pairs({ both: 480, rawOnly: 10, rtkOnly: 10 }),
+    pairs: pairs({ both: 480, rawOnly: 10, slimoutOnly: 10 }),
     rawToolTokens: 200000,
-    rtkToolTokens: 40000,
+    slimoutToolTokens: 40000,
     rawRetries: 4,
-    rtkRetries: 4,
+    slimoutRetries: 4,
     corpusIsReal: true,
   });
   assert.equal(v.supported, true);
@@ -128,7 +128,7 @@ test('the claim never omits the interval it rests on', () => {
   const v = headlineVerdict({
     pairs: pairs({ both: 500 }),
     rawToolTokens: 200000,
-    rtkToolTokens: 40000,
+    slimoutToolTokens: 40000,
     corpusIsReal: true,
   });
   assert.equal(v.supported, true);

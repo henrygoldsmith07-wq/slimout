@@ -36,7 +36,7 @@ function coerceOutput(maybeBuf) {
 }
 
 // Streaming compression: for very large stdin, process in chunks to avoid OOM.
-// rtk err --stdin already handles this via fs.readFileSync(0) + parsers which are O(n) with 64MB cap.
+// slimout err --stdin already handles this via fs.readFileSync(0) + parsers which are O(n) with 64MB cap.
 // This helper is for future streaming parsers; today it just documents the approach.
 function chunkedLines(output, chunkLines = 5000) {
   const lines = output.split('\n');

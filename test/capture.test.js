@@ -248,7 +248,7 @@ test('mergeManifest adds _categories note only for legacy entries lacking catego
 });
 
 test('mergeManifest round-trips through JSON preserving existing entries verbatim', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-manifest-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-manifest-test-'));
   try {
     const manifestPath = path.join(dir, 'manifest.json');
     const original = fixtureManifest().files;
@@ -330,7 +330,7 @@ test('summarizeManifest groups counts by category and tool', () => {
 
 test('summarizeManifest groups captured-real and contributed entries alongside legacy categories', () => {
   const live = buildEntry({
-    file: 'aws-fail.log', tool: 'aws', scenario: 'fail', command: 'aws rtk-invalid-service-xyz describe-things',
+    file: 'aws-fail.log', tool: 'aws', scenario: 'fail', command: 'aws slimout-invalid-service-xyz describe-things',
     exitCode: 252, bytes: 100, sha256: 'a'.repeat(64),
     capturedAt: '2026-08-21T16:00:00.000Z', host: buildHostInfo(),
   });
@@ -413,7 +413,7 @@ function sha256(buf) {
 }
 
 test('--ingest appends a provenance-complete contributed entry into a temp corpus', () => {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-ingest-test-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-test-'));
   try {
     const fixture = path.join(workDir, 'contributed-git-status.log');
     const body = Buffer.from('On branch main\nnothing to commit, working tree clean\n', 'utf8');
@@ -450,7 +450,7 @@ test('--ingest appends a provenance-complete contributed entry into a temp corpu
 });
 
 test('--ingest refuses duplicate sha256 without --force and supersedes with it', () => {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-ingest-dup-test-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-dup-test-'));
   try {
     const fixture = path.join(workDir, 'some-tool-output.log');
     fs.writeFileSync(fixture, 'ERR! vitest fail\n1 failed | 2 passed\n');
@@ -486,7 +486,7 @@ test('--ingest refuses duplicate sha256 without --force and supersedes with it',
 
 test('--ingest validates arguments and never touches the default corpus', () => {
   const before = corpusSnapshot();
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-ingest-args-test-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-args-test-'));
   try {
     const missing = runCli('--ingest', path.join(workDir, 'nope.log'), '--tool', 'git');
     assert.equal(missing.status, 1, 'missing file fails cleanly');

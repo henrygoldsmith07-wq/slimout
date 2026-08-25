@@ -30,14 +30,14 @@ test('pickSpotChecks respects rate, min floor and pool cap', () => {
 
 test('pickSpotChecks reviews wins AND failures across arms and models', () => {
   const rows = [];
-  for (let i = 0; i < 60; i++) rows.push(record({ taskId: `w${i}`, arm: i % 2 ? 'rtk' : 'raw', verdict: 'correct', model: 'gpt-4o' }));
-  for (let i = 0; i < 40; i++) rows.push(record({ taskId: `f${i}`, arm: i % 2 ? 'rtk' : 'raw', verdict: 'incorrect', model: 'claude-3-haiku' }));
+  for (let i = 0; i < 60; i++) rows.push(record({ taskId: `w${i}`, arm: i % 2 ? 'slimout' : 'raw', verdict: 'correct', model: 'gpt-4o' }));
+  for (let i = 0; i < 40; i++) rows.push(record({ taskId: `f${i}`, arm: i % 2 ? 'slimout' : 'raw', verdict: 'incorrect', model: 'claude-3-haiku' }));
   const picked = reviews.pickSpotChecks(rows, { rate: 0.2, seed: 11 });
   const byVerdict = new Set(picked.map((p) => p.verdict));
   const byArm = new Set(picked.map((p) => p.arm));
   const byModel = new Set(picked.map((p) => p.model));
   assert.deepEqual([...byVerdict].sort(), ['correct', 'incorrect']);
-  assert.deepEqual([...byArm].sort(), ['raw', 'rtk']);
+  assert.deepEqual([...byArm].sort(), ['raw', 'slimout']);
   assert.deepEqual([...byModel].sort(), ['claude-3-haiku', 'gpt-4o']);
 });
 
@@ -52,13 +52,13 @@ test('pickSpotChecks is deterministic under a seed and issues unique reviewIds',
 
 // --- JSONL queue round-trip --------------------------------------------------------
 
-const tmpDir = path.join(os.tmpdir(), `rtk-reviews-test-${process.pid}`);
+const tmpDir = path.join(os.tmpdir(), `slimout-reviews-test-${process.pid}`);
 const queuePath = path.join(tmpDir, 'nested', 'review-queue.jsonl');
 
 test('writeReviewQueue / readReviewQueue round-trip JSONL exactly', () => {
   const items = [
     { reviewId: 'spot-0001-t1-raw', taskId: 't1', arm: 'raw', verdict: 'correct' },
-    { reviewId: 'spot-0002-t2-rtk', taskId: 't2', arm: 'rtk', verdict: 'incorrect' },
+    { reviewId: 'spot-0002-t2-slimout', taskId: 't2', arm: 'slimout', verdict: 'incorrect' },
   ];
   try {
     const written = reviews.writeReviewQueue(items, queuePath);
@@ -94,8 +94,8 @@ test('mergeHumanReviews attaches humanVerdict/notes and validates strictly', () 
   try {
     const queue = [
       { reviewId: 'r1', taskId: 't1', arm: 'raw', verdict: 'correct', model: 'm' },
-      { reviewId: 'r2', taskId: 't2', arm: 'rtk', verdict: 'incorrect', model: 'm' },
-      { reviewId: 'r3', taskId: 't3', arm: 'rtk', verdict: 'partial', model: 'm' },
+      { reviewId: 'r2', taskId: 't2', arm: 'slimout', verdict: 'incorrect', model: 'm' },
+      { reviewId: 'r3', taskId: 't3', arm: 'slimout', verdict: 'partial', model: 'm' },
     ];
     const qPath = path.join(tmpDir, 'q.jsonl');
     reviews.writeReviewQueue(queue, qPath);

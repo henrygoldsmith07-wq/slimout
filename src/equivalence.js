@@ -3,12 +3,12 @@
 // ---------------------------------------------------------------------------
 // Equivalence testing for task success.
 //
-// RTK's headline claim is "50–90% fewer tool-result tokens with statistically
+// SLIMOUT's headline claim is "50–90% fewer tool-result tokens with statistically
 // equivalent task success". The second half is an *equivalence* claim, and it
 // is the one the current evidence cannot support.
 //
-// `benchmark/agent-live.js` reports "raw 12/14 fixable, RTK 12/14 fixable" and
-// asserts "RTK must not lose success vs raw". That is a comparison of two
+// `benchmark/agent-live.js` reports "raw 12/14 fixable, SLIMOUT 12/14 fixable" and
+// asserts "SLIMOUT must not lose success vs raw". That is a comparison of two
 // counts. It is not a statistical statement, and the natural way to upgrade it
 // is wrong in a specific, well-known way:
 //
@@ -21,7 +21,7 @@
 //
 // Equivalence has to be tested directly, against a margin chosen in advance:
 //
-//   H0 (what we assume): RTK is worse than raw by at least Δ
+//   H0 (what we assume): SLIMOUT is worse than raw by at least Δ
 //   H1 (what we must show): the true difference is inside (-Δ, +Δ)
 //
 // That is TOST — two one-sided tests. Both one-sided tests must reject at α
@@ -40,7 +40,7 @@
 /**
  * The equivalence margin, in percentage points of task success.
  *
- * 5 points is a judgement about the product: RTK exists to cut tokens, and a
+ * 5 points is a judgement about the product: SLIMOUT exists to cut tokens, and a
  * user trading ~70% of tool-result tokens for a 1-in-20 chance of an extra
  * round trip is getting a good deal. A margin of 10 would be easy to "pass"
  * and would let a real regression through; a margin of 1 could not be
@@ -132,15 +132,15 @@ function wilsonInterval(successes, n, alpha = DEFAULT_ALPHA) {
 /**
  * Equivalence test for the same tasks run through both arms.
  *
- * The design is paired: every case is attempted with raw output and with RTK
+ * The design is paired: every case is attempted with raw output and with SLIMOUT
  * output, so the pairs share task difficulty, model and prompt. Treating those
  * as two independent samples throws away that structure and needs far more
  * data for the same conclusion.
  *
  * Only the discordant pairs carry information about the difference:
  *
- *   b = raw succeeded, RTK failed   (RTK cost us this one)
- *   c = raw failed, RTK succeeded   (RTK won this one)
+ *   b = raw succeeded, SLIMOUT failed   (SLIMOUT cost us this one)
+ *   c = raw failed, SLIMOUT succeeded   (SLIMOUT won this one)
  *
  * Cases where both arms agree tell us the task was easy or impossible, not
  * whether filtering hurt — which is why `n` alone is a poor description of how
@@ -152,12 +152,12 @@ function tostPaired(pairs, options = {}) {
 
   let a = 0; // both succeeded
   let b = 0; // raw only
-  let c = 0; // rtk only
+  let c = 0; // slimout only
   let d = 0; // neither
   for (const pair of pairs) {
-    if (pair.raw && pair.rtk) a += 1;
-    else if (pair.raw && !pair.rtk) b += 1;
-    else if (!pair.raw && pair.rtk) c += 1;
+    if (pair.raw && pair.slimout) a += 1;
+    else if (pair.raw && !pair.slimout) b += 1;
+    else if (!pair.raw && pair.slimout) c += 1;
     else d += 1;
   }
   const n = a + b + c + d;
@@ -172,7 +172,7 @@ function tostPaired(pairs, options = {}) {
     };
   }
 
-  // Difference in success rates, RTK minus raw. Negative means RTK is worse.
+  // Difference in success rates, SLIMOUT minus raw. Negative means SLIMOUT is worse.
   const difference = (c - b) / n;
 
   // Standard error for a paired difference in proportions.
@@ -212,8 +212,8 @@ function tostPaired(pairs, options = {}) {
       : upper >= margin && lower <= -margin
         ? `The interval [${(lower * 100).toFixed(1)}, ${(upper * 100).toFixed(1)}] is wider than the margin in both directions — the sample cannot tell equivalence from a real difference.`
         : lower <= -margin
-          ? `RTK may be worse by up to ${Math.abs(lower * 100).toFixed(1)} points, beyond the ${(margin * 100).toFixed(0)}-point margin.`
-          : `RTK may be better by up to ${(upper * 100).toFixed(1)} points, beyond the margin — equivalence is a two-sided claim.`;
+          ? `SLIMOUT may be worse by up to ${Math.abs(lower * 100).toFixed(1)} points, beyond the ${(margin * 100).toFixed(0)}-point margin.`
+          : `SLIMOUT may be better by up to ${(upper * 100).toFixed(1)} points, beyond the margin — equivalence is a two-sided claim.`;
 
   const note = equivalent
     ? `Equivalent: the difference in task success is within ±${(margin * 100).toFixed(0)} points (90% CI ${(lower * 100).toFixed(1)} to ${(upper * 100).toFixed(1)}, n=${n}).`
@@ -241,7 +241,7 @@ function mcnemarExact(b, c) {
   return {
     p,
     note: p < 0.05
-      ? `Significant difference between arms (exact McNemar p=${p.toFixed(4)}, ${b} raw-only vs ${c} RTK-only).`
+      ? `Significant difference between arms (exact McNemar p=${p.toFixed(4)}, ${b} raw-only vs ${c} SLIMOUT-only).`
       : `No significant difference (exact McNemar p=${p.toFixed(4)}). This is not equivalence — see the TOST result.`,
   };
 }

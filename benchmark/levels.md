@@ -1,20 +1,20 @@
-# RTK compression levels — conservative vs balanced vs aggressive
+# SLIMOUT compression levels — conservative vs balanced vs aggressive
 
-Generated: 2026-08-21T14:27:32.078Z
-RTK commit: 8caf81ce61662952bb1f10581eac3d80e0575b07
-Benchmark version: 0.3.0
-Corpus version: corpus-50-777a244a
+Generated: 2026-08-25T06:19:31.712Z
+SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+Benchmark version: 0.4.0
+Corpus version: corpus-52-f25f6ab5
 Operating system: Windows_NT 10.0.26200 x64
 
 > **Synthetic corpus — regression evidence only.** Same 300 deterministic tasks (seed 12648430) run through each compression level. This measures how much headroom aggressive compression has and where it starts losing fixability; it does not by itself justify enabling aggressive mode as a default.
 
 ## Cross-level summary
 
-| Level | Raw success | RTK success | Difference (RTK−raw) | 90% CI | Discordant (raw-only) | Token reduction | Net tokens |
+| Level | Raw success | SLIMOUT success | Difference (SLIMOUT−raw) | 90% CI | Discordant (raw-only) | Token reduction | Net tokens |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| conservative | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +1,224,996 |
-| balanced | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +1,224,996 |
-| aggressive | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +1,224,996 |
+| conservative | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
+| balanced | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
+| aggressive | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
 
 ## Equivalence per level (TOST ±5 points)
 
@@ -39,8 +39,8 @@ Operating system: Windows_NT 10.0.26200 x64
 | k8s | 12 | 23% | 23% | 23% | 0 |
 | maven | 12 | 0% | 0% | 0% | 0 |
 | next | 6 | 25% | 25% | 25% | 0 |
-| pm | 18 | 10% | 10% | 10% | 0 |
-| pytest | 24 | 59% | 59% | 59% | 0 |
+| pm | 18 | 8% | 8% | 8% | 0 |
+| pytest | 24 | 52% | 52% | 52% | 0 |
 | terraform | 12 | 0% | 0% | 0% | 0 |
 | tsc | 36 | 3% | 3% | 3% | 0 |
 | vitest | 54 | 99% | 99% | 99% | 0 |
@@ -62,8 +62,8 @@ Until then: default stays "balanced". No config change ships from this file.
 ## Provenance
 
 ```
-rtk commit: 8caf81ce61662952bb1f10581eac3d80e0575b07
-benchmark version: 0.3.0
-corpus version: corpus-50-777a244a
-execution date: 2026-08-21T14:27:32.078Z
+slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+benchmark version: 0.4.0
+corpus version: corpus-52-f25f6ab5
+execution date: 2026-08-25T06:19:31.712Z
 ```

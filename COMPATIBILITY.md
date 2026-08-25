@@ -1,8 +1,8 @@
-# RTK compatibility matrix
+# SLIMOUT compatibility matrix
 
-Tested in CI on Node 18, 20, 22 (see `.github/workflows/rtk.yml`). One dependency (`js-tiktoken` for tokenizer-accurate tokens; falls back to chars/4 if not installed).
+Tested in CI on Node 18, 20, 22 (see `.github/workflows/slimout.yml`). One dependency (`js-tiktoken` for tokenizer-accurate tokens; falls back to chars/4 if not installed).
 
-| Tool | Parser | Success signal | What rtk keeps on failure | Notes |
+| Tool | Parser | Success signal | What slimout keeps on failure | Notes |
 | --- | --- | --- | --- | --- |
 | Vitest / Jest | `vitest` | `Test Files … passed` / `Tests … passed` / `Duration` | `FAIL` headers, `AssertionError`/`Expected`/`Received`, stack frames (`at …:line:col`, `❯`), totals + duration | Triggered by `vitest`/`jest`/`npm test` in argv; covers `npm` script indirection |
 | `tsc --noEmit` | `tsc` | no output (clean) → `✓ tsc — no errors` | `src/foo.ts:line:col - error TSxxxx` + next indented hint, `Found N errors` | Also catches any `error TS` line |
@@ -23,7 +23,7 @@ Tested in CI on Node 18, 20, 22 (see `.github/workflows/rtk.yml`). One dependenc
 | GitHub Actions | `gha` | `::group::` summary | `::error::`/`::warning::` + `Process completed with exit code` | Triggered by `::error`/`##[error]` sniffing |
 | Jest | `jest` | `Test Suites` / `Tests:` | `FAIL` + `●` + `Expected/Received` + `at file:line` | Triggered by `jest` in argv (distinct from vitest) |
 | Anything else | `generic` | first `N passed` summary or `✓ passed (… suppressed)` | `FAIL`/`Error`/`AssertionError`/`Timeout`/stack frames, plus totals, `diff --git`, `@@`, `+/-` diff lines | Fallback for unknown tools |
-| Long verbose logs | `truncate` (plain `rtk <cmd>`) | head + tail with omission marker | — | Used when not via `rtk err`; caps chars + lines; configurable in `.rtk/config.json` |
+| Long verbose logs | `truncate` (plain `slimout <cmd>`) | head + tail with omission marker | — | Used when not via `slimout err`; caps chars + lines; configurable in `.slimout/config.json` |
 | NDJSON | structural `compressNdjson` | — | error json lines kept, long ok runs collapsed to `… N ok json lines omitted …` | Opt-out: `structural.ndjson: false` |
 | XML / JUnit | structural `compressXml` | — | `<failure>` blocks kept, passing `<testcase>` runs collapsed | Opt-out: `structural.xml: false` |
 | SARIF | structural `compressSarif` | — | error/warning results kept, `note` dropped; tool notifications stripped | Opt-out: `structural.sarif: false` |
@@ -34,14 +34,14 @@ Tested in CI on Node 18, 20, 22 (see `.github/workflows/rtk.yml`). One dependenc
 
 Generic behavior applies when no parser matches; every parser falls back to tail on failure if nothing matches its patterns.
 
-Raw logs are never filtered: `rtk err --raw <cmd>` writes the full output to `.rtk/raw/<timestamp>__<cmd>.log`.
+Raw logs are never filtered: `slimout err --raw <cmd>` writes the full output to `.slimout/raw/<timestamp>__<cmd>.log`.
 
-**Platform:** Windows / macOS / Linux. `bin/rtk.js` uses `spawnSync` with `maxBuffer` 64MB; NUL bytes are replaced with `[NUL]` for binary safety. Exit codes are passed through unchanged so `set -e` and CI behave identically.
+**Platform:** Windows / macOS / Linux. `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB; NUL bytes are replaced with `[NUL]` for binary safety. Exit codes are passed through unchanged so `set -e` and CI behave identically.
 
-**Config:** `.rtk/config.json` or `.rtkrc.json` (repo-local) and `~/.config/rtk/config.json` (global) — `aggressiveness`, `contextWindow` (0-10), `preset` (claude-code/codex/cursor/generic), `truncate`, `structural` (json/ndjson/xml/sarif/annotations/diff/stack/dedup), `parsers` per-tool `maxLines`, `preservation` (user keep-patterns), `plugins` (custom parsers), `otel`. Also `RTK_AGGRESSIVENESS`/`RTK_CONTEXT_WINDOW`/`RTK_PRESET` env and `--level`/`--context-window`/`--preset`/`--dry-run` flags.
+**Config:** `.slimout/config.json` or `.slimoutrc.json` (repo-local) and `~/.config/slimout/config.json` (global) — `aggressiveness`, `contextWindow` (0-10), `preset` (claude-code/codex/cursor/generic), `truncate`, `structural` (json/ndjson/xml/sarif/annotations/diff/stack/dedup), `parsers` per-tool `maxLines`, `preservation` (user keep-patterns), `plugins` (custom parsers), `otel`. Also `SLIMOUT_AGGRESSIVENESS`/`SLIMOUT_CONTEXT_WINDOW`/`SLIMOUT_PRESET` env and `--level`/`--context-window`/`--preset`/`--dry-run` flags.
 
-**Shell:** `rtk completion <bash|zsh|fish>` — add `eval "$(rtk completion bash)"` to your rc file. Completion covers `--preset`, `--context-window`, `--dry-run`, `--otel`, `--level`.
+**Shell:** `slimout completion <bash|zsh|fish>` — add `eval "$(slimout completion bash)"` to your rc file. Completion covers `--preset`, `--context-window`, `--dry-run`, `--otel`, `--level`.
 
-**Pipe mode & streaming:** `cat log | rtk err --stdin --json` — reads stdin (64k chunked, binary-safe), `rtk --stdin` for truncate path; streaming safe for very large outputs (tested to 50k lines, 10ms). NUL → `[NUL]`, broken ANSI stripped, surrogates repaired.
+**Pipe mode & streaming:** `cat log | slimout err --stdin --json` — reads stdin (64k chunked, binary-safe), `slimout --stdin` for truncate path; streaming safe for very large outputs (tested to 50k lines, 10ms). NUL → `[NUL]`, broken ANSI stripped, surrogates repaired.
 
-**Integrations:** `rtk init` writes to `CLAUDE.md` + `AGENTS.md` + `.codex/config.toml` for Claude Code, Codex, Freebuff, Cursor/Cline. Agent presets (`--preset=claude-code|codex`) tune aggressiveness + context window per agent. `--dry-run` previews the plan; `preservation` rules keep user-specified patterns; `plugins` load custom parsers from `.rtk/plugins/*.js`.
+**Integrations:** `slimout init` writes to `CLAUDE.md` + `AGENTS.md` + `.codex/config.toml` for Claude Code, Codex, Freebuff, Cursor/Cline. Agent presets (`--preset=claude-code|codex`) tune aggressiveness + context window per agent. `--dry-run` previews the plan; `preservation` rules keep user-specified patterns; `plugins` load custom parsers from `.slimout/plugins/*.js`.

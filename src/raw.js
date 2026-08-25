@@ -2,13 +2,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { findRtkDir } = require('./stats');
+const { findSlimoutDir } = require('./stats');
 
 const RAW_DIR = 'raw';
 const MAX_RAW_BYTES = 1024 * 1024 * 5; // 5MB per invocation cap
 
 function rawDir(cwd) {
-  const dir = path.join(findRtkDir(cwd), RAW_DIR);
+  const dir = path.join(findSlimoutDir(cwd), RAW_DIR);
   return dir;
 }
 

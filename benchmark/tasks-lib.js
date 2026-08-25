@@ -23,7 +23,7 @@ const SCHEMA_VERSION = '1.0.0';
 const SOURCE_KINDS = ['independent', 'internal-sample'];
 const OS_ENUM = ['linux', 'macos', 'windows'];
 const LANGUAGES = ['js', 'ts', 'py', 'rs', 'go', 'java', 'kt', 'c', 'cpp', 'rb', 'other'];
-const SAMPLE_ORIGIN = 'rtk://sample-generator/v1';
+const SAMPLE_ORIGIN = 'slimout://sample-generator/v1';
 
 /** Ecosystem-plausible placeholder pass commands; real pins happen at freeze time. */
 const TEST_PASS_PLACEHOLDERS = {
@@ -395,7 +395,7 @@ function coverageMatrix(tasks) {
  * under the seed BEFORE concatenation, so any prefix of the result that
  * includes one full cube (n >= 165) provably spans all 11 languages, all 5
  * difficulties and all 3 operating systems. Marked 'internal-sample' at the
- * rtk:// origin: synthetic tasks can exercise the harness but can never be
+ * slimout:// origin: synthetic tasks can exercise the harness but can never be
  * described as external evidence.
  */
 function generateSampleTasks(n = 1200, seed = 42) {
@@ -416,7 +416,7 @@ function generateSampleTasks(n = 1200, seed = 42) {
           cube.push({
             id: `sample-${String(seq + 1).padStart(5, '0')}`,
             source: { kind: 'internal-sample', origin: SAMPLE_ORIGIN },
-            repo: `rtk-sample/${language}-repo`,
+            repo: `slimout-sample/${language}-repo`,
             language,
             os: [os],
             difficulty,

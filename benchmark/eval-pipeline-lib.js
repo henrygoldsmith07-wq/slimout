@@ -20,6 +20,7 @@ const judgesLib = require('./judges-lib');
 const reviewsLib = require('./reviews-lib');
 const noninferiorLib = require('./noninferior-lib');
 const failureCorpus = require('./export-failure-corpus');
+const { renderMarkdown: renderNetSavings } = require('../src/net-savings');
 let providersModule = null;
 try { providersModule = require('../src/providers'); } catch { /* providers optional */ }
 let DEFAULT_ALPHA = 0.05;
@@ -80,11 +81,11 @@ function loadFrozenBundle(filePath, { readFileSync = fs.readFileSync } = {}) {
 /** Builds a frozen internal-sample bundle over generateSampleTasks (offline harness exercise). */
 function buildSampleManifest(n, seed) {
   const manifest = {
-    manifestId: `rtk-sample-${n}-seed${seed}`,
+    manifestId: `slimout-sample-${n}-seed${seed}`,
     schemaVersion: tasksLib.SCHEMA_VERSION,
     frozenAt: new Date().toISOString(),
     sourceRegistry: {
-      name: 'rtk-sample-generator',
+      name: 'slimout-sample-generator',
       url: tasksLib.SAMPLE_ORIGIN,
       pinnedRef: `seed:${seed}`,
     },
@@ -191,7 +192,7 @@ function setupJudge({ judgeModel, models, providers = providersModule }) {
 async function judgeOnePair(pair, { judge, callModel, readFileSync = fs.readFileSync } = {}) {
   const verdicts = {};
   const records = {};
-  for (const arm of ['raw', 'rtk']) {
+  for (const arm of ['raw', 'slimout']) {
     const record = pair[arm];
     if (!record) continue;
     const scrubbed = lib.scrubForBlindJudging(
@@ -228,13 +229,13 @@ function writeVerdictFile(judgesDir, bundle) {
 }
 
 /**
- * Judges every completed raw+rtk cell. One bad cell never aborts the batch:
+ * Judges every completed raw+slimout cell. One bad cell never aborts the batch:
  * failures are recorded as errored bundles so the summary shows the gap.
  */
 async function judgePairedCells(pairs, ctx) {
   const bundles = [];
   for (const pair of pairs || []) {
-    if (!pair.raw || !pair.rtk) continue;
+    if (!pair.raw || !pair.slimout) continue;
     try {
       const bundle = await judgeOnePair(pair, ctx);
       bundle.verdictFile = writeVerdictFile(ctx.outDir ? path.join(ctx.outDir, 'judges') : 'judges', bundle);
@@ -254,7 +255,7 @@ async function judgePairedCells(pairs, ctx) {
 function flattenVerdictRows(bundles) {
   const rows = [];
   for (const b of bundles || []) {
-    for (const arm of ['raw', 'rtk']) {
+    for (const arm of ['raw', 'slimout']) {
       const v = b.verdicts && b.verdicts[arm];
       if (!v) continue;
       rows.push({
@@ -305,7 +306,7 @@ function buildJudgeSection(setup, bundles) {
 // ---------------------------------------------------------------------------
 
 const SPOT_CHECK_README = [
-  'RTK human spot-check review queue',
+  'SLIMOUT human spot-check review queue',
   '=================================',
   '',
   'queue.jsonl holds one JSON object per line, sampled stratified across',
@@ -351,11 +352,11 @@ function mergeReviewDecisions({ queuePath, decisionsPath }) {
 // Non-inferiority + preregistration
 // ---------------------------------------------------------------------------
 
-/** One-sided non-inferiority of RTK vs raw at margin δ, for both headline metrics. */
+/** One-sided non-inferiority of SLIMOUT vs raw at margin δ, for both headline metrics. */
 function nonInferioritySection(compare, delta, alpha = DEFAULT_ALPHA) {
-  const { raw, rtk } = compare;
+  const { raw, slimout } = compare;
   if (!(delta >= 0 && Number.isFinite(delta))) throw new Error('--margin-delta must be a finite number >= 0');
-  if (!(raw.n > 0) || !(rtk.n > 0)) {
+  if (!(raw.n > 0) || !(slimout.n > 0)) {
     return { delta, alpha, applicable: false, note: 'one arm has no runs — predefined-margin test not applicable' };
   }
   return {
@@ -363,8 +364,8 @@ function nonInferioritySection(compare, delta, alpha = DEFAULT_ALPHA) {
     alpha,
     applicable: true,
     method: noninferiorLib.nonInferiority(1, 1, 1, 1, delta, { alpha }).method,
-    successRate: noninferiorLib.nonInferiority(raw.successes, raw.n, rtk.successes, rtk.n, delta, { alpha }),
-    testPassRate: noninferiorLib.nonInferiority(raw.testPasses, raw.n, rtk.testPasses, rtk.n, delta, { alpha }),
+    successRate: noninferiorLib.nonInferiority(raw.successes, raw.n, slimout.successes, slimout.n, delta, { alpha }),
+    testPassRate: noninferiorLib.nonInferiority(raw.testPasses, raw.n, slimout.testPasses, slimout.n, delta, { alpha }),
   };
 }
 
@@ -424,13 +425,13 @@ function groupPairedCells(results) {
     if (!cells.has(key)) cells.set(key, {});
     cells.get(key)[r.arm] = r;
   }
-  return [...cells.values()].filter((c) => c.raw && c.rtk);
+  return [...cells.values()].filter((c) => c.raw && c.slimout);
 }
 
 function successOf(run) { return !!((run.metrics && run.metrics.success) ?? run.success); }
 
 /**
- * Discordant pairs (raw succeeded where rtk failed, or vice versa) become
+ * Discordant pairs (raw succeeded where slimout failed, or vice versa) become
  * sanitized corpus entries mirroring export-failure-corpus.js rules:
  * redact secrets, strip local paths, then REFUSE anything still matching the
  * leak regex — fail loud, never leak. Sanitization reuses that module's own
@@ -441,9 +442,9 @@ function buildFailureEntries(results, { readFileSync = fs.readFileSync, now = ne
   const leaked = [];
   for (const cell of groupPairedCells(results)) {
     const rawOk = successOf(cell.raw);
-    const rtkOk = successOf(cell.rtk);
-    if (rawOk === rtkOk) continue;
-    const loser = rawOk ? cell.rtk : cell.raw;
+    const slimoutOk = successOf(cell.slimout);
+    if (rawOk === slimoutOk) continue;
+    const loser = rawOk ? cell.slimout : cell.raw;
     const sample = (run) => {
       const text = readTranscriptSafe(readFileSync, run.transcriptPath);
       return text.length > FAILURE_SAMPLE_CLIP ? text.slice(0, FAILURE_SAMPLE_CLIP) : text;
@@ -453,16 +454,16 @@ function buildFailureEntries(results, { readFileSync = fs.readFileSync, now = ne
       tool: cell.framework,
       category: (loser.metrics && loser.metrics.failureMode) || 'other',
       rawSucceeded: rawOk,
-      rtkFailed: !rtkOk,
+      slimoutFailed: !slimoutOk,
       missingNeedles: [],
       rawSample: sample(cell.raw),
-      rtkSample: sample(cell.rtk),
+      slimoutSample: sample(cell.slimout),
       capturedAt: now,
     });
     entry.taskId = cell.taskId;
     entry.model = cell.model;
     entry.loserArm = loser.arm;
-    entry.direction = rawOk ? 'rtk-regression' : 'rtk-win';
+    entry.direction = rawOk ? 'slimout-regression' : 'slimout-win';
     if (failureCorpus.entryHasLeak(entry)) { leaked.push(entry.id); continue; }
     entries.push(entry);
   }
@@ -481,13 +482,13 @@ function appendFailureCorpus(entries, corpusPath) {
 function summarizeFailures(compare, entries) {
   const histogram = {};
   for (const e of entries) {
-    if (e.direction !== 'rtk-regression') continue;
+    if (e.direction !== 'slimout-regression') continue;
     histogram[e.category] = (histogram[e.category] || 0) + 1;
   }
   return {
     discordantPairs: compare.pairs.discordant,
-    regressions: entries.filter((e) => e.direction === 'rtk-regression').length,
-    wins: entries.filter((e) => e.direction === 'rtk-win').length,
+    regressions: entries.filter((e) => e.direction === 'slimout-regression').length,
+    wins: entries.filter((e) => e.direction === 'slimout-win').length,
     histogram,
     sampleIds: entries.slice(0, 10).map((e) => e.id),
     totalInCorpus: entries.length,
@@ -528,7 +529,7 @@ function renderSummaryMd(compare, meta) {
   const ci = (w) => `[${pct(w.lower)}, ${pct(w.upper)}]`;
   const signedPct = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
   const lines = [];
-  lines.push('# RTK external-benchmark summary');
+  lines.push('# SLIMOUT external-benchmark summary');
   lines.push('');
   lines.push(meta.banner);
   lines.push('');
@@ -540,20 +541,29 @@ function renderSummaryMd(compare, meta) {
   lines.push('');
   lines.push('| Arm | n | Success rate | Wilson 95% CI | Mean tool calls | Mean wall ms | Mean in tok | Total $ |');
   lines.push('| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |');
-  for (const armName of ['raw', 'rtk']) {
+  for (const armName of ['raw', 'slimout']) {
     const a = compare[armName];
     lines.push(`| ${a.n ? armName : `${armName} (no runs)`} | ${a.n} | ${pct(a.successRate)} | ${a.n ? ci(a.wilson) : '—'} | ${a.meanToolCalls.toFixed(2)} | ${Math.round(a.meanWallClockMs)} | ${Math.round(a.meanInputTokens)} | ${a.totalCostUsd.toFixed(4)} |`);
   }
   lines.push('');
+  if (compare.netSavings) {
+    const ns = compare.netSavings;
+    lines.push('## Net agent savings (primary metric)');
+    lines.push('');
+    lines.push(`**Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ without SLIMOUT.** Whole-run input tokens on both arms of identical tasks — the quantity actually billed. Compression percentages are not computed here.`);
+    lines.push('');
+    for (const l of renderNetSavings(ns)) lines.push(l);
+    lines.push('');
+  }
   const rr = compare.regressionRate;
-  if (rr && (rr.raw !== null || rr.rtk !== null)) {
+  if (rr && (rr.raw !== null || rr.slimout !== null)) {
     const fmt = (v) => (v === null ? 'n/a' : pct(v));
-    lines.push(`Mean regression rate (share of post-change failures that are newly failing): raw ${fmt(rr.raw)} | rtk ${fmt(rr.rtk)}${rr.estimated ? ' (estimated: some baselines unknown)' : ''} | Δ ${signedPct(rr.delta ?? 0)}`);
+    lines.push(`Mean regression rate (share of post-change failures that are newly failing): raw ${fmt(rr.raw)} | slimout ${fmt(rr.slimout)}${rr.estimated ? ' (estimated: some baselines unknown)' : ''} | Δ ${signedPct(rr.delta ?? 0)}`);
   } else {
     lines.push('Mean regression rate: not computable for this run (no failProbe baselines recorded).');
   }
   lines.push('');
-  lines.push(`Difference (rtk − raw): ${(compare.difference.point * 100).toFixed(1)} points, paired TOST 90% CI [${(compare.difference.lower * 100).toFixed(1)}, ${(compare.difference.upper * 100).toFixed(1)}] vs ±${(compare.difference.margin * 100).toFixed(0)} margin.`);
+  lines.push(`Difference (slimout − raw): ${(compare.difference.point * 100).toFixed(1)} points, paired TOST 90% CI [${(compare.difference.lower * 100).toFixed(1)}, ${(compare.difference.upper * 100).toFixed(1)}] vs ±${(compare.difference.margin * 100).toFixed(0)} margin.`);
   lines.push(`Verdict: **${compare.verdict}** — ${compare.tost.note}`);
   lines.push(`McNemar: ${compare.mcnemar.note}`);
   lines.push('');
@@ -567,14 +577,14 @@ function renderSummaryMd(compare, meta) {
     if (!ni.applicable) {
       lines.push(`Not applicable: ${ni.note}`);
     } else {
-      lines.push('| Metric | RTK − Raw | CI lower | CI upper | Verdict vs δ |');
+      lines.push('| Metric | SLIMOUT − Raw | CI lower | CI upper | Verdict vs δ |');
       lines.push('| --- | ---: | ---: | ---: | --- |');
       for (const key of ['successRate', 'testPassRate']) {
         const m = ni[key];
         lines.push(`| ${key} | ${signedPct(m.diff)} | ${signedPct(m.ciLower)} | ${signedPct(m.ciUpper)} | **${m.passes ? 'PASS' : 'FAIL'}** (lower bound ${m.passes ? 'clears' : 'breaches'} −δ) |`);
       }
       lines.push('');
-      lines.push('PASS means RTK is statistically no worse than raw by more than the predefined margin.');
+      lines.push('PASS means SLIMOUT is statistically no worse than raw by more than the predefined margin.');
     }
   }
 
@@ -585,8 +595,8 @@ function renderSummaryMd(compare, meta) {
     lines.push('');
     lines.push(`Discordant pairs (arms disagreed): ${failures.discordantPairs}`);
     const hist = Object.entries(failures.histogram);
-    lines.push(`- RTK regressions (raw succeeded, RTK failed): ${failures.regressions}${hist.length ? ` — failure modes: ${hist.map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}`);
-    lines.push(`- RTK wins (RTK succeeded, raw failed): ${failures.wins}`);
+    lines.push(`- SLIMOUT regressions (raw succeeded, SLIMOUT failed): ${failures.regressions}${hist.length ? ` — failure modes: ${hist.map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}`);
+    lines.push(`- SLIMOUT wins (SLIMOUT succeeded, raw failed): ${failures.wins}`);
     lines.push(`- Sample ids: ${failures.sampleIds.length ? failures.sampleIds.join(', ') : '(none)'}`);
   }
 

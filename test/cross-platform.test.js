@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 const { PARSERS, pickParser } = require('../src/parsers');
 const { loadConfig } = require('../src/config');
 
-const BIN = path.join(__dirname, '..', 'bin', 'rtk.js');
+const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
 // ---------------------------------------------------------------------------
 // Path parsing — both separators must survive every relevant parser
@@ -86,33 +86,33 @@ test('cross-platform: trailing CRLF does not duplicate summary lines', () => {
 // ---------------------------------------------------------------------------
 
 test('cross-platform: config discovered from nested working directory', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   const nested = path.join(root, 'a', 'b', 'c');
   fs.mkdirSync(nested, { recursive: true });
-  fs.mkdirSync(path.join(root, '.rtk'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rtk', 'config.json'), JSON.stringify({ aggressiveness: 'conservative' }));
+  fs.mkdirSync(path.join(root, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.slimout', 'config.json'), JSON.stringify({ aggressiveness: 'conservative' }));
   const { config, path: found } = loadConfig(nested);
   assert.ok(found && path.resolve(found).startsWith(path.resolve(root)), `config not found from nested dir: ${found}`);
   assert.equal(config.aggressiveness, 'conservative');
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('cross-platform: .rtkrc.json at repo root is honored', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
+test('cross-platform: .slimoutrc.json at repo root is honored', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   const nested = path.join(root, 'deep', 'deeper');
   fs.mkdirSync(nested, { recursive: true });
-  fs.writeFileSync(path.join(root, '.rtkrc.json'), JSON.stringify({ aggressiveness: 'aggressive' }));
+  fs.writeFileSync(path.join(root, '.slimoutrc.json'), JSON.stringify({ aggressiveness: 'aggressive' }));
   const { config } = loadConfig(nested);
   assert.equal(config.aggressiveness, 'aggressive');
   fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('cross-platform: malformed config file falls back to defaults without throwing', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
-  fs.mkdirSync(path.join(root, '.rtk'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rtk', 'config.json'), '{ not valid json !!');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  fs.mkdirSync(path.join(root, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.slimout', 'config.json'), '{ not valid json !!');
   const { config } = loadConfig(root);
-  assert.equal(config.aggressiveness, 'balanced');
+  assert.equal(config.aggressiveness, 'adaptive');
   assert.equal(typeof config.truncate.headLines, 'number');
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -146,14 +146,14 @@ test('cross-platform: ./gradlew with forward and backslash argv both detect grad
 // ---------------------------------------------------------------------------
 
 test('cross-platform: CLI passes through exit code 0 on success', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   const out = execFileSync('node', [BIN, 'err', 'node', '-e', "console.log('3 tests passed')"], { cwd, encoding: 'utf8' });
   assert.match(out, /passed/);
   fs.rmSync(cwd, { recursive: true, force: true });
 });
 
 test('cross-platform: CLI propagates non-zero exit codes', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   let code = 0;
   try {
     execFileSync('node', [BIN, 'err', 'node', '-e', 'process.exit(7)'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -165,14 +165,14 @@ test('cross-platform: CLI propagates non-zero exit codes', () => {
 });
 
 test('cross-platform: stdin pipe mode works end-to-end', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-xplat-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   const log = ['FAIL src/a.test.ts > boom', 'AssertionError: expected 1 to equal 2', 'Tests  1 failed'].join('\n');
   let out = '';
   let code = 0;
   try {
     out = execFileSync('node', [BIN, 'err', '--stdin'], { cwd, encoding: 'utf8', input: log });
   } catch (e) {
-    // Failure markers in the piped log make rtk infer exit code 1 — correct
+    // Failure markers in the piped log make slimout infer exit code 1 — correct
     // passthrough behaviour; the filtered output still arrives on stdout.
     out = e.stdout || '';
     code = e.status;
@@ -193,8 +193,8 @@ test('cross-platform: package.json files entries exist on disk', () => {
     const full = path.join(__dirname, '..', dir);
     assert.ok(fs.existsSync(full), `declared files entry missing: ${dir}`);
   }
-  assert.ok(pkg.bin['rtk'].endsWith('rtk.js'), 'bin entry points at rtk.js');
-  assert.ok(fs.existsSync(path.join(__dirname, '..', pkg.bin['rtk'])), 'bin target missing');
+  assert.ok(pkg.bin['slimout'].endsWith('slimout.js'), 'bin entry points at slimout.js');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', pkg.bin['slimout'])), 'bin target missing');
 });
 
 test('cross-platform: engines floor is satisfied by the running node', () => {

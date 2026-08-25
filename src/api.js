@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Stable programmatic API for embedding rtk (CI systems, agent harnesses,
+ * Stable programmatic API for embedding slimout (CI systems, agent harnesses,
  * plugins that compose rather than replace). Contract:
  *  - API_VERSION increases only on breaking changes to this module's surface.
  *  - filterOutput never throws on bad input; failures degrade to raw output.
@@ -22,7 +22,7 @@ function parsers() {
  *   exitCode      number (default 1)
  *   argv          string[] — command argv used for tool detection
  *   parserName    string — force a parser from PARSERS (skips detection)
- *   level         'conservative'|'balanced'|'aggressive' (default 'balanced')
+ *   level         'adaptive' (confidence ladder, learned thresholds) | 'conservative'|'balanced'|'aggressive' (default 'balanced')
  *   maxLines      number — per-parser cap override
  *   contextWindow number — causal-context expansion 0..10 (default 0)
  *   redactSecrets boolean (default true)
@@ -50,22 +50,31 @@ function filterOutput(opts = {}) {
 
   let emitted;
   try {
+    const isAdaptive = opts.level === 'adaptive';
     const level = ['conservative', 'balanced', 'aggressive'].includes(opts.level) ? opts.level : 'balanced';
-    const maxLines = opts.maxLines != null
-      ? Math.max(1, Math.round(opts.maxLines))
-      : ((config.parsers[parser.name] && config.parsers[parser.name].maxLines) || 60);
-    const filtered = parser.filter(output, exitCode, { maxLines, contextWindow: opts.contextWindow || 0 });
-    emitted = filtered.emitted;
-    if (exitCode !== 0) {
-      const structured = applyStructuralSafe(emitted, output, config);
-      if (structured) emitted = structured;
-    }
-    // Level-aware cap pass (aggressive squeezes harder than parser default)
-    const capByLevel = { conservative: Infinity, balanced: maxLines * 2, aggressive: maxLines };
-    const cap = capByLevel[level];
-    if (cap !== Infinity) {
-      const lines = emitted.split('\n');
-      if (lines.length > cap) emitted = [...lines.slice(0, Math.floor(cap * 0.8)), `… ${lines.length - cap} lines omitted …`, ...lines.slice(-Math.ceil(cap * 0.2))].join('\n');
+    if (isAdaptive) {
+      // Core algorithm: confidence ladder with learned thresholds.
+      const { filterAdaptive } = require('./adaptive');
+      const ad = filterAdaptive({ output, exitCode, parser, contextWindow: opts.contextWindow || 0 });
+      emitted = ad.output;
+      meta.adaptive = { level: ad.level, confidence: ad.confidence, thresholdsSource: ad.thresholdsUsed.source };
+    } else {
+      const maxLines = opts.maxLines != null
+        ? Math.max(1, Math.round(opts.maxLines))
+        : ((config.parsers[parser.name] && config.parsers[parser.name].maxLines) || 60);
+      const filtered = parser.filter(output, exitCode, { maxLines, contextWindow: opts.contextWindow || 0 });
+      emitted = filtered.emitted;
+      if (exitCode !== 0) {
+        const structured = applyStructuralSafe(emitted, output, config);
+        if (structured) emitted = structured;
+      }
+      // Level-aware cap pass (aggressive squeezes harder than parser default)
+      const capByLevel = { conservative: Infinity, balanced: maxLines * 2, aggressive: maxLines };
+      const cap = capByLevel[level];
+      if (cap !== Infinity) {
+        const lines = emitted.split('\n');
+        if (lines.length > cap) emitted = [...lines.slice(0, Math.floor(cap * 0.8)), `… ${lines.length - cap} lines omitted …`, ...lines.slice(-Math.ceil(cap * 0.2))].join('\n');
+      }
     }
   } catch {
     emitted = output.split('\n').slice(-30).join('\n');

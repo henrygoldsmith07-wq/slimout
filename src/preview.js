@@ -1,9 +1,9 @@
 'use strict';
 
-// rtk preview — dry compression report. Mirrors the `rtk err` pipeline
+// slimout preview — dry compression report. Mirrors the `slimout err` pipeline
 // (filter → structural → preservation → context → critical-line guarantee →
 // confidence → redact → raw fallback) but is strictly read-only: it never
-// records stats, never writes .rtk, never writes raw logs.
+// records stats, never writes .slimout, never writes raw logs.
 //
 // NOTE: kept deliberately in lockstep with the err path in cli.js — if you
 // change pipeline order here, change it there (and vice versa).
@@ -71,12 +71,24 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
   const rules = (chosen.rules || []).concat(preservationRules.map((r) => ({ re: r.re, keep: r.keep, reason: r.reason })));
 
   let emitted;
+  let adaptiveResult = null;
   try {
-    const maxLines = (config.parsers[chosen.name] && config.parsers[chosen.name].maxLines) || 60;
-    emitted = chosen.filter(outputStripped, exitCode, { maxLines, contextWindow: config.contextWindow, preservationRules }).emitted;
+    if (level === 'adaptive') {
+      // Same core algorithm as `slimout err`: the preview shows what would ship.
+      const { filterAdaptive } = require('./adaptive');
+      adaptiveResult = filterAdaptive({
+        output: outputStripped, exitCode, parser: chosen,
+        contextWindow: config.contextWindow, preservationRules,
+      });
+      emitted = adaptiveResult.output;
+    } else {
+      const maxLines = (config.parsers[chosen.name] && config.parsers[chosen.name].maxLines) || 60;
+      emitted = chosen.filter(outputStripped, exitCode, { maxLines, contextWindow: config.contextWindow, preservationRules }).emitted;
+    }
   } catch {
     emitted = outputStripped.split('\n').slice(-30).join('\n');
   }
+  const effectiveLevel = adaptiveResult ? adaptiveResult.level : level;
 
   const lines = emitted.split('\n').filter(Boolean);
   try {
@@ -167,7 +179,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
 
   return {
     parser: chosen.name,
-    level,
+    level: effectiveLevel,
     exitCode,
     source: 'preview',
     rawChars: outputStripped.length,
@@ -182,7 +194,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       criticalCoverage: conf.details.criticalCoverage,
       fieldRetention: conf.details.fieldRetention,
       fallbackUsed,
-      level,
+      level: effectiveLevel,
     },
     redactions,
     truncatedRaw,

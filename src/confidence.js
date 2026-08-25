@@ -20,6 +20,13 @@ const GUARANTEE_K = 10;
 // Field categories whose loss makes output useless for an agent fixing code.
 const CRITICAL_FIELD_IDS = ['filename', 'path', 'line_number', 'column', 'error_type'];
 
+// Fields count toward retention only when they sit on a FAILURE-GRADE line
+// (FAIL header, assertion, stack frame). Mere path mentions (✓ passing lines
+// score ~10 in prioritize) are noise by definition; counting their filenames
+// made large well-parsed logs look untrustworthy and starved the adaptive
+// ladder of evidence.
+const FIELD_LINE_MIN_SCORE = 50;
+
 function rankedLines(rawText) {
   const lines = String(rawText == null ? '' : rawText).split('\n');
   const out = [];
@@ -52,22 +59,33 @@ function criticalCoverage(rawText, emittedText, k = TOP_K) {
 }
 
 function fieldRetention(rawText, emittedText) {
+  const raw = String(rawText == null ? '' : rawText);
   const emitted = String(emittedText == null ? '' : emittedText);
   let fields;
   try {
-    fields = extractAllFields(String(rawText == null ? '' : rawText));
+    fields = extractAllFields(raw);
   } catch {
     return 1;
   }
-  const values = [];
+  // Only fields that appear on semantically critical lines are worth counting.
+  // A filename inside a ✓ passing-noise line is not information an agent needs
+  // back — counting it made every large, well-parsed log look untrustworthy
+  // and drowned the ladder in false conservatism. Failure-relevant retention
+  // is the quantity the retention benchmarks grade, so measure that here too.
+  let candidates = [];
   for (const id of CRITICAL_FIELD_IDS) {
     const arr = fields[id];
-    if (Array.isArray(arr)) for (const v of arr) values.push(v);
+    if (Array.isArray(arr)) candidates.push(...arr);
   }
-  if (!values.length) return 1;
-  let retained = 0;
-  for (const v of values) if (emitted.includes(v)) retained++;
-  return retained / values.length;
+  if (!candidates.length) return 1;
+  const unique = [...new Set(candidates)];
+  const criticalLines = raw.split('\n').filter((line) => scoreLine(line) >= FIELD_LINE_MIN_SCORE);
+  // Fields absent from every critical line are not part of the signal.
+  const relevant = unique.filter((v) => criticalLines.some((line) => line.includes(v)));
+  if (!relevant.length) return 1;
+  let kept = 0;
+  for (const v of relevant) if (emitted.includes(v)) kept++;
+  return kept / relevant.length;
 }
 
 function computeConfidence({ rawText, emittedText, topK } = {}) {
@@ -131,6 +149,7 @@ module.exports = {
   TOP_K,
   GUARANTEE_K,
   CRITICAL_FIELD_IDS,
+  FIELD_LINE_MIN_SCORE,
   RAW_FALLBACK_DEFAULTS,
   rankedLines,
   topCriticalLines,

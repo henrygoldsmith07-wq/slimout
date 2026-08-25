@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Raw vs RTK agent-solve benchmark — the "is compressed output still fixable" proof.
+ * Raw vs SLIMOUT agent-solve benchmark — the "is compressed output still fixable" proof.
  * Now with tokenizer-accurate token counts (o200k_base) + cost.
  */
 
@@ -31,39 +31,39 @@ function evaluate(cases) {
     const raw = c.output;
     const { emitted } = c.parser.filter(raw, c.exitCode);
     const rawHas = hasNeedles(raw, c.fixNeedles);
-    const rtkHas = hasNeedles(emitted, c.fixNeedles);
+    const slimoutHas = hasNeedles(emitted, c.fixNeedles);
     const rawMissing = missingNeedles(raw, c.fixNeedles);
-    const rtkMissing = missingNeedles(emitted, c.fixNeedles);
-    const fixable = rtkHas;
+    const slimoutMissing = missingNeedles(emitted, c.fixNeedles);
+    const fixable = slimoutHas;
     const rawTokens = countTokens(raw);
-    const rtkTokens = countTokens(emitted);
-    const saving = rawTokens ? Math.round((1 - rtkTokens / rawTokens) * 100) : 0;
-    const tokensSaved = Math.max(0, rawTokens - rtkTokens);
+    const slimoutTokens = countTokens(emitted);
+    const saving = rawTokens ? Math.round((1 - slimoutTokens / rawTokens) * 100) : 0;
+    const tokensSaved = Math.max(0, rawTokens - slimoutTokens);
     const costSaved = costForTokens(tokensSaved, 'gpt-4o');
-    return { label: c.label, parser: c.parser.name, rawChars: raw.length, rtkChars: emitted.length, rawTokens, rtkTokens, tokensSaved, costSaved, savingPct: saving, fixNeedles: c.fixNeedles, rawHas, rtkHas, rawMissing, rtkMissing, fixable };
+    return { label: c.label, parser: c.parser.name, rawChars: raw.length, slimoutChars: emitted.length, rawTokens, slimoutTokens, tokensSaved, costSaved, savingPct: saving, fixNeedles: c.fixNeedles, rawHas, slimoutHas, rawMissing, slimoutMissing, fixable };
   });
 }
 
 function render(rows) {
   const enc = encodingName();
   const lines = [];
-  lines.push('# RTK — raw vs RTK agent-solve benchmark');
+  lines.push('# SLIMOUT — raw vs SLIMOUT agent-solve benchmark');
   lines.push('');
   lines.push(`Generated: ${new Date().toISOString()}`);
   lines.push(`Tokenizer: ${enc}`);
   lines.push('');
-  lines.push(`> Precondition for agent solves: every fix-critical needle present in raw output is still present in RTK-compressed output, at lower token cost. Tokenizer: ${enc}.`);
+  lines.push(`> Precondition for agent solves: every fix-critical needle present in raw output is still present in SLIMOUT-compressed output, at lower token cost. Tokenizer: ${enc}.`);
   lines.push('> No LLM calls — this harness measures needle retention + context saving; swap `hasNeedles()` for a model call to make it a live agent benchmark (same cases + needles are the ground truth).');
   lines.push('');
-  lines.push('| Case | Parser | Raw tokens | RTK tokens | Saved | $ saved/1k runs* | Fixable? |');
+  lines.push('| Case | Parser | Raw tokens | SLIMOUT tokens | Saved | $ saved/1k runs* | Fixable? |');
   lines.push('| --- | --- | ---: | ---: | ---: | ---: | --- |');
   for (const r of rows) {
-    const verdict = r.fixable ? '✓ yes — all needles retained' : `✗ no — missing: ${r.rtkMissing.join(', ')}`;
-    lines.push(`| ${r.label} | ${r.parser} | ${r.rawTokens.toLocaleString()} | ${r.rtkTokens.toLocaleString()} | ${r.savingPct}% (~${r.tokensSaved.toLocaleString()}) | ${formatCost(r.costSaved * 1000)} | ${verdict} |`);
+    const verdict = r.fixable ? '✓ yes — all needles retained' : `✗ no — missing: ${r.slimoutMissing.join(', ')}`;
+    lines.push(`| ${r.label} | ${r.parser} | ${r.rawTokens.toLocaleString()} | ${r.slimoutTokens.toLocaleString()} | ${r.savingPct}% (~${r.tokensSaved.toLocaleString()}) | ${formatCost(r.costSaved * 1000)} | ${verdict} |`);
   }
   lines.push('');
-  lines.push(`> Fixable = every fixNeedle present in RTK output. Tokenizer: ${enc}. Cost/1k runs = tokensSaved × $2.50/1M (GPT-4o input) — see src/tokens.js for Claude/Gemini table.`);
-  lines.push('> CI fails if any RTK row is not fixable.');
+  lines.push(`> Fixable = every fixNeedle present in SLIMOUT output. Tokenizer: ${enc}. Cost/1k runs = tokensSaved × $2.50/1M (GPT-4o input) — see src/tokens.js for Claude/Gemini table.`);
+  lines.push('> CI fails if any SLIMOUT row is not fixable.');
   return lines.join('\n') + '\n';
 }
 
@@ -82,13 +82,13 @@ if (require.main === module) {
   const write = process.argv.includes('--write');
   const { rows, markdown } = run({ writeArtifacts: write });
   console.log(markdown);
-  if (write) console.log('[rtk agent-solve] wrote benchmark/agent-solve.md and agent-solve.json');
+  if (write) console.log('[slimout agent-solve] wrote benchmark/agent-solve.md and agent-solve.json');
   const broken = rows.filter(r => !r.fixable);
   if (broken.length) {
-    console.error(`[rtk agent-solve] FAIL — would not be fixable after RTK: ${broken.map(r => r.label).join(', ')}`);
+    console.error(`[slimout agent-solve] FAIL — would not be fixable after SLIMOUT: ${broken.map(r => r.label).join(', ')}`);
     process.exitCode = 1;
   } else {
-    console.log(`[rtk agent-solve] PASS — ${rows.length}/${rows.length} cases fixable at ~${Math.round(rows.reduce((s,r)=>s+r.savingPct,0)/Math.max(1,rows.length))}% avg token saving (${encodingName()})`);
+    console.log(`[slimout agent-solve] PASS — ${rows.length}/${rows.length} cases fixable at ~${Math.round(rows.reduce((s,r)=>s+r.savingPct,0)/Math.max(1,rows.length))}% avg token saving (${encodingName()})`);
   }
 }
 

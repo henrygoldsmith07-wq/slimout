@@ -296,7 +296,7 @@ test('generateSampleTasks spans >=8 languages x 5 difficulties x 3 OSes and vali
   assert.equal(v.ok, true, v.errors.slice(0, 3).join('; '));
   for (const t of tasks.slice(0, 50)) {
     assert.equal(t.source.kind, 'internal-sample');
-    assert.equal(t.source.origin, 'rtk://sample-generator/v1');
+    assert.equal(t.source.origin, 'slimout://sample-generator/v1');
   }
 });
 

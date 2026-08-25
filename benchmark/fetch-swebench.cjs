@@ -2,7 +2,7 @@
 
 /**
  * Fetch REAL coding-agent tasks from the SWE-bench family (Princeton NLP)
- * via the HuggingFace datasets-server API and build a FROZEN rtk benchmark
+ * via the HuggingFace datasets-server API and build a FROZEN slimout benchmark
  * manifest. Independent provenance: every task carries its upstream dataset,
  * revision SHA, instance id, repo and base commit.
  *
@@ -78,7 +78,7 @@ function toTask(row, ds, rev) {
     },
     repo: row.repo,
     language: 'py',
-    // Agent-phase runs (rtk-mini scratch workspace) are OS-agnostic; final
+    // Agent-phase runs (slimout-mini scratch workspace) are OS-agnostic; final
     // SWE-bench docker test validation belongs on Linux CI runners.
     os: ['linux', 'macos', 'windows'],
     difficulty: difficultyFromPatch((row.patch || '').length),
@@ -167,7 +167,7 @@ async function main() {
       name: 'SWE-bench (Princeton NLP) — real GitHub issues + human-validated PR fixes',
       url: 'https://huggingface.co/datasets/princeton-nlp/SWE-bench',
       pinnedRef: Object.entries(revisions).map(([d, r]) => `${d}@${r.slice(0, 12)}`).join(','),
-      independenceNote: 'Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to rtk development.',
+      independenceNote: 'Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to slimout development.',
     },
     generator: 'benchmark/fetch-swebench.cjs v1',
     tasks,

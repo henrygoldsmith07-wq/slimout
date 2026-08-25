@@ -2,7 +2,7 @@
 
 /**
  * Generic fallback parser — the original filter logic, kept as a proper parser.
- * Powers `rtk <cmd>` (truncation path) and unknown tools via `rtk err`.
+ * Powers `slimout <cmd>` (truncation path) and unknown tools via `slimout err`.
  */
 
 const { REMEDIATION_RE } = require('./util');

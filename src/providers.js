@@ -192,36 +192,55 @@ async function callNVIDIA(model, prompt, opts={}) {
 async function callOpenRouter(model, prompt, opts={}) {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return { skipped:true, reason:'no OPENROUTER_API_KEY', provider:'openrouter', model:model.id };
-  try {
-    const t0 = performance.now();
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://github.com/henrygoldsmith07-wq/rtk',
-        'X-Title': 'rtk',
-      },
-      body: JSON.stringify({
-        model: model.id,
-        messages: [{ role: 'user', content: prompt }],
-        max_tokens: opts.maxTokens || 300,
-        temperature: opts.temperature ?? 0,
-      }),
-    });
-    const latencyMs = performance.now() - t0;
-    if (!res.ok) {
-      let detail = '';
-      try { const j = await res.json(); detail = j.error?.message || JSON.stringify(j).slice(0, 200); } catch {}
-      return { skipped:true, reason:`HTTP ${res.status}${detail ? ': ' + detail : ''}`, provider:'openrouter', model:model.id };
+  // Free-tier lanes throttle aggressively under burst load; a transient 429
+  // must not kill a whole agent attempt. Same retry policy as the NVIDIA lane,
+  // honouring Retry-After when the gateway sends it.
+  const maxAttempts = 4;
+  let lastReason = 'unknown';
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const t0 = performance.now();
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://github.com/henrygoldsmith07-wq/slimout',
+          'X-Title': 'slimout',
+        },
+        body: JSON.stringify({
+          model: model.id,
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: opts.maxTokens || 300,
+          temperature: opts.temperature ?? 0,
+        }),
+      });
+      const latencyMs = performance.now() - t0;
+      if ([408, 429, 500, 502, 503, 504].includes(res.status) && attempt < maxAttempts) {
+        const ra = Number(res.headers.get('retry-after'));
+        lastReason = `HTTP ${res.status}`;
+        await new Promise((r) => setTimeout(r, Number.isFinite(ra) && ra > 0 ? ra * 1000 : 2000 * attempt));
+        continue;
+      }
+      if (!res.ok) {
+        let detail = '';
+        try { const j = await res.json(); detail = j.error?.message || JSON.stringify(j).slice(0, 200); } catch {}
+        return { skipped:true, reason:`HTTP ${res.status}${detail ? ': ' + detail : ''}`, provider:'openrouter', model:model.id };
+      }
+      const j = await res.json();
+      const msg = j.choices?.[0]?.message || {};
+      // Reasoning models may put everything in reasoning_content when the
+      // token budget runs out mid-think — fall back to it rather than failing
+      // the attempt (same contract as the NVIDIA lane).
+      const choice = msg.content ?? msg.reasoning_content ?? null;
+      if (choice == null) return { skipped:true, reason:'empty completion', provider:'openrouter', model:model.id, raw:j };
+      return { text: choice, latencyMs, usage: j.usage||{}, model: j.model||model.id, skipped:false, provider:'openrouter' };
+    } catch(e){
+      lastReason = String(e.message||e);
+      if (attempt < maxAttempts) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }
     }
-    const j = await res.json();
-    const choice = j.choices?.[0]?.message?.content;
-    if (choice == null) return { skipped:true, reason:'empty completion', provider:'openrouter', model:model.id, raw:j };
-    return { text: choice, latencyMs, usage: j.usage||{}, model: j.model||model.id, skipped:false, provider:'openrouter' };
-  } catch(e){
-    return { skipped:true, reason:String(e.message||e), provider:'openrouter', model:model.id };
   }
+  return { skipped:true, reason:lastReason, provider:'openrouter', model:model.id };
 }
 
 async function callOpenAI(model, prompt, opts) {

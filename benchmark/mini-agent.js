@@ -1,12 +1,12 @@
 'use strict';
 
 /**
- * rtk-mini: a dependency-free terminal coding agent used as the `rtk-mini`
+ * slimout-mini: a dependency-free terminal coding agent used as the `slimout-mini`
  * framework in external-eval. Drives providers.callModel (OpenRouter etc.)
  * through a run_command / submit loop inside a real workspace directory.
  *
  * THE EXPERIMENT: identical prompts/settings both arms — RAW sees full tool
- * output (window-capped), RTK sees output routed through the rtk pipeline
+ * output (window-capped), SLIMOUT sees output routed through the slimout pipeline
  * (filter -> structural -> redact). All metrics recorded per turn.
  *
  * Usage (library): runMiniAgent({task, workspace, arm, model, maxTurns})
@@ -33,9 +33,12 @@ function sh(cmd, cwd, timeoutMs = 120000) {
   }
 }
 
-function rtkFilter(output, argvHint) {
+function slimoutFilter(output, argvHint) {
   const api = require('../src/api');
-  const r = api.filterOutput({ output, exitCode: 1, argv: argvHint });
+  // Adaptive: the SLIMOUT arm gets the same confidence-ladder pipeline the CLI
+  // ships — per-call strength from learned thresholds, passthrough when the
+  // evidence says filtering is unsafe.
+  const r = api.filterOutput({ output, exitCode: 1, argv: argvHint, level: 'adaptive' });
   return r.output;
 }
 
@@ -93,7 +96,7 @@ async function runMiniAgent(opts) {
   const {
     task,
     workspace,
-    arm = 'raw',                 // 'raw' | 'rtk'
+    arm = 'raw',                 // 'raw' | 'slimout'
     model,
     maxTurns = 10,
     argvHint = [],
@@ -138,7 +141,7 @@ async function runMiniAgent(opts) {
     const r = sh(command, workspace);
     let output = `[${Math.round((Date.now() - t0) / 100) / 10}s] exit ${r.code}\n${r.output}`;
     // ── THE TREATMENT ──
-    if (arm === 'rtk') output = rtkFilter(output, [...argvHint, ...command.split(/\s+/)]);
+    if (arm === 'slimout') output = slimoutFilter(output, [...argvHint, ...command.split(/\s+/)]);
     history.push({ command, code: r.code, output });
   }
 

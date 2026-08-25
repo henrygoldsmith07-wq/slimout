@@ -1,14 +1,14 @@
 {
-  "name": "rtk",
+  "name": "slimout",
   "version": "0.4.0",
-  "description": "Cut tool-call tokens by filtering noisy command output \u2014 per-tool parsers (15+ tools), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), tokenizer-accurate tokens, preservation guarantees",
+  "description": "AI-agent tool-output compression \u2014 filters noisy command output to what an LLM agent needs: per-tool parsers (15+ tools), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, preservation guarantees",
   "license": "MIT",
   "author": "henrygoldsmith07-wq",
   "repository": {
     "type": "git",
-    "url": "https://github.com/henrygoldsmith07-wq/rtk.git"
+    "url": "https://github.com/henrygoldsmith07-wq/slimout.git"
   },
-  "homepage": "https://github.com/henrygoldsmith07-wq/rtk#readme",
+  "homepage": "https://github.com/henrygoldsmith07-wq/slimout#readme",
   "keywords": [
     "cli",
     "tokens",
@@ -26,9 +26,15 @@
     "tiktoken"
   ],
   "bin": {
-    "rtk": "./bin/rtk.js"
+    "slimout": "./bin/slimout.js",
+    "rtk": "./bin/rtk-alias.js"
   },
   "main": "src/cli.js",
+  "exports": {
+    ".": "./src/cli.js",
+    "./api": "./src/api.js",
+    "./mcp": "./mcp/server.js"
+  },
   "files": [
     "bin/",
     "src/",
@@ -37,7 +43,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "mcp": "node bin/rtk.js mcp",
+    "mcp": "node bin/slimout.js mcp",
     "release-notes": "node scripts/release-notes.mjs",
     "bench:mem": "node benchmark/mem.js",
     "benchmark": "node benchmark/run.js",
@@ -53,9 +59,10 @@
     "benchmark:paired": "node benchmark/paired.js --count=300 --write",
     "benchmark:levels": "node benchmark/levels.js --count=300 --write",
     "benchmark:evidence": "node benchmark/evidence.js --write",
+    "benchmark:thresholds": "node benchmark/thresholds.js --write",
     "prepublishOnly": "npm run type-check && npm test && node benchmark/run.js && node benchmark/detection.js",
     "type-check": "tsc --noEmit",
-    "verify": "npm run type-check && npm test && node benchmark/run.js && node benchmark/families.js && node benchmark/detection.js && node benchmark/agent-solve.js && node benchmark/retention.js && node benchmark/retention-fields.js && node benchmark/paired.js --count=250 && node benchmark/levels.js --count=250 && node benchmark/agent-live.js && node benchmark/evidence.js && npm pack --dry-run"
+    "verify": "npm run type-check && npm test && node benchmark/run.js && node benchmark/families.js && node benchmark/detection.js && node benchmark/agent-solve.js && node benchmark/retention.js && node benchmark/retention-fields.js && node benchmark/paired.js --count=250 && node benchmark/levels.js --count=250 && node benchmark/thresholds.js && node benchmark/agent-live.js && node benchmark/evidence.js && npm pack --dry-run"
   },
   "engines": {
     "node": ">=18"

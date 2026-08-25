@@ -1,9 +1,9 @@
-# RTK paired benchmark — raw vs RTK (large synthetic corpus)
+# SLIMOUT paired benchmark — raw vs SLIMOUT (large synthetic corpus)
 
-Generated: 2026-08-21T14:27:29.089Z
-RTK commit: 8caf81ce61662952bb1f10581eac3d80e0575b07
-Benchmark version: 0.3.0
-Corpus version: corpus-50-777a244a
+Generated: 2026-08-25T06:27:45.598Z
+SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+Benchmark version: 0.4.0
+Corpus version: corpus-52-f25f6ab5
 Operating system: Windows_NT 10.0.26200 x64
 Node: v24.16.0
 Tokenizer: o200k_base
@@ -14,20 +14,34 @@ Tokenizer: o200k_base
 
 - Tasks: **300** (provenance: synthetic, deterministic seed)
 - Raw success rate: **97.0%** (291/300, Wilson 90% CI 94.4–98.4)
-- RTK success rate: **97.0%** (291/300, Wilson 90% CI 94.4–98.4)
-- Paired difference (RTK − raw): **0.00 points**, 90% CI -1.00 to 1.00
-- Discordant pairs: **0** (0 raw-only, 0 RTK-only)
+- SLIMOUT success rate: **97.0%** (291/300, Wilson 90% CI 94.4–98.4)
+- Paired difference (SLIMOUT − raw): **0.00 points**, 90% CI -1.00 to 1.00
+- Discordant pairs: **0** (0 raw-only, 0 SLIMOUT-only)
 - Equivalence (TOST, ±5 points): **demonstrated** — Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300).
 - No discordant pairs — no evidence of a difference either way.
-- Token reduction: **97%** (raw 1,256,853 → RTK 31,857 tokens, saved 1,224,996 tokens, $$3.06 at GPT-4o)
-- Economics (net): Saved 1225.0k tokens with no additional retries. (extra retries: 0, net profitable)
-- Avg latency: raw 6.85ms, RTK 2.13ms
+
+### Net agent savings (primary metric)
+
+> **Net Agent Token Reduction** — Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT — is the headline number. Compression % is a string property; this is a run property. Adjustments below ask whether the savings survive retries, dollars, latency and task success.
+
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 30,803 input tokens vs raw 1,256,853; ratio 0.025).
+  Compression is reported separately as a diagnostic, never as the headline.
+- Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 3.97ms vs raw 14ms (3.60×); reduction adjusted to 351.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+
+> Scope caveat: this harness measures tool-result tokens and filter time — a paired proxy for whole-run input, used as a CI regression gate. End-to-end agent-run numbers (real usage tokens, provider costs, wall clock) come from the external-eval harness.
+
+- Token reduction (diagnostic): **98%** (raw 1,256,853 → SLIMOUT 30,803 tokens, saved 1,226,050 tokens, $3.07 at GPT-4o)
+- Economics (net): Saved 1226.0k tokens with no additional retries. (extra retries: 0, net profitable)
+- Avg latency: raw 14.30ms, SLIMOUT 3.97ms
 
 > Required sample for ±5 points at 80% power: About 248 paired cases are needed to show equivalence within ±5 points at 80% power, assuming the arms disagree on 10% of cases.
 
 ## Per-tool retention
 
-| Tool | n | Raw success | RTK success | Avg token reduction | Discordant |
+| Tool | n | Raw success | SLIMOUT success | Avg token reduction | Discordant |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | cargo | 15 | 100% | 100% | 69% | 0 |
 | docker | 12 | 100% | 100% | 0% | 0 |
@@ -40,26 +54,26 @@ Tokenizer: o200k_base
 | k8s | 12 | 100% | 100% | 23% | 0 |
 | maven | 12 | 100% | 100% | 0% | 0 |
 | next | 6 | 100% | 100% | 25% | 0 |
-| pm | 18 | 100% | 100% | 5% | 0 |
-| pytest | 24 | 100% | 100% | 59% | 0 |
+| pm | 18 | 100% | 100% | 4% | 0 |
+| pytest | 24 | 100% | 100% | 52% | 0 |
 | terraform | 12 | 100% | 100% | 0% | 0 |
 | tsc | 36 | 92% | 92% | 3% | 0 |
 | vitest | 54 | 89% | 89% | 99% | 0 |
 
-## Failure corpus (raw succeeds, RTK fails)
+## Failure corpus (raw succeeds, SLIMOUT fails)
 
-> **No failures** — in this synthetic run, every case fixable from raw was also fixable from RTK output. The failure corpus is empty for this run (expected for synthetic shaped like parsers were built for).
+> **No failures** — in this synthetic run, every case fixable from raw was also fixable from SLIMOUT output. The failure corpus is empty for this run (expected for synthetic shaped like parsers were built for).
 
 ## Provenance
 
 ```
-rtk commit: 8caf81ce61662952bb1f10581eac3d80e0575b07
-benchmark version: 0.3.0
-corpus version: corpus-50-777a244a
-repository commit: 8caf81ce61662952bb1f10581eac3d80e0575b07
+slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+benchmark version: 0.4.0
+corpus version: corpus-52-f25f6ab5
+repository commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
 operating system: Windows_NT 10.0.26200 x64
 node: v24.16.0
-execution date: 2026-08-21T14:27:29.089Z
+execution date: 2026-08-25T06:27:45.598Z
 ```
 
 ## Reproducibility

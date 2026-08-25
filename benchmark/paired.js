@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * Large paired benchmark: raw vs RTK across 250+ synthetic tasks (extensible to 500+).
+ * Large paired benchmark: raw vs SLIMOUT across 250+ synthetic tasks (extensible to 500+).
  *
- * Every task is run in two equivalent conditions (A = raw, B = RTK-compressed)
+ * Every task is run in two equivalent conditions (A = raw, B = SLIMOUT-compressed)
  * keeping constant: model, agent, prompt, repository commit, tools, environment,
  * time/token budget, configuration. Each task captures: success/failure,
  * token consumption, output tokens, latency, turns, tool calls, retries,
@@ -26,6 +26,7 @@ const { PARSERS, pickParser } = require('../src/parsers');
 const { countTokens, encodingName, costForTokens, formatCost } = require('../src/tokens');
 const { tostPaired, mcnemarExact, requiredPairs, wilsonInterval } = require('../src/equivalence');
 const { retriesFrom, netTokenEffect } = require('../src/verdict');
+const { agentSavings, renderMarkdown: renderNetSavings } = require('../src/net-savings');
 const { collectProvenance } = require('../src/provenance');
 const f = require('./fixtures');
 const d = require('./datasets');
@@ -339,14 +340,14 @@ function generateSyntheticTasks(opts = {}) {
   return tasks.slice(0, count);
 }
 
-function classifyFailure(missingNeedles, rawOutput, rtkOutput) {
+function classifyFailure(missingNeedles, rawOutput, slimoutOutput) {
   if (!missingNeedles.length) return 'unknown';
   const m = missingNeedles.join(' ').toLowerCase();
   if (/src\/.+:\d+|file.*:\d+/i.test(missingNeedles.join(' '))) return 'filename lost';
   if (/warning/i.test(m)) return 'important warning removed';
   if (/expected:|received:|assert/i.test(m)) return 'context removed';
   if (/stack|at .*:\d+:\d+/i.test(m)) return 'stack trace over-compressed';
-  if (rtkOutput.length < rawOutput.length * 0.05) return 'parser bug';
+  if (slimoutOutput.length < rawOutput.length * 0.05) return 'parser bug';
   // Heuristic for ordering changed: check if needles appear out of order
   return 'unknown';
 }
@@ -358,8 +359,8 @@ function evaluatePaired(tasks, opts = {}) {
     : level === 'aggressive' ? { headLines: 12, tailLines: 3, maxLines: 25 }
     : { headLines: 20, tailLines: 5, maxLines: 60 };
   const results = [];
-  let rawToolTokens = 0, rtkToolTokens = 0;
-  let totalLatencyRaw = 0, totalLatencyRtk = 0;
+  let rawToolTokens = 0, slimoutToolTokens = 0;
+  let totalLatencyRaw = 0, totalLatencySlimout = 0;
   for (const task of tasks) {
     const parser = task.parser || pickParser([task.tool], task.output);
     // Raw: success = all needles present in raw (ground truth: fixable)
@@ -369,7 +370,7 @@ function evaluatePaired(tasks, opts = {}) {
     const rawSuccess = hasNeedles(task.output, task.fixNeedles);
     const rawTokens = countTokens(task.output);
     const rawLatency = performance.now() - t0;
-    // RTK: compress then check retention
+    // SLIMOUT: compress then check retention
     const t1 = performance.now();
     let filtered;
     try {
@@ -386,21 +387,21 @@ function evaluatePaired(tasks, opts = {}) {
       const structured = applyStructural(lines, task.output, { structural: { json:true,diff:true,stack:true,dedup:true,ndjson:true,xml:true,sarif:true,annotations:true } });
       if (structured && structured.length) emitted = structured.join('\n');
     } catch {}
-    const rtkLatency = performance.now() - t1;
-    const rtkTokens = countTokens(emitted);
-    const rtkSuccess = hasNeedles(emitted, task.fixNeedles);
+    const slimoutLatency = performance.now() - t1;
+    const slimoutTokens = countTokens(emitted);
+    const slimoutSuccess = hasNeedles(emitted, task.fixNeedles);
     const reductionPct = task.output.length ? Math.round((1 - emitted.length / task.output.length)*100) : 0;
-    const tokenReductionPct = rawTokens ? Math.round((1 - rtkTokens/rawTokens)*100) : 0;
-    const tokensSaved = Math.max(0, rawTokens - rtkTokens);
+    const tokenReductionPct = rawTokens ? Math.round((1 - slimoutTokens/rawTokens)*100) : 0;
+    const tokensSaved = Math.max(0, rawTokens - slimoutTokens);
     const missing = task.fixNeedles.filter(n => !emitted.includes(n));
-    const failureCategory = (!rawSuccess || rtkSuccess) ? null : classifyFailure(missing, task.output, emitted);
-    // Retry heuristic: if rtk lost needles, agent would need to retry
+    const failureCategory = (!rawSuccess || slimoutSuccess) ? null : classifyFailure(missing, task.output, emitted);
+    // Retry heuristic: if slimout lost needles, agent would need to retry
     const wouldRetryRaw = !rawSuccess;
-    const wouldRetryRtk = !rtkSuccess;
+    const wouldRetrySlimout = !slimoutSuccess;
     rawToolTokens += rawTokens;
-    rtkToolTokens += rtkTokens;
+    slimoutToolTokens += slimoutTokens;
     totalLatencyRaw += rawLatency;
-    totalLatencyRtk += rtkLatency;
+    totalLatencySlimout += slimoutLatency;
     results.push({
       taskId: task.id || task.taskId,
       label: task.label,
@@ -413,55 +414,87 @@ function evaluatePaired(tasks, opts = {}) {
       rawChars: task.output.length,
       emittedChars: emitted.length,
       rawTokens,
-      rtkTokens,
+      slimoutTokens,
       tokensSaved,
       reductionPct,
       tokenReductionPct,
       rawSuccess,
-      rtkSuccess,
+      slimoutSuccess,
       missingNeedles: missing,
       failureCategory,
       latencyMsRaw: rawLatency,
-      latencyMsRtk: rtkLatency,
-      latencyMs: rtkLatency,
+      latencyMsSlimout: slimoutLatency,
+      latencyMs: slimoutLatency,
       rawLatency,
-      rtkLatency,
-      pair: { raw: rawSuccess, rtk: rtkSuccess },
+      slimoutLatency,
+      pair: { raw: rawSuccess, slimout: slimoutSuccess },
       // Agent metrics (proxy)
       agentTurns: 1,
       toolCalls: 1,
       retriesRaw: wouldRetryRaw ? 1 : 0,
-      retriesRtk: wouldRetryRtk ? 1 : 0,
-      wouldRetry: wouldRetryRtk,
-      contextConsumption: rtkTokens,
-      outputTokens: rtkTokens,
+      retriesSlimout: wouldRetrySlimout ? 1 : 0,
+      wouldRetry: wouldRetrySlimout,
+      contextConsumption: slimoutTokens,
+      outputTokens: slimoutTokens,
     });
   }
   const pairs = results.map(r => r.pair);
   const equivalence = tostPaired(pairs);
   const difference = mcnemarExact(equivalence.b, equivalence.c);
-  const rawRetries = results.filter(r => r.retriesRtk === 0 ? false : false).length; // placeholder
-  const rtkRetries = results.filter(r => !r.rtkSuccess).length;
+  const rawRetries = results.filter(r => r.retriesSlimout === 0 ? false : false).length; // placeholder
+  const slimoutRetries = results.filter(r => !r.slimoutSuccess).length;
   const rawRetryCount = results.filter(r => !r.rawSuccess).length;
-  const economics = netTokenEffect({ rawToolTokens, rtkToolTokens, rawRetries: rawRetryCount, rtkRetries, calls: results.length });
+  const economics = netTokenEffect({ rawToolTokens, slimoutToolTokens, rawRetries: rawRetryCount, slimoutRetries, calls: results.length });
   const rawSuccessRate = results.filter(r=>r.rawSuccess).length / results.length;
-  const rtkSuccessRate = results.filter(r=>r.rtkSuccess).length / results.length;
+  const slimoutSuccessRate = results.filter(r=>r.slimoutSuccess).length / results.length;
   const discordant = equivalence.discordant;
   const avgRawTokens = Math.round(rawToolTokens / results.length);
-  const avgRtkTokens = Math.round(rtkToolTokens / results.length);
-  const avgReduction = rawToolTokens ? Math.round((1 - rtkToolTokens/rawToolTokens)*100) : 0;
+  const avgSlimoutTokens = Math.round(slimoutToolTokens / results.length);
+  const avgReduction = rawToolTokens ? Math.round((1 - slimoutToolTokens/rawToolTokens)*100) : 0;
+
+  // Net agent savings — the primary metric and its four adjustments.
+  // This harness measures tool-result tokens and filter latency, i.e. a PROXY
+  // for whole-run agent input; the true end-to-end numbers come from the
+  // external-eval harness (slimout-mini arms record real usage tokens). The proxy
+  // is still paired and retry-aware, so it gates regressions in CI.
+  const netSavingsInput = {
+    raw: {
+      inputTokens: rawToolTokens,
+      retries: rawRetryCount,
+      wallClockMs: totalLatencyRaw,
+      attempts: results.length,
+      latencyScope: 'needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock',
+    },
+    slimout: {
+      inputTokens: slimoutToolTokens,
+      retries: slimoutRetries,
+      wallClockMs: totalLatencySlimout,
+      attempts: results.length,
+      latencyScope: 'needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock',
+    },
+    pairs: results.map(r => ({
+      taskId: r.taskId,
+      rawSuccess: r.rawSuccess,
+      slimoutSuccess: r.slimoutSuccess,
+      rawInputTokens: r.rawTokens,
+      slimoutInputTokens: r.slimoutTokens,
+    })),
+  };
+  const netSavings = agentSavings(netSavingsInput);
+
   return {
     results,
     pairs,
     equivalence,
     difference,
     economics,
+    netSavings,
     stats: {
       total: results.length,
       rawSuccesses: results.filter(r=>r.rawSuccess).length,
-      rtkSuccesses: results.filter(r=>r.rtkSuccess).length,
+      slimoutSuccesses: results.filter(r=>r.slimoutSuccess).length,
       rawSuccessRate,
-      rtkSuccessRate,
+      slimoutSuccessRate,
       pairedDifference: equivalence.difference,
       discordant,
       discordantPairs: { b: equivalence.b, c: equivalence.c },
@@ -469,25 +502,25 @@ function evaluatePaired(tasks, opts = {}) {
       margin: equivalence.margin,
       equivalent: equivalence.equivalent,
       rawToolTokens,
-      rtkToolTokens,
+      slimoutToolTokens,
       avgRawTokens,
-      avgRtkTokens,
+      avgSlimoutTokens,
       avgReduction,
       totalLatencyRaw,
-      totalLatencyRtk,
+      totalLatencySlimout,
       avgLatencyRaw: totalLatencyRaw / results.length,
-      avgLatencyRtk: totalLatencyRtk / results.length,
+      avgLatencySlimout: totalLatencySlimout / results.length,
     }
   };
 }
 
 function renderMarkdown(evalResult, prov) {
-  const { stats, equivalence, difference, economics, results } = evalResult;
+  const { stats, equivalence, difference, economics, netSavings, results } = evalResult;
   const lines = [];
-  lines.push('# RTK paired benchmark — raw vs RTK (large synthetic corpus)');
+  lines.push('# SLIMOUT paired benchmark — raw vs SLIMOUT (large synthetic corpus)');
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
-  lines.push(`RTK commit: ${prov.rtkCommit}`);
+  lines.push(`SLIMOUT commit: ${prov.slimoutCommit}`);
   lines.push(`Benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`Corpus version: ${prov.corpusVersion}`);
   lines.push(`Operating system: ${prov.operatingSystem}`);
@@ -500,39 +533,48 @@ function renderMarkdown(evalResult, prov) {
   lines.push('');
   lines.push(`- Tasks: **${stats.total}** (provenance: synthetic, deterministic seed)`);
   lines.push(`- Raw success rate: **${(stats.rawSuccessRate*100).toFixed(1)}%** (${stats.rawSuccesses}/${stats.total}, Wilson 90% CI ${ (wilsonInterval(stats.rawSuccesses, stats.total).lower*100).toFixed(1)}–${ (wilsonInterval(stats.rawSuccesses, stats.total).upper*100).toFixed(1)})`);
-  lines.push(`- RTK success rate: **${(stats.rtkSuccessRate*100).toFixed(1)}%** (${stats.rtkSuccesses}/${stats.total}, Wilson 90% CI ${ (wilsonInterval(stats.rtkSuccesses, stats.total).lower*100).toFixed(1)}–${ (wilsonInterval(stats.rtkSuccesses, stats.total).upper*100).toFixed(1)})`);
-  lines.push(`- Paired difference (RTK − raw): **${(equivalence.difference*100).toFixed(2)} points**, 90% CI ${(equivalence.lower*100).toFixed(2)} to ${(equivalence.upper*100).toFixed(2)}`);
-  lines.push(`- Discordant pairs: **${equivalence.discordant}** (${equivalence.b} raw-only, ${equivalence.c} RTK-only)`);
+  lines.push(`- SLIMOUT success rate: **${(stats.slimoutSuccessRate*100).toFixed(1)}%** (${stats.slimoutSuccesses}/${stats.total}, Wilson 90% CI ${ (wilsonInterval(stats.slimoutSuccesses, stats.total).lower*100).toFixed(1)}–${ (wilsonInterval(stats.slimoutSuccesses, stats.total).upper*100).toFixed(1)})`);
+  lines.push(`- Paired difference (SLIMOUT − raw): **${(equivalence.difference*100).toFixed(2)} points**, 90% CI ${(equivalence.lower*100).toFixed(2)} to ${(equivalence.upper*100).toFixed(2)}`);
+  lines.push(`- Discordant pairs: **${equivalence.discordant}** (${equivalence.b} raw-only, ${equivalence.c} SLIMOUT-only)`);
   lines.push(`- Equivalence (TOST, ±${(equivalence.margin*100).toFixed(0)} points): **${equivalence.equivalent ? 'demonstrated' : 'NOT demonstrated'}** — ${equivalence.note}`);
   lines.push(`- ${difference.note}`);
-  lines.push(`- Token reduction: **${stats.avgReduction}%** (raw ${stats.rawToolTokens.toLocaleString()} → RTK ${stats.rtkToolTokens.toLocaleString()} tokens, saved ${economics.grossSaved.toLocaleString()} tokens, $${formatCost(economics.grossSaved * 2.5/1_000_000)} at GPT-4o)`);
+  lines.push('');
+  lines.push('### Net agent savings (primary metric)');
+  lines.push('');
+  lines.push('> **Net Agent Token Reduction** — Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT — is the headline number. Compression % is a string property; this is a run property. Adjustments below ask whether the savings survive retries, dollars, latency and task success.');
+  lines.push('');
+  for (const l of renderNetSavings(netSavings)) lines.push(l);
+  lines.push('');
+  lines.push(`> Scope caveat: this harness measures tool-result tokens and filter time — a paired proxy for whole-run input, used as a CI regression gate. End-to-end agent-run numbers (real usage tokens, provider costs, wall clock) come from the external-eval harness.`);
+  lines.push('');
+  lines.push(`- Token reduction (diagnostic): **${stats.avgReduction}%** (raw ${stats.rawToolTokens.toLocaleString()} → SLIMOUT ${stats.slimoutToolTokens.toLocaleString()} tokens, saved ${economics.grossSaved.toLocaleString()} tokens, ${formatCost(economics.grossSaved * 2.5/1_000_000)} at GPT-4o)`);
   lines.push(`- Economics (net): ${economics.note} (extra retries: ${economics.extraRetries}, net ${economics.net>0?'profitable':'LOSS'})`);
-  lines.push(`- Avg latency: raw ${stats.avgLatencyRaw.toFixed(2)}ms, RTK ${stats.avgLatencyRtk.toFixed(2)}ms`);
+  lines.push(`- Avg latency: raw ${stats.avgLatencyRaw.toFixed(2)}ms, SLIMOUT ${stats.avgLatencySlimout.toFixed(2)}ms`);
   lines.push('');
   lines.push(`> Required sample for ±5 points at 80% power: ${requiredPairs().note}`);
   lines.push('');
   // Per-tool breakdown
   lines.push('## Per-tool retention');
   lines.push('');
-  lines.push('| Tool | n | Raw success | RTK success | Avg token reduction | Discordant |');
+  lines.push('| Tool | n | Raw success | SLIMOUT success | Avg token reduction | Discordant |');
   lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
   const byTool = {};
   for (const r of results) { byTool[r.tool] = byTool[r.tool] || []; byTool[r.tool].push(r); }
   for (const [tool, arr] of Object.entries(byTool).sort()) {
     const tot = arr.length;
     const rawOk = arr.filter(x=>x.rawSuccess).length;
-    const rtkOk = arr.filter(x=>x.rtkSuccess).length;
+    const slimoutOk = arr.filter(x=>x.slimoutSuccess).length;
     const avgRed = tot ? Math.round(arr.reduce((s,x)=>s+x.tokenReductionPct,0)/tot) : 0;
-    const disc = arr.filter(x=>x.rawSuccess!==x.rtkSuccess).length;
-    lines.push(`| ${tool} | ${tot} | ${(rawOk/tot*100).toFixed(0)}% | ${(rtkOk/tot*100).toFixed(0)}% | ${avgRed}% | ${disc} |`);
+    const disc = arr.filter(x=>x.rawSuccess!==x.slimoutSuccess).length;
+    lines.push(`| ${tool} | ${tot} | ${(rawOk/tot*100).toFixed(0)}% | ${(slimoutOk/tot*100).toFixed(0)}% | ${avgRed}% | ${disc} |`);
   }
   lines.push('');
   // Failure categories
-  const failures = results.filter(r => r.rawSuccess && !r.rtkSuccess);
-  lines.push('## Failure corpus (raw succeeds, RTK fails)');
+  const failures = results.filter(r => r.rawSuccess && !r.slimoutSuccess);
+  lines.push('## Failure corpus (raw succeeds, SLIMOUT fails)');
   lines.push('');
   if (!failures.length) {
-    lines.push('> **No failures** — in this synthetic run, every case fixable from raw was also fixable from RTK output. The failure corpus is empty for this run (expected for synthetic shaped like parsers were built for).');
+    lines.push('> **No failures** — in this synthetic run, every case fixable from raw was also fixable from SLIMOUT output. The failure corpus is empty for this run (expected for synthetic shaped like parsers were built for).');
   } else {
     lines.push(`> ${failures.length} failure(s) — these would be added to regression tests:`);
     lines.push('');
@@ -546,7 +588,7 @@ function renderMarkdown(evalResult, prov) {
   lines.push('## Provenance');
   lines.push('');
   lines.push('```');
-  lines.push(`rtk commit: ${prov.rtkCommit}`);
+  lines.push(`slimout commit: ${prov.slimoutCommit}`);
   lines.push(`benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`corpus version: ${prov.corpusVersion}`);
   lines.push(`repository commit: ${prov.repositoryCommit}`);
@@ -582,6 +624,7 @@ function run(opts = {}) {
     equivalence: evalResult.equivalence,
     difference: evalResult.difference,
     economics: evalResult.economics,
+    netSavings: evalResult.netSavings,
     // Store per-task summary (without full output to keep JSON small; full logs in results)
     tasks: evalResult.results.map(r => ({
       taskId: r.taskId,
@@ -589,11 +632,11 @@ function run(opts = {}) {
       parser: r.parser,
       provenance: r.provenance,
       rawSuccess: r.rawSuccess,
-      rtkSuccess: r.rtkSuccess,
+      slimoutSuccess: r.slimoutSuccess,
       missingNeedles: r.missingNeedles,
       failureCategory: r.failureCategory,
       rawTokens: r.rawTokens,
-      rtkTokens: r.rtkTokens,
+      slimoutTokens: r.slimoutTokens,
       reductionPct: r.reductionPct,
       latencyMs: r.latencyMs,
       variant: r.variant,
@@ -617,14 +660,18 @@ if (require.main === module) {
   const level = levelArg || 'balanced';
   const { markdown, evalResult } = run({ count, seed, level, write });
   console.log(markdown);
-  if (write) console.log(`[rtk paired] wrote benchmark/paired.md and paired.json (${count} tasks, level=${level})`);
+  if (write) console.log(`[slimout paired] wrote benchmark/paired.md and paired.json (${count} tasks, level=${level})`);
   // CI: fail if any critical needle lost? For synthetic, we expect 0 failures; warn but not fail if tiny discrepancy due to aggressive
-  const failures = evalResult.results.filter(r=>r.rawSuccess&&!r.rtkSuccess);
+  const failures = evalResult.results.filter(r=>r.rawSuccess&&!r.slimoutSuccess);
   if (failures.length) {
-    console.error(`[rtk paired] ${failures.length} paired failure(s): ${failures.slice(0,5).map(f=>f.taskId).join(', ')}`);
+    console.error(`[slimout paired] ${failures.length} paired failure(s): ${failures.slice(0,5).map(f=>f.taskId).join(', ')}`);
     if (level !== 'aggressive') process.exitCode = 1;
   } else {
-    console.log(`[rtk paired] PASS — all ${count} paired tasks retained fixability at ${evalResult.stats.avgReduction}% avg reduction, level=${level}`);
+    const ns = evalResult.netSavings;
+    console.log(`[slimout paired] PASS — all ${count} paired tasks retained fixability at ${evalResult.stats.avgReduction}% avg reduction, level=${level}`);
+    if (ns && ns.primary && ns.primary.ratio != null) {
+      console.log(`[slimout paired] Net Agent Token Reduction: ${(ns.primary.reductionPct * 100).toFixed(1)}% (ratio ${ns.primary.ratio.toFixed(3)}), retry-adjusted ${ns.retryAdjusted.profitable ? 'profitable' : 'LOSS'}, success-adjusted ${ns.successAdjusted.solvedPairs}/${ns.successAdjusted.solvedPairs + ns.successAdjusted.lostPairs} solved pairs kept savings`);
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * External-benchmark runner — raw-vs-RTK on independently-sourced coding-agent
+ * External-benchmark runner — raw-vs-SLIMOUT on independently-sourced coding-agent
  * tasks across model tiers and agent frameworks.
  *
  * Infrastructure only until pointed at real task sources: --plan/--dry-run
@@ -34,7 +34,7 @@ const lib = require('./external-eval-lib');
 const tasksLib = require('./tasks-lib');
 const pipeline = require('./eval-pipeline-lib');
 const { MODEL_REGISTRY } = require('../src/providers');
-const { getRtkCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
+const { getSlimoutCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
 
 let countTokens;
 try { ({ countTokens } = require('../src/tokens')); }
@@ -55,11 +55,11 @@ function binCandidates(bin) {
 
 /** Availability probe: `<bin> --version` must exit 0. Never throws. */
 function probeAvailability(frameworkId) {
-  if (frameworkId === 'rtk-mini') {
+  if (frameworkId === 'slimout-mini') {
     const provs = require('../src/providers').providersAvailable().filter((p) => p !== 'mock');
     return provs.length
       ? { framework: frameworkId, available: true, bin: `builtin:${provs[0]}` }
-      : { framework: frameworkId, available: false, reason: 'rtk-mini needs OPENROUTER_API_KEY (or another provider key)' };
+      : { framework: frameworkId, available: false, reason: 'slimout-mini needs OPENROUTER_API_KEY (or another provider key)' };
   }
   const entry = lib.FRAMEWORKS[frameworkId];
   if (!entry || !entry.bin) return { framework: frameworkId, available: false, reason: entry ? 'generic adapter needs --framework-cmd' : 'unknown framework' };
@@ -93,7 +93,7 @@ function loadTasks(file) {
 
 function makeFrozenVersions() {
   return {
-    rtk: getRtkCommit(path.join(__dirname, '..')),
+    slimout: getSlimoutCommit(path.join(__dirname, '..')),
     corpus: getCorpusVersion(),
     harness: getBenchmarkVersion(),
   };
@@ -187,7 +187,7 @@ function buildRunRecord({ task, arm, model, framework, attempt, metrics, transcr
     manifest: manifestPin || null,
     provenance: {
       frozenVersions: task.frozenVersions || makeFrozenVersions(),
-      rtkCommit: getRtkCommit(path.join(__dirname, '..')),
+      slimoutCommit: getSlimoutCommit(path.join(__dirname, '..')),
       corpusVersion: getCorpusVersion(),
       benchmarkVersion: getBenchmarkVersion(),
       seed,
@@ -236,8 +236,8 @@ function classifyFailureMode(exitCode, timedOut) {
 }
 
 async function runOneAttempt({ task, arm, model, framework, outDir, seed, customTemplate, timeoutMs, manifestPin }) {
-  // ── rtk-mini builtin terminal agent ──
-  if (framework === 'rtk-mini') {
+  // ── slimout-mini builtin terminal agent ──
+  if (framework === 'slimout-mini') {
     return runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manifestPin });
   }
   const attemptsDir = path.join(outDir, 'attempts');
@@ -251,7 +251,7 @@ async function runOneAttempt({ task, arm, model, framework, outDir, seed, custom
   const res = cp.spawnSync(command, {
     encoding: 'utf8', cwd: workspace, timeout: timeoutMs || DEFAULT_TIMEOUT_MS,
     windowsHide: true, shell: true, maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, RTK_ARM: arm, RTK_MODEL: model.id, NO_COLOR: '1', CI: '1' },
+    env: { ...process.env, SLIMOUT_ARM: arm, SLIMOUT_MODEL: model.id, NO_COLOR: '1', CI: '1' },
   });
   const wallClockMs = Date.now() - started;
   const timedOut = !!res.error && res.error.code === 'ETIMEDOUT';
@@ -287,8 +287,8 @@ async function runOneAttempt({ task, arm, model, framework, outDir, seed, custom
   return buildRunRecord({ task, arm, model, framework, attempt: null, metrics, transcriptPath, seed, manifestPin });
 }
 
-// rtk-mini: builtin terminal agent driven through providers.callModel. The
-// RTK arm routes every tool output through the rtk pipeline before it enters
+// slimout-mini: builtin terminal agent driven through providers.callModel. The
+// SLIMOUT arm routes every tool output through the slimout pipeline before it enters
 // model context; RAW gets the window-capped full output. Real usage tokens,
 // turns, tool calls and retries come from the agent loop itself.
 async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manifestPin }) {
@@ -301,7 +301,7 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
   // (blob-filtered partial clone keeps it small). Agents explore actual code;
   // fall back to the ISSUE.md-only scratch if cloning fails.
   let repoReady = false;
-  if (process.env.RTK_MINI_REAL_REPO !== '0' && task.repo && task.gold?.baseCommit) {
+  if (process.env.SLIMOUT_MINI_REAL_REPO !== '0' && task.repo && task.gold?.baseCommit) {
     const url = `https://github.com/${task.repo}.git`;
     try {
       execSync('git init -q .', { cwd: workspace });
@@ -319,7 +319,7 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
   try {
     r = await runMiniAgent({
       task, workspace, arm, model: model.id,
-      maxTurns: parseInt(process.env.RTK_MINI_MAX_TURNS || '8', 10),
+      maxTurns: parseInt(process.env.SLIMOUT_MINI_MAX_TURNS || '8', 10),
     });
   } catch (e) {
     r = { ok: false, error: String(e.message || e), submitted: null, metrics: {
@@ -354,7 +354,7 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
   fs.mkdirSync(outSub, { recursive: true });
   const transcriptPath = path.join(outSub, 'transcript.txt');
   fs.writeFileSync(transcriptPath, `model=${model.id} arm=${arm} turns=${r.metrics.turns}\n\n${transcriptText}`);
-  return buildRunRecord({ task, arm, model, framework: 'rtk-mini', attempt: null, metrics, transcriptPath, seed, manifestPin });
+  return buildRunRecord({ task, arm, model, framework: 'slimout-mini', attempt: null, metrics, transcriptPath, seed, manifestPin });
 }
 
 async function executeAll(plan, opts) {
@@ -366,19 +366,39 @@ async function executeAll(plan, opts) {
   const modelById = new Map(opts.models.map((m) => [m.id, m]));
   const queue = executable.slice();
   const results = [];
+  // Resume index: completed attempts from a previous invocation are loaded and
+  // skipped, so the progressive ladder (32 -> 128 -> ... -> 1024) re-invokes
+  // with a bigger --limit into the same --out without redoing finished pairs.
+  const done = new Map();
+  if (fs.existsSync(runsDir)) {
+    for (const f of fs.readdirSync(runsDir)) {
+      if (!f.endsWith('.json')) continue;
+      try {
+        const rec = JSON.parse(fs.readFileSync(path.join(runsDir, f), 'utf8'));
+        if (!rec || !rec.taskId || !rec.arm || !rec.metrics) continue;
+        const k = `${rec.taskId}|${rec.arm}|${rec.model}|${rec.framework}`;
+        const prev = done.get(k);
+        if (!prev || (Number(rec.attempt) || 0) >= (Number(prev.attempt) || 0)) done.set(k, rec);
+      } catch {}
+    }
+  }
   // Pair-completion tracking for independent judging: a cell is judged once
-  // BOTH its raw and rtk attempts exist (keyed by taskId|model|framework).
+  // BOTH its raw and slimout attempts exist (keyed by taskId|model|framework).
   const finished = new Map();
-  async function maybeJudge(key) {
+  const judgesDir = path.join(opts.outDir, 'judges');
+  const verdictExists = (taskId, model, framework) =>
+    fs.existsSync(path.join(judgesDir, `${sanitizeName(taskId)}.${sanitizeName(model)}.${sanitizeName(framework)}.json`));
+  async function maybeJudge(key, { alreadyJudged = false } = {}) {
     const ctx = opts.judgeCtx;
     if (!ctx || !ctx.enabled) return;
     const entry = finished.get(key);
-    if (!entry || !entry.raw || !entry.rtk || entry.judged) return;
-    entry.judged = true;
+    if (!entry || !entry.raw || !entry.slimout || entry.judged) return;
     const [taskId, modelId, framework] = JSON.parse(key);
+    if (alreadyJudged || verdictExists(taskId, modelId, framework)) { entry.judged = true; return; }
+    entry.judged = true;
     try {
       const bundle = await pipeline.judgeOnePair(
-        { raw: entry.raw, rtk: entry.rtk, taskId, model: modelId, framework, task: taskById.get(taskId) },
+        { raw: entry.raw, slimout: entry.slimout, taskId, model: modelId, framework, task: taskById.get(taskId) },
         { judge: ctx.setup.judge, callModel: ctx.setup.callModel },
       );
       bundle.verdictFile = pipeline.writeVerdictFile(path.join(opts.outDir, 'judges'), bundle);
@@ -394,6 +414,17 @@ async function executeAll(plan, opts) {
   async function worker() {
     while (queue.length) {
       const row = queue.shift();
+      const dkey = `${row.taskId}|${row.arm}|${row.model}|${row.framework}`;
+      const prior = done.get(dkey);
+      if (prior) {
+        results.push(prior);
+        console.log(`[slimout external-eval] resume-skip ${row.taskId} ${row.arm}/${row.model}/${row.framework} (attempt ${prior.attempt ?? '?'})`);
+        const key0 = JSON.stringify([row.taskId, row.model, row.framework]);
+        if (!finished.has(key0)) finished.set(key0, {});
+        finished.get(key0)[row.arm] = prior;
+        await maybeJudge(key0);
+        continue;
+      }
       const attempt = nextAttemptNumber(runsDir, row.taskId, row.arm, row.model, row.framework);
       const record = await runOneAttempt({
         task: taskById.get(row.taskId), arm: row.arm, model: modelById.get(row.model),
@@ -411,7 +442,7 @@ async function executeAll(plan, opts) {
         fs.writeFileSync(path.join(judgeDir, path.basename(file).replace('.json', '.scrubbed.txt')), scrubbed);
       }
       results.push(record);
-      console.log(`[rtk external-eval] ran ${row.taskId} ${row.arm}/${row.model}/${row.framework} -> ${path.basename(file)} (success=${record.metrics.success})`);
+      console.log(`[slimout external-eval] ran ${row.taskId} ${row.arm}/${row.model}/${row.framework} -> ${path.basename(file)} (success=${record.metrics.success})`);
       const key = JSON.stringify([row.taskId, row.model, row.framework]);
       if (!finished.has(key)) finished.set(key, {});
       finished.get(key)[row.arm] = record;
@@ -456,7 +487,7 @@ function honestyBanner(tasks) {
 // ---------------------------------------------------------------------------
 
 const HELP = `
-rtk external-benchmark harness — raw vs RTK on independently-sourced agent tasks
+slimout external-benchmark harness — raw vs SLIMOUT on independently-sourced agent tasks
 
 Usage:
   node benchmark/external-eval.js --tasks <file.jsonl|json> [options]
@@ -488,7 +519,7 @@ Arms / models / frameworks:
   --tier local            out-of-registry local models; requires explicit --model id(s);
                           cost reported with estimated:true, provider 'local'
   --model <id[,id...]>    explicit model ids from MODEL_REGISTRY
-  --arm both|raw|rtk      which arms to run (default both)
+  --arm both|raw|slimout      which arms to run (default both)
   --shuffle-seed N        deterministic randomization of arm/task order (--seed is an alias)
   --concurrency N         parallel attempts (default 1)
   --timeout-ms N          per-attempt timeout (default 15000)
@@ -505,7 +536,7 @@ Judging / human review:
   --blind-judge           write identity-scrubbed transcripts for manual blind judging
 
 Statistics:
-  --margin-delta <d>      one-sided non-inferiority of RTK vs raw for success rate AND test-pass
+  --margin-delta <d>      one-sided non-inferiority of SLIMOUT vs raw for success rate AND test-pass
                           rate at margin d; summary.md shows PASS/FAIL vs the predefined margin
   --preregister <path>    register-or-validate analysis snapshot (bundleHash, arms, tiers,
                           frameworks, delta, alpha); mismatches print loud PRE-REGISTRATION
@@ -545,7 +576,7 @@ function parseArgs(argv) {
     else if (a === '--framework-cmd') flags.frameworkCmd = val();
     else if (a === '--tier') flags.tier = val();
     else if (a === '--model') flags.model = val();
-    else if (a === '--arm') { flags.arm = val(); if (!['both', 'raw', 'rtk'].includes(flags.arm)) throw new Error(`--arm must be both|raw|rtk`); }
+    else if (a === '--arm') { flags.arm = val(); if (!['both', 'raw', 'slimout'].includes(flags.arm)) throw new Error(`--arm must be both|raw|slimout`); }
     else if (a === '--shuffle-seed' || a === '--seed') { flags.seed = Number(val()); if (!Number.isFinite(flags.seed)) throw new Error('--seed must be a number'); }
     else if (a === '--concurrency') flags.concurrency = num('--concurrency', val(), { min: 1 });
     else if (a === '--timeout-ms') flags.timeoutMs = Number(val());
@@ -610,14 +641,14 @@ function patchSummaryWithReviews(outDir, reviews) {
 
 async function main() {
   let flags;
-  try { flags = parseArgs(process.argv.slice(2)); } catch (e) { console.error(`[rtk external-eval] ${e.message}\n\n${HELP}`); process.exitCode = 1; return; }
+  try { flags = parseArgs(process.argv.slice(2)); } catch (e) { console.error(`[slimout external-eval] ${e.message}\n\n${HELP}`); process.exitCode = 1; return; }
   if (flags.help) { console.log(HELP); return; }
 
   // --- import modes: third-party JSONL -> validated frozen DRAFT manifest ---
   if (flags.importSwebench || flags.importGeneric) {
     const kind = flags.importSwebench ? 'swebench' : 'generic';
     if (kind === 'swebench' && !flags.origin) {
-      console.error('[rtk external-eval] --import-swebench requires --origin <url> (registry provenance)');
+      console.error('[slimout external-eval] --import-swebench requires --origin <url> (registry provenance)');
       process.exitCode = 1;
       return;
     }
@@ -626,15 +657,15 @@ async function main() {
       const { rowErrors, draft, validation } = pipeline.buildDraftManifest({ kind, text, origin: flags.origin });
       const outPath = flags.outProvided ? flags.out : path.join(__dirname, `import-draft-${kind}.json`);
       pipeline.writeFrozenBundle(draft, outPath);
-      for (const err of rowErrors) console.error(`[rtk external-eval] ${kind} line ${err.line}: ${err.error}`);
-      console.log(`[rtk external-eval] wrote ${outPath}: ${draft.tasks.length} task(s), bundleHash ${draft.bundleHash.slice(0, 12)}…`);
+      for (const err of rowErrors) console.error(`[slimout external-eval] ${kind} line ${err.line}: ${err.error}`);
+      console.log(`[slimout external-eval] wrote ${outPath}: ${draft.tasks.length} task(s), bundleHash ${draft.bundleHash.slice(0, 12)}…`);
       if (!draft.tasks.length || !validation.ok) {
-        console.error(`[rtk external-eval] import produced no schema-valid manifest:\n${validation.errors.map((e) => `  - ${e}`).join('\n')}`);
+        console.error(`[slimout external-eval] import produced no schema-valid manifest:\n${validation.errors.map((e) => `  - ${e}`).join('\n')}`);
         process.exitCode = 1;
         return;
       }
     } catch (e) {
-      console.error(`[rtk external-eval] ${e.message}`);
+      console.error(`[slimout external-eval] ${e.message}`);
       process.exitCode = 1;
       return;
     }
@@ -650,11 +681,11 @@ async function main() {
       pipeline.writeFrozenBundle(bundle, outPath);
       const roundtrip = pipeline.loadFrozenBundle(outPath);
       if (!roundtrip.ok) throw new Error(`freshly written bundle failed verification: ${roundtrip.errors.join('; ')}`);
-      console.log(`[rtk external-eval] froze ${bundle.tasks.length} synthetic internal-sample task(s) -> ${outPath}`);
-      console.log(`[rtk external-eval] manifestId ${bundle.manifestId} | bundleHash ${bundle.bundleHash}`);
-      console.log('[rtk external-eval] SYNTHETIC tasks: harness exercise only, never external evidence.');
+      console.log(`[slimout external-eval] froze ${bundle.tasks.length} synthetic internal-sample task(s) -> ${outPath}`);
+      console.log(`[slimout external-eval] manifestId ${bundle.manifestId} | bundleHash ${bundle.bundleHash}`);
+      console.log('[slimout external-eval] SYNTHETIC tasks: harness exercise only, never external evidence.');
     } catch (e) {
-      console.error(`[rtk external-eval] ${e.message}`);
+      console.error(`[slimout external-eval] ${e.message}`);
       process.exitCode = 1;
       return;
     }
@@ -667,13 +698,13 @@ async function main() {
     try {
       const merged = pipeline.mergeReviewDecisions({ queuePath, decisionsPath: flags.mergeReviews });
       const { agreement } = merged;
-      console.log(`[rtk external-eval] merged ${merged.mergedCount} decision(s) from ${flags.mergeReviews}`);
-      console.log(`[rtk external-eval] human-vs-judge exact agreement ${(agreement.exactRate * 100).toFixed(0)}% Wilson [${agreement.wilson.lower}, ${agreement.wilson.upper}] over ${agreement.pairs} pair(s)`);
-      console.log(`[rtk external-eval] confirmed ${agreement.confusion.confirmed}, upgraded ${agreement.confusion.upgraded}, overturned ${agreement.confusion.overturned}`);
-      for (const err of merged.errors) console.error(`[rtk external-eval] decision error: ${err}`);
+      console.log(`[slimout external-eval] merged ${merged.mergedCount} decision(s) from ${flags.mergeReviews}`);
+      console.log(`[slimout external-eval] human-vs-judge exact agreement ${(agreement.exactRate * 100).toFixed(0)}% Wilson [${agreement.wilson.lower}, ${agreement.wilson.upper}] over ${agreement.pairs} pair(s)`);
+      console.log(`[slimout external-eval] confirmed ${agreement.confusion.confirmed}, upgraded ${agreement.confusion.upgraded}, overturned ${agreement.confusion.overturned}`);
+      for (const err of merged.errors) console.error(`[slimout external-eval] decision error: ${err}`);
       patchSummaryWithReviews(flags.out, { mergedCount: merged.mergedCount, errors: merged.errors, agreement, decisionsPath: flags.mergeReviews });
     } catch (e) {
-      console.error(`[rtk external-eval] ${e.message}`);
+      console.error(`[slimout external-eval] ${e.message}`);
       process.exitCode = 1;
       return;
     }
@@ -683,7 +714,7 @@ async function main() {
   if (flags.genSample) {
     const file = flags.outTasks || path.join(__dirname, 'tasks.sample.jsonl');
     genSample(file);
-    console.log(`[rtk external-eval] wrote ${file} — SYNTHETIC placeholders, never external evidence`);
+    console.log(`[slimout external-eval] wrote ${file} — SYNTHETIC placeholders, never external evidence`);
   }
 
   // --- task source: frozen verified manifest or legacy file ---------------------
@@ -692,7 +723,7 @@ async function main() {
   if (flags.manifest) {
     const loaded = pipeline.loadFrozenBundle(flags.manifest);
     if (!loaded.ok) {
-      console.error('[rtk external-eval] frozen manifest rejected:');
+      console.error('[slimout external-eval] frozen manifest rejected:');
       for (const err of loaded.errors) console.error(`  - ${err}`);
       if (loaded.driftedTaskIds.length) console.error(`  drifted task ids: ${loaded.driftedTaskIds.join(', ')}`);
       process.exitCode = 1;
@@ -700,23 +731,23 @@ async function main() {
     }
     tasks = loaded.tasks;
     manifestPin = loaded.pin;
-    console.log(`[rtk external-eval] manifest '${loaded.manifest.manifestId}' verified @ ${String(manifestPin.bundleHash).slice(0, 12)}… (${tasks.length} task(s))`);
+    console.log(`[slimout external-eval] manifest '${loaded.manifest.manifestId}' verified @ ${String(manifestPin.bundleHash).slice(0, 12)}… (${tasks.length} task(s))`);
   } else if (flags.tasks) {
-    try { tasks = loadTasks(flags.tasks); } catch (e) { console.error(`[rtk external-eval] ${e.message}`); process.exitCode = 1; return; }
+    try { tasks = loadTasks(flags.tasks); } catch (e) { console.error(`[slimout external-eval] ${e.message}`); process.exitCode = 1; return; }
   } else {
-    console.error(`[rtk external-eval] a task source is required: --manifest <bundle> or --tasks <file> (or --gen-sample)\n\n${HELP}`);
+    console.error(`[slimout external-eval] a task source is required: --manifest <bundle> or --tasks <file> (or --gen-sample)\n\n${HELP}`);
     process.exitCode = 1;
     return;
   }
   // Deterministic subset for pilots: first N tasks in manifest order.
   if (flags.limit > 0 && flags.limit < tasks.length) {
     tasks = tasks.slice(0, flags.limit);
-    console.log(`[rtk external-eval] --limit=${flags.limit}: using first ${tasks.length} task(s).`);
+    console.log(`[slimout external-eval] --limit=${flags.limit}: using first ${tasks.length} task(s).`);
   }
 
   let models;
-  try { models = resolveModels(flags); } catch (e) { console.error(`[rtk external-eval] ${e.message}`); process.exitCode = 1; return; }
-  if (!models.length) { console.error('[rtk external-eval] no models match --tier/--model'); process.exitCode = 1; return; }
+  try { models = resolveModels(flags); } catch (e) { console.error(`[slimout external-eval] ${e.message}`); process.exitCode = 1; return; }
+  if (!models.length) { console.error('[slimout external-eval] no models match --tier/--model'); process.exitCode = 1; return; }
 
   // Independent judge: any overlap with candidate models aborts startup.
   let judgeSetup = null;
@@ -724,12 +755,12 @@ async function main() {
     try {
       judgeSetup = pipeline.setupJudge({ judgeModel: flags.judgeModel, models });
     } catch (e) {
-      console.error(`[rtk external-eval] ${e.message}`);
+      console.error(`[slimout external-eval] ${e.message}`);
       process.exitCode = 1;
       return;
     }
     if (!judgeSetup.available) {
-      console.warn(`[rtk external-eval] judge '${flags.judgeModel}' unavailable (${judgeSetup.reason}) — recorded as unavailable; verdicts are not collected.`);
+      console.warn(`[slimout external-eval] judge '${flags.judgeModel}' unavailable (${judgeSetup.reason}) — recorded as unavailable; verdicts are not collected.`);
     }
   }
 
@@ -750,8 +781,20 @@ async function main() {
   }
 
   const judgeCtx = judgeSetup ? { enabled: judgeSetup.available, setup: judgeSetup, bundles: [] } : null;
+  // Resume: verdicts written by earlier invocations must appear in this run's
+  // summary, otherwise a resumed ladder would under-report judged pairs.
+  if (judgeCtx && judgeCtx.enabled) {
+    const priorJudges = path.join(flags.out, 'judges');
+    if (fs.existsSync(priorJudges)) {
+      for (const f of fs.readdirSync(priorJudges)) {
+        if (!f.endsWith('.json')) continue;
+        try { judgeCtx.bundles.push(JSON.parse(fs.readFileSync(path.join(priorJudges, f), 'utf8'))); } catch {}
+      }
+      if (judgeCtx.bundles.length) console.log(`[slimout external-eval] resume: ${judgeCtx.bundles.length} existing verdict(s) loaded`);
+    }
+  }
 
-  console.log(`[rtk external-eval] executing ${plan.rows.filter((r) => r.available).length}/${plan.counts.total} planned runs (${plan.rows.length - plan.rows.filter((r) => r.available).length} unavailable skipped)`);
+  console.log(`[slimout external-eval] executing ${plan.rows.filter((r) => r.available).length}/${plan.counts.total} planned runs (${plan.rows.length - plan.rows.filter((r) => r.available).length} unavailable skipped)`);
   const { results } = await executeAll(plan, {
     ...flags,
     outDir: flags.out,
@@ -763,8 +806,8 @@ async function main() {
   });
 
   const rawRuns = results.filter((r) => r.arm === 'raw');
-  const rtkRuns = results.filter((r) => r.arm === 'rtk');
-  const compare = lib.compareArms(rawRuns, rtkRuns);
+  const slimoutRuns = results.filter((r) => r.arm === 'slimout');
+  const compare = lib.compareArms(rawRuns, slimoutRuns);
   const meta = {
     generatedAt: new Date().toISOString(),
     seed: flags.seed,
@@ -780,7 +823,7 @@ async function main() {
   const { entries, leaked } = pipeline.buildFailureEntries(results);
   const corpusWritten = pipeline.appendFailureCorpus(entries, corpusPath);
   if (corpusWritten || leaked.length) {
-    console.log(`[rtk external-eval] failure corpus: appended ${corpusWritten} discordant entr(y/ies) -> ${corpusPath}${leaked.length ? `; REFUSED ${leaked.length} leak-suspect entr(y/ies)` : ''}`);
+    console.log(`[slimout external-eval] failure corpus: appended ${corpusWritten} discordant entr(y/ies) -> ${corpusPath}${leaked.length ? `; REFUSED ${leaked.length} leak-suspect entr(y/ies)` : ''}`);
   }
   meta.failures = pipeline.summarizeFailures(compare, entries);
 
@@ -792,7 +835,7 @@ async function main() {
     try {
       meta.nonInferiority = pipeline.nonInferioritySection(compare, flags.marginDelta);
     } catch (e) {
-      console.error(`[rtk external-eval] ${e.message}`);
+      console.error(`[slimout external-eval] ${e.message}`);
       process.exitCode = 1;
       return;
     }
@@ -806,15 +849,15 @@ async function main() {
     );
     meta.preregistration = preregistration;
     if (preregistration.mode === 'error') {
-      console.error(`[rtk external-eval] *** PRE-REGISTRATION MISMATCH *** ${preregistration.error}`);
+      console.error(`[slimout external-eval] *** PRE-REGISTRATION MISMATCH *** ${preregistration.error}`);
     } else if (preregistration.mode === 'validated' && !preregistration.ok) {
-      console.error('[rtk external-eval] *** PRE-REGISTRATION MISMATCH ***');
+      console.error('[slimout external-eval] *** PRE-REGISTRATION MISMATCH ***');
       for (const m of preregistration.mismatches) {
-        console.error(`[rtk external-eval]   field '${m.field}': promised ${JSON.stringify(m.promised)} but ran ${JSON.stringify(m.actual)}`);
+        console.error(`[slimout external-eval]   field '${m.field}': promised ${JSON.stringify(m.promised)} but ran ${JSON.stringify(m.actual)}`);
       }
-      console.error('[rtk external-eval] conclusions below are EXPLORATORY, not confirmatory.');
+      console.error('[slimout external-eval] conclusions below are EXPLORATORY, not confirmatory.');
     } else if (preregistration.mode === 'registered') {
-      console.log(`[rtk external-eval] preregistration snapshot registered -> ${preregistration.path}`);
+      console.log(`[slimout external-eval] preregistration snapshot registered -> ${preregistration.path}`);
     }
   }
 
@@ -830,7 +873,7 @@ async function main() {
     }));
     const artifacts = pipeline.writeSpotCheckArtifacts({ records: reviewRows, rate: flags.spotCheck, seed: flags.seed, outDir: flags.out });
     meta.spotChecks = { queue: artifacts.queuePath, readme: artifacts.readmePath, sampled: artifacts.picked.length };
-    console.log(`[rtk external-eval] spot-check queue: ${artifacts.picked.length} item(s) -> ${artifacts.queuePath}`);
+    console.log(`[slimout external-eval] spot-check queue: ${artifacts.picked.length} item(s) -> ${artifacts.queuePath}`);
   }
 
   // Merge human decisions against THIS run's queue when asked together.
@@ -841,9 +884,9 @@ async function main() {
         decisionsPath: flags.mergeReviews,
       });
       meta.reviews = { mergedCount: merged.mergedCount, errors: merged.errors, agreement: merged.agreement, decisionsPath: flags.mergeReviews };
-      console.log(`[rtk external-eval] human-vs-judge exact agreement ${(merged.agreement.exactRate * 100).toFixed(0)}% Wilson [${merged.agreement.wilson.lower}, ${merged.agreement.wilson.upper}]`);
+      console.log(`[slimout external-eval] human-vs-judge exact agreement ${(merged.agreement.exactRate * 100).toFixed(0)}% Wilson [${merged.agreement.wilson.lower}, ${merged.agreement.wilson.upper}]`);
     } catch (e) {
-      console.error(`[rtk external-eval] review merge failed: ${e.message}`);
+      console.error(`[slimout external-eval] review merge failed: ${e.message}`);
     }
   }
 
@@ -866,7 +909,7 @@ async function main() {
     ...(meta.spotChecks ? { spotChecks: meta.spotChecks } : {}),
   }, null, 2));
   fs.writeFileSync(path.join(flags.out, 'summary.md'), pipeline.renderSummaryMd(compare, meta));
-  console.log(`[rtk external-eval] wrote ${path.join(flags.out, 'summary.json')} and summary.md — verdict: ${compare.verdict}`);
+  console.log(`[slimout external-eval] wrote ${path.join(flags.out, 'summary.json')} and summary.md — verdict: ${compare.verdict}`);
   console.log(meta.banner.split('\n')[1]);
 }
 

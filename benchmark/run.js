@@ -82,7 +82,7 @@ function run({ writeJson = false } = {}) {
 
   const enc = encodingName();
   const md = [];
-  md.push('# RTK benchmark — evidence');
+  md.push('# SLIMOUT benchmark — evidence');
   md.push('');
   md.push(`Generated: ${new Date().toISOString()}`);
   md.push(`Commit: ${(() => { try { return require('child_process').execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })()}`);
@@ -100,7 +100,7 @@ function run({ writeJson = false } = {}) {
   md.push('> Fixtures are deterministic synthetic logs shaped like real tool output (see `benchmark/fixtures.js`, `datasets.js`).');
   md.push('> Reduction = `1 − emitted/raw`. Critical retained checks that every failure/error/total line the developer needs is still present.');
   md.push('> `*` Saved $/1k runs = tokensSaved × $2.50/1M (GPT-4o input price) × 1000 — blended table in `src/tokens.js` has Claude/Gemini too.');
-  md.push('> Latency = parser filter time per fixture (p50 proxy; wall-clock in `performance.now()`).<br> `tsc pass` raw is near-empty (tsc prints nothing on success); rtk collapses it to one line — the negative % reflects that the shell wrapper dominates.');
+  md.push('> Latency = parser filter time per fixture (p50 proxy; wall-clock in `performance.now()`).<br> `tsc pass` raw is near-empty (tsc prints nothing on success); slimout collapses it to one line — the negative % reflects that the shell wrapper dominates.');
   md.push('> Representative datasets: GitHub Actions, JSON/search results, CLI verbose, diff, stack, NDJSON, JUnit, SARIF, ANSI, Unicode — plus all 15+ tool parsers.');
   md.push('> Latency: p50/p95 measured in benchmark/perf.js (separate harness).');
 
@@ -117,12 +117,12 @@ if (require.main === module) {
   if (writeJson) {
     const out = path.join(__dirname, 'results.md');
     fs.writeFileSync(out, markdown);
-    console.log(`[rtk benchmark] wrote ${out} and benchmark/results.json`);
+    console.log(`[slimout benchmark] wrote ${out} and benchmark/results.json`);
   }
   console.log(markdown);
   const broken = rows.filter((r) => r.criticalNeedles.length && !r.criticalRetained);
   if (broken.length) {
-    console.error(`[rtk benchmark] FAIL — critical info lost in: ${broken.map((r) => r.label).join(', ')}`);
+    console.error(`[slimout benchmark] FAIL — critical info lost in: ${broken.map((r) => r.label).join(', ')}`);
     process.exitCode = 1;
   }
 }
