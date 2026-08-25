@@ -104,10 +104,12 @@ test('risk layer refuses profiles with measured loss history but never loses nee
 
 test('ladder escalates when the stronger rung loses signal', () => {
   // Force the issue: absurdly high bars mean nothing accepts → passthrough.
+  // (Risk-model gate disabled to isolate bar-driven escalation.)
   const r = filterAdaptive({
     output: bigVitestLog(50),
     exitCode: 1,
     parser: PARSERS.vitest,
+    riskModel: null,
     thresholds: { source: 'test', accept: { aggressive: 1.01, balanced: 1.01, conservative: 1.01 }, passthroughBelow: 1 },
   });
   assert.equal(r.level, 'passthrough');
@@ -169,4 +171,59 @@ test('priorSignals report format knowledge without filtering', () => {
   const genericP = priorSignals({ parserName: 'generic', argvMatched: false, rawText: 'hello world' });
   assert.equal(genericP.formatKnown, false);
   assert.equal(genericP.criticalLines, 0);
+});
+
+// --- Fail-open guarantees ------------------------------------------------------
+
+const THROWING_PARSER = {
+  name: 'thrower',
+  filter() { throw new Error('boom: parser bug'); },
+};
+
+test('fail-open: a parser that throws can never be accepted', () => {
+  const raw = 'FAIL src/a.test.ts\nAssertionError: boom\n ❯ src/a.test.ts:1:1';
+  const r = filterAdaptive({
+    output: raw, exitCode: 1, parser: THROWING_PARSER,
+    thresholds: { source: 'test', accept: { aggressive: 0.01, balanced: 0.01, conservative: 0.01 }, passthroughBelow: 0.05 },
+  });
+  assert.equal(r.level, 'passthrough');
+  assert.equal(r.output, raw, 'raw text must survive untouched');
+  assert.equal(r.failOpen, true);
+  assert.match(r.failOpenReason, /filter threw/);
+});
+
+test('fail-open: compression that empties non-empty output is refused', () => {
+  const emptying = { name: 'emptying', filter: () => ({ emitted: '' }) };
+  // Raw has no scored lines, so metrics alone would happily accept; the guard
+  // must not.
+  const raw = 'plain log line\nanother plain line';
+  const r = filterAdaptive({
+    output: raw, exitCode: 1, parser: emptying,
+    thresholds: { source: 'test', accept: { aggressive: 0.01, balanced: 0.01, conservative: 0.01 }, passthroughBelow: 0.05 },
+  });
+  assert.equal(r.level, 'passthrough');
+  assert.equal(r.output, raw);
+  assert.equal(r.failOpen, true);
+});
+
+test('fail-open: unfamiliar (generic) format needs stronger evidence', () => {
+  // Same input, same thresholds: a KNOWN parser is accepted where the generic
+  // one faces the uplifted bar. Risk-model gate disabled to isolate the
+  // unfamiliar-format behaviour under test.
+  const out = bigVitestLog(80);
+  const bars = { accept: { aggressive: 0.5, balanced: 0.45, conservative: 0.4 }, passthroughBelow: 0.1 };
+  const base = { thresholds: bars, riskModel: null };
+  const known = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.vitest, ...base });
+  const unknown = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.generic, ...base });
+  assert.equal(known.level, 'aggressive');
+  assert.notEqual(unknown.level, 'aggressive');
+  assert.ok(unknown.attempts[0].unfamiliarFormat === true);
+});
+
+test('accepted results carry explicit fail-open:false', () => {
+  const r = filterAdaptive({ output: bigVitestLog(200), exitCode: 1, parser: PARSERS.vitest });
+  if (r.level !== 'passthrough') {
+    assert.equal(r.failOpen, false);
+    assert.equal(r.failOpenReason, null);
+  }
 });

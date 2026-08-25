@@ -89,6 +89,9 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
     emitted = outputStripped.split('\n').slice(-30).join('\n');
   }
   const effectiveLevel = adaptiveResult ? adaptiveResult.level : level;
+  const failOpenInfo = adaptiveResult
+    ? { failOpen: !!adaptiveResult.failOpen, failOpenReason: adaptiveResult.failOpenReason || null }
+    : null;
 
   const lines = emitted.split('\n').filter(Boolean);
   try {
@@ -195,6 +198,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       fieldRetention: conf.details.fieldRetention,
       fallbackUsed,
       level: effectiveLevel,
+      ...(failOpenInfo ? { adaptive: failOpenInfo } : {}),
     },
     redactions,
     truncatedRaw,

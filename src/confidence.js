@@ -139,10 +139,24 @@ function resolveRawFallback(config) {
   };
 }
 
+/**
+ * Raw-fallback policy. Two distinct triggers with different caps:
+ *
+ *   confidence trigger (safety)  — output was NOT understood; the raw text is
+ *                                  the honest answer, so maxRawChars does NOT
+ *                                  apply. Too much output beats silently
+ *                                  removed critical information.
+ *   reduction trigger (cosmetic) — filtering barely helped; emitting the raw
+ *                                  body is polite, not protective, so the
+ *                                  size cap DOES apply.
+ */
 function shouldFallbackToRaw({ reductionPct, confidence, rawChars, rawFallback }) {
   if (!rawFallback || !rawFallback.enabled) return false;
-  if (!(Number.isFinite(rawChars) && rawChars > 0 && rawChars <= rawFallback.maxRawChars)) return false;
-  return reductionPct < rawFallback.minReductionPct || confidence < rawFallback.minConfidence;
+  if (!(Number.isFinite(rawChars) && rawChars > 0)) return false;
+  const safetyFail = Number.isFinite(confidence) && confidence < rawFallback.minConfidence;
+  if (safetyFail) return true;
+  if (!(Number.isFinite(rawChars) && rawChars <= rawFallback.maxRawChars)) return false;
+  return reductionPct < rawFallback.minReductionPct;
 }
 
 module.exports = {

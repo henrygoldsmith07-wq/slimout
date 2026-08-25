@@ -57,7 +57,13 @@ function filterOutput(opts = {}) {
       const { filterAdaptive } = require('./adaptive');
       const ad = filterAdaptive({ output, exitCode, parser, contextWindow: opts.contextWindow || 0 });
       emitted = ad.output;
-      meta.adaptive = { level: ad.level, confidence: ad.confidence, thresholdsSource: ad.thresholdsUsed.source };
+      meta.adaptive = {
+        level: ad.level,
+        confidence: ad.confidence,
+        thresholdsSource: ad.thresholdsUsed.source,
+        failOpen: !!ad.failOpen,
+        failOpenReason: ad.failOpenReason || null,
+      };
     } else {
       const maxLines = opts.maxLines != null
         ? Math.max(1, Math.round(opts.maxLines))

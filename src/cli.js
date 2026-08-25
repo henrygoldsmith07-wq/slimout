@@ -735,8 +735,14 @@ async function main(argv) {
       })) {
         fallbackUsed = true;
         const { text: rawRedactedText } = redact(outputStripped, { enabled: flags.redact });
-        const { emitted: truncatedRaw } = truncate(rawRedactedText, config.truncate);
-        redactedCore = truncatedRaw;
+        // Fail-open passthrough must not be re-capped by plain-mode limits:
+        // too much output beats silently removed critical information.
+        if (adaptiveResult && adaptiveResult.failOpen) {
+          redactedCore = rawRedactedText;
+        } else {
+          const { emitted: truncatedRaw } = truncate(rawRedactedText, config.truncate);
+          redactedCore = truncatedRaw;
+        }
       }
     } catch {}
 
@@ -763,6 +769,8 @@ async function main(argv) {
           vetoReason: a.vetoReason || undefined,
         })),
         reason: adaptiveResult.reason || null,
+        failOpen: !!adaptiveResult.failOpen,
+        failOpenReason: adaptiveResult.failOpenReason || null,
       };
     }
 

@@ -239,9 +239,15 @@ function priorSignals({ parserName, argvMatched, rawText }) {
   };
 }
 
+// Unfamiliar-format guard: an unrecognized parser gets a stiffer evidence
+// requirement at every rung. Generic shapes are where silent information loss
+// lives, so "probably fine" is not fine enough there.
+const UNFAMILIAR_FORMAT_UPLIFT = 0.05;
+
 function attemptAtLevel({ output, exitCode, parser, level, structural, contextWindow, preservationRules }) {
   const preset = LEVEL_PRESETS[level];
   let emitted;
+  let filterError = null;
   try {
     const filtered = parser.filter(output, exitCode, {
       maxLines: preset.maxLines,
@@ -249,7 +255,11 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
       preservationRules,
     });
     emitted = String(filtered == null ? '' : filtered.emitted ?? '');
-  } catch {
+  } catch (e) {
+    // A thrown parser is a candidate for fail-open, NOT a compression source:
+    // the tail-30 text below exists only so confidence can still be measured
+    // for reporting. The attempt is marked errored and can never be accepted.
+    filterError = String((e && e.message) || e);
     emitted = output.split('\n').slice(-30).join('\n');
   }
   if (exitCode !== 0 && structural) {
@@ -269,6 +279,8 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
     fieldRetention: conf.details.fieldRetention,
     reductionPct,
     chars: emitted.length,
+    filterError,
+    emptiedGuard: output.trim().length > 0 && emitted.trim().length === 0,
   };
 }
 
@@ -291,16 +303,37 @@ function filterAdaptive(opts = {}) {
   const ceilings = riskCeilings(thresholds);
   let lastRisk = null;
   const attempts = [];
-  for (const level of LADDER) {
+  // Fail-open rule 3: an unrecognized format NEVER receives maximum
+  // compression. The aggressive rung exists for outputs whose structure we
+  // know; 'generic' means we do not.
+  const unfamiliar = parser.name === 'generic';
+  const ladder = unfamiliar ? LADDER.filter((l) => l !== 'aggressive') : LADDER;
+  for (const level of ladder) {
     const attempt = attemptAtLevel({
       output, exitCode, parser, level, structural,
       contextWindow: opts.contextWindow,
       preservationRules: opts.preservationRules,
     });
-    const floor = thresholds.accept[level];
+    // Fail-open uplift for unfamiliar formats (clamped only when applied).
+    const floor = unfamiliar
+      ? Math.min(1, thresholds.accept[level] + UNFAMILIAR_FORMAT_UPLIFT)
+      : thresholds.accept[level];
+    if (unfamiliar) attempt.unfamiliarFormat = true;
     attempt.threshold = floor;
     attempt.cushion = round3(attempt.confidence - floor);
-    attempt.accepted = attempt.confidence >= floor;
+    // Fail-open rule 1: a rung whose filter threw can never be accepted —
+    // too much output beats silently trusting an error fallback.
+    if (attempt.filterError) {
+      attempt.accepted = false;
+      attempt.vetoReason = `filter threw (${attempt.filterError}) → fail-open`;
+    } else if (attempt.emptiedGuard) {
+      // Fail-open rule 2: compression that empties non-empty output is loss,
+      // whatever the confidence metrics say about unscored content.
+      attempt.accepted = false;
+      attempt.vetoReason = 'filter emptied non-empty output → fail-open';
+    } else {
+      attempt.accepted = attempt.confidence >= floor;
+    }
     if (attempt.accepted && riskModel) {
       const risk = predictLossRisk(riskModel, output, parser.name, exitCode, thresholds);
       if (risk) {
@@ -329,14 +362,18 @@ function filterAdaptive(opts = {}) {
         reductionPct: attempt.reductionPct,
         attempts,
         thresholdsUsed: thresholds,
+        failOpen: false,
+        failOpenReason: null,
         risk: attempt.risk ? { p: attempt.risk.p, band: attempt.risk.band } : undefined,
         prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
       };
     }
   }
-  // No rung cleared its bar (confidence or risk): the honest result is the
-  // unfiltered truth.
+  // No rung cleared its bar (confidence, risk, or a fail-open guard): the
+  // honest result is the unfiltered truth. Always prefer too much output over
+  // silently removed critical information.
   const riskVetoed = attempts.some((a) => a.vetoReason);
+  const failOpenReasons = attempts.filter((a) => a.vetoReason && /fail-open/.test(a.vetoReason)).map((a) => a.vetoReason);
   return {
     output,
     level: 'passthrough',
@@ -346,10 +383,16 @@ function filterAdaptive(opts = {}) {
     reductionPct: 0,
     attempts,
     thresholdsUsed: thresholds,
+    failOpen: true,
+    failOpenReason: failOpenReasons.length
+      ? failOpenReasons.join('; ')
+      : unfamiliar
+        ? `unfamiliar format (generic parser) with confidence below uplifted bars → pass through full output`
+        : null,
     risk: lastRisk ? { p: lastRisk.p, band: lastRisk.band } : undefined,
     reason: riskVetoed
       ? `${attempts.filter((a) => a.vetoReason).map((a) => a.vetoReason).join('; ')} → minimal/passthrough.`
-      : `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}).`,
+      : `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}${unfamiliar ? `, +${(UNFAMILIAR_FORMAT_UPLIFT * 100).toFixed(0)}pt unfamiliar-format uplift` : ''}).`,
     prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
   };
 }
@@ -395,6 +438,7 @@ module.exports = {
   LEVEL_PRESETS,
   DEFAULT_THRESHOLDS,
   DEFAULT_RISK_BANDS,
+  UNFAMILIAR_FORMAT_UPLIFT,
   loadThresholds,
   validateThresholds,
   loadRiskModel,

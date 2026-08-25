@@ -180,8 +180,13 @@ test('fallback triggers only when enabled, within cap, and below a threshold', (
   const healthy = { reductionPct: 50, confidence: 0.9 };
   assert.equal(call(healthy), false, 'healthy metrics do not trigger');
   assert.equal(call({ rawChars: 0 }), false, 'nothing to emit');
-  assert.equal(call({ rawChars: 20001 }), false, 'above maxRawChars cap');
-  assert.equal(call({ rawChars: 20000 }), true, 'exactly at the cap still allowed');
+  // Size cap governs only the cosmetic (reduction) trigger:
+  assert.equal(call({ rawChars: 20001, confidence: 1, reductionPct: 0 }), false, 'above cap with healthy confidence does not trigger');
+  assert.equal(call({ rawChars: 20000, confidence: 1, reductionPct: 0 }), true, 'at cap, cosmetic no-reduction trigger still allowed');
+  // Safety trigger ignores the size cap entirely — too much output beats
+  // silently removed critical information:
+  assert.equal(call({ rawChars: 20001, reductionPct: 99 }), true, 'low confidence above cap still triggers (safety)');
+  assert.equal(call({ rawChars: 20000, confidence: 1, reductionPct: 9 }), true, 'exactly at the cap, cosmetic trigger allowed');
   // Boundary semantics: strictly-below thresholds trigger, equal does not.
   assert.equal(call({ reductionPct: 10, confidence: 1 }), false, 'reduction equal to threshold is not below it');
   assert.equal(call({ reductionPct: 9, confidence: 1 }), true, 'reduction just under threshold triggers');
