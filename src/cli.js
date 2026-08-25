@@ -693,8 +693,11 @@ function main(argv) {
         thresholdsSource: adaptiveResult.thresholdsUsed.source,
         accept: adaptiveResult.thresholdsUsed.accept,
         passthroughBelow: adaptiveResult.thresholdsUsed.passthroughBelow,
+        riskBands: adaptiveResult.thresholdsUsed.riskBands,
+        risk: adaptiveResult.risk || null,
         ladder: (adaptiveResult.attempts || []).map((a) => ({
           level: a.level, confidence: a.confidence, threshold: a.threshold, accepted: a.accepted,
+          vetoReason: a.vetoReason || undefined,
         })),
         reason: adaptiveResult.reason || null,
       };

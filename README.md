@@ -72,6 +72,40 @@ that artifact and falls back to documented defaults if it is missing or
 malformed. The payload's `compression.adaptive` block records which thresholds
 were used and how the ladder walked, so every adaptive decision is auditable.
 
+### Empirical risk policy
+
+Confidence alone says what survived; it cannot say whether the *next* output's
+shape is historically lossy. On top of the ladder sits an **empirical risk
+model**: logistic regression (hand-rolled, zero deps) trained on real evidence
+to predict P(information loss | features). Features are extracted from the raw
+text only (`src/features.js`) — parser confidence prior, tool family,
+critical-field count, size/line counts, stack depth, error counts,
+unrecognized-line fraction, warning density, exit-code and structural buckets —
+and the model gates each accepted rung against per-level loss ceilings:
+
+```
+predicted risk < 0.1%   → aggressive allowed
+predicted risk < 0.5%   → balanced allowed
+predicted risk < 2%     → conservative allowed
+above that              → minimal / passthrough only
+```
+
+The model is retrained from the corpus by `node benchmark/train-risk-model.mjs`
+(`--write` is implicit), which commits `src/lib/generated/riskModel.json`. If
+that artifact is absent or malformed, the risk gate is inert and behavior is
+exactly the confidence ladder described above. Ceilings can be overridden in
+`src/thresholds.json` under `"riskBands"`.
+
+**Honesty about the training data** (from the trainer's own report): the
+dataset was 1,337 rows (805 corpus logs × {aggressive, balanced}, unmeasurable
+rows excluded) with **27 positives** — needle-loss events relative to the same
+pipeline at conservative, plus SWE failure-corpus entries as positives.
+Holdout AUC was 1.00 on this corpus, but positives are thin and tsc-heavy, so
+per-family calibration is thin too; bands are recalibrated by rerunning the
+trainer, and inputs whose content the machinery cannot recognize (>50%
+unrecognized lines — no measurable loss history exists for them) are refused by
+an explicit uncertainty guard rather than by a guessed probability.
+
 ## Evidence
 
 Everything numeric in this section is **generated** by

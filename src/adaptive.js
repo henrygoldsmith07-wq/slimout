@@ -33,6 +33,86 @@ const fs = require('fs');
 const path = require('path');
 const { computeConfidence } = require('./confidence');
 
+// ---------------------------------------------------------------------------
+// Empirical risk policy (additive layer on top of the confidence ladder).
+//
+// After a rung clears its confidence bar, a trained model
+// (src/lib/generated/riskModel.json, built by benchmark/train-risk-model.mjs)
+// predicts P(information loss | features) from the RAW text. The rung is only
+// accepted if that prediction sits inside the level's loss ceiling. Bands,
+// per the user-facing policy:
+//
+//   predicted risk ≤ 0.1%  → aggressive allowed
+//   ≤ 0.5%                 → balanced allowed
+//   ≤ 2%                   → conservative allowed
+//   above that             → minimal / passthrough only
+//
+// If the model file is missing or malformed the risk gate is silently inert
+// and behavior is exactly the pre-risk confidence ladder (documented
+// fallback). Ceilings can be overridden via `riskBands` in src/thresholds.json.
+// ---------------------------------------------------------------------------
+
+const DEFAULT_RISK_BANDS = { aggressive: 0.001, balanced: 0.005, conservative: 0.02 };
+
+let _riskModel; // undefined = not yet tried; null = absent/malformed
+function loadRiskModel(modelPath) {
+  if (!modelPath && _riskModel !== undefined) return _riskModel;
+  const file = modelPath || path.join(__dirname, 'lib', 'generated', 'riskModel.json');
+  let m = null;
+  try {
+    const { loadModel } = require('./risk-model');
+    m = loadModel(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch {}
+  if (!modelPath) _riskModel = m;
+  return m;
+}
+
+/** Risk ceilings for this call: thresholds.json `riskBands` override defaults. */
+function riskCeilings(thresholds) {
+  const rb = thresholds && thresholds.riskBands;
+  if (
+    rb &&
+    typeof rb === 'object' &&
+    [rb.aggressive, rb.balanced, rb.conservative].every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
+    return { aggressive: rb.aggressive, balanced: rb.balanced, conservative: rb.conservative };
+  }
+  return DEFAULT_RISK_BANDS;
+}
+
+/**
+ * Predict P(loss | features) for raw output under the given parser. Returns
+ * null on any failure — feature extraction or prediction must never be able to
+ * break filtering itself.
+ */
+/**
+ * Predict P(loss | features) for raw output under the given parser. Returns
+ * null on any failure — feature extraction or prediction must never be able to
+ * break filtering itself.
+ *
+ * UNKNOWN-CONTENT GUARD: when more than half the non-empty lines match
+ * nothing the machinery recognizes (no parser rule, no severity keyword, no
+ * source-file mention), there is no measurable loss history for this profile —
+ * the training labels are undefined there. Claiming safety would be a guess,
+ * so the effective risk is treated as maximal and only passthrough survives.
+ */
+const UNKNOWN_CONTENT_PCT = 0.5;
+
+function predictLossRisk(riskModel, rawText, parserName, exitCode, thresholds) {
+  try {
+    const { extractionFeatures, toVector } = require('./features');
+    const { predictRisk, riskBand } = require('./risk-model');
+    const feats = extractionFeatures(rawText, { parserName, exitCode });
+    if (feats.unknownLinePct > UNKNOWN_CONTENT_PCT) {
+      return { p: 1, band: 'minimal', unmeasurable: true };
+    }
+    const p = predictRisk(riskModel, toVector(feats));
+    return { p, band: riskBand(p, riskCeilings(thresholds)) };
+  } catch {
+    return null;
+  }
+}
+
 // Most → least compressive. The walk order IS the policy: always try to
 // compress harder first, and let measured evidence — not optimism — decide
 // when to stop.
@@ -53,6 +133,7 @@ const DEFAULT_THRESHOLDS = {
   source: 'defaults',
   accept: { aggressive: 0.99, balanced: 0.82, conservative: 0.55 },
   passthroughBelow: 0.2,
+  riskBands: DEFAULT_RISK_BANDS,
 };
 
 let _cached = null;
@@ -83,6 +164,7 @@ function clone(t) {
     source: t.source,
     accept: { ...t.accept },
     passthroughBelow: t.passthroughBelow,
+    riskBands: { ...(t.riskBands || DEFAULT_RISK_BANDS) },
     provenance: t.provenance || undefined,
   };
 }
@@ -101,6 +183,9 @@ function validateThresholds(parsed) {
     parsed.accept.balanced >= parsed.accept.conservative &&
     parsed.accept.conservative >= parsed.passthroughBelow;
   if (!ok) return clone(DEFAULT_THRESHOLDS);
+  const riskBands = validRiskBands(parsed.riskBands)
+    ? { aggressive: parsed.riskBands.aggressive, balanced: parsed.riskBands.balanced, conservative: parsed.riskBands.conservative }
+    : { ...DEFAULT_RISK_BANDS };
   return {
     source: typeof parsed.source === 'string' ? parsed.source : 'unknown',
     accept: {
@@ -109,8 +194,17 @@ function validateThresholds(parsed) {
       conservative: parsed.accept.conservative,
     },
     passthroughBelow: parsed.passthroughBelow,
+    riskBands,
     provenance: parsed.provenance || undefined,
   };
+}
+
+/** riskBands override: three finite numbers, ceilings non-decreasing down the ladder. */
+function validRiskBands(rb) {
+  if (!rb || typeof rb !== 'object') return false;
+  const v = [rb.aggressive, rb.balanced, rb.conservative];
+  if (!v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 1)) return false;
+  return rb.aggressive <= rb.balanced && rb.balanced <= rb.conservative;
 }
 
 function inUnit(v) {
@@ -191,6 +285,11 @@ function filterAdaptive(opts = {}) {
   if (!output || !parser) return empty;
 
   const structural = opts.structural === undefined ? defaultStructural() : opts.structural;
+  // Risk gate is active only when a valid model is available. Callers can
+  // inject one (opts.riskModel) or disable it explicitly (riskModel: null).
+  const riskModel = 'riskModel' in opts ? opts.riskModel : loadRiskModel();
+  const ceilings = riskCeilings(thresholds);
+  let lastRisk = null;
   const attempts = [];
   for (const level of LADDER) {
     const attempt = attemptAtLevel({
@@ -202,6 +301,20 @@ function filterAdaptive(opts = {}) {
     attempt.threshold = floor;
     attempt.cushion = round3(attempt.confidence - floor);
     attempt.accepted = attempt.confidence >= floor;
+    if (attempt.accepted && riskModel) {
+      const risk = predictLossRisk(riskModel, output, parser.name, exitCode, thresholds);
+      if (risk) {
+        const ceiling = ceilings[level];
+        lastRisk = { p: round6(risk.p), band: risk.band };
+        attempt.risk = { ...lastRisk, ceiling, unmeasurable: !!risk.unmeasurable || undefined };
+        if (risk.p > ceiling) {
+          attempt.accepted = false;
+          attempt.vetoReason = risk.unmeasurable
+            ? `content unrecognized (no measurable loss history) → ${level} refused`
+            : `predicted loss risk ${(risk.p * 100).toFixed(3)}% exceeds ${level} ceiling ${(ceiling * 100).toFixed(2)}%`;
+        }
+      }
+    }
     attempts.push(attempt);
     if (attempt.accepted) {
       // Safety net for exotic learned configs: an acceptance that still sits
@@ -216,11 +329,14 @@ function filterAdaptive(opts = {}) {
         reductionPct: attempt.reductionPct,
         attempts,
         thresholdsUsed: thresholds,
+        risk: attempt.risk ? { p: attempt.risk.p, band: attempt.risk.band } : undefined,
         prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
       };
     }
   }
-  // No rung cleared its bar: the honest result is the unfiltered truth.
+  // No rung cleared its bar (confidence or risk): the honest result is the
+  // unfiltered truth.
+  const riskVetoed = attempts.some((a) => a.vetoReason);
   return {
     output,
     level: 'passthrough',
@@ -230,7 +346,10 @@ function filterAdaptive(opts = {}) {
     reductionPct: 0,
     attempts,
     thresholdsUsed: thresholds,
-    reason: `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}).`,
+    risk: lastRisk ? { p: lastRisk.p, band: lastRisk.band } : undefined,
+    reason: riskVetoed
+      ? `${attempts.filter((a) => a.vetoReason).map((a) => a.vetoReason).join('; ')} → minimal/passthrough.`
+      : `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}).`,
     prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
   };
 }
@@ -253,25 +372,33 @@ function round3(x) {
   return Math.round(x * 1000) / 1000;
 }
 
+function round6(x) {
+  return Math.round(x * 1e6) / 1e6;
+}
+
 /** One-line human explanation of a filterAdaptive result. */
 function explainAdaptive(result) {
   if (!result) return '';
   const t = result.thresholdsUsed;
   const walked = (result.attempts || [])
-    .map((a) => `${a.level}: conf ${a.confidence.toFixed(2)} vs ${a.threshold.toFixed(2)} → ${a.accepted ? 'accepted' : 'rejected'}`)
+    .map((a) => `${a.level}: conf ${a.confidence.toFixed(2)} vs ${a.threshold.toFixed(2)} → ${a.accepted ? 'accepted' : 'rejected'}${a.vetoReason ? ' (risk)' : ''}`)
     .join('; ');
+  const risk = result.risk ? ` — risk ${(result.risk.p * 100).toFixed(3)}% (${result.risk.band} band)` : '';
   if (result.level === 'passthrough') {
-    return `passthrough — ${result.reason || 'below floor'} [${walked}]`;
+    return `passthrough — ${result.reason || 'below floor'} [${walked}]${risk}`;
   }
-  return `${result.level} — confidence ${Number(result.confidence).toFixed(2)} cleared ${Number(result.attempts.find((a) => a.level === result.level).threshold).toFixed(2)} (source: ${t.source}) [${walked}]`;
+  return `${result.level} — confidence ${Number(result.confidence).toFixed(2)} cleared ${Number(result.attempts.find((a) => a.level === result.level).threshold).toFixed(2)} (source: ${t.source})${risk} [${walked}]`;
 }
 
 module.exports = {
   LADDER,
   LEVEL_PRESETS,
   DEFAULT_THRESHOLDS,
+  DEFAULT_RISK_BANDS,
   loadThresholds,
   validateThresholds,
+  loadRiskModel,
+  riskCeilings,
   priorSignals,
   attemptAtLevel,
   filterAdaptive,

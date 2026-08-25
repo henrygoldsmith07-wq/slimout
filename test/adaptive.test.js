@@ -74,7 +74,10 @@ test('loadThresholds reads the committed learned artifact', () => {
 // --- The ladder ---------------------------------------------------------------
 
 test('known-format failure output clears aggressive and keeps every critical line', () => {
-  const out = bigVitestLog(200);
+  // 30 passing lines: dense enough to prove compression, small enough that the
+  // empirical risk model (see test/risk-model.test.js) still rates this
+  // profile inside the top-rung loss ceilings.
+  const out = bigVitestLog(30);
   const r = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.vitest });
   assert.ok(['aggressive', 'balanced'].includes(r.level), `expected top rungs, got ${r.level}`);
   assert.ok(out.includes('AssertionError'));
@@ -83,6 +86,20 @@ test('known-format failure output clears aggressive and keeps every critical lin
   }
   assert.ok(r.reductionPct > 0.8, `expected heavy compression, got ${(r.reductionPct * 100).toFixed(0)}%`);
   assert.equal(r.attempts.length, LADDER.indexOf(r.level) + 1);
+});
+
+test('risk layer refuses profiles with measured loss history but never loses needles', () => {
+  // 800 passing-noise lines around one failure: confidence is perfect, but
+  // this shape is where historical needle losses happened, so the empirical
+  // risk model escalates it out of the strong rungs. Whatever the level, no
+  // critical line may be lost.
+  const out = bigVitestLog(800);
+  const r = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.vitest });
+  assert.ok(r.risk, 'risk payload attached when a model is present');
+  assert.ok(['conservative', 'passthrough'].includes(r.level), `expected cautious routing, got ${r.level}`);
+  for (const needle of ['FAIL src/lib/billing.test.ts > createInvoice > case 0', 'billing.ts:142:19']) {
+    assert.ok(r.output.includes(needle), `lost needle: ${needle}`);
+  }
 });
 
 test('ladder escalates when the stronger rung loses signal', () => {
@@ -139,7 +156,7 @@ test('determinism: same input, same trace', () => {
 // --- Explainability -----------------------------------------------------------
 
 test('explainAdaptive narrates the walk', () => {
-  const r = filterAdaptive({ output: bigVitestLog(80), exitCode: 1, parser: PARSERS.vitest });
+  const r = filterAdaptive({ output: bigVitestLog(20), exitCode: 1, parser: PARSERS.vitest });
   const text = explainAdaptive(r);
   assert.match(text, /confidence [\d.]+ cleared [\d.]+/);
   assert.match(text, /accepted|rejected/);
