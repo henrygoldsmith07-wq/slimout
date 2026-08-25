@@ -186,8 +186,8 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 ### Real-agent pipeline status (frozen SWE-bench study)
 
 - Manifest `swebench-real-v1` (951aeaf0…) | runs: 4 | judged pairs: 2
-- Success so far: raw 0/2, slimout 0/2 — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
-- Mean input tokens/run: raw 28641 vs slimout 20882.
+- Task success: raw 0.0% vs slimout 0.0% — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
+- Input tokens/task: raw 28641 vs slimout 20882 | cost/task: $0 vs $0 | time/task: 164613ms vs 50436ms.
 
 ### Disagreement forensics
 

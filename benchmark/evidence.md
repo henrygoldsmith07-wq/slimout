@@ -1,7 +1,7 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-08-25T10:09:43.742Z
-slimout commit: 402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4
+Generated: 2026-08-25T11:22:06.986Z
+slimout commit: 9f001f105d19290ddda05bf47ad15ecb6aa0e762
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.26200 x64
@@ -37,7 +37,7 @@ node: v24.16.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 2.31ms vs raw 8.01ms (3.46×); reduction adjusted to 337.6%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 2.82ms vs raw 10ms (3.72×); reduction adjusted to 362.7%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -104,8 +104,16 @@ No discordant pairs recorded yet (`benchmark/dissect.js` examines the eval direc
 
 - Manifest: `swebench-real-v1` @ 951aeaf032b2… | agent model(s): nvidia/nemotron-3-super-120b-a12b:free
 - Runs recorded: 4 (raw n=2, slimout n=2) | judged pairs: 2 (2 verdict file(s) on disk)
-- Submitted-fix success: raw 0.0% (0/2) vs slimout 0.0% (0/2)
-- Mean agent input tokens/run: raw 28,641 vs slimout 20,882
+
+| Metric | RAW | SLIMOUT | Δ |
+| --- | ---: | ---: | ---: |
+| Task success | 0.0% (0/2) | 0.0% (0/2) | +0.0pp |
+| Input tokens/task | 28641 | 20882 | -7759.0% |
+| Output tokens/task | 9751 | 4052 | -5699.0% |
+| Cost/task | $0.0000 | $0.0000 | — |
+| Agent turns (tool calls) | 5 | 3 | -2.0% |
+| Retries/task | 3 | 1.5 | — |
+| Time/task (ms) | 164613 | 50436 | -114177.0% |
 - Paired verdict at this scale: **not-demonstrated** — pilot-scale, not a claim.
 
 ```

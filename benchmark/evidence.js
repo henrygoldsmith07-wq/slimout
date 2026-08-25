@@ -92,7 +92,12 @@ function externalEvalStatus() {
         successes: a.successes || 0,
         successRate: a.successRate != null ? a.successRate : null,
         meanInputTokens: a.meanInputTokens != null ? Math.round(a.meanInputTokens) : null,
+        meanOutputTokens: a.meanOutputTokens != null ? Math.round(a.meanOutputTokens) : null,
         meanToolCalls: a.meanToolCalls != null ? Math.round(a.meanToolCalls * 100) / 100 : null,
+        meanRetries: a.meanRetries != null ? Math.round(a.meanRetries * 100) / 100 : null,
+        meanWallClockMs: a.meanWallClockMs != null ? Math.round(a.meanWallClockMs) : null,
+        totalCostUsd: a.totalCostUsd != null ? a.totalCostUsd : null,
+        costPerTaskUsd: a.n ? Math.round(((a.totalCostUsd || 0) / a.n) * 1e4) / 1e4 : null,
       };
     }
     out.arms = arms;
@@ -199,8 +204,9 @@ function renderReadmeEvidenceBlock({ manifest, pStats, pEq, nsPrimary, retention
     const raw = ev.arms.raw || {};
     const sl = ev.arms.slimout || {};
     L.push(`- Manifest \`${ev.manifestId}\` (${ev.bundleHash ? String(ev.bundleHash).slice(0, 8) : 'n/a'}…) | runs: ${ev.runFiles} | judged pairs: ${ev.judge ? ev.judge.judgedPairs : 0}`);
-    L.push(`- Success so far: raw ${raw.successes ?? 0}/${raw.n ?? 0}, slimout ${sl.successes ?? 0}/${sl.n ?? 0} — verdict at this scale: **${ev.verdict || 'n/a'}** (pilot-scale, not a claim).`);
-    L.push(`- Mean input tokens/run: raw ${raw.meanInputTokens ?? 'n/a'} vs slimout ${sl.meanInputTokens ?? 'n/a'}.`);
+    L.push(`- Task success: raw ${raw.successRate != null ? (raw.successRate * 100).toFixed(1) + '%' : 'n/a'} vs slimout ${sl.successRate != null ? (sl.successRate * 100).toFixed(1) + '%' : 'n/a'} — verdict at this scale: **${ev.verdict || 'n/a'}** (pilot-scale, not a claim).`);
+    const f1v = (x) => (x == null ? '\u2014' : x);
+    L.push(`- Input tokens/task: raw ${f1v(raw.meanInputTokens)} vs slimout ${f1v(sl.meanInputTokens)} | cost/task: $${raw.costPerTaskUsd ?? '\u2014'} vs $${sl.costPerTaskUsd ?? '\u2014'} | time/task: ${f1v(raw.meanWallClockMs)}ms vs ${f1v(sl.meanWallClockMs)}ms.`);
   L.push('');
   L.push('### Disagreement forensics');
   L.push('');
@@ -448,8 +454,24 @@ function main() {
     const raw = ev.arms.raw || {};
     const sl = ev.arms.slimout || {};
     lines.push(`- Runs recorded: ${ev.runFiles != null ? ev.runFiles : 'n/a'} (raw n=${raw.n ?? 0}, slimout n=${sl.n ?? 0}) | judged pairs: ${ev.judge ? ev.judge.judgedPairs : (ev.verdictFiles || 0)}${ev.verdictFiles ? ` (${ev.verdictFiles} verdict file(s) on disk)` : ''}`);
-    lines.push(`- Submitted-fix success: raw ${raw.successRate != null ? (raw.successRate * 100).toFixed(1) + '%' : 'n/a'} (${raw.successes ?? 0}/${raw.n ?? 0}) vs slimout ${sl.successRate != null ? (sl.successRate * 100).toFixed(1) + '%' : 'n/a'} (${sl.successes ?? 0}/${sl.n ?? 0})`);
-    lines.push(`- Mean agent input tokens/run: raw ${raw.meanInputTokens != null ? raw.meanInputTokens.toLocaleString() : 'n/a'} vs slimout ${sl.meanInputTokens != null ? sl.meanInputTokens.toLocaleString() : 'n/a'}`);
+    // Definition-of-done table: the study's headline output.
+    const f1 = (x, suf = '') => (x == null ? '—' : `${x}${suf}`);
+    const usd = (x) => (x == null ? '—' : `$${Number(x).toFixed(4)}`);
+    lines.push('');
+    lines.push('| Metric | RAW | SLIMOUT | Δ |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    const dr = (a, b, inv = false) => {
+      if (a == null || b == null) return '—';
+      const d = b - a;
+      return `${d >= 0 ? '+' : ''}${d.toFixed(1)}${inv ? '%' : ''}`;
+    };
+    lines.push(`| Task success | ${f1(raw.successRate != null ? (raw.successRate * 100).toFixed(1) : null, '%')} (${raw.successes ?? 0}/${raw.n ?? 0}) | ${f1(sl.successRate != null ? (sl.successRate * 100).toFixed(1) : null, '%')} (${sl.successes ?? 0}/${sl.n ?? 0}) | ${dr(raw.successRate != null ? raw.successRate * 100 : null, sl.successRate != null ? sl.successRate * 100 : null)}pp |`);
+    lines.push(`| Input tokens/task | ${f1(raw.meanInputTokens)} | ${f1(sl.meanInputTokens)} | ${raw.meanInputTokens ? dr(raw.meanInputTokens, sl.meanInputTokens, true) : '—'} |`);
+    lines.push(`| Output tokens/task | ${f1(raw.meanOutputTokens)} | ${f1(sl.meanOutputTokens)} | ${dr(raw.meanOutputTokens, sl.meanOutputTokens, true)} |`);
+    lines.push(`| Cost/task | ${usd(raw.costPerTaskUsd)} | ${usd(sl.costPerTaskUsd)} | ${raw.costPerTaskUsd ? dr(raw.costPerTaskUsd * 100, sl.costPerTaskUsd * 100, true) : '—'} |`);
+    lines.push(`| Agent turns (tool calls) | ${f1(raw.meanToolCalls)} | ${f1(sl.meanToolCalls)} | ${dr(raw.meanToolCalls, sl.meanToolCalls, true)} |`);
+    lines.push(`| Retries/task | ${f1(raw.meanRetries)} | ${f1(sl.meanRetries)} | — |`);
+    lines.push(`| Time/task (ms) | ${f1(raw.meanWallClockMs)} | ${f1(sl.meanWallClockMs)} | ${raw.meanWallClockMs ? dr(raw.meanWallClockMs, sl.meanWallClockMs, true) : '—'} |`);
     lines.push(`- Paired verdict at this scale: **${ev.verdict || 'n/a'}** — pilot-scale, not a claim.`);
   }
   lines.push('');

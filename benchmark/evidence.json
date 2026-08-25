@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-25T10:09:43.742Z",
+  "generatedAt": "2026-08-25T11:22:06.986Z",
   "provenance": {
-    "slimoutCommit": "402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4",
-    "slimoutShortCommit": "402fb2d",
+    "slimoutCommit": "9f001f105d19290ddda05bf47ad15ecb6aa0e762",
+    "slimoutShortCommit": "9f001f1",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "402fb2d174132f5b2cd1ca7d38b7b67b2e38d8d4",
+    "repositoryCommit": "9f001f105d19290ddda05bf47ad15ecb6aa0e762",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T10:09:43.742Z",
+    "executionDate": "2026-08-25T11:22:06.986Z",
     "nodeVersion": "v24.16.0",
     "benchmarkName": "evidence"
   },
@@ -58,10 +58,10 @@
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 2401.8203999999987,
-      "totalLatencySlimout": 694.0416000000026,
-      "avgLatencyRaw": 8.006067999999996,
-      "avgLatencySlimout": 2.313472000000009
+      "totalLatencyRaw": 3143.0669999999955,
+      "totalLatencySlimout": 845.3664000000012,
+      "avgLatencyRaw": 10.476889999999985,
+      "avgLatencySlimout": 2.817888000000004
     },
     "equivalence": {
       "n": 300,
@@ -262,14 +262,24 @@
         "successes": 0,
         "successRate": 0,
         "meanInputTokens": 28641,
-        "meanToolCalls": 5
+        "meanOutputTokens": 9751,
+        "meanToolCalls": 5,
+        "meanRetries": 3,
+        "meanWallClockMs": 164613,
+        "totalCostUsd": 0,
+        "costPerTaskUsd": 0
       },
       "slimout": {
         "n": 2,
         "successes": 0,
         "successRate": 0,
         "meanInputTokens": 20882,
-        "meanToolCalls": 3
+        "meanOutputTokens": 4052,
+        "meanToolCalls": 3,
+        "meanRetries": 1.5,
+        "meanWallClockMs": 50436,
+        "totalCostUsd": 0,
+        "costPerTaskUsd": 0
       }
     },
     "verdict": "not-demonstrated",
