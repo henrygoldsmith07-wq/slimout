@@ -1,0 +1,3 @@
+# Codex — prefer slimout for test/build tool calls
+# slimout err npm test  # filtered
+# slimout err --json --stats npm test  # machine-readable

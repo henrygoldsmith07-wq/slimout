@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-25T06:27:59.353Z",
+  "generatedAt": "2026-08-25T07:51:04.103Z",
   "provenance": {
     "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
     "benchmarkVersion": "0.4.0",
@@ -534,14 +534,21 @@
   },
   "evidence": {
     "corpusInventory": {
-      "total": 51,
+      "total": 805,
       "byProvenance": {
         "synthetic": 29,
         "adversarial": 14,
-        "captured": 8
+        "captured": 762
       }
     },
-    "pairedCount": 300
+    "pairedCount": 300,
+    "externalEval": {
+      "present": true,
+      "manifestId": "swebench-real-v1",
+      "runFiles": 4,
+      "verdictFiles": 2,
+      "verdict": "not-demonstrated"
+    }
   },
   "retention": {
     "cases": 50,

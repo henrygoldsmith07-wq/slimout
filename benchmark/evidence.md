@@ -1,9 +1,9 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-08-25T06:27:52.034Z
-slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+Generated: 2026-08-25T07:50:11.350Z
+slimout commit: 26fd4b293bfa0be848ebab27d33b06b2d08eb8ee
 benchmark version: 0.4.0
-corpus version: corpus-52-f25f6ab5
+corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.26200 x64
 node: v24.16.0
 
@@ -13,12 +13,12 @@ node: v24.16.0
 | --- | --- | ---: | --- |
 | Agent tasks (paired) | synthetic | 300 | no — regression guard only |
 | Fixture cases (precondition) | synthetic | 5 | no — regression guard only |
-| Tool-output logs | captured | 8 | yes, but far below target (0/200 CI-log target) |
+| Tool-output logs | captured | 762 | yes, but far below target (0/200 CI-log target) |
 | Tool-output logs | adversarial | 14 | no — stress inputs, not measurements |
 | Tool-output logs | synthetic | 29 | no — regression guard only |
 | Real agent tasks | captured | 0 | **the gap that blocks the headline claim** |
 
-> Synthetic data is never counted as real-world corpus evidence. The 6 captured logs are genuine command output but are CI logs, not agent tasks, and do not approach the coverage targets.
+> Synthetic and adversarial data are never counted as real-world corpus evidence. The 762 captured-real outputs are genuine command output with per-item provenance (sha256/host/command); captured volume is grown continuously via `benchmark/grow-corpus.cjs` toward the coverage targets below.
 
 ## Task success (synthetic paired benchmark)
 
@@ -37,7 +37,7 @@ node: v24.16.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 4.50ms vs raw 18ms (3.93×); reduction adjusted to 383.4%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 2.59ms vs raw 9.63ms (3.71×); reduction adjusted to 362.3%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -50,21 +50,21 @@ node: v24.16.0
 
 | Field | Retention | Cases with field |
 | --- | ---: | ---: |
-| filename | 33% | 49 |
-| path | 58% | 34 |
-| line number | 33% | 37 |
-| column | 32% | 33 |
-| VS-style positional ref | 100% | 1 |
-| error type | 98% | 47 |
-| failed test name | 100% | 10 |
-| expected value | 77% | 9 |
-| actual value | 67% | 5 |
-| relevant stack frame | 27% | 23 |
-| exit status | 94% | 13 |
-| command | 63% | 9 |
-| warning type | 82% | 6 |
-| root-cause context | 45% | 6 |
-| actionable remediation clues | 78% | 7 |
+| filename | 29% | 678 |
+| path | 11% | 111 |
+| line number | 11% | 179 |
+| column | 9% | 165 |
+| VS-style positional ref | 80% | 541 |
+| error type | 95% | 646 |
+| failed test name | 80% | 16 |
+| expected value | 27% | 23 |
+| actual value | 7% | 13 |
+| relevant stack frame | 12% | 54 |
+| exit status | 88% | 21 |
+| command | 19% | 110 |
+| warning type | 5% | 59 |
+| root-cause context | 21% | 21 |
+| actionable remediation clues | 1% | 97 |
 
 > Error type, failed-test name and exit status are ≥95% retained. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed — see `benchmark/retention-fields.md` for the per-parser breakdown showing failure-relevant retention near 100%.
 
@@ -87,6 +87,14 @@ node: v24.16.0
 > A significance test is not an equivalence test. "No significant difference" and "equivalent" are different claims, and with small n only the first is even reachable.
 
 ## Agent-task corpus status
+
+### Real-agent pipeline (frozen SWE-bench manifest, rtk-mini, independent judge)
+
+- Manifest: `swebench-real-v1` @ 951aeaf032b2… | agent model(s): nvidia/nemotron-3-super-120b-a12b:free
+- Runs recorded: 4 (raw n=2, slimout n=2) | judged pairs: 2 (2 verdict file(s) on disk)
+- Submitted-fix success: raw 0.0% (0/2) vs slimout 0.0% (0/2)
+- Mean agent input tokens/run: raw 28,641 vs slimout 20,882
+- Paired verdict at this scale: **not-demonstrated** — pilot-scale, not a claim.
 
 ```
 Agent-task corpus: Empty captured corpus: 0 entries. Nothing here can be reported as a measurement.
@@ -124,8 +132,8 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 
 ## Claims NOT yet supported
 
-1. **Task-success equivalence on real agent work** — requires ≥248 paired runs of a live model on real repositories with a captured agent-task corpus. Zero such tasks exist.
-2. **Reduction numbers on real tool output** — the 6 captured logs are too few; targets are 200 CI logs across ≥8 tools and ≥5 repos.
+1. **Task-success equivalence on real agent work** — the pipeline has RUN at pilot scale (see real-agent section above), but equivalence needs ≥248 paired runs of a live model on real repositories; the frozen 1,024-task study is preregistered and pending execution at full scale.
+2. **Reduction numbers across real tool output at scale** — 762 captured-real outputs exist today (grown from an initial 6); targets remain 200 CI logs across ≥8 tools and ≥5 repos plus third-party fixture weighting.
 3. **End-to-end Net Agent Token Reduction on live agent runs** — the metric machinery exists (`src/net-savings.js`, wired into `paired.js` and `external-eval` compareArms: retry/cost/latency/success-adjusted), but no live-agent corpus large enough to report it has been executed.
 4. **Model-capability differences** — the tiered provider registry (frontier/medium/small) is built, but no live multi-model comparison has been run.
 5. **Adaptive compression as default** — `src/adaptive.js` walks a per-call confidence ladder (aggressive → balanced → conservative → passthrough) using criticalCoverage + failure-relevant fieldRetention; acceptance bars are LEARNED by `benchmark/thresholds.js` under a zero-critical-loss constraint over this corpus and committed with provenance in `src/thresholds.json`. Learned on synthetic + fixture corpora; re-learning against captured-real output remains open.

@@ -218,6 +218,13 @@ function buildEvidence(doc) {
   return {
     corpusInventory: doc.corpusInventory || null,
     pairedCount: num(paired.count),
+    externalEval: doc.externalEval && typeof doc.externalEval === 'object' ? {
+      present: !!doc.externalEval.present,
+      manifestId: doc.externalEval.manifestId != null ? String(doc.externalEval.manifestId) : null,
+      runFiles: num(doc.externalEval.runFiles),
+      verdictFiles: num(doc.externalEval.verdictFiles),
+      verdict: doc.externalEval.verdict != null ? String(doc.externalEval.verdict) : null,
+    } : null,
   };
 }
 
@@ -529,6 +536,10 @@ function renderHtml(data) {
   out.push(`<p><strong>${fmtInt(fc.count)}</strong> confirmed failure(s) captured where the raw tool succeeded but SLIMOUT did not.`);
   out.push(cats.length ? ` Categories: ${cats.map(([c, n]) => `<span class="badge">${escapeHtml(c)} &times; ${fmtInt(n)}</span>`).join(' ')}</p>` : '</p>');
   out.push('<p class="note">Public sanitized export: <code>public/failure-corpus.json</code> and <code>public/failure-corpus.md</code> (secrets redacted, local paths stripped via <code>benchmark/export-failure-corpus.js</code>).</p>');
+  if (d.evidence && d.evidence.externalEval) {
+    const ev = d.evidence.externalEval;
+    out.push(`<p class="note">Real-agent pipeline: ${ev.present ? `${fmtInt(ev.runFiles)} run record(s), ${fmtInt(ev.verdictFiles)} judged pair(s), verdict at this scale: <strong>${escapeHtml(ev.verdict || 'n/a')}</strong> (manifest <code>${escapeHtml(ev.manifestId || 'n/a')}</code>)` : 'infrastructure ready; no live invocation recorded yet'}.</p>`);
+  }
 
   // provenance footer
   out.push('<footer id="provenance">');

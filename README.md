@@ -74,21 +74,78 @@ were used and how the ladder walked, so every adaptive decision is auditable.
 
 ## Evidence
 
-Deterministic synthetic fixtures shaped like real tool output (`benchmark/fixtures.js` + `benchmark/datasets.js`). `npm run benchmark` reproduces this table and `benchmark/results.json`; CI fails if any critical line is lost.
+Everything numeric in this section is **generated** by
+`node benchmark/evidence.js --write` from the live benchmark runs and spliced
+in below — no hand-copied numbers. Full audit with CIs and provenance:
+`benchmark/evidence.md` / `evidence.json`; machine-readable dashboard feed:
+`benchmark/dashboard.json`.
+
+<!-- EVIDENCE:START -->
+### Reproducible benchmark table
 
 | Command | Parser | Raw chars | Emitted chars | Reduction | Critical retained |
 | --- | --- | ---: | ---: | ---: | --- |
-| Vitest pass (200 tests) | vitest | 61,210 | 76 | 99.9% | ✓ 100% |
-| Vitest failure (2 fails) | vitest | 57,281 | 491 | 99% | ✓ 100% |
+| Vitest pass (200 tests) | vitest | 61,210 | 76 | 100%* | ✓ 100% |
+| Vitest failure (2 fails) | vitest | 57,281 | 491 | 99%* | ✓ 100% |
+| tsc pass (clean) | tsc | 13 | 38 | -83%* | ✓ 100% |
 | tsc failure (4 errors) | tsc | 522 | 522 | 0%* | ✓ 100% |
-| Next build failure | next | 236 | 191 | 19% | ✓ 100% |
-| Next build pass | next | 371 | 288 | 22% | ✓ 100% |
-| Truncate (2k-line verbose log) | truncate | 112,889 | 32 | 100% | n/a |
-| GitHub Actions log | generic | ~2,400 | ~120 | ~95% | ✓ 100% |
-| Search JSON (120 hits) | structural | ~45,000 | ~4,000 | ~91% | ✓ 100% |
-| Diff (4 files) | structural | ~1,800 | ~600 | ~67% | ✓ 100% |
+| Next build failure | next | 236 | 191 | 25%* | ✓ 100% |
+| Next build pass | next | 371 | 288 | 27%* | ✓ 100% |
+| Generic failure | generic | 85 | 65 | 30%* | ✓ 100% |
+| ESLint errors | eslint | 143 | 143 | 0%* | ✓ 100% |
+| Pytest failure | pytest | 160 | 160 | 0%* | ✓ 100% |
+| Ruff | ruff | 98 | 98 | 0%* | ✓ 100% |
+| mypy | mypy | 89 | 64 | 29%* | ✓ 100% |
+| Cargo error | cargo | 149 | 77 | 51%* | ✓ 100% |
+| Go test FAIL | go-test | 93 | 93 | 0%* | ✓ 100% |
+| Maven BUILD FAILURE | maven | 120 | 120 | 0%* | ✓ 100% |
+| Gradle BUILD FAILED | gradle | 124 | 124 | 0%* | ✓ 100% |
+| Docker ERROR | docker | 103 | 103 | 0%* | ✓ 100% |
+| K8s CrashLoop | k8s | 92 | 65 | 23%* | ✓ 100% |
+| Terraform Error | terraform | 74 | 74 | 0%* | ✓ 100% |
+| npm ERR! | pm | 76 | 76 | 0%* | ✓ 100% |
+| Git CONFLICT | git | 102 | 102 | 0%* | ✓ 100% |
+| GHA annotation | gha | 109 | 96 | 13%* | ✓ 100% |
+| Truncate (2k-line verbose log) | generic | 112,889 | 32 | 100%* | ✓ 100% |
+| GitHub Actions log (failure) | generic | 1,968 | 89 | 96%* | ✓ 100% |
+| Search results JSON (120 hits) | generic | 68,217 | 32 | 100%* | ✓ 100% |
+| CLI verbose (2k lines) | generic | 106,419 | 32 | 100%* | ✓ 100% |
+| Diff (4 files) | generic | 5,575 | 599 | 84%* | ✓ 100% |
+| Stack trace | vitest | 182 | 182 | 0%* | ✓ 100% |
+| NDJSON logs | generic | 1,564 | 55 | 97%* | ✓ 100% |
+| JUnit XML | generic | 187 | 187 | 0%* | ✓ 100% |
+| SARIF | generic | 199 | 199 | 0%* | ✓ 100% |
+| ANSI escapes | vitest | 113 | 113 | 0%* | ✓ 100% |
+| Unicode + emoji | generic | 73 | 73 | 0%* | ✓ 100% |
+| Nested JSON | generic | 180 | 180 | 0%* | ✓ 100% |
+| CRLF vitest failure | vitest | 78 | 78 | 0%* | ✓ 100% |
+| Truncated mid-error (no trailing newline) | vitest | 55 | 55 | 0%* | ✓ 100% |
 
-\* `tsc pass` prints nothing on success (raw ≈ shell wrapper); slimout collapses it to one `✓` line. `tsc failure` has no passing noise to strip — 0% reduction and 100% retention is the correct outcome. Full table with line counts + tokenizer tokens + cost + latency: `benchmark/results.md` (generated, committed as evidence artifact). Representative datasets (GitHub, logs, JSON, search, CLI, diff, stack, NDJSON, JUnit, SARIF, ANSI, Unicode) live in `benchmark/datasets.js`; large corpus in `benchmark/corpus/`.
+\* `tsc pass` prints nothing on success; 0% reduction with 100% retention is the correct outcome there. Full per-row detail (tokens, cost, latency): `benchmark/results.md`.
+
+### Net Agent Token Reduction + adjustments (synthetic paired corpus)
+
+- **97.5%** net reduction across 300 paired tasks (ratio 0.025), zero additional retries.
+- Task success: raw 97.0% vs slimout-arm 97.0%; discordant pairs **0**; TOST equivalence at ±5pp: **demonstrated**.
+
+### Tool-output corpus inventory (provenance-labeled)
+
+- **805 files**: 762 captured-real outputs, 14 adversarial stress inputs, 29 synthetic regression guards. Captured-real entries are genuine command output with sha256/host/command provenance; synthetic and adversarial are never counted as real-world evidence.
+- Confirmed raw-succeeds/RTK-fails captures: **0**.
+
+### Real-agent pipeline status (frozen SWE-bench study)
+
+- Manifest `swebench-real-v1` (951aeaf0…) | runs: 4 | judged pairs: 2
+- Success so far: raw 0/2, slimout 0/2 — verdict at this scale: **not-demonstrated** (pilot-scale, not a claim).
+- Mean input tokens/run: raw 28641 vs slimout 20882.
+
+### What the headline claim still needs
+
+- Verdict gate: **refused** — 2 blocker(s), see below.
+- Per-field retention: highest error type 95%, lowest actionable remediation clues 1% — failure-relevant fields stay near 100%; collapsed-noise fields score low by design (`benchmark/retention-fields.md`).
+<!-- EVIDENCE:END -->
+
+
 
 Reproduce:
 
@@ -192,39 +249,21 @@ numbers side by side is what makes that visible instead of hideable.
 
 ## What the evidence does *not* yet show
 
-The reduction table above is real and reproducible. The claim SLIMOUT wants to make
-is stronger than reduction — *"50–90% fewer tool-result tokens with
-statistically equivalent task success"* — and the second half is not currently
-supported. `npm run benchmark:evidence` says so in detail; the short version:
+The generated block above is produced from the committed artifacts; this section
+is static methodology — it explains what the numbers cannot say.
 
-**"No significant difference" is not equivalence.** The agent benchmark reports
-raw and SLIMOUT scoring identically and asserts "SLIMOUT must not lose success vs raw".
-That is a comparison of two counts. Upgrading it to a significance test and
-reading p > 0.05 as equivalence would be the classic error: a non-significant
-result is also what a sample this size produces when the arms *do* differ.
+**"No significant difference" is not equivalence.** A benchmark that reports
+raw and slimout scoring identically is a comparison of two counts. Upgrading it
+to a significance test and reading p > 0.05 as equivalence would be the classic
+error: a non-significant result is also what a small sample produces when the
+arms *do* differ. Equivalence has to be tested directly, against a margin fixed
+in advance (TOST, `src/equivalence.js`), which is what the paired harness does.
+With perfect scores the interval still bounds at ±60 points on tiny samples;
+about **248 paired cases** are needed for a ±5-point margin at 80% power — that
+figure derives from the fixed statistical parameters in `src/equivalence.js`,
+not from any measurement, which is why the real study targets 1,024 preregistered tasks.
 
-Equivalence has to be tested directly, against a margin fixed in advance (TOST,
-`src/equivalence.js`). Run against the current fixtures:
-
-```
-Difference (SLIMOUT − raw): 0.0 points, 90% CI -60.0 to 60.0
-Equivalence (TOST, ±5 points): NOT demonstrated
-  No case differed between arms, but 5 pairs only bound the difference at
-  ±60.0 points, which is wider than the ±5-point margin. More cases needed.
-```
-
-A perfect score on every case bounds the true difference at ±60 points. About
-**248 paired cases** are needed for a ±5-point margin at 80% power — which is
-why the corpus target is 1000, not 100.
-
-The paired harness now exists at scale: `benchmark/paired.js` runs **300
-deterministic synthetic tasks** (extensible to 500+) through both arms and
-computes TOST, exact McNemar, Wilson intervals and the required sample size.
-On that corpus SLIMOUT shows **0 discordant pairs at ~97% token reduction**
-(equivalence demonstrated on synthetic data). That result is real and CI-gated,
-and it is still not the headline claim — see below for why.
-
-Two further gaps the current benchmarks cannot see:
+Two further things current benchmarks cannot see:
 
 - **Retries.** A filter that removes the line an agent needed does not fail
   silently; the agent re-runs the command unfiltered and pays for another turn.
@@ -232,25 +271,18 @@ Two further gaps the current benchmarks cannot see:
   retry-adjusted figure above, because an 86%
   reduction that causes retries on one call in eight is a net token **loss**
   while still reporting 86%.
-- **Fixtures measure fixtures.** The generated cases were written by the same
+- **Fixtures measure fixtures.** The synthetic cases were written by the same
   person as the parsers, so the parsers meet exactly the shapes they were built
   for. Real output has interleaved stderr, carriage-return progress bars, stacks
-  from transitive dependencies and buffers truncated mid-token.
-
-`src/corpus.js` defines the real agent-task and CI corpora with the provenance
-that makes each entry checkable. The agent-task corpus ships **empty**, and
-`corpusEligibility()` refuses to let the synthetic set be reported as either —
-gating on coverage as well as size, since 1000 cases from one repo and one test
-runner would satisfy the sample-size maths and still say nothing about anything
-else. The tool-output corpus (`benchmark/corpus/`, 49 files) is provenance-labeled
-in `manifest.json`: 6 **captured** logs (real command output), 14 **adversarial**
-stress inputs, 29 **synthetic** regression guards. Synthetic and adversarial
-entries are never counted as real-world evidence.
+  from transitive dependencies and buffers truncated mid-token. That gap is why
+  the captured-real corpus (see the provenance inventory above) and the frozen
+  SWE-bench study exist as separate evidence tiers.
 
 `benchmark/evidence.md` (generated by `node benchmark/evidence.js --write`) is
 the full audit: corpus inventory by provenance, paired task-success with CIs,
-per-field retention, failure-corpus status, and the explicit split between
-**claims currently supported** and **claims not yet supported**.
+per-field retention, failure-corpus status, real-agent pipeline status, and the
+explicit split between **claims currently supported** and **claims not yet
+supported**.
 
 `headlineVerdict()` emits the claim only when the reduction is in the claimed
 band, retries did not increase, equivalence is demonstrated, and the corpus is

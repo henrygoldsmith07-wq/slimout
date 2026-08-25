@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-25T06:27:52.034Z",
+  "generatedAt": "2026-08-25T07:50:11.350Z",
   "provenance": {
-    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
-    "slimoutShortCommit": "860730d",
+    "slimoutCommit": "26fd4b293bfa0be848ebab27d33b06b2d08eb8ee",
+    "slimoutShortCommit": "26fd4b2",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-52-f25f6ab5",
-    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "26fd4b293bfa0be848ebab27d33b06b2d08eb8ee",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,16 +21,16 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T06:27:52.034Z",
+    "executionDate": "2026-08-25T07:50:11.350Z",
     "nodeVersion": "v24.16.0",
     "benchmarkName": "evidence"
   },
   "corpusInventory": {
-    "total": 51,
+    "total": 805,
     "byProvenance": {
       "synthetic": 29,
       "adversarial": 14,
-      "captured": 8
+      "captured": 762
     }
   },
   "paired": {
@@ -58,10 +58,10 @@
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 5311.841500000003,
-      "totalLatencySlimout": 1351.3644999999942,
-      "avgLatencyRaw": 17.706138333333342,
-      "avgLatencySlimout": 4.5045483333333145
+      "totalLatencyRaw": 2888.9013000000027,
+      "totalLatencySlimout": 777.8828000000051,
+      "avgLatencyRaw": 9.629671000000009,
+      "avgLatencySlimout": 2.5929426666666835
     },
     "equivalence": {
       "n": 300,
@@ -107,123 +107,123 @@
   "retention": {
     "filename": {
       "label": "filename",
-      "casesApplicable": 49,
-      "total": 198,
-      "retained": 66,
-      "retentionPct": 33,
-      "casesPerfectRate": 73
+      "casesApplicable": 678,
+      "total": 2894,
+      "retained": 841,
+      "retentionPct": 29,
+      "casesPerfectRate": 78
     },
     "path": {
       "label": "path",
-      "casesApplicable": 34,
-      "total": 81,
-      "retained": 47,
-      "retentionPct": 58,
-      "casesPerfectRate": 82
+      "casesApplicable": 111,
+      "total": 1172,
+      "retained": 133,
+      "retentionPct": 11,
+      "casesPerfectRate": 40
     },
     "line_number": {
       "label": "line number",
-      "casesApplicable": 37,
-      "total": 329,
-      "retained": 107,
-      "retentionPct": 33,
-      "casesPerfectRate": 76
+      "casesApplicable": 179,
+      "total": 2682,
+      "retained": 282,
+      "retentionPct": 11,
+      "casesPerfectRate": 17
     },
     "column": {
       "label": "column",
-      "casesApplicable": 33,
-      "total": 323,
-      "retained": 102,
-      "retentionPct": 32,
-      "casesPerfectRate": 73
+      "casesApplicable": 165,
+      "total": 2259,
+      "retained": 204,
+      "retentionPct": 9,
+      "casesPerfectRate": 16
     },
     "positional_ref": {
       "label": "VS-style positional ref",
-      "casesApplicable": 1,
-      "total": 1,
-      "retained": 1,
-      "retentionPct": 100,
-      "casesPerfectRate": 100
+      "casesApplicable": 541,
+      "total": 1835,
+      "retained": 1477,
+      "retentionPct": 80,
+      "casesPerfectRate": 88
     },
     "error_type": {
       "label": "error type",
-      "casesApplicable": 47,
-      "total": 62,
-      "retained": 61,
-      "retentionPct": 98,
-      "casesPerfectRate": 98
+      "casesApplicable": 646,
+      "total": 1044,
+      "retained": 992,
+      "retentionPct": 95,
+      "casesPerfectRate": 95
     },
     "failed_test_name": {
       "label": "failed test name",
-      "casesApplicable": 10,
-      "total": 22,
-      "retained": 22,
-      "retentionPct": 100,
-      "casesPerfectRate": 100
+      "casesApplicable": 16,
+      "total": 114,
+      "retained": 91,
+      "retentionPct": 80,
+      "casesPerfectRate": 88
     },
     "expected_value": {
       "label": "expected value",
-      "casesApplicable": 9,
-      "total": 13,
-      "retained": 10,
-      "retentionPct": 77,
-      "casesPerfectRate": 78
+      "casesApplicable": 23,
+      "total": 59,
+      "retained": 16,
+      "retentionPct": 27,
+      "casesPerfectRate": 57
     },
     "actual_value": {
       "label": "actual value",
-      "casesApplicable": 5,
-      "total": 6,
+      "casesApplicable": 13,
+      "total": 54,
       "retained": 4,
-      "retentionPct": 67,
-      "casesPerfectRate": 60
+      "retentionPct": 7,
+      "casesPerfectRate": 23
     },
     "stack_frame": {
       "label": "relevant stack frame",
-      "casesApplicable": 23,
-      "total": 288,
-      "retained": 77,
-      "retentionPct": 27,
-      "casesPerfectRate": 78
+      "casesApplicable": 54,
+      "total": 1397,
+      "retained": 165,
+      "retentionPct": 12,
+      "casesPerfectRate": 52
     },
     "exit_status": {
       "label": "exit status",
-      "casesApplicable": 13,
-      "total": 16,
-      "retained": 15,
-      "retentionPct": 94,
-      "casesPerfectRate": 92
+      "casesApplicable": 21,
+      "total": 24,
+      "retained": 21,
+      "retentionPct": 88,
+      "casesPerfectRate": 86
     },
     "command": {
       "label": "command",
-      "casesApplicable": 9,
-      "total": 16,
-      "retained": 10,
-      "retentionPct": 63,
-      "casesPerfectRate": 56
+      "casesApplicable": 110,
+      "total": 163,
+      "retained": 31,
+      "retentionPct": 19,
+      "casesPerfectRate": 19
     },
     "warning_type": {
       "label": "warning type",
-      "casesApplicable": 6,
-      "total": 11,
-      "retained": 9,
-      "retentionPct": 82,
-      "casesPerfectRate": 67
+      "casesApplicable": 59,
+      "total": 502,
+      "retained": 25,
+      "retentionPct": 5,
+      "casesPerfectRate": 15
     },
     "root_cause": {
       "label": "root-cause context",
-      "casesApplicable": 6,
-      "total": 11,
-      "retained": 5,
-      "retentionPct": 45,
-      "casesPerfectRate": 67
+      "casesApplicable": 21,
+      "total": 42,
+      "retained": 9,
+      "retentionPct": 21,
+      "casesPerfectRate": 38
     },
     "remediation": {
       "label": "actionable remediation clues",
-      "casesApplicable": 7,
-      "total": 9,
-      "retained": 7,
-      "retentionPct": 78,
-      "casesPerfectRate": 71
+      "casesApplicable": 97,
+      "total": 16685,
+      "retained": 200,
+      "retentionPct": 1,
+      "casesPerfectRate": 27
     }
   },
   "failures": {
@@ -247,6 +247,39 @@
     "netPct": 0.9755662319835278,
     "profitable": true,
     "note": "Saved 14.2k tokens with no additional retries."
+  },
+  "externalEval": {
+    "present": true,
+    "dir": "benchmark/eval/swebench-real-v1",
+    "manifestId": "swebench-real-v1",
+    "bundleHash": "951aeaf032b297260d1fcc2ee3fb6d4f046877c26c4b4168acfda02a0f7425da",
+    "models": [
+      "nvidia/nemotron-3-super-120b-a12b:free"
+    ],
+    "arms": {
+      "raw": {
+        "n": 2,
+        "successes": 0,
+        "successRate": 0,
+        "meanInputTokens": 28641,
+        "meanToolCalls": 5
+      },
+      "slimout": {
+        "n": 2,
+        "successes": 0,
+        "successRate": 0,
+        "meanInputTokens": 20882,
+        "meanToolCalls": 3
+      }
+    },
+    "verdict": "not-demonstrated",
+    "judge": {
+      "model": "z-ai/glm-5.2:free",
+      "judgedPairs": 2,
+      "status": "ok"
+    },
+    "runFiles": 4,
+    "verdictFiles": 2
   },
   "requiredPairs": {
     "pairs": 248,
