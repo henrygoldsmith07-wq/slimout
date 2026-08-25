@@ -30,9 +30,19 @@ function parsers() {
  *             tokens?: {raw, emitted}, meta: {apiVersion, degraded:boolean} }}
  */
 function filterOutput(opts = {}) {
-  const output = typeof opts.output === 'string' ? opts.output : '';
+  let output = typeof opts.output === 'string' ? opts.output : '';
   const exitCode = typeof opts.exitCode === 'number' ? opts.exitCode : 1;
   const meta = { apiVersion: API_VERSION, degraded: false };
+
+  // Same boundary contract as `slimout err` (cli.js): safe-decode + strip ANSI
+  // BEFORE parsing. Embedded consumers (MCP, hooks, mini-agent) previously
+  // received raw escape sequences — including OSC 52 clipboard-write payloads —
+  // that the CLI would have removed.
+  try {
+    const { stripAnsi, safeDecode } = require('./ansi');
+    output = stripAnsi(safeDecode(output));
+  } catch { /* never let the boundary itself throw */ }
+
   if (!output) return { output: '', parser: opts.parserName || 'generic', rawChars: 0, emittedChars: 0, meta };
 
   let config = { parsers: {}, structural: {} };

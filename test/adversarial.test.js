@@ -3,6 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PARSERS } = require('../src/parsers');
+const { stripAnsi } = require('../src/ansi');
+const { redact } = require('../src/redact');
 const { compressJson, compressNdjson, compressAnnotations } = require('../src/structural');
 const { countTokensForFamily, TOKENIZER_FAMILIES, FAMILY_HEADLINE_MODEL, COST_TABLE, costForTokens } = require('../src/tokens');
 
@@ -118,4 +120,48 @@ test('families: new cost rows are present and positive', () => {
     assert.ok(costForTokens(1000, model) > 0, `${model} should have a cost`);
   }
   assert.ok(COST_TABLE['gpt-4'].blended > COST_TABLE['gpt-4o'].blended);
+});
+
+// ===========================================================================
+// Security pass (P6): escape sequences that carry EXECUTION side effects and
+// secret-bearing lines must not survive stripAnsi/redact.
+// Already covered elsewhere (cited, not duplicated): gigantic single line and
+// multi-MB outputs (adversarial: huge/multi-megabyte above), binary/NUL
+// contamination (fuzz genBinaryContamination), malformed UTF-8/surrogates
+// (fuzz genMalformedUtf8).
+// ===========================================================================
+
+test('security: OSC 52 clipboard-write sequence is stripped by stripAnsi', () => {
+  const payload = Buffer.from('clipboard-pwn').toString('base64');
+  // BEL-terminated form (the classic terminal clipboard attack)
+  const bel = `before\x1b]52;c;${payload}\u0007after`;
+  assert.equal(stripAnsi(bel), 'beforeafter');
+  // ST-terminated form
+  const st = `before\x1b]52;c;${payload}\x1b\\after`;
+  assert.equal(stripAnsi(st), 'beforeafter');
+  // The filtered view an AGENT receives (public API boundary) must carry no
+  // OSC 52 header: api.filterOutput owns ANSI stripping, same as the CLI.
+  const api = require('../src/api');
+  const r = api.filterOutput({ output: `ok\x1b]52;c;${payload}\u0007Error: boom`, exitCode: 1, argv: ['npm', 'test'], level: 'balanced' });
+  assert.ok(!r.output.includes('52;c;'), `OSC 52 payload reached the filtered view: ${JSON.stringify(r.output)}`);
+  assert.ok(r.output.includes('Error: boom'));
+});
+
+test('security: 8-argument truecolor SGR (ESC[38;2;r;g;b m) is stripped', () => {
+  const line = '\x1b[38;2;12;34;56mtruecolor text\x1b[0m tail';
+  assert.equal(stripAnsi(line), 'truecolor text tail');
+  // Through the public API path, failure markers survive without any escapes.
+  const api = require('../src/api');
+  const { output } = api.filterOutput({ output: '\x1b[38;2;255;0;0mFAIL src/a.test.ts > boom\x1b[0m\nTests  1 failed', exitCode: 1, argv: ['vitest'], level: 'balanced' });
+  assert.ok(output.includes('FAIL'));
+  assert.ok(!output.includes('\x1b'), 'escape byte survived the API boundary');
+});
+
+test('security: ANSI-wrapped Authorization/Bearer secret is redacted after stripping', () => {
+  const wrapped = '\x1b[31mAuthorization: Bearer sk-live-abcdef123456789012345\x1b[0m';
+  const stripped = stripAnsi(wrapped);
+  assert.equal(stripped, 'Authorization: Bearer sk-live-abcdef123456789012345');
+  const { text } = redact(stripped, { enabled: true });
+  assert.ok(!text.includes('sk-live-abcdef123456789012345'), `bearer survived post-strip redaction: ${text}`);
+  assert.match(text, /\[REDACTED\]/);
 });

@@ -75,6 +75,40 @@ describe('agentTokenReport — effective end-to-end reduction', () => {
     for (let i = 0; i < 7; i++) runs.push(run(`h${i}`, 'rtk', { input: 10, output: 5 }));
     assert.equal(agentTokenReport(runs).verdict, 'insufficient-pairs');
   });
+
+  it('pairs runs recorded under the current slimout arm name AND legacy rtk', () => {
+    const modern = [run('m1', 'raw', { input: 1000, output: 500 }), run('m1', 'slimout', { input: 300, output: 200 })];
+    assert.equal(agentTokenReport(modern).nPairs, 1);
+    const legacy = [run('l1', 'raw', { input: 1000, output: 500 }), run('l1', 'rtk', { input: 300, output: 200 })];
+    const rLegacy = agentTokenReport(legacy);
+    assert.equal(rLegacy.nPairs, 1);
+    assert.equal(rLegacy.pairs[0].slimout.totalTokens, 500);
+    // Unknown arms never silently pair.
+    const mixed = [run('x1', 'raw', { input: 10, output: 5 }), run('x1', 'banana', { input: 1, output: 1 })];
+    assert.equal(agentTokenReport(mixed).nPairs, 0);
+  });
+
+  it('surfaces recoveryTokens only when measured — null is not zero', () => {
+    const withRecovery = [
+      run('r1', 'raw', { input: 1000, output: 400 }),
+      run('r1', 'slimout', { input: 600, output: 900, retries: 3 }),
+    ];
+    // Attach recovery on the metrics directly (mini-agent shape).
+    withRecovery[1].metrics.recoveryTokens = 700;
+    withRecovery[0].metrics.recoveryTokens = 100;
+    const r = agentTokenReport(withRecovery);
+    assert.equal(r.totals.rawRecoveryTokens, 100);
+    assert.equal(r.totals.slimoutRecoveryTokens, 700);
+    assert.equal(r.totals.recoveryTokensMeasuredPairs, 1);
+    assert.equal(r.behaviorCost.pairsWhereSlimoutSpentMoreRecoveryTokens, 1);
+
+    // Without recovery data nothing is claimed.
+    const plain = agentTokenReport([run('p1', 'raw', { input: 10, output: 5 }), run('p1', 'rtk', { input: 4, output: 2 })]);
+    assert.equal(plain.totals.rawRecoveryTokens, null);
+    assert.equal(plain.totals.slimoutRecoveryTokens, null);
+    assert.equal(plain.behaviorCost.pairsWhereSlimoutSpentMoreRecoveryTokens, null);
+    assert.doesNotMatch(renderAgentTokensMd(plain), /Recovery tokens/, 'no recovery claims without data');
+  });
 });
 
 describe('renderAgentTokensMd', () => {

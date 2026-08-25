@@ -21,6 +21,13 @@
  * Usage:
  *   node benchmark/thresholds.js            # print report, exit 1 if infeasible
  *   node benchmark/thresholds.js --write    # also write src/thresholds.json + thresholds.md
+ *   node benchmark/thresholds.js --force    # allow overwriting a learned artifact
+ *
+ * Write policy (study versioning): src/thresholds.json feeds the runtime
+ * ladder, so it is pinned by studies via its provenance. A --write that would
+ * replace an existing artifact with a DIFFERENT learnedAt timestamp is refused
+ * unless --force is passed — silent retuning of shipped behavior is how
+ * benchmark results stop matching what ships.
  */
 
 const fs = require('fs');
@@ -206,8 +213,24 @@ function learn() {
 
 function main() {
   const write = process.argv.includes('--write');
+  const force = process.argv.includes('--force');
   const prov = collectProvenance({ benchmarkName: 'thresholds' });
   const { tasks, best, defaultsResult, evaluated } = learn();
+
+  // Overwrite guard (study versioning): a learned artifact whose learnedAt
+  // differs from what this run would write is refused without --force.
+  if (write && !force) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'thresholds.json'), 'utf8'));
+      const existingAt = existing && existing.provenance && existing.provenance.learnedAt;
+      if (existingAt && existingAt !== prov.executionDate) {
+        console.error(`[thresholds] refusing to overwrite src/thresholds.json (learned ${existingAt}, would write ${prov.executionDate}).`);
+        console.error('[thresholds] Re-tuning changes shipped filtering behavior; pass --force if you really mean it.');
+        process.exitCode = 1;
+        return;
+      }
+    } catch { /* no existing artifact — first write is fine */ }
+  }
 
   const lines = [];
   lines.push('# Learned adaptive-compression thresholds');

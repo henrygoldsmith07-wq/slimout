@@ -135,8 +135,8 @@ function handleClaudeHook(raw) {
 /**
  * OpenCode delegator: stdin {command} -> stdout rewritten command (or empty).
  * The generated plugin file shells out HERE, so rewrite-policy improvements in
- * slimout apply without touching installed plugins (same design the Rust RTK
- * calls a thin delegator).
+ * slimout apply without touching installed plugins (thin-delegator design,
+ * unrelated to the external Rust `rtk` package that motivated this rename).
  */
 function handleOpencodeHook(raw) {
   try {

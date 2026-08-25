@@ -35,6 +35,7 @@ const tasksLib = require('./tasks-lib');
 const pipeline = require('./eval-pipeline-lib');
 const { MODEL_REGISTRY } = require('../src/providers');
 const { getSlimoutCommit, getBenchmarkVersion, getCorpusVersion } = require('../src/provenance');
+const { PARSER_BEHAVIOR_VERSION } = require('../src/parsers');
 
 let countTokens;
 try { ({ countTokens } = require('../src/tokens')); }
@@ -173,16 +174,73 @@ function renderPlan(plan) {
 // Run records
 // ---------------------------------------------------------------------------
 
-function buildRunRecord({ task, arm, model, framework, attempt, metrics, transcriptPath, seed, manifestPin }) {
-  return {
+/**
+ * Sampling configuration actually used for an attempt. The slimout-mini agent
+ * samples at fixed temperature/max-tokens (see mini-agent.js); other frameworks
+ * do not expose those knobs to this harness, and honesty means null — not a
+ * guessed default.
+ */
+function modelConfigOf(model, framework) {
+  if (framework === 'slimout-mini') {
+    const { MINI_AGENT_TEMPERATURE, MINI_AGENT_MAX_TOKENS } = require('./mini-agent');
+    return {
+      id: model.id,
+      temperature: model.temperature ?? MINI_AGENT_TEMPERATURE,
+      maxTokens: model.maxTokens ?? MINI_AGENT_MAX_TOKENS,
+    };
+  }
+  return { id: model.id, temperature: model.temperature ?? null, maxTokens: model.maxTokens ?? null };
+}
+
+/** Study-integrity metadata injected by benchmark/study.cjs via env (if any). */
+function studyMetaFromEnv(env = process.env) {
+  if (!env.SLIMOUT_STUDY_META) return undefined;
+  try {
+    const parsed = JSON.parse(env.SLIMOUT_STUDY_META);
+    return parsed && typeof parsed === 'object' ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function buildRunRecord({
+  task, arm, model, framework, attempt, metrics, transcriptPath, seed, manifestPin,
+  startedAt, finishedAt, finalPatchPath, infraError,
+}) {
+  const repo = task.repo ?? null;
+  // SWE tasks carry baseCommit top-level; the generic schema nests it under
+  // gold. Both are honored; neither is invented.
+  const baseCommit = (task.gold && task.gold.baseCommit) || task.baseCommit || null;
+  const infra = infraError ?? metrics?.infraError ?? null;
+  const record = {
     taskId: task.id,
     arm,
+    taskRepo: repo,
+    baseCommit,
     model: model.id,
     tier: model.tier ?? null,
     framework,
     attempt,
     metrics,
     hostOS: process.platform,
+    toolEnv: {
+      platform: process.platform,
+      node: process.version,
+      shell: process.env.SHELL || process.env.ComSpec || 'unknown',
+    },
+    compressionVersion: PARSER_BEHAVIOR_VERSION,
+    policyVersion: getSlimoutCommit(path.join(__dirname, '..')),
+    modelConfig: modelConfigOf(model, framework),
+    // {occurred, kind, message} when infrastructure (not the product) failed;
+    // null otherwise. Kinds: external-eval-lib.INFRA_FAILURE_KINDS.
+    infraError: infra ? { occurred: true, ...infra } : null,
+    timestamps: {
+      startedAt: startedAt || null,
+      finishedAt: finishedAt || null,
+    },
+    // Path to the agent's final `git diff` when a repository was materialized
+    // for the attempt; null otherwise (no repo → no patch to capture).
+    finalPatchPath: finalPatchPath || null,
     // Frozen-manifest pin: {manifestId, bundleHash} when the run loaded a
     // bundle via --manifest; null for ad-hoc task lists.
     manifest: manifestPin || null,
@@ -195,6 +253,9 @@ function buildRunRecord({ task, arm, model, framework, attempt, metrics, transcr
     },
     transcriptPath: transcriptPath || null,
   };
+  const study = studyMetaFromEnv();
+  if (study) record.study = study;
+  return record;
 }
 
 function nextAttemptNumber(runsDir, taskId, arm, modelId, framework) {
@@ -248,18 +309,28 @@ async function runOneAttempt({ task, arm, model, framework, outDir, seed, custom
   fs.mkdirSync(outSub, { recursive: true });
   seedWorkspace(task, workspace);
   const command = lib.resolveCommand(framework, { model: model.id, task: task.prompt || task.id, outdir: outSub }, customTemplate);
+  const startedAt = new Date().toISOString();
   const started = Date.now();
   const res = cp.spawnSync(command, {
     encoding: 'utf8', cwd: workspace, timeout: timeoutMs || DEFAULT_TIMEOUT_MS,
     windowsHide: true, shell: true, maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, SLIMOUT_ARM: arm, SLIMOUT_MODEL: model.id, NO_COLOR: '1', CI: '1' },
   });
+  const finishedAt = new Date().toISOString();
   const wallClockMs = Date.now() - started;
   const timedOut = !!res.error && res.error.code === 'ETIMEDOUT';
   const transcriptText = `${res.stdout || ''}\n${res.stderr || ''}`;
   const lines = transcriptText.split('\n');
   const testResult = runTestsCommand(typeof task.tests === 'string' ? task.tests : task.tests.pass, workspace);
   const success = !timedOut && res.status === 0 && testResult.ok;
+  // Infrastructure failures are recorded separately from product failure
+  // modes: a spawn error or provider refusal must stay visible as infra.
+  const infraError = lib.classifyInfraError({
+    spawnError: res.error && res.error.code !== 'ETIMEDOUT' ? res.error : null,
+    timedOut,
+    exitCode: timedOut ? -1 : res.status,
+    transcriptClip: res.error ? transcriptText.slice(0, 2000) : '',
+  });
   // Regression rate: newly-failing tests (baseline failProbe vs post-fix test
   // stdout). Unknown baseline -> null + estimated, never a guessed number.
   const regression = lib.computeRegressionRate(task, testResult.output);
@@ -285,7 +356,10 @@ async function runOneAttempt({ task, arm, model, framework, outDir, seed, custom
   };
   const transcriptPath = path.join(outSub, 'transcript.txt');
   fs.writeFileSync(transcriptPath, transcriptText);
-  return buildRunRecord({ task, arm, model, framework, attempt: null, metrics, transcriptPath, seed, manifestPin });
+  return buildRunRecord({
+    task, arm, model, framework, attempt: null, metrics, transcriptPath, seed, manifestPin,
+    startedAt, finishedAt, infraError,
+  });
 }
 
 // slimout-mini: builtin terminal agent driven through providers.callModel. The
@@ -314,7 +388,7 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
       repoReady = true;
     } catch {}
   }
-  void repoReady;
+  const startedAt = new Date().toISOString();
   const started = Date.now();
   let r;
   try {
@@ -327,6 +401,23 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
       turns: 0, toolCalls: 0, retries: 0, inputTokens: 0, outputTokens: 0, costUsd: 0,
       wallClockMs: Date.now() - started, model: model.id, arm } };
   }
+  const finishedAt = new Date().toISOString();
+  // Final patch capture: only meaningful when a repository was materialized —
+  // without a repo there is no diff to take and null is the honest record.
+  const outSub = path.join(workspace, 'out');
+  fs.mkdirSync(outSub, { recursive: true });
+  let finalPatchPath = null;
+  if (repoReady) {
+    try {
+      execSync('git add -A', { cwd: workspace, stdio: 'ignore' });
+      const diff = execSync('git diff --cached', { cwd: workspace, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+      if (diff && diff.trim()) {
+        finalPatchPath = path.join(outSub, 'final.patch');
+        fs.writeFileSync(finalPatchPath, diff);
+      }
+    } catch {}
+  }
+  const infraError = lib.classifyInfraError({ providerError: r.error || '' }) || (r.error ? { kind: 'agent_crash', message: r.error } : null);
   const transcriptText = (r.transcript || [])
     .map((h) => `$ ${h.command}\n(exit ${h.code})\n${h.output}`)
     .join('\n\n') + `\n\n[submit] ${r.submitted ?? '(none)'}`;
@@ -351,11 +442,12 @@ async function runMiniAttempt({ task, arm, model, outDir, seed, timeoutMs, manif
     submissionOnly: true,
     agentError: r.error || undefined,
   };
-  const outSub = path.join(workspace, 'out');
-  fs.mkdirSync(outSub, { recursive: true });
   const transcriptPath = path.join(outSub, 'transcript.txt');
   fs.writeFileSync(transcriptPath, `model=${model.id} arm=${arm} turns=${r.metrics.turns}\n\n${transcriptText}`);
-  return buildRunRecord({ task, arm, model, framework: 'slimout-mini', attempt: null, metrics, transcriptPath, seed, manifestPin });
+  return buildRunRecord({
+    task, arm, model, framework: 'slimout-mini', attempt: null, metrics, transcriptPath, seed, manifestPin,
+    startedAt, finishedAt, finalPatchPath, infraError,
+  });
 }
 
 async function executeAll(plan, opts) {
@@ -453,6 +545,41 @@ async function executeAll(plan, opts) {
   const workers = Array.from({ length: Math.max(1, opts.concurrency || 1) }, () => worker());
   await Promise.all(workers);
   return { results, skippedCount: skipped.length };
+}
+
+// ---------------------------------------------------------------------------
+// Infrastructure & non-product failures — counted separately, always visible
+// ---------------------------------------------------------------------------
+
+/**
+ * Aggregates infra-level problems across run records and judge bundles.
+ * Product failures (no-fix / wrong-fix / ...) are NOT counted here: an
+ * infrastructure outage must never inflate (or deflate) the product story,
+ * and a product failure must never hide behind an infra label. Kinds:
+ * external-eval-lib.INFRA_FAILURE_KINDS.
+ */
+function summarizeInfraFailures(results, judgeBundles = []) {
+  const byKind = Object.fromEntries(lib.INFRA_FAILURE_KINDS.map((k) => [k, 0]));
+  const samples = {};
+  for (const r of results || []) {
+    if (!r) continue;
+    const kind = r.infraError && r.infraError.occurred !== false ? r.infraError.kind : null;
+    if (kind && byKind[kind] !== undefined) {
+      byKind[kind] += 1;
+      if (!samples[kind]) samples[kind] = [];
+      if (samples[kind].length < 5) samples[kind].push(r.taskId);
+    }
+  }
+  for (const b of judgeBundles || []) {
+    if (b && b.error) byKind.judge_failure += 1;
+  }
+  return {
+    kinds: lib.INFRA_FAILURE_KINDS,
+    counts: byKind,
+    total: Object.values(byKind).reduce((s, n) => s + n, 0),
+    sampleTaskIds: samples,
+    note: 'Infrastructure/non-product failures are reported separately from product failures and are never silently dropped.',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -565,6 +692,7 @@ function parseArgs(argv) {
     if (a === '--tasks') flags.tasks = val();
     else if (a === '--limit') flags.limit = parseInt(val(), 10);
     else if (a === '--manifest') flags.manifest = val();
+    else if (a === '--exclude-tasks') flags.excludeTasks = val();
     else if (a === '--gen-sample') flags.genSample = true;
     else if (a === '--out-tasks') flags.outTasks = val();
     else if (a === '--gen-manifest') flags.genManifest = num('--gen-manifest', val(), { min: 1, integer: true });
@@ -745,6 +873,20 @@ async function main() {
     tasks = tasks.slice(0, flags.limit);
     console.log(`[slimout external-eval] --limit=${flags.limit}: using first ${tasks.length} task(s).`);
   }
+  // Flaky/known-bad exclusions (study reliability stage writes the list).
+  if (flags.excludeTasks) {
+    let excluded = new Set();
+    try {
+      excluded = new Set(fs.readFileSync(flags.excludeTasks, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean));
+    } catch (e) {
+      console.error(`[slimout external-eval] cannot read --exclude-tasks file: ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    const before = tasks.length;
+    tasks = tasks.filter((t) => !excluded.has(t.id));
+    console.log(`[slimout external-eval] --exclude-tasks: removed ${before - tasks.length} of ${before} task(s) via ${flags.excludeTasks}`);
+  }
 
   let models;
   try { models = resolveModels(flags); } catch (e) { console.error(`[slimout external-eval] ${e.message}`); process.exitCode = 1; return; }
@@ -820,13 +962,25 @@ async function main() {
   };
 
   // Failures published beside wins: sanitized corpus entries + summary section.
+  // Discordant pairs get a deterministic failure-taxonomy classification
+  // (judge verdicts included when judging ran) — see benchmark/failure-taxonomy.js.
   const corpusPath = path.join(flags.out, 'failures', 'corpus.jsonl');
-  const { entries, leaked } = pipeline.buildFailureEntries(results);
+  const judgeBundles = judgeCtx ? judgeCtx.bundles : [];
+  const taskById = new Map(orderedTasks.map((t) => [t.id, t]));
+  const { entries, leaked } = pipeline.buildFailureEntries(results, {
+    readFileSync: fs.readFileSync,
+    taskById,
+    judgeBundles,
+  });
   const corpusWritten = pipeline.appendFailureCorpus(entries, corpusPath);
   if (corpusWritten || leaked.length) {
     console.log(`[slimout external-eval] failure corpus: appended ${corpusWritten} discordant entr(y/ies) -> ${corpusPath}${leaked.length ? `; REFUSED ${leaked.length} leak-suspect entr(y/ies)` : ''}`);
   }
   meta.failures = pipeline.summarizeFailures(compare, entries);
+
+  // Infrastructure & non-product failures are counted SEPARATELY from product
+  // failures and always visible — never silently dropped from the summary.
+  meta.infraFailures = summarizeInfraFailures(results, judgeBundles);
 
   // Independent-judge section whenever --judge-model was requested.
   if (judgeSetup) meta.judge = pipeline.buildJudgeSection(judgeSetup, judgeCtx ? judgeCtx.bundles : []);
@@ -919,4 +1073,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { parseArgs, loadTasks, genSample, buildPlan, renderPlan, buildRunRecord, probeAvailability, honestyBanner, makeFrozenVersions, sampleTask, resolveModels, sanitizeName, renderSummaryMd: pipeline.renderSummaryMd };
+module.exports = { parseArgs, loadTasks, genSample, buildPlan, renderPlan, buildRunRecord, probeAvailability, honestyBanner, makeFrozenVersions, sampleTask, resolveModels, sanitizeName, renderSummaryMd: pipeline.renderSummaryMd, modelConfigOf, studyMetaFromEnv, summarizeInfraFailures };

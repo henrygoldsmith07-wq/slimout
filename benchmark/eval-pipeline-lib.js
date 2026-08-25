@@ -436,38 +436,94 @@ function successOf(run) { return !!((run.metrics && run.metrics.success) ?? run.
  * redact secrets, strip local paths, then REFUSE anything still matching the
  * leak regex — fail loud, never leak. Sanitization reuses that module's own
  * code paths rather than reimplementing them.
+ *
+ * Every discordant pair also carries a deterministic failure-taxonomy
+ * classification (entry.taxonomy) computed by benchmark/failure-taxonomy.js
+ * from the two runs, their transcripts and — when available — judge verdicts.
  */
-function buildFailureEntries(results, { readFileSync = fs.readFileSync, now = new Date().toISOString() } = {}) {
+function buildFailureEntries(results, { readFileSync = fs.readFileSync, now = new Date().toISOString(), taskById = null, judgeBundles = null } = {}) {
   const entries = [];
   const leaked = [];
+  let classify = null;
+  try {
+    const taxonomyModule = require('./failure-taxonomy');
+    if (taxonomyModule && typeof taxonomyModule.classifyDisagreement === 'function') {
+      classify = taxonomyModule.classifyDisagreement;
+    }
+  } catch { /* taxonomy optional — entries just omit the field */ }
+  const verdictsByCell = new Map();
+  for (const b of judgeBundles || []) {
+    if (b && b.taskId) verdictsByCell.set(`${b.taskId}|${b.model}|${b.framework}`, b.verdicts || {});
+  }
   for (const cell of groupPairedCells(results)) {
     const rawOk = successOf(cell.raw);
     const slimoutOk = successOf(cell.slimout);
     if (rawOk === slimoutOk) continue;
+    // Cell identity lives on the RECORDS (groupPairedCells keys the map by
+    // taskId|model|framework but the value object carries only raw/slimout).
+    // Reading them here fixes the historical "undefined:rtk:undefined" ids.
+    const cellTaskId = cell.raw.taskId ?? cell.slimout.taskId;
+    const cellModel = cell.raw.model ?? cell.slimout.model;
+    const cellFramework = cell.raw.framework ?? cell.slimout.framework;
     const loser = rawOk ? cell.slimout : cell.raw;
     const sample = (run) => {
       const text = readTranscriptSafe(readFileSync, run.transcriptPath);
       return text.length > FAILURE_SAMPLE_CLIP ? text.slice(0, FAILURE_SAMPLE_CLIP) : text;
     };
+    const task = taskById ? (taskById.get(cellTaskId) ?? null) : null;
+    let taxonomy;
+    if (classify) {
+      try {
+        taxonomy = classify({
+          rawRun: cell.raw,
+          slimoutRun: cell.slimout,
+          judgeVerdicts: verdictsByCell.get(`${cellTaskId}|${cellModel}|${cellFramework}`) || null,
+          task,
+          readFileSync,
+        });
+      } catch {
+        taxonomy = null; // never let classification break corpus publication
+      }
+    }
     const entry = failureCorpus.sanitizeEntry({
-      id: `${cell.taskId}:${loser.arm}:${cell.model}`,
-      tool: cell.framework,
+      id: `${cellTaskId}:${loser.arm}:${cellModel}`,
+      tool: cellFramework,
       category: (loser.metrics && loser.metrics.failureMode) || 'other',
       rawSucceeded: rawOk,
       slimoutFailed: !slimoutOk,
-      missingNeedles: [],
+      missingNeedles: taxonomy && Array.isArray(taxonomy.signals?.missingNeedles) ? taxonomy.signals.missingNeedles.map((n) => n.line || n) : [],
       rawSample: sample(cell.raw),
       slimoutSample: sample(cell.slimout),
       capturedAt: now,
     });
-    entry.taskId = cell.taskId;
-    entry.model = cell.model;
+    entry.taskId = cellTaskId;
+    entry.model = cellModel;
     entry.loserArm = loser.arm;
     entry.direction = rawOk ? 'slimout-regression' : 'slimout-win';
+    if (taxonomy) entry.taxonomy = sanitizeTaxonomy(taxonomy);
     if (failureCorpus.entryHasLeak(entry)) { leaked.push(entry.id); continue; }
     entries.push(entry);
   }
   return { entries, leaked };
+}
+
+/** Sanitizes every string leaf of a taxonomy classification (same rules as the corpus body). */
+function sanitizeTaxonomy(taxonomy) {
+  const scrub = (v) => {
+    if (typeof v === 'string') {
+      let out = v;
+      try { out = failureCorpus.sanitizeText(out); } catch { return '[UNSANITIZABLE]'; }
+      return out.length > FAILURE_SAMPLE_CLIP ? out.slice(0, FAILURE_SAMPLE_CLIP) : out;
+    }
+    if (Array.isArray(v)) return v.map(scrub);
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const [k, val] of Object.entries(v)) o[k] = scrub(val);
+      return o;
+    }
+    return v;
+  };
+  return scrub(taxonomy);
 }
 
 /** Appends sanitized entries as JSONL; returns how many lines were written. */
@@ -481,15 +537,23 @@ function appendFailureCorpus(entries, corpusPath) {
 /** Aggregates the Failures/Wins section inputs from results + corpus entries. */
 function summarizeFailures(compare, entries) {
   const histogram = {};
+  const taxonomyHistogram = {};
   for (const e of entries) {
     if (e.direction !== 'slimout-regression') continue;
     histogram[e.category] = (histogram[e.category] || 0) + 1;
+    const cat = e.taxonomy && e.taxonomy.category ? e.taxonomy.category : 'unclassified';
+    const key = cat === 'unclassified' || !e.taxonomy ? cat : `${cat}${e.taxonomy.lowConfidence ? ' (lowConfidence)' : ''}`;
+    taxonomyHistogram[key] = (taxonomyHistogram[key] || 0) + 1;
   }
   return {
     discordantPairs: compare.pairs.discordant,
     regressions: entries.filter((e) => e.direction === 'slimout-regression').length,
     wins: entries.filter((e) => e.direction === 'slimout-win').length,
     histogram,
+    taxonomy: {
+      categories: require('./failure-taxonomy').TAXONOMY,
+      histogram: taxonomyHistogram,
+    },
     sampleIds: entries.slice(0, 10).map((e) => e.id),
     totalInCorpus: entries.length,
   };
@@ -585,6 +649,12 @@ function renderSummaryMd(compare, meta) {
       }
       lines.push('');
       lines.push('PASS means SLIMOUT is statistically no worse than raw by more than the predefined margin.');
+      lines.push('Intervals above are Newcombe-MOVER (Wilson-based hybrid-score) 95% CIs on the difference.');
+      const crossesZero = ['successRate', 'testPassRate'].some((key) => ni[key].ciLower <= 0 && ni[key].ciUpper >= 0);
+      if (crossesZero) {
+        lines.push('');
+        lines.push('> **Honesty check: not statistically significant ≠ equivalent.** At least one CI above crosses zero, so these data cannot distinguish the arms — that is NOT evidence the arms perform identically. See also the TOST verdict and src/equivalence.js wording.');
+      }
     }
   }
 
@@ -597,7 +667,25 @@ function renderSummaryMd(compare, meta) {
     const hist = Object.entries(failures.histogram);
     lines.push(`- SLIMOUT regressions (raw succeeded, SLIMOUT failed): ${failures.regressions}${hist.length ? ` — failure modes: ${hist.map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}`);
     lines.push(`- SLIMOUT wins (SLIMOUT succeeded, raw failed): ${failures.wins}`);
+    if (failures.taxonomy && Object.keys(failures.taxonomy.histogram).length) {
+      lines.push(`- Taxonomy of regressions: ${Object.entries(failures.taxonomy.histogram).map(([k, v]) => `${k}: ${v}`).join(', ')}`);
+    }
     lines.push(`- Sample ids: ${failures.sampleIds.length ? failures.sampleIds.join(', ') : '(none)'}`);
+  }
+
+  const infra = meta.infraFailures;
+  if (infra) {
+    lines.push('');
+    lines.push('## Infrastructure & non-product failures');
+    lines.push('');
+    lines.push(`${infra.note}`);
+    // Every kind is listed, including zeros — non-product problems are never
+    // silently droppable from the report.
+    for (const k of infra.kinds || Object.keys(infra.counts)) {
+      const count = infra.counts[k] || 0;
+      const samples = count && (infra.sampleTaskIds[k] || []).length ? ` (e.g. ${infra.sampleTaskIds[k].join(', ')})` : '';
+      lines.push(`- ${k}: ${count}${samples}`);
+    }
   }
 
   const judge = meta.judge;
@@ -661,6 +749,7 @@ function renderSummaryMd(compare, meta) {
 
 module.exports = {
   sanitizeName,
+  ensureDirFor,
   loadFrozenBundle,
   buildSampleManifest,
   writeFrozenBundle,

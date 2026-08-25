@@ -45,7 +45,17 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm run type-check
+      # Full unit + integration suite (includes everything under test/).
       - run: npm test
+      # Corpus smoke: grow-corpus + capture suites in isolation, so a corpus
+      # regression is visible even when the full suite is red elsewhere.
+      - run: node --test tests/grow-corpus.test.js tests/capture.test.js
+      # Offline external-eval smoke: --plan prints the planned matrix and
+      # executes nothing (no API calls). Uses the committed 4-task pilot
+      # bundle; the study runner itself is NEVER run in CI (too expensive).
+      - run: node benchmark/external-eval.js --manifest benchmark/manifests/pilot-small.json --framework slimout-mini --tier local --model ci-plan-smoke-model --plan
+      # Offline study-runner smoke: integrity gate + stage ladder, no execution.
+      - run: node benchmark/study.cjs smoke --dry-run
       - run: node benchmark/run.js
       - run: node benchmark/families.js
       - run: node benchmark/detection.js

@@ -1,149 +1,149 @@
 {
- "manifestId": "swebench-real-pilot-small-v1",
- "schemaVersion": "1.0.0",
- "frozenAt": "2026-08-23T16:37:49.065Z",
- "sourceRegistry": {
-  "name": "SWE-bench (Princeton NLP) — real GitHub issues + human-validated PR fixes",
-  "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
-  "pinnedRef": "princeton-nlp/SWE-bench@e48e2bd1e9fe,princeton-nlp/SWE-bench_Lite@6ec7bb89b934,princeton-nlp/SWE-bench_Verified@c104f840cc67",
-  "independenceNote": "Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to slimout development."
- },
- "generator": "pilot subset of swebench-real-v1",
- "tasks": [
-  {
-   "id": "pallets__flask-4045",
-   "source": {
-    "kind": "independent",
-    "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite@6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2"
-   },
-   "repo": "pallets/flask",
-   "language": "py",
-   "os": [
-    "linux",
-    "macos",
-    "windows"
-   ],
-   "difficulty": 2,
-   "prompt": "Raise error when blueprint name contains a dot\nThis is required since every dot is now significant since blueprints can be nested. An error was already added for endpoint names in 1.0, but should have been added for this as well.\n",
-   "tests": {
-    "pass": "python -m pytest -q [\"tests/test_blueprints.py::test_dotted_name_not_allowed\", \"tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots\"]",
-    "failProbe": "[\"tests/test_blueprints.py::test_dotted_name_not_allowed\", \"tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots\"]",
-    "passToList": 1
-   },
-   "gold": {
-    "baseCommit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
-    "testPatchSha256": "def1da53a3857f67b571f108abde6fcdac61da5c7820c0749fa7c487fe87a62a",
-    "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
-    "version": "2.0",
-    "createdAt": "2021-05-13T21:32:41Z"
-   },
-   "meta": {
-    "upstreamDataset": "princeton-nlp/SWE-bench_Lite",
-    "hintsIncluded": false
-   }
+  "manifestId": "swebench-real-pilot-small-v1",
+  "schemaVersion": "1.0.0",
+  "frozenAt": "2026-08-23T16:37:49.065Z",
+  "sourceRegistry": {
+    "name": "SWE-bench (Princeton NLP) — real GitHub issues + human-validated PR fixes",
+    "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
+    "pinnedRef": "princeton-nlp/SWE-bench@e48e2bd1e9fe,princeton-nlp/SWE-bench_Lite@6ec7bb89b934,princeton-nlp/SWE-bench_Verified@c104f840cc67",
+    "independenceNote": "Tasks originate from real issues/PRs in 3rd-party OSS repos; unrelated to slimout development."
   },
-  {
-   "id": "pallets__flask-4074",
-   "source": {
-    "kind": "independent",
-    "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
-   },
-   "repo": "pallets/flask",
-   "language": "py",
-   "os": [
-    "linux",
-    "macos",
-    "windows"
-   ],
-   "difficulty": 4,
-   "prompt": "url_for can't distinguish a blueprint mounted two times\nBased on blueprint concept, I expected it to handle relative `url_for` nicely:\n\n```\nfrom flask import Blueprint, Flask, url_for\n\nbp = Blueprint('foo', __name__)\n\n@bp.route('/')\ndef func():\n    return url_for('.func')\n\napp = Flask(__name__)\napp.register_blueprint(bp, url_prefix='/foo')\napp.register_blueprint(bp, url_prefix='/bar')\n\nclient = app.test_client()\nprint client.get('/foo/').data\nprint client.get('/bar/').data\n```\n\nBoth prints write the URL to the first blueprint registered (`/foo/`). Is it possible to mount two times the same blueprint and make relative `url_for` work? Is this behaviour expected?\n\n",
-   "tests": {
-    "pass": "python -m pytest -q [\"tests/test_blueprints.py::test_unique_blueprint_names\", \"tests/test_blueprints.py::test_self_registration\"]",
-    "failProbe": "[\"tests/test_blueprints.py::test_unique_blueprint_names\", \"tests/test_blueprints.py::test_self_registration\"]",
-    "passToList": 1
-   },
-   "gold": {
-    "baseCommit": "a541c2ac8b05c2b23e11bd8540088fce1abc2373",
-    "testPatchSha256": "d5873c5f324cabc31722a9129cd8857d6826c52539eb7cb04a1ebd9084bdc475",
-    "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
-    "version": "2.0",
-    "createdAt": "2021-05-18T12:40:47Z"
-   },
-   "meta": {
-    "upstreamDataset": "princeton-nlp/SWE-bench",
-    "hintsIncluded": true
-   }
-  },
-  {
-   "id": "pallets__flask-4160",
-   "source": {
-    "kind": "independent",
-    "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
-   },
-   "repo": "pallets/flask",
-   "language": "py",
-   "os": [
-    "linux",
-    "macos",
-    "windows"
-   ],
-   "difficulty": 2,
-   "prompt": "handle Decimal in json encoder\nThe `simplejson` removal (#3555) decreased the flask encoding capabilities as the built-in `json` doesn't cover cases like `Decimal` types. The solution seems to be: overwrite the flask app encoder with `JSONEnconder` from `simplejson`, but this incorporates a problem for users that relies on both `Decimal` and `datetimes` as `simplejon` doesn't handle `datetimes`, while flask encoder does. The solution I found is to build a custom encoder that tests if the value is `Decimal` and gives it to `simplejson`, otherwise, handles it with the default flask app encoder. My suggestion is to incorporate a simple test in the flask encoder to add `Decimal` coverage, that would remove any residual dependency on `simplejson`. The str(decimal) was taken from: [simplejson/encoder.py#L511](https://github.com/simplejson/simplejson/blob/8bef979ad8272cbc2903970f4b9992f603d50973/simplejson/encoder.py#L511)  \r\n\r\n```python\r\nfrom flask import json as fjson\r\nfrom flask.json import JSONEncoder\r\nimport simplejson as sjson\r\nimport decimal\r\nfrom datetime import datetime\r\n\r\nrdatetime = datetime.strptime('1/1/2008 1:30 PM', '%m/%d/%Y %I:%M %p')\r\nrdecimal = decimal.Decimal(10)\r\n\r\nobj = {'datetime':rdatetime,'decimal':rdecimal}\r\n\r\nfjson.dumps(obj) #Doesn't work because of decimal\r\nsjson.dumps(obj) #Doesn't work because of datetimes\r\n```  \r\nThe custom encoder:  \r\n```python\r\nclass CustomJSONEncoder(JSONEncoder):\r\n    '''\r\n    Add Decimal coverage\r\n    '''\r\n    def default(self, o):\r\n        if isinstance(o, decimal.Decimal):\r\n            return str(o)\r\n        return super().default(o)\r\n\r\napp.json_encoder = CustomJSONEncoder\r\n```  \r\n\r\nThe expected behavior is to work with both `Decimal` and `datetimes`  as it used to work on Flask version 1.1.2\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.8.10\r\n- Flask version: 2.0.1 and 1.1.2\r\n- Simplejson(Optional) version: 3.17.2\r\n\n",
-   "tests": {
-    "pass": "python -m pytest -q [\"tests/test_json.py::test_json_decimal\"]",
-    "failProbe": "[\"tests/test_json.py::test_json_decimal\"]",
-    "passToList": 1
-   },
-   "gold": {
-    "baseCommit": "06cf349bb8b69d9946c3a6a64d32eb552cc7c28b",
-    "testPatchSha256": "faa768a8eeb8ac9ea5dcfe13a262b3a9a61ba45f9b739c732cd46e3cc5ef7be4",
-    "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
-    "version": "2.0",
-    "createdAt": "2021-06-19T12:01:43Z"
-   },
-   "meta": {
-    "upstreamDataset": "princeton-nlp/SWE-bench",
-    "hintsIncluded": true
-   }
-  },
-  {
-   "id": "pallets__flask-4169",
-   "source": {
-    "kind": "independent",
-    "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
-   },
-   "repo": "pallets/flask",
-   "language": "py",
-   "os": [
-    "linux",
-    "macos",
-    "windows"
-   ],
-   "difficulty": 2,
-   "prompt": "Exceptions are sometimes replaced with \"TypeError: exceptions must derive from BaseException\"\n```python\r\n# a.py\r\ndef create_app(): raise RuntimeError()\r\n```\r\n```\r\n$ FLASK_APP=a.py flask run --lazy-loading\r\n$ curl http://127.0.0.1:5000\r\n[...]\r\nTraceback (most recent call last):\r\n  File \"[...]/lib/python3.9/site-packages/flask/cli.py\", line 356, in __call__\r\n    self._flush_bg_loading_exception()\r\n  File \"[...]/lib/python3.9/site-packages/flask/cli.py\", line 344, in _flush_bg_loading_exception\r\n    raise exc_info\r\nTypeError: exceptions must derive from BaseException\r\n```\r\n\r\nI expected something about a RuntimeError.  `raise exc_info[1]` here worked for me https://github.com/pallets/flask/blob/7161776824734fc2797fe2b4fc974d183487ebf8/src/flask/cli.py#L342\r\n\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.9.5\r\n- Flask version: 2.0.1\r\n\n",
-   "tests": {
-    "pass": "python -m pytest -q [\"tests/test_cli.py::test_lazy_load_error\"]",
-    "failProbe": "[\"tests/test_cli.py::test_lazy_load_error\"]",
-    "passToList": 1
-   },
-   "gold": {
-    "baseCommit": "66d9d4fa8d07dd50e4cb3036a9ae5f92c4693b84",
-    "testPatchSha256": "ca385d83ea0a9b50b36576d4188579be06348694582f6727d73909e816aae3d5",
-    "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
-    "version": "2.0",
-    "createdAt": "2021-06-22T23:57:43Z"
-   },
-   "meta": {
-    "upstreamDataset": "princeton-nlp/SWE-bench",
-    "hintsIncluded": true
-   }
+  "generator": "pilot subset of swebench-real-v1",
+  "tasks": [
+    {
+      "id": "pallets__flask-4045",
+      "source": {
+        "kind": "independent",
+        "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite@6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2"
+      },
+      "repo": "pallets/flask",
+      "language": "py",
+      "os": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "difficulty": 2,
+      "prompt": "Raise error when blueprint name contains a dot\nThis is required since every dot is now significant since blueprints can be nested. An error was already added for endpoint names in 1.0, but should have been added for this as well.\n",
+      "tests": {
+        "pass": "python -m pytest -q [\"tests/test_blueprints.py::test_dotted_name_not_allowed\", \"tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots\"]",
+        "failProbe": "[\"tests/test_blueprints.py::test_dotted_name_not_allowed\", \"tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots\"]",
+        "passToList": 1
+      },
+      "gold": {
+        "baseCommit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+        "testPatchSha256": "def1da53a3857f67b571f108abde6fcdac61da5c7820c0749fa7c487fe87a62a",
+        "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
+        "version": "2.0",
+        "createdAt": "2021-05-13T21:32:41Z"
+      },
+      "meta": {
+        "upstreamDataset": "princeton-nlp/SWE-bench_Lite",
+        "hintsIncluded": false
+      }
+    },
+    {
+      "id": "pallets__flask-4074",
+      "source": {
+        "kind": "independent",
+        "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
+      },
+      "repo": "pallets/flask",
+      "language": "py",
+      "os": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "difficulty": 4,
+      "prompt": "url_for can't distinguish a blueprint mounted two times\nBased on blueprint concept, I expected it to handle relative `url_for` nicely:\n\n```\nfrom flask import Blueprint, Flask, url_for\n\nbp = Blueprint('foo', __name__)\n\n@bp.route('/')\ndef func():\n    return url_for('.func')\n\napp = Flask(__name__)\napp.register_blueprint(bp, url_prefix='/foo')\napp.register_blueprint(bp, url_prefix='/bar')\n\nclient = app.test_client()\nprint client.get('/foo/').data\nprint client.get('/bar/').data\n```\n\nBoth prints write the URL to the first blueprint registered (`/foo/`). Is it possible to mount two times the same blueprint and make relative `url_for` work? Is this behaviour expected?\n\n",
+      "tests": {
+        "pass": "python -m pytest -q [\"tests/test_blueprints.py::test_unique_blueprint_names\", \"tests/test_blueprints.py::test_self_registration\"]",
+        "failProbe": "[\"tests/test_blueprints.py::test_unique_blueprint_names\", \"tests/test_blueprints.py::test_self_registration\"]",
+        "passToList": 1
+      },
+      "gold": {
+        "baseCommit": "a541c2ac8b05c2b23e11bd8540088fce1abc2373",
+        "testPatchSha256": "d5873c5f324cabc31722a9129cd8857d6826c52539eb7cb04a1ebd9084bdc475",
+        "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
+        "version": "2.0",
+        "createdAt": "2021-05-18T12:40:47Z"
+      },
+      "meta": {
+        "upstreamDataset": "princeton-nlp/SWE-bench",
+        "hintsIncluded": true
+      }
+    },
+    {
+      "id": "pallets__flask-4160",
+      "source": {
+        "kind": "independent",
+        "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
+      },
+      "repo": "pallets/flask",
+      "language": "py",
+      "os": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "difficulty": 2,
+      "prompt": "handle Decimal in json encoder\nThe `simplejson` removal (#3555) decreased the flask encoding capabilities as the built-in `json` doesn't cover cases like `Decimal` types. The solution seems to be: overwrite the flask app encoder with `JSONEnconder` from `simplejson`, but this incorporates a problem for users that relies on both `Decimal` and `datetimes` as `simplejon` doesn't handle `datetimes`, while flask encoder does. The solution I found is to build a custom encoder that tests if the value is `Decimal` and gives it to `simplejson`, otherwise, handles it with the default flask app encoder. My suggestion is to incorporate a simple test in the flask encoder to add `Decimal` coverage, that would remove any residual dependency on `simplejson`. The str(decimal) was taken from: [simplejson/encoder.py#L511](https://github.com/simplejson/simplejson/blob/8bef979ad8272cbc2903970f4b9992f603d50973/simplejson/encoder.py#L511)  \r\n\r\n```python\r\nfrom flask import json as fjson\r\nfrom flask.json import JSONEncoder\r\nimport simplejson as sjson\r\nimport decimal\r\nfrom datetime import datetime\r\n\r\nrdatetime = datetime.strptime('1/1/2008 1:30 PM', '%m/%d/%Y %I:%M %p')\r\nrdecimal = decimal.Decimal(10)\r\n\r\nobj = {'datetime':rdatetime,'decimal':rdecimal}\r\n\r\nfjson.dumps(obj) #Doesn't work because of decimal\r\nsjson.dumps(obj) #Doesn't work because of datetimes\r\n```  \r\nThe custom encoder:  \r\n```python\r\nclass CustomJSONEncoder(JSONEncoder):\r\n    '''\r\n    Add Decimal coverage\r\n    '''\r\n    def default(self, o):\r\n        if isinstance(o, decimal.Decimal):\r\n            return str(o)\r\n        return super().default(o)\r\n\r\napp.json_encoder = CustomJSONEncoder\r\n```  \r\n\r\nThe expected behavior is to work with both `Decimal` and `datetimes`  as it used to work on Flask version 1.1.2\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.8.10\r\n- Flask version: 2.0.1 and 1.1.2\r\n- Simplejson(Optional) version: 3.17.2\r\n\n",
+      "tests": {
+        "pass": "python -m pytest -q [\"tests/test_json.py::test_json_decimal\"]",
+        "failProbe": "[\"tests/test_json.py::test_json_decimal\"]",
+        "passToList": 1
+      },
+      "gold": {
+        "baseCommit": "06cf349bb8b69d9946c3a6a64d32eb552cc7c28b",
+        "testPatchSha256": "faa768a8eeb8ac9ea5dcfe13a262b3a9a61ba45f9b739c732cd46e3cc5ef7be4",
+        "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
+        "version": "2.0",
+        "createdAt": "2021-06-19T12:01:43Z"
+      },
+      "meta": {
+        "upstreamDataset": "princeton-nlp/SWE-bench",
+        "hintsIncluded": true
+      }
+    },
+    {
+      "id": "pallets__flask-4169",
+      "source": {
+        "kind": "independent",
+        "origin": "https://huggingface.co/datasets/princeton-nlp/SWE-bench@e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6"
+      },
+      "repo": "pallets/flask",
+      "language": "py",
+      "os": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "difficulty": 2,
+      "prompt": "Exceptions are sometimes replaced with \"TypeError: exceptions must derive from BaseException\"\n```python\r\n# a.py\r\ndef create_app(): raise RuntimeError()\r\n```\r\n```\r\n$ FLASK_APP=a.py flask run --lazy-loading\r\n$ curl http://127.0.0.1:5000\r\n[...]\r\nTraceback (most recent call last):\r\n  File \"[...]/lib/python3.9/site-packages/flask/cli.py\", line 356, in __call__\r\n    self._flush_bg_loading_exception()\r\n  File \"[...]/lib/python3.9/site-packages/flask/cli.py\", line 344, in _flush_bg_loading_exception\r\n    raise exc_info\r\nTypeError: exceptions must derive from BaseException\r\n```\r\n\r\nI expected something about a RuntimeError.  `raise exc_info[1]` here worked for me https://github.com/pallets/flask/blob/7161776824734fc2797fe2b4fc974d183487ebf8/src/flask/cli.py#L342\r\n\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.9.5\r\n- Flask version: 2.0.1\r\n\n",
+      "tests": {
+        "pass": "python -m pytest -q [\"tests/test_cli.py::test_lazy_load_error\"]",
+        "failProbe": "[\"tests/test_cli.py::test_lazy_load_error\"]",
+        "passToList": 1
+      },
+      "gold": {
+        "baseCommit": "66d9d4fa8d07dd50e4cb3036a9ae5f92c4693b84",
+        "testPatchSha256": "ca385d83ea0a9b50b36576d4188579be06348694582f6727d73909e816aae3d5",
+        "envSetupCommit": "4346498c85848c53843b810537b83a8f6124c9d3",
+        "version": "2.0",
+        "createdAt": "2021-06-22T23:57:43Z"
+      },
+      "meta": {
+        "upstreamDataset": "princeton-nlp/SWE-bench",
+        "hintsIncluded": true
+      }
+    }
+  ],
+  "bundleHash": "91d3a008808bbfc6cfa5cea6051494c17038a8eed07c61d00ff75c0313029217",
+  "taskHashes": {
+    "pallets__flask-4045": "40bbe95618086bd5e6a220ac8b3cf04ec53f2340e26502e31943bd56c131edf3",
+    "pallets__flask-4074": "c47a15a87e6f7be34efd81a00f1d2a5a6e339fa129180ce8335b315fe66b8cd1",
+    "pallets__flask-4160": "087c4b47792019496643ed9d7dec2405711a49ad1df669d12b7a067be7de1572",
+    "pallets__flask-4169": "7854b6654be2e424184a9fc3e9d069bb4269ba05e3a9f7356a598c2f1291d5b3"
   }
- ],
- "bundleHash": "1d09032105c6c648620e1131a3d85a771f9a487e521aed5c97317b1516ed29c8",
- "taskHashes": {
-  "pallets__flask-4045": "40bbe95618086bd5e6a220ac8b3cf04ec53f2340e26502e31943bd56c131edf3",
-  "pallets__flask-4074": "c47a15a87e6f7be34efd81a00f1d2a5a6e339fa129180ce8335b315fe66b8cd1",
-  "pallets__flask-4160": "087c4b47792019496643ed9d7dec2405711a49ad1df669d12b7a067be7de1572",
-  "pallets__flask-4169": "7854b6654be2e424184a9fc3e9d069bb4269ba05e3a9f7356a598c2f1291d5b3"
- }
 }

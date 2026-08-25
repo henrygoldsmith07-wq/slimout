@@ -26,7 +26,7 @@ const DEFAULT_OUT_DIR = path.join(__dirname, 'public');
 const SAMPLE_LIMIT = 2000;
 
 // Spec gate: nothing matching these may survive into the public bundle.
-const LEAK_RE = /(C:\\Users|\/home\/)/i;
+const LEAK_RE = /(C:\\Users|\/home\/|\/Users\/)/i;
 
 function escapeRegExp(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -40,6 +40,8 @@ function escapeRegExp(s) {
 function stripLocalPaths(text) {
   let out = String(text == null ? '' : text);
   out = out.replace(/[A-Za-z]:\\+Users\\+[^\s"'`,;)\]}<>]*/gi, '[LOCAL-PATH]');
+  // macOS home dirs too (/Users/name/...) — same leak class as /home/.
+  out = out.replace(/\/Users\/[^\s"'`,;)\]}<>]*/gi, '[LOCAL-PATH]');
   out = out.replace(/\/home\/[^\s"'`,;)\]}<>]*/g, '[LOCAL-PATH]');
   out = out.replace(/\/tmp\/[^\s"'`,;)\]}<>]*/g, '[LOCAL-PATH]');
   const tmps = new Set([os.tmpdir(), process.env.TEMP, process.env.TMP].filter(Boolean));

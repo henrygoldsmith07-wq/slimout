@@ -22,6 +22,42 @@ try { ({ COST_TABLE } = require('../src/tokens')); } catch { /* pricing optional
 const ARMS = ['raw', 'slimout'];
 const FAILURE_TAXONOMY = ['timeout', 'crash', 'wrong-fix', 'no-fix', 'infinite-loop', 'tool-misuse', 'context-overflow', 'other'];
 
+// Non-product failure kinds (P4). These are reported SEPARATELY from the
+// product failure taxonomy above — an infrastructure outage must never be
+// silently folded into "the agent failed", nor dropped from the summary.
+const INFRA_FAILURE_KINDS = [
+  'infrastructure_failure',
+  'judge_failure',
+  'unverifiable_task',
+  'flaky_upstream_test',
+  'timeout',
+  'model_refusal',
+  'agent_crash',
+];
+
+// Provider refusal / throttling phrasing seen across OpenRouter-style APIs.
+const REFUSAL_RE = /(refus|safety|rate limit|rate-limit)/i;
+const INFRA_MESSAGE_CLIP = 300;
+
+/**
+ * Deterministic infrastructure-error classification from whatever evidence a
+ * run record carries: spawn errors, provider skip reasons, timeout flags,
+ * negative exit codes. Returns {kind, message} or null when nothing indicates
+ * an infrastructure problem (a genuine product failure stays product).
+ */
+function classifyInfraError({ spawnError, providerError, timedOut, exitCode, transcriptClip } = {}) {
+  const parts = [providerError, spawnError && (spawnError.message || String(spawnError)), transcriptClip]
+    .filter(Boolean)
+    .map(String);
+  const text = parts.join('\n');
+  const message = text ? (text.length > INFRA_MESSAGE_CLIP ? text.slice(0, INFRA_MESSAGE_CLIP) + '…' : text) : null;
+  if (timedOut) return { kind: 'timeout', message };
+  if (text && REFUSAL_RE.test(text)) return { kind: 'model_refusal', message };
+  if (spawnError) return { kind: 'infrastructure_failure', message };
+  if (typeof exitCode === 'number' && exitCode < 0) return { kind: 'agent_crash', message };
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Host OS matrix
 // ---------------------------------------------------------------------------
@@ -457,6 +493,8 @@ function resolveCommand(framework, vars, customTemplate) {
 module.exports = {
   ARMS,
   FAILURE_TAXONOMY,
+  INFRA_FAILURE_KINDS,
+  REFUSAL_RE,
   FRAMEWORKS,
   TIER_ORDER,
   validateTasksManifest,
@@ -476,4 +514,5 @@ module.exports = {
   countToolCalls,
   computeCost,
   resolveCommand,
+  classifyInfraError,
 };

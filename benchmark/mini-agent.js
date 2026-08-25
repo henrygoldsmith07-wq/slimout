@@ -17,6 +17,11 @@ const path = require('path');
 
 const RAW_WINDOW_CHARS = 60000; // hard context cap for the RAW arm only
 
+// Fixed sampling config for BOTH arms — pinned into run records as modelConfig
+// so a study can prove the two arms were sampled identically.
+const MINI_AGENT_TEMPERATURE = 0;
+const MINI_AGENT_MAX_TOKENS = 1500;
+
 function sh(cmd, cwd, timeoutMs = 120000) {
   try {
     const out = execSync(cmd, {
@@ -106,6 +111,12 @@ async function runMiniAgent(opts) {
   const history = [];
   let inputTokens = 0;
   let outputTokens = 0;
+  // Recovery accounting (heuristic, flagged estimated): input+output tokens
+  // spent on every turn AFTER the first retry. Retries are the visible cost of
+  // the agent thrashing — unparseable replies, repeated commands, empty
+  // actions. The first retrying turn itself is NOT counted; its successors are.
+  let recoveryTokens = 0;
+  let sawRetry = false;
   let costUsd = 0;
   let toolCalls = 0;
   const seenCommands = new Map();
@@ -118,9 +129,12 @@ async function runMiniAgent(opts) {
     // slimout arm an unlimited window would measure window size, not
     // compression, and explodes tokens whenever fail-open passthrough fires.
     const userMsg = buildUserTurn(task, history, RAW_WINDOW_CHARS);
-    const res = await callModel(model, `${SYSTEM(maxTurns)}\n\n${userMsg}`, { maxTokens: 1500, temperature: 0, nvidiaThinking: false });
-    inputTokens += res.usage?.prompt_tokens || 0;
-    outputTokens += res.usage?.completion_tokens || 0;
+    const res = await callModel(model, `${SYSTEM(maxTurns)}\n\n${userMsg}`, { maxTokens: MINI_AGENT_MAX_TOKENS, temperature: MINI_AGENT_TEMPERATURE, nvidiaThinking: false });
+    const turnIn = res.usage?.prompt_tokens || 0;
+    const turnOut = res.usage?.completion_tokens || 0;
+    inputTokens += turnIn;
+    outputTokens += turnOut;
+    if (sawRetry) recoveryTokens += turnIn + turnOut;
     costUsd += res.usage?.cost || 0;
     if (res.skipped) {
       return { ok: false, error: `model skipped: ${res.reason}`, submitted, metrics: finish() };
@@ -129,6 +143,7 @@ async function runMiniAgent(opts) {
     if (!action) {
       history.push({ command: '<unparseable-model-reply>', code: 1, output: String(res.text).slice(0, 300) });
       retries++;
+      sawRetry = true;
       continue;
     }
     if (action.submit) {
@@ -136,8 +151,8 @@ async function runMiniAgent(opts) {
       break;
     }
     const command = String(action.command || '').slice(0, 500);
-    if (!command) { retries++; continue; }
-    if (seenCommands.has(command)) retries++;
+    if (!command) { retries++; sawRetry = true; continue; }
+    if (seenCommands.has(command)) { retries++; sawRetry = true; }
     seenCommands.set(command, (seenCommands.get(command) || 0) + 1);
     toolCalls++;
     const t0 = Date.now();
@@ -154,7 +169,12 @@ async function runMiniAgent(opts) {
       toolCalls,
       retries,
       inputTokens,
+      // Same quantity as inputTokens under an explicit name: the sum of every
+      // turn's prompt_tokens (the context actually billed per turn).
+      promptContextTokens: inputTokens,
       outputTokens,
+      recoveryTokens,
+      recoveryTokensEstimated: true,
       costUsd,
       wallClockMs: Date.now() - started,
       model,
@@ -165,4 +185,4 @@ async function runMiniAgent(opts) {
   return { ok: !!submitted, submitted, metrics: finish(), transcript: history };
 }
 
-module.exports = { runMiniAgent };
+module.exports = { runMiniAgent, MINI_AGENT_TEMPERATURE, MINI_AGENT_MAX_TOKENS };

@@ -19,6 +19,10 @@ const { MODEL_REGISTRY } = require('../src/providers');
 
 const VERDICT_ENUM = ['correct', 'partial', 'incorrect', 'unverifiable'];
 const REASON_MAX_WORDS = 50;
+// Version of buildJudgePrompt's wording. Any prompt change MUST bump this:
+// it is pinned into study judgePolicy so verdicts from different prompt
+// versions are never silently compared.
+const PROMPT_VERSION = '1';
 
 // ---------------------------------------------------------------------------
 // Judge selection
@@ -178,6 +182,7 @@ function agreementStats(verdictsByTask) {
 module.exports = {
   VERDICT_ENUM,
   REASON_MAX_WORDS,
+  PROMPT_VERSION,
   selectJudge,
   buildJudgePrompt,
   parseVerdictJson,

@@ -15,7 +15,11 @@
  *
  * Output: src/lib/generated/riskModel.json + an honest metrics report.
  *
- * Usage: node benchmark/train-risk-model.mjs [--out=src/lib/generated/riskModel.json]
+ * Overwrite policy: the trained model gates shipped compression levels, so a
+ * retrain that would replace an artifact whose trainedAt differs is REFUSED
+ * unless --force — silent retuning must never masquerade as a no-op rerun.
+ *
+ * Usage: node benchmark/train-risk-model.mjs [--out=src/lib/generated/riskModel.json] [--force]
  */
 
 import fs from 'node:fs';
@@ -228,9 +232,24 @@ function bandOf(p, bands) {
 
 function main() {
   const outArg = process.argv.find((a) => a.startsWith('--out='));
+  const force = process.argv.includes('--force');
   const outPath = outArg
     ? path.resolve(ROOT, outArg.slice('--out='.length))
     : path.join(ROOT, 'src', 'lib', 'generated', 'riskModel.json');
+
+  // Overwrite guard: refuse to replace a trained artifact unless --force.
+  // (Checked BEFORE training so a refused run costs nothing.)
+  if (!force) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+      if (existing && existing.trainedAt) {
+        console.error(`[train-risk-model] refusing to overwrite ${path.relative(ROOT, outPath)} (trained ${existing.trainedAt}).`);
+        console.error('[train-risk-model] Retraining changes shipped risk gating; pass --force if you really mean it.');
+        process.exitCode = 1;
+        return;
+      }
+    } catch { /* no existing artifact — first write is fine */ }
+  }
 
   console.log('Building dataset from the real corpus…');
   const { rows, perLevelPositives, sweAdded, corpusFiles } = buildDataset();
