@@ -714,6 +714,7 @@ function parseArgs(argv) {
     // --- tasks -------------------------------------------------------------
     if (a === '--tasks') flags.tasks = val();
     else if (a === '--limit') flags.limit = parseInt(val(), 10);
+    else if (a === '--only') flags.only = val();
     else if (a === '--manifest') flags.manifest = val();
     else if (a === '--exclude-tasks') flags.excludeTasks = val();
     else if (a === '--gen-sample') flags.genSample = true;
@@ -890,6 +891,12 @@ async function main() {
     console.error(`[slimout external-eval] a task source is required: --manifest <bundle> or --tasks <file> (or --gen-sample)\n\n${HELP}`);
     process.exitCode = 1;
     return;
+  }
+  if (flags.only) {
+    const before = tasks.length;
+    tasks = tasks.filter((t) => t.id === flags.only);
+    if (!tasks.length) { console.error('[slimout external-eval] --only ' + flags.only + ': no such task'); process.exitCode = 1; return; }
+    console.log('[slimout external-eval] --only=' + flags.only + ': isolated single task (was ' + before + ').');
   }
   // Deterministic subset for pilots: first N tasks in manifest order.
   if (flags.limit > 0 && flags.limit < tasks.length) {
