@@ -1,0 +1,39 @@
+name: BENCHMARK
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1' # weekly Monday 06:00 UTC
+  push:
+    branches: [main]
+    paths:
+      - 'benchmark/**'
+      - 'src/**'
+      - 'test/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: node benchmark/run.js
+      - run: node benchmark/families.js
+      - run: node benchmark/retention.js
+      - run: node benchmark/retention-fields.js
+      - run: node benchmark/paired.js --count=250
+      - run: node benchmark/levels.js --count=250
+      - run: node benchmark/agent-solve.js
+      - run: node benchmark/agent-live.js
+      - run: node benchmark/perf.js
+      - run: node benchmark/corpus-builder.js

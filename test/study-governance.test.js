@@ -47,7 +47,7 @@ describe('paired statistics (frozen study)', () => {
 });
 
 describe('treatment freeze + artifact manifest', () => {
-  const ROOT = path.join(__dirname, '..');
+  const ROOT = path.join(import.meta.dirname, '..');
 
   it('collectFreeze captures identity fields from the real repo', () => {
     const f = collectFreeze({
@@ -63,7 +63,7 @@ describe('treatment freeze + artifact manifest', () => {
   });
 
   it('artifacts manifest detects tampering', () => {
-    const dir = fs.mkdtempSync(path.join(__dirname, 'fx-art-'));
+    const dir = fs.mkdtempSync(path.join(import.meta.dirname, 'fx-art-'));
     fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
     writeArtifactsManifest(dir);
     assert.equal(verifyArtifactsManifest(dir).ok, true);

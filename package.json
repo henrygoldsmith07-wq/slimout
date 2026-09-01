@@ -42,7 +42,7 @@
     "benchmark/"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "mcp": "node bin/slimout.js mcp",
     "release-notes": "node scripts/release-notes.mjs",
     "bench:mem": "node benchmark/mem.js",

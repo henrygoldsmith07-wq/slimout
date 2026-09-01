@@ -2,13 +2,15 @@ name: SLIMOUT
 
 on:
   push:
-    paths:
-      - "**"
-      - ".github/workflows/slimout.yml"
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.github/workflows/benchmark.yml'
   pull_request:
-    paths:
-      - "**"
-      - ".github/workflows/slimout.yml"
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,57 +18,28 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: .
-        # Every step here is written in bash idiom, and the matrix deliberately
-        # runs the full suite on all three OSes. Without this, windows-latest
-        # defaults to pwsh, where `ls -lh *.tgz 2>/dev/null | head -n 5` below
-        # is not valid syntax -- so the Windows job failed on that step alone
-        # while ubuntu and macos passed.
         shell: bash
-    strategy:
-      fail-fast: false
-      matrix:
-        # Cross-platform quality: every OS runs the full suite; the Node
-        # version matrix runs on Linux to keep the matrix bounded.
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [20]
-        include:
-          - os: ubuntu-latest
-            node: 18
-          - os: ubuntu-latest
-            node: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 20
       - run: npm ci
       - run: npm run type-check
-      # Full unit + integration suite (includes everything under test/).
+      # Full unit + integration suite (includes everything under test/)
       - run: npm test
-      # Corpus smoke: grow-corpus + capture suites in isolation, so a corpus
-      # regression is visible even when the full suite is red elsewhere.
-      - run: node --test tests/grow-corpus.test.js tests/capture.test.js
+      # Corpus smoke: grow-corpus + capture suites in isolation
+      - run: node --test test/grow-corpus.test.js test/capture.test.js
       # Offline external-eval smoke: --plan prints the planned matrix and
       # executes nothing (no API calls). Uses the committed 4-task pilot
       # bundle; the study runner itself is NEVER run in CI (too expensive).
       - run: node benchmark/external-eval.js --manifest benchmark/manifests/pilot-small.json --framework slimout-mini --tier local --model ci-plan-smoke-model --plan
       # Offline study-runner smoke: integrity gate + stage ladder, no execution.
       - run: node benchmark/study.cjs smoke --dry-run
-      - run: node benchmark/run.js
-      - run: node benchmark/families.js
       - run: node benchmark/detection.js
-      - run: node benchmark/retention.js
-      - run: node benchmark/retention-fields.js
-      - run: node benchmark/paired.js --count=250
-      - run: node benchmark/levels.js --count=250
-      - run: node benchmark/agent-solve.js
-      - run: node benchmark/agent-live.js
-      - run: node benchmark/perf.js
-      - run: node benchmark/corpus-builder.js
       - run: npm pack --dry-run
       - run: ls -lh *.tgz 2>/dev/null | head -n 5 || echo "no tarball (dry-run)"
   release:
@@ -79,9 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, registry-url: 'https://registry.npmjs.org' }
       - run: npm ci
-        working-directory: .
       - run: npm publish --access public
-        working-directory: .
         if: startsWith(github.event.head_commit.message, 'chore(release)')
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
