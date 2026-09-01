@@ -139,7 +139,7 @@
       "approx": true
     }
   },
-  "trainedAt": "2026-08-25T10:05:58.189Z",
+  "trainedAt": "2026-09-01T10:32:43.694Z",
   "nPositive": 27,
   "nNegative": 1310,
   "auc": 1,

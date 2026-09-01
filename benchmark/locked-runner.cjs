@@ -92,7 +92,7 @@ if (REPORT_ONLY) {
   let res;
   try {
     res = require('child_process').spawnSync(process.execPath, cmdArgs, {
-      cwd: ROOT, encoding: 'utf8', timeout: 20 * 60 * 1000, windowsHide: true,
+      cwd: ROOT, encoding: 'utf8', timeout: 30 * 60 * 1000, windowsHide: true,
       env: { ...process.env, SLIMOUT_STUDY_META: JSON.stringify({ datasetHash: loaded.pin.bundleHash }) },
     });
     console.log((res.stdout || '').split('\n').filter((l) => l.includes('[slimout external-eval] ran') || l.includes('wrote')).join('\n'));
