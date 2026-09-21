@@ -54,6 +54,21 @@ const { computeConfidence } = require('./confidence');
 
 const DEFAULT_RISK_BANDS = { aggressive: 0.001, balanced: 0.005, conservative: 0.02 };
 
+let _classifierConfig;
+function loadClassifierConfig() {
+  if (_classifierConfig !== undefined) return _classifierConfig;
+  try {
+    const { resolveClassifierConfig } = require('./classifier');
+    const { loadConfig } = require('./config');
+    const cfg = loadConfig(process.cwd()).config;
+    _classifierConfig = resolveClassifierConfig(cfg);
+  } catch {
+    _classifierConfig = { enabled: false };
+  }
+  return _classifierConfig;
+}
+
+
 let _riskModel; // undefined = not yet tried; null = absent/malformed
 function loadRiskModel(modelPath) {
   if (!modelPath && _riskModel !== undefined) return _riskModel;
@@ -296,6 +311,12 @@ function filterAdaptive(opts = {}) {
   const empty = { output: '', level: 'passthrough', confidence: 1, reductionPct: 0, attempts: [], thresholdsUsed: thresholds };
   if (!output || !parser) return empty;
 
+  // classifier.dev is an OPTIONAL fallback for unrecognized output only.
+  // Opt-in via config.classifierDev.enabled or opts.classifier (truthy = enabled).
+  // When disabled (the default), behavior is identical to the pre-classifier path.
+  const classifierDev = opts.classifier === false ? null
+    : (opts.classifier || loadClassifierConfig());
+
   const structural = opts.structural === undefined ? defaultStructural() : opts.structural;
   // Risk gate is active only when a valid model is available. Callers can
   // inject one (opts.riskModel) or disable it explicitly (riskModel: null).
@@ -374,6 +395,64 @@ function filterAdaptive(opts = {}) {
   // silently removed critical information.
   const riskVetoed = attempts.some((a) => a.vetoReason);
   const failOpenReasons = attempts.filter((a) => a.vetoReason && /fail-open/.test(a.vetoReason)).map((a) => a.vetoReason);
+
+  // classifier.dev OPTIONAL fallback: only for unrecognized (generic) output
+  // that already fell through to passthrough. The classifier runs its candidate
+  // through the SAME preservation machinery (critical-line guarantee + confidence)
+  // so existing guarantees are never weakened. On any classifier failure, the
+  // original passthrough result is returned untouched.
+  let classifierResult = null;
+  if (unfamiliar && classifierDev && classifierDev.enabled) {
+    try {
+      const { classifyAndCompress, withCriticalGuarantee } = require('./classifier');
+      const classified = classifyAndCompress(output, classifierDev);
+      if (classified) {
+        // Re-run critical-line guarantee on the classifier's emission — same
+        // safety net the normal path uses, applied to the classifier candidate.
+        const guaranteed = withCriticalGuarantee(output, classified.emitted);
+        const conf = computeConfidence({ rawText: output, emittedText: guaranteed });
+        // The classifier candidate is only accepted if it improves on raw WITHOUT
+        // weakening preservation: confidence must stay above the passthrough floor
+        // and the critical-line guarantee must still hold.
+        if (conf.confidence >= thresholds.passthroughBelow && guaranteed.trim().length > 0) {
+          classifierResult = {
+            emitted: guaranteed,
+            confidence: conf.confidence,
+            criticalCoverage: conf.details.criticalCoverage,
+            fieldRetention: conf.details.fieldRetention,
+            reductionPct: output.length ? 1 - guaranteed.length / output.length : 0,
+            classification: classified.classification,
+          };
+        }
+      }
+    } catch {
+      classifierResult = null;
+    }
+  }
+
+  if (classifierResult) {
+    return {
+      output: classifierResult.emitted,
+      level: 'classifier-dev',
+      confidence: classifierResult.confidence,
+      criticalCoverage: classifierResult.criticalCoverage,
+      fieldRetention: classifierResult.fieldRetention,
+      reductionPct: classifierResult.reductionPct,
+      attempts,
+      thresholdsUsed: thresholds,
+      failOpen: false,
+      failOpenReason: null,
+      risk: lastRisk ? { p: lastRisk.p, band: lastRisk.band } : undefined,
+      reason: `classifier.dev fallback engaged on unrecognized output; preservation checks re-applied.`,
+      prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
+      classifier: {
+        enabled: true,
+        source: 'classifier-dev',
+        classification: classifierResult.classification,
+      },
+    };
+  }
+
   return {
     output,
     level: 'passthrough',
@@ -394,6 +473,7 @@ function filterAdaptive(opts = {}) {
       ? `${attempts.filter((a) => a.vetoReason).map((a) => a.vetoReason).join('; ')} → minimal/passthrough.`
       : `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}${unfamiliar ? `, +${(UNFAMILIAR_FORMAT_UPLIFT * 100).toFixed(0)}pt unfamiliar-format uplift` : ''}).`,
     prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
+    ...(classifierDev ? { classifierConfig: { enabled: true } } : {}),
   };
 }
 
@@ -427,6 +507,11 @@ function explainAdaptive(result) {
     .map((a) => `${a.level}: conf ${a.confidence.toFixed(2)} vs ${a.threshold.toFixed(2)} → ${a.accepted ? 'accepted' : 'rejected'}${a.vetoReason ? ' (risk)' : ''}`)
     .join('; ');
   const risk = result.risk ? ` — risk ${(result.risk.p * 100).toFixed(3)}% (${result.risk.band} band)` : '';
+  if (result.level === 'classifier-dev') {
+    const c = result.classifier && result.classifier.classification;
+    const detail = c ? ` (kept ${c.kept}/${c.totalLines} lines, ${c.criticalKept} critical, ${c.unknownKept} unknown-preserved)` : '';
+    return `classifier-dev — ${detail} [${walked}]${risk}`;
+  }
   if (result.level === 'passthrough') {
     return `passthrough — ${result.reason || 'below floor'} [${walked}]${risk}`;
   }
@@ -447,4 +532,5 @@ module.exports = {
   attemptAtLevel,
   filterAdaptive,
   explainAdaptive,
+  loadClassifierConfig,
 };

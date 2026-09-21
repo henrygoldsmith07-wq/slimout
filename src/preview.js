@@ -79,6 +79,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       adaptiveResult = filterAdaptive({
         output: outputStripped, exitCode, parser: chosen,
         contextWindow: config.contextWindow, preservationRules,
+        classifier: config.classifierDev,
       });
       emitted = adaptiveResult.output;
     } else {
@@ -91,6 +92,9 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
   const effectiveLevel = adaptiveResult ? adaptiveResult.level : level;
   const failOpenInfo = adaptiveResult
     ? { failOpen: !!adaptiveResult.failOpen, failOpenReason: adaptiveResult.failOpenReason || null }
+    : null;
+  const classifierInfo = adaptiveResult && adaptiveResult.classifier
+    ? adaptiveResult.classifier
     : null;
 
   const lines = emitted.split('\n').filter(Boolean);
@@ -199,6 +203,7 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       fallbackUsed,
       level: ({conservative:'safe',aggressive:'maximum'}[effectiveLevel]||effectiveLevel),
       ...(failOpenInfo ? { adaptive: failOpenInfo } : {}),
+      ...(classifierInfo ? { classifier: classifierInfo } : {}),
     },
     redactions,
     truncatedRaw,
