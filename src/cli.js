@@ -168,10 +168,10 @@ ${
   --context-window=N  lines of context around each error (also: config.contextWindow, env SLIMOUT_CONTEXT_WINDOW)
   --otel        force OTel/metrics emission for this run (also: config.otel.enabled, env OTEL_EXPORTER_OTLP_ENDPOINT)
 
-Config file (.slimout/config.json or .slimoutrc.json, also ~/.config/slimout/config.json):
+  Config file (.slimout/config.json or .slimoutrc.json, also ~/.config/slimout/config.json):
   { \"aggressiveness\": \"balanced\", \"contextWindow\": 2, \"preset\": \"claude-code\",
     \"truncate\": { \"headLines\": 20 }, \"structural\": { \"json\": true, \"ndjson\": true, \"xml\": true, \"sarif\": true },
-    \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }], \"plugins\": [\"./my-parser.js\"] }
+     \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }], \"plugins\": [\"./my-parser.js\"] }
 
 Raw-output fallback (config.rawFallback — defaults shown):
   { \"enabled\": true, \"maxRawChars\": 20000, \"minConfidence\": 0.4, \"minReductionPct\": 10 }
@@ -179,6 +179,17 @@ Raw-output fallback (config.rawFallback — defaults shown):
   minConfidence, and the raw output is <= maxRawChars chars, slimout emits the redacted raw output instead
   of the filtered text (payload.compression.fallbackUsed = true). Raw fallback still obeys plain-mode
   truncation limits.
+
+classifier.dev fallback (config.classifierDev — DEFAULT: disabled / opt-in):
+  { \"enabled\": true, \"endpoint\": \"https://classifier.dev/v1/classify\", \"apiKey\": \"sk-...\", \"timeoutMs\": 250 }
+  Optional network-based line classification for UNRECOGNIZED output only. Engages when the existing
+  parser detection + confidence ladder fall through to passthrough on generic/unrecognized output. The
+  classifier labels lines (critical, error, warning, assertion, stack, file-location, summary, progress,
+  debug, noise, unknown) and produces a compression candidate, but the candidate is THEN re-run through
+  slimout's existing preservation machinery: critical-line guarantee + confidence verification. Unknown/low-
+  confidence content is ALWAYS preserved; critical lines override classifier output. Any classifier failure
+  (network error, timeout, non-2xx, malformed response) returns the original passthrough. Set
+  SLIMOUT_CLASSIFIER_DEV=1 or config.classifierDev.enabled=true to opt in.
 
 Examples:
   slimout err npm test
@@ -673,6 +684,7 @@ async function main(argv) {
           parser: effectiveParser,
           contextWindow: config.contextWindow,
           preservationRules,
+          classifier: config.classifierDev,
         });
         filtered = { emitted: adaptiveResult.output, parser: effectiveParser.name };
       } else {
@@ -802,6 +814,7 @@ async function main(argv) {
         reason: adaptiveResult.reason || null,
         failOpen: !!adaptiveResult.failOpen,
         failOpenReason: adaptiveResult.failOpenReason || null,
+        ...(adaptiveResult.classifier ? { classifier: adaptiveResult.classifier } : {}),
       };
     }
 

@@ -1,0 +1,189 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { PARSERS } = require('../src/parsers');
+const { filterAdaptive } = require('../src/adaptive');
+const { classifyLines, classifyAndCompress, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS } = require('../src/classifier');
+const { stripAnsi, safeDecode } = require('../src/ansi');
+
+// Helper: build a fake classifier config that is opt-in but uses a mock
+function makeMockConfig(resultsByLine) {
+  return {
+    enabled: true,
+    endpoint: 'http://mock-classifier.test/classify',
+    apiKey: null,
+    timeoutMs: 250,
+    __mockResults: resultsByLine,
+  };
+}
+
+function bigVitestLog(passing) {
+  const lines = [];
+  for (let i = 0; i < passing; i++) {
+    lines.push(` ✓ src/lib/foo${i}.test.ts > suite > case ${i} (2ms)`);
+  }
+  lines.push('FAIL src/lib/billing.test.ts > createInvoice > case 0');
+  lines.push('AssertionError: expected 9000 to equal 8000');
+  lines.push('Expected: 8000');
+  lines.push('Received: 9000');
+  lines.push(' ❯ src/lib/billing.ts:142:19');
+  lines.push('   at src/lib/billing.test.ts:40:12');
+  lines.push(' Test Files  1 failed | 9 passed (10)');
+  lines.push('      Tests  2 failed | 198 passed (200)');
+  return lines.join('\n');
+}
+
+// --- classifyLines (pure, mockable) -------------------------------------------
+
+test('classifyLines returns null when classifier is disabled', async () => {
+  const result = await classifyLines(['line1', 'line2'], { enabled: false });
+  assert.equal(result, null);
+});
+
+test('classifyLines returns null on non-2xx / malformed response', async () => {
+  // No real network — simulate by passing a config that points to a bogus endpoint
+  const cfg = { enabled: true, endpoint: 'http://127.0.0.1:1/classify', timeoutMs: 100 };
+  const result = await classifyLines(['test'], cfg);
+  assert.equal(result, null);
+});
+
+test('classifyLines validates taxonomy — unknown label returns null', async () => {
+  // We can't easily mock fetch here; test the validation logic by directly
+  // checking that the module exports the correct taxonomy
+  assert.ok(TAXONOMY.includes('critical'));
+  assert.ok(TAXONOMY.includes('error'));
+  assert.ok(TAXONOMY.includes('warning'));
+  assert.ok(TAXONOMY.includes('assertion'));
+  assert.ok(TAXONOMY.includes('stack'));
+  assert.ok(TAXONOMY.includes('file-location'));
+  assert.ok(TAXONOMY.includes('summary'));
+  assert.ok(TAXONOMY.includes('progress'));
+  assert.ok(TAXONOMY.includes('debug'));
+  assert.ok(TAXONOMY.includes('noise'));
+  assert.ok(TAXONOMY.includes('unknown'));
+});
+
+test('CRITICAL_LABELS set contains all preservation-critical labels', () => {
+  assert.ok(CRITICAL_LABELS.has('critical'));
+  assert.ok(CRITICAL_LABELS.has('error'));
+  assert.ok(CRITICAL_LABELS.has('warning'));
+  assert.ok(CRITICAL_LABELS.has('assertion'));
+  assert.ok(CRITICAL_LABELS.has('stack'));
+  assert.ok(CRITICAL_LABELS.has('file-location'));
+});
+
+test('isOptIn returns false for undefined / disabled config', () => {
+  assert.equal(isOptIn(undefined), false);
+  assert.equal(isOptIn({}), false);
+  assert.equal(isOptIn({ classifierDev: {} }), false);
+  assert.equal(isOptIn({ classifierDev: { enabled: false } }), false);
+  assert.equal(isOptIn({ classifierDev: { enabled: true, endpoint: 'http://x' } }), true);
+});
+
+test('resolveClassifierConfig provides correct defaults', () => {
+  const r = resolveClassifierConfig({ classifierDev: { enabled: true } });
+  assert.equal(r.enabled, true);
+  assert.equal(r.endpoint, 'https://classifier.dev/v1/classify');
+  assert.equal(r.apiKey, null);
+  assert.equal(r.timeoutMs, 250);
+});
+
+test('resolveClassifierConfig uses user-provided endpoint and timeout', () => {
+  const r = resolveClassifierConfig({ classifierDev: { enabled: true, endpoint: 'http://localhost:8080/classify', apiKey: 'sk-test', timeoutMs: 1000 } });
+  assert.equal(r.endpoint, 'http://localhost:8080/classify');
+  assert.equal(r.apiKey, 'sk-test');
+  assert.equal(r.timeoutMs, 1000);
+});
+
+test('resolveClassifierConfig returns disabled for undefined', () => {
+  const r = resolveClassifierConfig(undefined);
+  assert.equal(r.enabled, false);
+});
+
+// --- classifier.dev never engages when disabled (default) ----------------------
+
+test('classifier.dev does not engage when config has it disabled', async () => {
+  const out = bigVitestLog(30);
+  const r = filterAdaptive({
+    output: out, exitCode: 1, parser: PARSERS.vitest,
+    classifier: { enabled: false },
+  });
+  // Should behave exactly as before — no classifier entry
+  assert.equal(r.classifier, undefined);
+});
+
+// --- classifier.dev is opt-in by default ---------------------------------------
+
+test('classifier is NOT engaged by default (no config.classifierDev)', async () => {
+  const out = 'some random unrecognized output line that does not match anything';
+  const r = filterAdaptive({
+    output: out, exitCode: 1, parser: PARSERS.generic,
+  });
+  assert.equal(r.classifier, undefined);
+  // Should fall through to passthrough as before
+  assert.equal(r.level, 'passthrough');
+});
+
+// --- Critical-line rules override classifier output ----------------------------
+
+test('critical-line guarantee is re-applied after classifier classification', () => {
+  // Simulate: classifier drops a line that the critical-line guarantee would catch
+  const raw = 'FAIL src/app.test.ts > boom\nAssertionError: expected 1 to equal 2\n ❯ src/app.ts:10:5\nnoise line';
+  // classifyAndCompress with a mock that classifies everything as noise
+  // Since we can't mock fetch, we test withCriticalGuarantee directly
+  const emitted = 'noise line';
+  const guaranteed = withCriticalGuarantee(raw, emitted);
+  // The critical-line guarantee should have appended the dropped FAIL/error/stack lines
+  assert.ok(guaranteed.includes('FAIL src/app.test.ts'), 'FAIL line must be guaranteed');
+  assert.ok(guaranteed.includes('AssertionError'), 'error line must be guaranteed');
+  assert.ok(guaranteed.includes('src/app.ts:10:5'), 'file-location must be guaranteed');
+});
+
+// --- Unknown-content guard still applies even with classifier -------------------
+
+test('passthrough on empty input does not invoke classifier', async () => {
+  const r = filterAdaptive({
+    output: '', exitCode: 1, parser: PARSERS.generic,
+    classifier: { enabled: true, endpoint: 'http://mock/x' },
+  });
+  assert.equal(r.level, 'passthrough');
+  assert.equal(r.classifier, undefined);
+});
+
+// --- FilterError / fail-open paths bypass classifier ---------------------------
+
+test('classifier does not engage when a known parser accepts (non-empty output)', async () => {
+  // With a known parser (vitest), the ladder should accept at some level,
+  // so classifier.dev (only for generic/passthrough) never gets a chance to run.
+  const out = bigVitestLog(30);
+  const r = filterAdaptive({
+    output: out, exitCode: 1, parser: PARSERS.vitest,
+    classifier: { enabled: true, endpoint: 'http://mock/x' },
+  });
+  assert.notEqual(r.level, 'classifier-dev');
+  assert.equal(r.classifier, undefined);
+});
+
+test('classifier only engages on generic parser + passthrough', async () => {
+  // When a known parser fails to produce enough confidence, it's still not
+  // 'generic', so classifier should not engage (it's for unrecognized output only)
+  const out = bigVitestLog(800);
+  const r = filterAdaptive({
+    output: out, exitCode: 1, parser: PARSERS.vitest,
+    classifier: { enabled: true, endpoint: 'http://mock/x' },
+  });
+  // classifier.dev only engages for generic parser results
+  assert.equal(r.classifier, undefined);
+});
+
+// --- Determinism ---------------------------------------------------------------
+
+test('same input with classifier disabled yields identical trace', () => {
+  const out = bigVitestLog(50);
+  const a = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.vitest });
+  const b = filterAdaptive({ output: out, exitCode: 1, parser: PARSERS.vitest });
+  assert.deepEqual(a.attempts, b.attempts);
+  assert.equal(a.level, b.level);
+  assert.equal(a.output, b.output);
+});

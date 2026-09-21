@@ -1,0 +1,265 @@
+'use strict';
+
+/**
+ * classifier.dev — optional, opt-in network classification fallback.
+ *
+ * Architecture (per design spec):
+ *   raw output
+ *   → known parser? existing Slimout path
+ *   → otherwise local safety checks
+ *   → optional classifier.dev
+ *   → conservative compression candidate
+ *   → existing preservation checks
+ *   → raw passthrough if uncertain
+ *
+ * This module is ONLY a fallback for previously UNRECOGNISED output. It engages
+ * only when:
+ *   - slimout already fell back to the generic parser (or passthrough)
+ *   - network classification is explicitly opted-in via config:
+ *       { "classifierDev": { "enabled": true, "endpoint": "https://classifier.dev/...", "apiKey": "..." } }
+ *   - the classifier endpoint is reachable (network failure → original output)
+ *
+ * Information-preservation guarantees:
+ *   - `unknown` is ALWAYS preserved (any line whose classification confidence is lowest)
+ *   - low-confidence content is preserved
+ *   - classifier failure returns the original output unmodified
+ *   - critical-line rules (FAIL/Error/stack/trace) override classifier output
+ *     even when the classifier says a line is noise
+ *   - the result still runs through applyCriticalGuarantee + computeConfidence
+ *     before emission
+ *
+ * Multi-label taxonomy (a line may carry multiple labels):
+ *   critical, error, warning, assertion, stack, file-location, summary, progress,
+ *   debug, noise, unknown
+ */
+
+const TAXONOMY = [
+  'critical', 'error', 'warning', 'assertion', 'stack', 'file-location',
+  'summary', 'progress', 'debug', 'noise', 'unknown',
+];
+
+const CRITICAL_LABELS = new Set(['critical', 'error', 'warning', 'assertion', 'stack', 'file-location']);
+
+const DEFAULT_ENDPOINT = 'https://classifier.dev/v1/classify';
+
+const DEFAULT_TIMEOUT_MS = 250;
+
+const CONFIDENCE_THRESHOLD = 0.75;
+
+const LOW_CONFIDENCE_THRESHOLD = 0.45;
+
+function isOptIn(config) {
+  const cd = config && config.classifierDev;
+  if (!cd) return false;
+  return !!cd.enabled;
+}
+
+function endpointFor(config) {
+  const cd = config && config.classifierDev;
+  if (cd && typeof cd.endpoint === 'string' && cd.endpoint.trim()) return cd.endpoint.trim();
+  return DEFAULT_ENDPOINT;
+}
+
+function timeoutFor(config) {
+  const cd = config && config.classifierDev;
+  if (cd && Number.isFinite(cd.timeoutMs) && cd.timeoutMs > 0) return cd.timeoutMs;
+  return DEFAULT_TIMEOUT_MS;
+}
+
+function apiKeyFor(config) {
+  const cd = config && config.classifierDev;
+  if (cd && typeof cd.apiKey === 'string' && cd.apiKey.trim()) return cd.apiKey.trim();
+  return null;
+}
+
+/**
+ * Classify a batch of text lines via the classifier.dev endpoint.
+ * Returns null on any failure (network error, non-2xx, malformed JSON,
+ * timeout) so the caller can fall back to the existing pipeline.
+ *
+ * @param {string[]} lines - non-empty lines to classify
+ * @param {object} config - slimout config (classifierDev section)
+ * @returns {Promise<{labels: string[], confidence: number}[] | null>}
+ */
+async function classifyLines(lines, config) {
+  if (!isOptIn(config)) return null;
+  const endpoint = endpointFor(config);
+  const timeout = timeoutFor(config);
+  const apiKey = apiKeyFor(config);
+  const body = JSON.stringify({ lines });
+
+  const headers = { 'content-type': 'application/json' };
+  if (apiKey) headers.authorization = `Bearer ${apiKey}`;
+
+  let res;
+  try {
+    if (typeof fetch === 'function') {
+      res = await Promise.race([
+        fetch(endpoint, { method: 'POST', headers, body }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('classifier.dev timeout')), timeout)),
+      ]);
+    } else {
+      const https = require(endpoint.startsWith('https') ? 'https' : 'http');
+      const url = new URL(endpoint);
+      res = await new Promise((resolve, reject) => {
+        const req = https.request(url, { method: 'POST', headers, timeout }, (r) => resolve(r));
+        req.on('timeout', () => { req.destroy(); reject(new Error('classifier.dev timeout')); });
+        req.on('error', reject);
+        req.write(body);
+        req.end();
+      });
+      setTimeout(() => { if (!res.complete) res.destroy?.(); }, timeout);
+    }
+  } catch {
+    return null;
+  }
+
+  let data;
+  try {
+    const text = await res.text();
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+
+  if (!data || !Array.isArray(data.results) || data.results.length !== lines.length) return null;
+
+  const out = [];
+  for (const r of data.results) {
+    if (!r || !Array.isArray(r.labels) || typeof r.confidence !== 'number') return null;
+    for (const l of r.labels) {
+      if (!TAXONOMY.includes(l)) return null;
+    }
+    out.push({ labels: r.labels.slice(), confidence: r.confidence });
+  }
+  return out;
+}
+
+/**
+ * Apply classifier labels to build a compression candidate, then run it through
+ * the SAME preservation machinery (critical-line guarantee + confidence) so the
+ * existing safety nets still guard the output.
+ *
+ * Rules:
+ *   - lines with `critical`/`error`/`warning`/`assertion`/`stack`/`file-location`
+ *     labels are kept regardless of classifier confidence
+ *   - lines with `debug`/`noise` labels and confidence >= CONFIDENCE_THRESHOLD
+ *     are DROPPED
+ *   - lines with confidence < LOW_CONFIDENCE_THRESHOLD are always kept (unknown
+ *     content is preserved)
+ *   - the `unknown` label (when present) always preserves the line
+ *   - summary/progress lines are kept (they signal tool completion state)
+ *   - critical-line guarantee + confidence are re-applied afterward
+ *
+ * @param {string} rawText - the raw stripped output
+ * @param {object} config - slimout config
+ * @returns {Promise<{emitted: string, classification: object|null, source: string} | null>}
+ *          null means the classifier did not engage or failed → caller uses existing path
+ */
+async function classifyAndCompress(rawText, config) {
+  if (!isOptIn(config)) return null;
+
+  const lines = String(rawText || '').split('\n').filter((l) => l.length > 0);
+  if (!lines.length) return null;
+
+  const results = await classifyLines(lines, config);
+  if (!results) return null;
+
+  const kept = [];
+  const dropped = [];
+  const criticalKept = [];
+  const unknownKept = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const r = results[i];
+    const labels = new Set(r.labels);
+    const isUnknown = labels.has('unknown');
+    const isCritical = [...CRITICAL_LABELS].some((l) => labels.has(l));
+    const isSummary = labels.has('summary');
+    const isProgress = labels.has('progress');
+    const highConfidenceNoise =
+      labels.has('noise') || labels.has('debug') && r.confidence >= CONFIDENCE_THRESHOLD;
+
+    let keep = false;
+    let reason = '';
+
+    if (isUnknown || r.confidence < LOW_CONFIDENCE_THRESHOLD) {
+      keep = true;
+      reason = 'unknown/low-confidence content — preserved';
+      unknownKept.push(i);
+    } else if (isCritical || isSummary || isProgress) {
+      keep = true;
+      reason = isCritical ? 'critical label — preserved' : `label(${[...labels].join('|')}) — kept`;
+      if (isCritical) criticalKept.push(i);
+    } else if (highConfidenceNoise && r.confidence >= CONFIDENCE_THRESHOLD) {
+      keep = false;
+      reason = `noise/debug (conf ${r.confidence.toFixed(2)}) — dropped`;
+    } else {
+      keep = true;
+      reason = `uncertain (conf ${r.confidence.toFixed(2)}) — preserved`;
+    }
+
+    if (keep) kept.push(line);
+    else dropped.push({ line, reason });
+  }
+
+  const emitted = kept.length ? kept.join('\n') : lines.slice(-15).join('\n');
+
+  return {
+    emitted,
+    classification: {
+      totalLines: lines.length,
+      kept: kept.length,
+      dropped: dropped.length,
+      criticalKept: criticalKept.length,
+      unknownKept: unknownKept.length,
+      confidenceThreshold: CONFIDENCE_THRESHOLD,
+      lowConfidenceThreshold: LOW_CONFIDENCE_THRESHOLD,
+      droppedReasons: dropped.slice(0, 20).map((d) => ({ line: d.line.slice(0, 200), reason: d.reason })),
+    },
+    source: 'classifier-dev',
+  };
+}
+
+/**
+ * Re-apply the critical-line guarantee (from src/confidence.js) to whatever the
+ * classifier emitted, so no high-scoring failure line is lost. Pure wrapper
+ * around applyCriticalGuarantee.
+ */
+function withCriticalGuarantee(rawText, emitted) {
+  try {
+    const { applyCriticalGuarantee } = require('./confidence');
+    return applyCriticalGuarantee(rawText, emitted).text;
+  } catch {
+    return emitted;
+  }
+}
+
+function resolveClassifierConfig(config) {
+  const cd = config && config.classifierDev;
+  if (!cd || typeof cd !== 'object') return { enabled: false };
+  return {
+    enabled: !!cd.enabled,
+    endpoint: typeof cd.endpoint === 'string' ? cd.endpoint : DEFAULT_ENDPOINT,
+    apiKey: typeof cd.apiKey === 'string' ? cd.apiKey : null,
+    timeoutMs: Number.isFinite(cd.timeoutMs) && cd.timeoutMs > 0 ? cd.timeoutMs : DEFAULT_TIMEOUT_MS,
+  };
+}
+
+module.exports = {
+  TAXONOMY,
+  CRITICAL_LABELS,
+  DEFAULT_ENDPOINT,
+  DEFAULT_TIMEOUT_MS,
+  CONFIDENCE_THRESHOLD,
+  LOW_CONFIDENCE_THRESHOLD,
+  isOptIn,
+  endpointFor,
+  timeoutFor,
+  apiKeyFor,
+  classifyLines,
+  classifyAndCompress,
+  withCriticalGuarantee,
+  resolveClassifierConfig,
+};

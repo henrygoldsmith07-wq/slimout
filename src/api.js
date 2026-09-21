@@ -65,7 +65,11 @@ function filterOutput(opts = {}) {
     if (isAdaptive) {
       // Core algorithm: confidence ladder with learned thresholds.
       const { filterAdaptive } = require('./adaptive');
-      const ad = filterAdaptive({ output, exitCode, parser, contextWindow: opts.contextWindow || 0 });
+      const ad = filterAdaptive({
+        output, exitCode, parser,
+        contextWindow: opts.contextWindow || 0,
+        classifier: opts.classifier !== undefined ? opts.classifier : config.classifierDev,
+      });
       emitted = ad.output;
       meta.adaptive = {
         level: ad.level,
@@ -73,6 +77,7 @@ function filterOutput(opts = {}) {
         thresholdsSource: ad.thresholdsUsed.source,
         failOpen: !!ad.failOpen,
         failOpenReason: ad.failOpenReason || null,
+        classifier: ad.classifier || null,
       };
     } else {
       const maxLines = opts.maxLines != null

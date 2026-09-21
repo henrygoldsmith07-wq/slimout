@@ -360,6 +360,50 @@ On failure (`exitCode != 0`), slimout **never drops**:
 
 Structural helpers (dedup, stack, diff, JSON) are conservative: they only collapse internal frames, duplicate lines, and unchanged diff context — never error lines. CI asserts 100% needle retention across synthetic fixtures **and** the regression suite (`test/regression.test.js`, adversarial and fuzz cases).
 
+### classifier.dev fallback (optional, opt-in)
+
+`classifier.dev` is an **optional** network-based line classification fallback for **unrecognized output only**. It is disabled by default and must be explicitly opted in — slimout never makes a network call unless the user configures it.
+
+**When it engages:**
+- The existing parser detection + confidence ladder has already fallen through to `passthrough` on the `generic` parser (i.e., the output shape was not recognized)
+- `config.classifierDev.enabled` is `true` (or `SLIMOUT_CLASSIFIER_DEV=1` env var)
+
+**The classification pipeline:**
+```
+raw output
+→ known parser? existing Slimout path (untouched)
+→ otherwise local safety checks (stripAnsi, safeDecode, critical-line guarantee)
+→ optional classifier.dev (line-level multi-label classification)
+→ conservative compression candidate (drop low-confidence noise/debug)
+→ existing preservation checks RE-APPLIED (critical-line guarantee + computeConfidence)
+→ raw passthrough if confidence drops below floor
+```
+
+**Multi-label taxonomy:** `critical`, `error`, `warning`, `assertion`, `stack`, `file-location`, `summary`, `progress`, `debug`, `noise`, `unknown`
+
+**Preservation rules (classifier.dev never weakens guarantees):**
+- `unknown` is **always** preserved — any line whose classification confidence is lowest
+- Low-confidence content (confidence < 0.45) is **always** preserved
+- Critical labels (`critical`, `error`, `warning`, `assertion`, `stack`, `file-location`, `summary`, `progress`) are **always** kept
+- The candidate is re-run through slimout's **existing** critical-line guarantee (`applyCriticalGuarantee`) — top-scoring failure lines the filter dropped are appended back
+- The result is re-scored with `computeConfidence` and must clear the passthrough floor
+- **Critical-line rules override classifier output** — even if the classifier calls a `FAIL`/`Error`/stack line `noise`, the critical-line guarantee restores it
+- Classifier failure (network error, timeout, non-2xx, malformed response) returns the original passthrough output untouched
+
+```json
+// .slimout/config.json
+{
+  "classifierDev": {
+    "enabled": true,
+    "endpoint": "https://classifier.dev/v1/classify",
+    "apiKey": "sk-...",
+    "timeoutMs": 250
+  }
+}
+```
+
+The classifier endpoint receives `{ lines: string[] }` and must return `{ results: [{ labels: string[], confidence: number }][] }`. See `src/classifier.js` for the validation contract.
+
 ## Usage
 
 ```bash

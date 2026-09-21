@@ -31,6 +31,10 @@ const DEFAULTS = {
   },
   structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true },
   rawFallback: { enabled: true, maxRawChars: 20000, minConfidence: 0.4, minReductionPct: 10 },
+  // classifier.dev — OPTIONAL, opt-in network classification fallback for
+  // unrecognized output only. Never enabled by default. Requires explicit
+  // config.classifierDev.enabled=true and an endpoint.
+  classifierDev: { enabled: false, endpoint: null, apiKey: null, timeoutMs: 250 },
   contextWindow: 2,
   dedupAcrossCommands: false,
   otel: { enabled: false, file: null },
@@ -121,11 +125,17 @@ function loadConfig(cwd) {
     },
     structural: { ...DEFAULTS.structural, ...(user.structural || {}) },
     rawFallback: { ...DEFAULTS.rawFallback, ...(user.rawFallback || {}) },
+    classifierDev: { ...DEFAULTS.classifierDev, ...(user.classifierDev || {}) },
     otel: { ...DEFAULTS.otel, ...(user.otel || {}) },
   };
   // Env aggressiveness override (SLIMOUT_* preferred, RTK_* deprecated alias)
   const envLevel = envFirst('SLIMOUT_AGGRESSIVENESS', 'RTK_AGGRESSIVENESS');
   if (envLevel && VALID_LEVELS.includes(envLevel)) merged.aggressiveness = envLevel;
+  // Env classifier.dev opt-in (SLIMOUT_CLASSIFIER_DEV=1 enables the fallback)
+  const envClassifier = envFirst('SLIMOUT_CLASSIFIER_DEV', 'RTK_CLASSIFIER_DEV');
+  if (envClassifier === '1' || envClassifier === 'true') {
+    merged.classifierDev = { ...merged.classifierDev, enabled: true };
+  }
   // Env context window override
   const envWindow = envFirst('SLIMOUT_CONTEXT_WINDOW', 'RTK_CONTEXT_WINDOW');
   if (envWindow != null && /^\d+$/.test(String(envWindow))) merged.contextWindow = Math.max(0, Math.min(10, parseInt(envWindow, 10)));
