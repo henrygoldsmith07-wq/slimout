@@ -48,7 +48,7 @@ const CONFIDENCE_THRESHOLD = 0.75;
 
 const LOW_CONFIDENCE_THRESHOLD = 0.45;
 
-const MAX_CLASSIFIER_LINES = 2000;
+const MAX_CLASSIFIER_LINES = 1000;
 const MAX_CLASSIFIER_REQUEST_BYTES = 256 * 1024;
 const MAX_CLASSIFIER_RESPONSE_BYTES = 1024 * 1024;
 
@@ -175,10 +175,22 @@ async function classifyLines(lines, config) {
   const timeout = timeoutFor(config);
   const apiKey = apiKeyFor(config);
   if (!Array.isArray(lines) || !lines.length || lines.length > MAX_CLASSIFIER_LINES) return null;
-  const body = JSON.stringify({ lines });
+  const body = JSON.stringify({
+    inputs: lines,
+    labels: TAXONOMY,
+    instructions: 'Classify each command-output line by its information value. Use noise/debug only for expendable chatter; use unknown when the line does not fit confidently.',
+    multi: true,
+    max_labels: 3,
+  });
   if (Buffer.byteLength(body, 'utf8') > MAX_CLASSIFIER_REQUEST_BYTES) return null;
 
-  const headers = { 'content-type': 'application/json', connection: 'close' };
+  let version = 'unknown';
+  try { version = require('../package.json').version; } catch {}
+  const headers = {
+    'content-type': 'application/json',
+    'user-agent': `slimout/${version}`,
+    connection: 'close',
+  };
   if (apiKey) headers.authorization = `Bearer ${apiKey}`;
 
   let res;
@@ -240,11 +252,25 @@ async function classifyLines(lines, config) {
 
   const out = [];
   for (const r of data.results) {
-    if (!r || !Array.isArray(r.labels) || !Number.isFinite(r.confidence) || r.confidence < 0 || r.confidence > 1) return null;
-    for (const l of r.labels) {
+    if (!r || typeof r !== 'object') return null;
+
+    // classifier.dev returns `label` for single-label responses and `labels`
+    // when multi-label mode is active. Unscored/non-language input may carry a
+    // null confidence; treat that as unknown/zero-confidence so Slimout keeps
+    // the line instead of failing closed into accidental deletion.
+    let labels = Array.isArray(r.labels)
+      ? r.labels.slice()
+      : (typeof r.label === 'string' ? [r.label] : []);
+    let confidence = r.confidence;
+    if (confidence == null || r.unscored) {
+      labels = ['unknown'];
+      confidence = 0;
+    }
+    if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1 || !labels.length) return null;
+    for (const l of labels) {
       if (!TAXONOMY.includes(l)) return null;
     }
-    out.push({ labels: r.labels.slice(), confidence: r.confidence });
+    out.push({ labels, confidence });
   }
   return out;
 }
