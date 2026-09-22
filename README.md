@@ -431,7 +431,7 @@ echo "$output" | slimout --stdin
 slimout gain
 slimout gain --json
 
-# per-tool parsers (auto-selected from argv + output sniffing; 15+ tools)
+# per-tool parsers (auto-selected from argv + output sniffing; 20+ tool families)
 #   vitest/jest/eslint, tsc, next, pytest/ruff/mypy, cargo, go test, gradle/maven, docker, k8s, terraform, pm (npm/yarn/pnpm), git, GHA → specific parser, else → generic
 slimout err npx tsc --noEmit
 slimout err npm run build   # next build when next is in the command
@@ -495,8 +495,13 @@ Raw logs live in `.slimout/raw/` and are never emitted to the agent — they’r
 ```
 
 Levels: `adaptive` (default — per-call confidence ladder, thresholds learned from
-the benchmark corpus), or a fixed rung: `conservative` (head 30/tail 10/maxLines 80),
-`balanced` (20/5/60), `aggressive` (12/3/25).
+the benchmark corpus), or a fixed measured-risk rung: `safe`, `balanced`, or
+`maximum`. The legacy names `conservative` and `aggressive` remain accepted
+as aliases for `safe` and `maximum`.
+
+Executable JavaScript plugins are disabled by default, including paths listed in
+repository config. Set `SLIMOUT_ALLOW_PLUGINS=1` only for a project whose plugin
+code you trust; `slimout doctor` reports whether configured plugins are enabled.
 
 ## Install
 
