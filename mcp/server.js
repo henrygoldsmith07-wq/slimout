@@ -41,7 +41,7 @@ function toolDefinitions() {
       inputSchema: {
         type: 'object',
         properties: {
-          command: { type: 'string', description: 'Command line to execute, e.g. "npm test". Quoted arguments are preserved.' },
+          command: { type: 'string', description: 'Argv-style command line, e.g. "npm test". Quoted arguments are preserved; shell operators/pipelines/redirections are rejected.' },
           argv: { type: 'array', items: { type: 'string' }, description: 'Exact argv array. Preferred when arguments contain complex quoting.' },
           cwd: { type: 'string', description: 'Working directory (defaults to server cwd)' },
         },
@@ -112,6 +112,222 @@ function splitCommandLine(input) {
       quote = ch;
       started = true;
       continue;
+    }
+    if (ch === '\n' || ch === '\r') {
+      throw new Error('Shell newlines are not supported; pass exact argv instead');
+    }
+    if ('&|;<>'.includes(ch) || ch.charCodeAt(0) === 96 || (ch === '
+      if (started) {
+        argv.push(current);
+        current = '';
+        started = false;
+      }
+      continue;
+    }
+    current += ch;
+    started = true;
+  }
+
+  if (quote) throw new Error('Unterminated quoted argument');
+  if (started) argv.push(current);
+  return argv;
+}
+
+// -32601 unknown method, -32602 invalid params/unknown tool, -32700 parse error,
+// -32603 internal error.
+function dispatch(id, method, params) {
+  if (method === 'initialize') {
+    const requested = isPlainObject(params) && typeof params.protocolVersion === 'string'
+      ? params.protocolVersion
+      : null;
+    const negotiated = requested && SUPPORTED_HANDSHAKE_VERSIONS.includes(requested)
+      ? requested
+      : PROTOCOL_VERSION;
+    ok(id, {
+      protocolVersion: negotiated,
+      capabilities: { tools: {} },
+      serverInfo: { name: 'slimout', version: pkg.version },
+    });
+    return;
+  }
+
+  if (method === 'tools/list') {
+    ok(id, { tools: toolDefinitions() });
+    return;
+  }
+
+  if (method === 'tools/call') {
+    if (!isPlainObject(params) || typeof params.name !== 'string') {
+      fail(id, -32602, 'Invalid params: tools/call requires params.name');
+      return;
+    }
+    const args = params.arguments == null ? {} : params.arguments;
+    if (!isPlainObject(args)) {
+      fail(id, -32602, 'Invalid params: arguments must be an object');
+      return;
+    }
+    let result;
+    try {
+      switch (params.name) {
+        case 'slimout_filter': {
+          if (typeof args.output !== 'string') {
+            fail(id, -32602, "Invalid params: slimout_filter requires string 'output'");
+            return;
+          }
+          let filterCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            filterCwd = path.resolve(process.cwd(), args.cwd);
+            try {
+              const stat = require('fs').statSync(filterCwd);
+              if (!stat.isDirectory()) throw new Error('not a directory');
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
+          result = require('../src/api').filterOutput({
+            argv: Array.isArray(args.argv) ? args.argv : [],
+            output: args.output,
+            exitCode: typeof args.exitCode === 'number' ? args.exitCode : 1,
+            level: args.level,
+            parserName: typeof args.parserName === 'string' ? args.parserName : undefined,
+            redactSecrets: args.redactSecrets !== false,
+            cwd: filterCwd,
+          });
+          break;
+        }
+        case 'slimout_run': {
+          const exactArgv = Array.isArray(args.argv)
+            && args.argv.length > 0
+            && args.argv.every((v) => typeof v === 'string');
+          const hasCommand = typeof args.command === 'string' && args.command.trim();
+          if (!exactArgv && !hasCommand) {
+            fail(id, -32602, "Invalid params: slimout_run requires non-empty 'argv' or string 'command'");
+            return;
+          }
+
+          let argv;
+          try {
+            argv = exactArgv ? args.argv.slice() : splitCommandLine(args.command);
+          } catch (e) {
+            fail(id, -32602, `Invalid command: ${e.message}`);
+            return;
+          }
+          if (!argv.length || !argv[0]) {
+            fail(id, -32602, 'Invalid params: command resolves to an empty argv');
+            return;
+          }
+
+          const { runCommand } = require('../src/run');
+          const api = require('../src/api');
+          const stats = require('../src/stats');
+          const serverCwd = process.cwd();
+          const cwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(serverCwd, args.cwd)
+            : serverCwd;
+          try {
+            const stat = require('fs').statSync(cwd);
+            if (!stat.isDirectory()) throw new Error('not a directory');
+          } catch (e) {
+            fail(id, -32602, `Invalid cwd: ${e.message}`);
+            return;
+          }
+
+          const r = runCommand(argv, { cwd });
+          const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode, cwd });
+          try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
+          result = {
+            exitCode: r.exitCode,
+            rawChars: r.output.length,
+            emittedChars: filtered.output.length,
+            reductionPct: r.output.length ? Math.round((1 - filtered.output.length / r.output.length) * 100) : 0,
+            parser: filtered.parser,
+            output: filtered.output || '(no output)',
+          };
+          break;
+        }
+        case 'slimout_gain': {
+          const stats = require('../src/stats');
+          let gainCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            gainCwd = path.resolve(process.cwd(), args.cwd);
+            try {
+              const stat = require('fs').statSync(gainCwd);
+              if (!stat.isDirectory()) throw new Error('not a directory');
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
+          result = { text: stats.formatGain(stats.load(gainCwd)), cwd: gainCwd };
+          break;
+        }
+        case 'slimout_version':
+          result = { name: 'slimout', version: pkg.version };
+          break;
+        default:
+          fail(id, -32602, `Unknown tool: ${params.name}`);
+          return;
+      }
+    } catch (e) {
+      fail(id, -32603, `Tool execution failed: ${e.message}`);
+      return;
+    }
+    ok(id, { content: [{ type: 'text', text: JSON.stringify(result) }] });
+    return;
+  }
+
+  // Notifications have no id and are never answered; anything else with an
+  // id is an unknown method.
+  fail(id, -32601, `Method not found: ${method}`);
+}
+
+function handleLine(line) {
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    write({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+    return;
+  }
+  if (!msg || typeof msg !== 'object') {
+    write({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
+    return;
+  }
+  const hasId = msg.id !== undefined && msg.id !== null;
+  if (!hasId) {
+    // Notification: initialized (and anything else) is acknowledged silently.
+    return;
+  }
+  if (typeof msg.method !== 'string') {
+    fail(msg.id, -32600, 'Invalid Request: missing method');
+    return;
+  }
+  dispatch(msg.id, msg.method, msg.params);
+}
+
+function start() {
+  let buf = '';
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (chunk) => {
+    buf += chunk;
+    let idx;
+    while ((idx = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (line) handleLine(line);
+    }
+  });
+  process.stdin.on('end', () => process.exit(0));
+  process.on('SIGINT', () => process.exit(0));
+  process.on('SIGHUP', () => process.exit(0));
+}
+
+module.exports = { start, splitCommandLine, toolDefinitions, PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS };
+
+if (require.main === module) start();
+ && text[i + 1] === '(')) {
+      throw new Error('Shell operators are not supported; pass exact argv instead');
     }
     if (/\s/.test(ch)) {
       if (started) {
