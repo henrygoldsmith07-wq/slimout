@@ -4,6 +4,200 @@ const path = require('path');
 const os = require('os');
 
 const VALID_LEVELS = ['conservative', 'balanced', 'aggressive', 'adaptive', 'safe', 'maximum'];
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validateConfigObject(value) {
+  const errors = [];
+  if (!isPlainObject(value)) return ['config root must be an object'];
+
+  const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  const positive = (v) => finite(v) && v > 0;
+  const nonNegative = (v) => finite(v) && v >= 0;
+  const bool = (v) => typeof v === 'boolean';
+  const nullableString = (v) => v == null || typeof v === 'string';
+
+  if (value.aggressiveness != null && !VALID_LEVELS.includes(value.aggressiveness)) {
+    errors.push(`aggressiveness must be one of: ${VALID_LEVELS.join(', ')}`);
+  }
+  if (value.redact != null && !bool(value.redact)) errors.push('redact must be boolean');
+  if (value.contextWindow != null && (!finite(value.contextWindow) || value.contextWindow < 0 || value.contextWindow > 10)) {
+    errors.push('contextWindow must be a number from 0 to 10');
+  }
+  if (value.dedupAcrossCommands != null && !bool(value.dedupAcrossCommands)) {
+    errors.push('dedupAcrossCommands must be boolean');
+  }
+  if (value.preset != null && !nullableString(value.preset)) errors.push('preset must be a string or null');
+
+  if (value.truncate != null) {
+    if (!isPlainObject(value.truncate)) errors.push('truncate must be an object');
+    else {
+      if (value.truncate.headLines != null && !nonNegative(value.truncate.headLines)) errors.push('truncate.headLines must be >= 0');
+      if (value.truncate.tailLines != null && !nonNegative(value.truncate.tailLines)) errors.push('truncate.tailLines must be >= 0');
+      if (value.truncate.maxChars != null && !positive(value.truncate.maxChars)) errors.push('truncate.maxChars must be > 0');
+    }
+  }
+
+  if (value.parsers != null) {
+    if (!isPlainObject(value.parsers)) errors.push('parsers must be an object');
+    else {
+      for (const [name, cfg] of Object.entries(value.parsers)) {
+        if (!isPlainObject(cfg)) {
+          errors.push(`parsers.${name} must be an object`);
+          continue;
+        }
+        if (cfg.maxLines != null && !positive(cfg.maxLines)) errors.push(`parsers.${name}.maxLines must be > 0`);
+      }
+    }
+  }
+
+  if (value.structural != null) {
+    if (!isPlainObject(value.structural)) errors.push('structural must be an object');
+    else {
+      for (const [name, enabled] of Object.entries(value.structural)) {
+        if (!bool(enabled)) errors.push(`structural.${name} must be boolean`);
+      }
+    }
+  }
+
+  if (value.rawFallback != null) {
+    if (!isPlainObject(value.rawFallback)) errors.push('rawFallback must be an object');
+    else {
+      if (value.rawFallback.enabled != null && !bool(value.rawFallback.enabled)) errors.push('rawFallback.enabled must be boolean');
+      if (value.rawFallback.maxRawChars != null && !nonNegative(value.rawFallback.maxRawChars)) errors.push('rawFallback.maxRawChars must be >= 0');
+      if (value.rawFallback.minConfidence != null && (!finite(value.rawFallback.minConfidence) || value.rawFallback.minConfidence < 0 || value.rawFallback.minConfidence > 1)) {
+        errors.push('rawFallback.minConfidence must be between 0 and 1');
+      }
+      if (value.rawFallback.minReductionPct != null && (!finite(value.rawFallback.minReductionPct) || value.rawFallback.minReductionPct < 0 || value.rawFallback.minReductionPct > 100)) {
+        errors.push('rawFallback.minReductionPct must be between 0 and 100');
+      }
+    }
+  }
+
+  if (value.classifierDev != null) {
+    if (!isPlainObject(value.classifierDev)) errors.push('classifierDev must be an object');
+    else {
+      if (value.classifierDev.enabled != null && !bool(value.classifierDev.enabled)) errors.push('classifierDev.enabled must be boolean');
+      if (value.classifierDev.endpoint != null && !nullableString(value.classifierDev.endpoint)) errors.push('classifierDev.endpoint must be a string or null');
+      if (value.classifierDev.apiKey != null && !nullableString(value.classifierDev.apiKey)) errors.push('classifierDev.apiKey must be a string or null');
+      if (value.classifierDev.timeoutMs != null && !positive(value.classifierDev.timeoutMs)) errors.push('classifierDev.timeoutMs must be > 0');
+    }
+  }
+
+  if (value.otel != null) {
+    if (!isPlainObject(value.otel)) errors.push('otel must be an object');
+    else {
+      if (value.otel.enabled != null && !bool(value.otel.enabled)) errors.push('otel.enabled must be boolean');
+      if (value.otel.file != null && !nullableString(value.otel.file)) errors.push('otel.file must be a string or null');
+    }
+  }
+
+  if (value.plugins != null && (!Array.isArray(value.plugins) || value.plugins.some((p) => typeof p !== 'string'))) {
+    errors.push('plugins must be an array of strings');
+  }
+  if (value.preservation != null) {
+    if (!Array.isArray(value.preservation)) errors.push('preservation must be an array');
+    else {
+      value.preservation.forEach((rule, i) => {
+        if (!isPlainObject(rule) || typeof rule.pattern !== 'string') errors.push(`preservation[${i}].pattern must be a string`);
+        else {
+          if (rule.flags != null && typeof rule.flags !== 'string') errors.push(`preservation[${i}].flags must be a string`);
+          if (rule.reason != null && typeof rule.reason !== 'string') errors.push(`preservation[${i}].reason must be a string`);
+          if (rule.keep != null && !bool(rule.keep)) errors.push(`preservation[${i}].keep must be boolean`);
+        }
+      });
+    }
+  }
+  return errors;
+}
+
+function sanitizeConfigObject(value) {
+  if (!isPlainObject(value)) return {};
+  const out = { ...value };
+  const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  const bool = (v) => typeof v === 'boolean';
+  const validNullableString = (v) => v == null || typeof v === 'string';
+
+  if (out.aggressiveness != null && !VALID_LEVELS.includes(out.aggressiveness)) delete out.aggressiveness;
+  if (out.redact != null && !bool(out.redact)) delete out.redact;
+  if (out.contextWindow != null && (!finite(out.contextWindow) || out.contextWindow < 0 || out.contextWindow > 10)) delete out.contextWindow;
+  if (out.dedupAcrossCommands != null && !bool(out.dedupAcrossCommands)) delete out.dedupAcrossCommands;
+  if (out.preset != null && !validNullableString(out.preset)) delete out.preset;
+
+  if (out.truncate != null) {
+    if (!isPlainObject(out.truncate)) delete out.truncate;
+    else {
+      out.truncate = { ...out.truncate };
+      if (out.truncate.headLines != null && (!finite(out.truncate.headLines) || out.truncate.headLines < 0)) delete out.truncate.headLines;
+      if (out.truncate.tailLines != null && (!finite(out.truncate.tailLines) || out.truncate.tailLines < 0)) delete out.truncate.tailLines;
+      if (out.truncate.maxChars != null && (!finite(out.truncate.maxChars) || out.truncate.maxChars <= 0)) delete out.truncate.maxChars;
+    }
+  }
+
+  if (out.parsers != null) {
+    if (!isPlainObject(out.parsers)) delete out.parsers;
+    else {
+      out.parsers = { ...out.parsers };
+      for (const [name, cfg] of Object.entries(out.parsers)) {
+        if (!isPlainObject(cfg)) { delete out.parsers[name]; continue; }
+        const next = { ...cfg };
+        if (next.maxLines != null && (!finite(next.maxLines) || next.maxLines <= 0)) delete next.maxLines;
+        out.parsers[name] = next;
+      }
+    }
+  }
+
+  if (out.structural != null) {
+    if (!isPlainObject(out.structural)) delete out.structural;
+    else out.structural = Object.fromEntries(Object.entries(out.structural).filter(([, v]) => bool(v)));
+  }
+
+  if (out.rawFallback != null) {
+    if (!isPlainObject(out.rawFallback)) delete out.rawFallback;
+    else {
+      out.rawFallback = { ...out.rawFallback };
+      if (out.rawFallback.enabled != null && !bool(out.rawFallback.enabled)) delete out.rawFallback.enabled;
+      if (out.rawFallback.maxRawChars != null && (!finite(out.rawFallback.maxRawChars) || out.rawFallback.maxRawChars < 0)) delete out.rawFallback.maxRawChars;
+      if (out.rawFallback.minConfidence != null && (!finite(out.rawFallback.minConfidence) || out.rawFallback.minConfidence < 0 || out.rawFallback.minConfidence > 1)) delete out.rawFallback.minConfidence;
+      if (out.rawFallback.minReductionPct != null && (!finite(out.rawFallback.minReductionPct) || out.rawFallback.minReductionPct < 0 || out.rawFallback.minReductionPct > 100)) delete out.rawFallback.minReductionPct;
+    }
+  }
+
+  if (out.classifierDev != null) {
+    if (!isPlainObject(out.classifierDev)) delete out.classifierDev;
+    else {
+      out.classifierDev = { ...out.classifierDev };
+      if (out.classifierDev.enabled != null && !bool(out.classifierDev.enabled)) delete out.classifierDev.enabled;
+      if (out.classifierDev.endpoint != null && !validNullableString(out.classifierDev.endpoint)) delete out.classifierDev.endpoint;
+      if (out.classifierDev.apiKey != null && !validNullableString(out.classifierDev.apiKey)) delete out.classifierDev.apiKey;
+      if (out.classifierDev.timeoutMs != null && (!finite(out.classifierDev.timeoutMs) || out.classifierDev.timeoutMs <= 0)) delete out.classifierDev.timeoutMs;
+    }
+  }
+
+  if (out.otel != null) {
+    if (!isPlainObject(out.otel)) delete out.otel;
+    else {
+      out.otel = { ...out.otel };
+      if (out.otel.enabled != null && !bool(out.otel.enabled)) delete out.otel.enabled;
+      if (out.otel.file != null && !validNullableString(out.otel.file)) delete out.otel.file;
+    }
+  }
+
+  if (out.plugins != null && (!Array.isArray(out.plugins) || out.plugins.some((p) => typeof p !== 'string'))) delete out.plugins;
+  if (out.preservation != null) {
+    if (!Array.isArray(out.preservation)) delete out.preservation;
+    else out.preservation = out.preservation.filter((rule) =>
+      isPlainObject(rule)
+      && typeof rule.pattern === 'string'
+      && (rule.flags == null || typeof rule.flags === 'string')
+      && (rule.reason == null || typeof rule.reason === 'string')
+      && (rule.keep == null || bool(rule.keep))
+    );
+  }
+  return out;
+}
 const DEFAULTS = {
   aggressiveness: 'adaptive',
   redact: true,
@@ -91,6 +285,11 @@ function loadConfig(cwd) {
   if (cfgPath) {
     try {
       user = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      const errors = validateConfigObject(user);
+      if (errors.length) {
+        console.error(`[slimout] warning: ignoring invalid config value(s) in ${cfgPath}: ${errors.join('; ')}`);
+        user = sanitizeConfigObject(user);
+      }
     } catch (e) {
       // A typo'd config silently reverting every setting is worse than an
       // honest warning — the user believes aggressive/preservation rules are active.
@@ -160,4 +359,4 @@ function loadConfig(cwd) {
   return { config: merged, path: cfgPath };
 }
 
-module.exports = { loadConfig, DEFAULTS, VALID_LEVELS, findConfig, globalConfigPath };
+module.exports = { loadConfig, DEFAULTS, VALID_LEVELS, findConfig, globalConfigPath, validateConfigObject, sanitizeConfigObject };
