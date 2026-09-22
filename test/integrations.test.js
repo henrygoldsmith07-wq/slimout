@@ -20,6 +20,7 @@ const {
   uninstallCodex,
   removeCodexToml,
   inspectAgents,
+  detectAgents,
   BIN_PATH,
 } = require('../src/integrations');
 
@@ -33,6 +34,23 @@ test('atomic integration writes replace contents and leave no temp files', () =>
   assert.equal(fs.readFileSync(p, 'utf8'), 'second');
   const leftovers = fs.readdirSync(path.dirname(p)).filter((name) => name.includes('.slimout-tmp-'));
   assert.deepEqual(leftovers, []);
+});
+
+test('agent detection recognizes project-scoped Claude and Codex config directories', () => {
+  const root = tmpDir();
+  const home = path.join(root, 'home');
+  const project = path.join(root, 'project');
+  fs.mkdirSync(home);
+  fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
+  fs.mkdirSync(path.join(project, '.codex'), { recursive: true });
+
+  const detected = detectAgents({ home, cwd: project, PATH: '' });
+  const byId = Object.fromEntries(detected.map((row) => [row.id, row]));
+
+  assert.equal(byId.claude.detected, true);
+  assert.equal(byId.claude.how, './.claude');
+  assert.equal(byId.codex.detected, true);
+  assert.equal(byId.codex.how, './.codex');
 });
 
 // --- Rewrite policy -----------------------------------------------------------
