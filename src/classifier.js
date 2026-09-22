@@ -48,6 +48,10 @@ const CONFIDENCE_THRESHOLD = 0.75;
 
 const LOW_CONFIDENCE_THRESHOLD = 0.45;
 
+const MAX_CLASSIFIER_LINES = 2000;
+const MAX_CLASSIFIER_REQUEST_BYTES = 256 * 1024;
+const MAX_CLASSIFIER_RESPONSE_BYTES = 1024 * 1024;
+
 function classifierSection(config) {
   if (!config || typeof config !== 'object') return null;
   if (config.classifierDev && typeof config.classifierDev === 'object') return config.classifierDev;
@@ -97,7 +101,9 @@ async function classifyLines(lines, config) {
   const endpoint = endpointFor(config);
   const timeout = timeoutFor(config);
   const apiKey = apiKeyFor(config);
+  if (!Array.isArray(lines) || !lines.length || lines.length > MAX_CLASSIFIER_LINES) return null;
   const body = JSON.stringify({ lines });
+  if (Buffer.byteLength(body, 'utf8') > MAX_CLASSIFIER_REQUEST_BYTES) return null;
 
   const headers = { 'content-type': 'application/json' };
   if (apiKey) headers.authorization = `Bearer ${apiKey}`;
@@ -127,17 +133,32 @@ async function classifyLines(lines, config) {
 
   const status = typeof res.status === 'number' ? res.status : res.statusCode;
   if (typeof status === 'number' && (status < 200 || status >= 300)) return null;
+  const contentLength = Number(
+    (res.headers && typeof res.headers.get === 'function' && res.headers.get('content-length'))
+      || (res.headers && res.headers['content-length'])
+  );
+  if (Number.isFinite(contentLength) && contentLength > MAX_CLASSIFIER_RESPONSE_BYTES) return null;
 
   let data;
   try {
     let text;
     if (typeof res.text === 'function') {
       text = await res.text();
+      if (Buffer.byteLength(text, 'utf8') > MAX_CLASSIFIER_RESPONSE_BYTES) return null;
     } else {
       text = await new Promise((resolve, reject) => {
         let body = '';
+        let bytes = 0;
         res.setEncoding?.('utf8');
-        res.on('data', (chunk) => { body += String(chunk); });
+        res.on('data', (chunk) => {
+          bytes += Buffer.byteLength(String(chunk), 'utf8');
+          if (bytes > MAX_CLASSIFIER_RESPONSE_BYTES) {
+            res.destroy?.();
+            reject(new Error('classifier.dev response too large'));
+            return;
+          }
+          body += String(chunk);
+        });
         res.on('end', () => resolve(body));
         res.on('error', reject);
       });
@@ -304,6 +325,9 @@ module.exports = {
   DEFAULT_TIMEOUT_MS,
   CONFIDENCE_THRESHOLD,
   LOW_CONFIDENCE_THRESHOLD,
+  MAX_CLASSIFIER_LINES,
+  MAX_CLASSIFIER_REQUEST_BYTES,
+  MAX_CLASSIFIER_RESPONSE_BYTES,
   classifierSection,
   networkOptIn,
   isOptIn,
