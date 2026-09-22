@@ -184,7 +184,7 @@ Raw-output fallback (config.rawFallback — defaults shown):
   truncation limits.
 
 classifier.dev fallback (config.classifierDev — DEFAULT: disabled / opt-in):
-  { \"enabled\": true, \"endpoint\": \"https://classifier.dev/v1/classify\", \"apiKey\": \"sk-...\", \"timeoutMs\": 250 }
+  { \"enabled\": true, \"endpoint\": \"https://classifier.dev/v1/classify\", \"apiKey\": null, \"timeoutMs\": 2000 }
   Optional network-based line classification for UNRECOGNIZED output only. Engages when the existing
   parser detection + confidence ladder fall through to passthrough on generic/unrecognized output. The
   classifier labels lines (critical, error, warning, assertion, stack, file-location, summary, progress,
