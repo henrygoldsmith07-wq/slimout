@@ -174,7 +174,10 @@ function claudeHandlerCommand() {
 }
 
 function isSlimoutClaudeHandler(h) {
-  return typeof h.command === 'string' && h.command.includes(BIN_PATH) && /hook claude/.test(h.command);
+  if (!h || typeof h.command !== 'string') return false;
+  // Match older install paths too, so upgrades replace stale hooks instead of
+  // stacking a second Slimout hook beside the old one.
+  return /(?:slimout\.js["']?|(?:^|\s)slimout)\s+["']?hook\s+claude\b/i.test(h.command);
 }
 
 function claudeSettingsPath(scope, cwd) {
@@ -290,17 +293,52 @@ function codexConfigPath() {
   return path.join(os.homedir(), '.codex', 'config.toml');
 }
 
+function configureCodexToml(input) {
+  let toml = String(input || '');
+  const lines = toml.split('\n');
+  const header = '[mcp_servers.slimout]';
+  const commandLine = `command = ${JSON.stringify(nodeCmd())}`;
+  const argsLine = `args = [${JSON.stringify(BIN_PATH)}, "mcp"]`;
+  const start = lines.findIndex((line) => line.trim() === header);
+
+  if (start < 0) {
+    if (toml.length && !toml.endsWith('\n')) toml += '\n';
+    return {
+      toml: toml + `\n${header}\n${commandLine}\n${argsLine}\n`,
+      changed: true,
+    };
+  }
+
+  let end = start + 1;
+  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+
+  // command/args are Slimout-owned keys. Preserve any future/user keys in the
+  // section while repairing old installs that omitted the required "mcp" arg.
+  const extras = lines
+    .slice(start + 1, end)
+    .filter((line) => !/^\s*(?:command|args)\s*=/.test(line));
+  const nextLines = [
+    ...lines.slice(0, start),
+    header,
+    commandLine,
+    argsLine,
+    ...extras,
+    ...lines.slice(end),
+  ];
+  const next = nextLines.join('\n');
+  return { toml: next, changed: next !== String(input || '') };
+}
+
 function integrateCodex() {
   const p = codexConfigPath();
   let toml = '';
   try { toml = fs.readFileSync(p, 'utf8'); } catch {}
-  if (/\[mcp_servers\.slimout\]/.test(toml)) return { path: p, changed: false };
+  const configured = configureCodexToml(toml);
+  if (!configured.changed) return { path: p, changed: false };
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  if (toml.length && !toml.endsWith('\n')) toml += '\n';
-  toml += `\n[mcp_servers.slimout]\ncommand = ${JSON.stringify(nodeCmd())}\nargs = [${JSON.stringify(BIN_PATH)}, \"mcp\"]\n`;
   const bak = `${p}.bak-slimout`;
   if (fs.existsSync(p) && !fs.existsSync(bak)) fs.copyFileSync(p, bak);
-  fs.writeFileSync(p, toml);
+  fs.writeFileSync(p, configured.toml);
   return { path: p, changed: true };
 }
 
@@ -418,6 +456,7 @@ module.exports = {
   uninstallCursor,
   integrateCodex,
   uninstallCodex,
+  configureCodexToml,
   detectAgents,
   planInit,
 };
