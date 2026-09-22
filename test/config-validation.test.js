@@ -63,6 +63,43 @@ test('sanitizeConfigObject removes only invalid known values and preserves unkno
   assert.deepEqual(clean.extensionNamespace, { enabled: true });
 });
 
+test('safe and maximum config aliases apply the same policies as conservative and aggressive', () => {
+  const safeDir = tempDir();
+  fs.mkdirSync(path.join(safeDir, '.slimout'));
+  fs.writeFileSync(path.join(safeDir, '.slimout', 'config.json'), JSON.stringify({ aggressiveness: 'safe' }));
+  const safe = loadConfig(safeDir).config;
+  assert.equal(safe.aggressiveness, 'conservative');
+  assert.ok(safe.truncate.headLines >= 30);
+  assert.ok(safe.truncate.tailLines >= 10);
+
+  const maxDir = tempDir();
+  fs.mkdirSync(path.join(maxDir, '.slimout'));
+  fs.writeFileSync(path.join(maxDir, '.slimout', 'config.json'), JSON.stringify({ aggressiveness: 'maximum' }));
+  const maximum = loadConfig(maxDir).config;
+  assert.equal(maximum.aggressiveness, 'aggressive');
+  assert.ok(maximum.truncate.headLines <= 12);
+  assert.ok(maximum.truncate.tailLines <= 3);
+});
+
+test('safe and maximum environment aliases are canonicalized before policy application', () => {
+  const cwd = tempDir();
+  const previous = process.env.SLIMOUT_AGGRESSIVENESS;
+  try {
+    process.env.SLIMOUT_AGGRESSIVENESS = 'safe';
+    const safe = loadConfig(cwd).config;
+    assert.equal(safe.aggressiveness, 'conservative');
+    assert.ok(safe.truncate.headLines >= 30);
+
+    process.env.SLIMOUT_AGGRESSIVENESS = 'maximum';
+    const maximum = loadConfig(cwd).config;
+    assert.equal(maximum.aggressiveness, 'aggressive');
+    assert.ok(maximum.truncate.headLines <= 12);
+  } finally {
+    if (previous == null) delete process.env.SLIMOUT_AGGRESSIVENESS;
+    else process.env.SLIMOUT_AGGRESSIVENESS = previous;
+  }
+});
+
 test('loadConfig fails open to safe defaults for malformed semantic values', () => {
   const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, '.slimout'));
