@@ -22,7 +22,7 @@ function parsers() {
  *   exitCode      number (default 1)
  *   argv          string[] — command argv used for tool detection
  *   parserName    string — force a parser from PARSERS (skips detection)
- *   level         'adaptive' (confidence ladder, learned thresholds) | 'conservative'|'balanced'|'aggressive' (default 'balanced')
+ *   level         'adaptive' | 'safe'|'conservative'|'balanced'|'maximum'|'aggressive' (default 'balanced')
  *   maxLines      number — per-parser cap override
  *   contextWindow number — causal-context expansion 0..10 (default 0)
  *   redactSecrets boolean (default true)
@@ -60,8 +60,10 @@ function filterOutput(opts = {}) {
 
   let emitted;
   try {
-    const isAdaptive = opts.level === 'adaptive';
-    const level = ['conservative', 'balanced', 'aggressive'].includes(opts.level) ? opts.level : 'balanced';
+    const LEVEL_ALIAS = { safe: 'conservative', maximum: 'aggressive' };
+    const requestedLevel = LEVEL_ALIAS[opts.level] || opts.level;
+    const isAdaptive = requestedLevel === 'adaptive';
+    const level = ['conservative', 'balanced', 'aggressive'].includes(requestedLevel) ? requestedLevel : 'balanced';
     if (isAdaptive) {
       // Core algorithm: confidence ladder with learned thresholds.
       const { filterAdaptive } = require('./adaptive');
