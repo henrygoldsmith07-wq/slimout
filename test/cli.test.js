@@ -129,6 +129,22 @@ test('OpenCode uninstall reports when a previous custom plugin was restored', ()
   assert.equal(fs.readFileSync(p, 'utf8'), 'export default { id: "custom" };\n');
 });
 
+test('init exits non-zero when a requested integration cannot be installed', () => {
+  const cwd = tempDir();
+  assert.throws(
+    () => execFileSync(
+      'node',
+      [BIN, 'init', '--agents=not-a-real-agent', '--project'],
+      { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+    ),
+    (err) => {
+      assert.equal(err.status, 1);
+      assert.match(String(err.stderr), /unknown agent/);
+      return true;
+    }
+  );
+});
+
 test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
