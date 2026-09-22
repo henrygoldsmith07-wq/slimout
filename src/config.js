@@ -198,6 +198,42 @@ function sanitizeConfigObject(value) {
   }
   return out;
 }
+function canonicalLevel(level) {
+  if (level === 'safe') return 'conservative';
+  if (level === 'maximum') return 'aggressive';
+  return level;
+}
+
+function applyLevelPolicy(config, level) {
+  const canon = canonicalLevel(level);
+  const out = {
+    ...config,
+    aggressiveness: canon,
+    truncate: { ...(config.truncate || {}) },
+    parsers: Object.fromEntries(
+      Object.entries(config.parsers || {}).map(([name, cfg]) => [name, { ...(cfg || {}) }])
+    ),
+  };
+
+  if (canon === 'conservative') {
+    out.truncate.headLines = Math.max(Number(out.truncate.headLines) || 0, 30);
+    out.truncate.tailLines = Math.max(Number(out.truncate.tailLines) || 0, 10);
+    for (const cfg of Object.values(out.parsers)) {
+      cfg.maxLines = Math.max(Number(cfg.maxLines) || 0, 80);
+    }
+  } else if (canon === 'aggressive') {
+    const head = Number(out.truncate.headLines);
+    const tail = Number(out.truncate.tailLines);
+    out.truncate.headLines = Number.isFinite(head) ? Math.min(head, 12) : 12;
+    out.truncate.tailLines = Number.isFinite(tail) ? Math.min(tail, 3) : 3;
+    for (const cfg of Object.values(out.parsers)) {
+      const max = Number(cfg.maxLines);
+      cfg.maxLines = Number.isFinite(max) ? Math.min(max, 25) : 25;
+    }
+  }
+  return out;
+}
+
 const DEFAULTS = {
   aggressiveness: 'adaptive',
   redact: true,
@@ -279,7 +315,7 @@ function envFirst(newName, oldName) {
   return process.env[newName] != null ? process.env[newName] : process.env[oldName];
 }
 
-function loadConfig(cwd) {
+function loadConfig(cwd, options = {}) {
   const cfgPath = findConfig(cwd);
   let user = {};
   if (cfgPath) {
@@ -339,24 +375,27 @@ function loadConfig(cwd) {
   const envWindow = envFirst('SLIMOUT_CONTEXT_WINDOW', 'RTK_CONTEXT_WINDOW');
   if (envWindow != null && /^\d+$/.test(String(envWindow))) merged.contextWindow = Math.max(0, Math.min(10, parseInt(envWindow, 10)));
   if (!VALID_LEVELS.includes(merged.aggressiveness)) merged.aggressiveness = 'adaptive';
-  // Public tier names are aliases; canonicalize once at the config boundary so
-  // every downstream path sees the same internal values.
-  if (merged.aggressiveness === 'safe') merged.aggressiveness = 'conservative';
-  else if (merged.aggressiveness === 'maximum') merged.aggressiveness = 'aggressive';
-  // 'adaptive' needs no static cap rewriting: the level is chosen per call by
-  // src/adaptive.js from measured confidence, not fixed in config.
-  if (merged.aggressiveness === 'conservative') {
-    merged.truncate.headLines = Math.max(merged.truncate.headLines, 30);
-    merged.truncate.tailLines = Math.max(merged.truncate.tailLines, 10);
-    for (const k of Object.keys(merged.parsers)) merged.parsers[k].maxLines = Math.max(merged.parsers[k].maxLines, 80);
-  } else if (merged.aggressiveness === 'aggressive') {
-    merged.truncate.headLines = Math.min(merged.truncate.headLines, 12);
-    merged.truncate.tailLines = Math.min(merged.truncate.tailLines, 3);
-    for (const k of Object.keys(merged.parsers)) merged.parsers[k].maxLines = Math.min(merged.parsers[k].maxLines, 25);
-  }
+  merged.aggressiveness = canonicalLevel(merged.aggressiveness);
   if (typeof merged.contextWindow !== 'number' || isNaN(merged.contextWindow)) merged.contextWindow = 2;
   merged.contextWindow = Math.max(0, Math.min(10, Math.round(merged.contextWindow)));
-  return { config: merged, path: cfgPath };
+
+  // Most callers want a ready-to-run config. CLI/API paths that still need to
+  // apply a flag or preset can request the un-tiered merged config and apply
+  // the final policy exactly once after precedence is resolved.
+  const config = options.applyLevel === false
+    ? merged
+    : applyLevelPolicy(merged, merged.aggressiveness);
+  return { config, path: cfgPath };
 }
 
-module.exports = { loadConfig, DEFAULTS, VALID_LEVELS, findConfig, globalConfigPath, validateConfigObject, sanitizeConfigObject };
+module.exports = {
+  loadConfig,
+  DEFAULTS,
+  VALID_LEVELS,
+  findConfig,
+  globalConfigPath,
+  validateConfigObject,
+  sanitizeConfigObject,
+  canonicalLevel,
+  applyLevelPolicy,
+};
