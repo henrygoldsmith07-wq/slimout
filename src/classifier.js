@@ -298,7 +298,7 @@ async function classifyLines(lines, config) {
     // when multi-label mode is active. Unscored/non-language input may carry a
     // null confidence; treat that as unknown/zero-confidence so Slimout keeps
     // the line instead of failing closed into accidental deletion.
-    let labels = Array.isArray(r.labels)
+    let labels = Array.isArray(r.labels) && r.labels.length
       ? r.labels.slice()
       : (typeof r.label === 'string' ? [r.label] : []);
     let confidence = r.confidence;
