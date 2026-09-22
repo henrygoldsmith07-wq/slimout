@@ -16,6 +16,8 @@ const {
   integrateCursor,
   uninstallCursor,
   integrateCodex,
+  inspectAgents,
+  BIN_PATH,
 } = require('../src/integrations');
 
 // --- Rewrite policy -----------------------------------------------------------
@@ -98,6 +100,27 @@ function tmpDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-int-'));
 }
 
+test('claude reinstall replaces a stale hook from an older install path', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify({
+    hooks: {
+      PreToolUse: [
+        { matcher: 'Bash', hooks: [{ type: 'command', command: '"C:/old/slimout.js" hook claude' }] },
+      ],
+    },
+  }));
+
+  integrateClaude({ scope: 'project', cwd });
+  const settings = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const slimoutGroups = settings.hooks.PreToolUse.filter(
+    (g) => g.hooks.some((h) => /slimout\.js.*hook claude/.test(h.command || ''))
+  );
+  assert.equal(slimoutGroups.length, 2, 'stale hook should be replaced by Bash + PowerShell hooks');
+  assert.equal(slimoutGroups.some((g) => g.hooks.some((h) => String(h.command).includes('C:/old/'))), false);
+});
+
 test('claude settings merge is idempotent, backs up, and uninstalls cleanly', () => {
   const cwd = tmpDir();
   const first = integrateClaude({ scope: 'project', cwd });
@@ -150,6 +173,49 @@ test('codex toml gains exactly one mcp_servers block across double-install', () 
   } finally {
     os.homedir = realHomedir;
   }
+});
+
+test('codex install repairs a stale MCP block without deleting extra settings', () => {
+  const sandbox = tmpDir();
+  const realHomedir = os.homedir;
+  os.homedir = () => sandbox;
+  try {
+    const p = path.join(sandbox, '.codex', 'config.toml');
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, [
+      '[model]',
+      'name = "example"',
+      '',
+      '[mcp_servers.slimout]',
+      `command = ${JSON.stringify(process.execPath)}`,
+      `args = [${JSON.stringify(BIN_PATH)}]`,
+      'startup_timeout_sec = 10',
+      '',
+      '[another.section]',
+      'enabled = true',
+      '',
+    ].join('\n'));
+
+    const result = integrateCodex();
+    assert.equal(result.changed, true);
+    const toml = fs.readFileSync(p, 'utf8');
+    assert.match(toml, /args = \[.*slimout\.js.*"mcp"\]/);
+    assert.match(toml, /startup_timeout_sec = 10/);
+    assert.match(toml, /\[another\.section\]/);
+    assert.ok(fs.existsSync(`${p}.bak-slimout`));
+  } finally {
+    os.homedir = realHomedir;
+  }
+});
+
+test('integration inspection is read-only when nothing is installed', () => {
+  const cwd = tmpDir();
+  const before = fs.readdirSync(cwd);
+  const rows = inspectAgents(['claude', 'opencode', 'cursor'], { scope: 'project', cwd });
+  const after = fs.readdirSync(cwd);
+
+  assert.deepEqual(after, before, 'inspection must not create config directories or files');
+  assert.equal(rows.every((r) => r.ok && r.installed === false && r.healthy === false), true);
 });
 
 test('opencode plugin file is generated as ESM delegating to the binary', () => {
