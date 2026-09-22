@@ -123,6 +123,21 @@ test('claude reinstall replaces a stale hook from an older install path', () => 
   assert.equal(slimoutGroups.some((g) => g.hooks.some((h) => String(h.command).includes('C:/old/'))), false);
 });
 
+test('claude integration refuses to overwrite malformed existing JSON', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const original = '{ this is not valid json';
+  fs.writeFileSync(p, original);
+
+  assert.throws(
+    () => integrateClaude({ scope: 'project', cwd }),
+    /refusing to modify invalid JSON/
+  );
+  assert.equal(fs.readFileSync(p, 'utf8'), original);
+  assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
+});
+
 test('claude settings merge is idempotent, backs up, and uninstalls cleanly', () => {
   const cwd = tmpDir();
   const first = integrateClaude({ scope: 'project', cwd });
@@ -147,6 +162,21 @@ test('claude settings merge is idempotent, backs up, and uninstalls cleanly', ()
   assert.equal(removed.removed, true);
   const finalSettings = JSON.parse(fs.readFileSync(first.path, 'utf8'));
   assert.equal(finalSettings.hooks.PreToolUse.some((g) => g.hooks.some((h) => /hook claude/.test(h.command || ''))), false);
+});
+
+test('cursor integration refuses to overwrite malformed existing JSON', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.cursor', 'mcp.json');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const original = '{ broken';
+  fs.writeFileSync(p, original);
+
+  assert.throws(
+    () => integrateCursor({ scope: 'project', cwd }),
+    /refusing to modify invalid JSON/
+  );
+  assert.equal(fs.readFileSync(p, 'utf8'), original);
+  assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
 });
 
 test('cursor mcp merge is idempotent and uninstallable', () => {
