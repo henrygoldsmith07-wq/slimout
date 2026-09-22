@@ -644,8 +644,9 @@ function detectAgents({ home, cwd, pathDelimiter = path.delimiter, PATH = proces
   const probes = [
     {
       id: 'claude', label: 'Claude Code',
-      detected: exists(path.join(homeDir, '.claude')) || onPath('claude'),
-      how: exists(path.join(homeDir, '.claude')) ? '~/.claude' : 'claude on PATH',
+      detected: exists(path.join(homeDir, '.claude')) || exists(path.join(workDir, '.claude')) || onPath('claude'),
+      how: exists(path.join(homeDir, '.claude')) ? '~/.claude'
+        : exists(path.join(workDir, '.claude')) ? './.claude' : 'claude on PATH',
     },
     {
       id: 'opencode', label: 'OpenCode',
@@ -655,8 +656,9 @@ function detectAgents({ home, cwd, pathDelimiter = path.delimiter, PATH = proces
     },
     {
       id: 'codex', label: 'Codex',
-      detected: exists(path.join(homeDir, '.codex')) || onPath('codex'),
-      how: exists(path.join(homeDir, '.codex')) ? '~/.codex' : 'codex on PATH',
+      detected: exists(path.join(homeDir, '.codex')) || exists(path.join(workDir, '.codex')) || onPath('codex'),
+      how: exists(path.join(homeDir, '.codex')) ? '~/.codex'
+        : exists(path.join(workDir, '.codex')) ? './.codex' : 'codex on PATH',
     },
     {
       id: 'cursor', label: 'Cursor',
