@@ -10,15 +10,31 @@ function needsShell(cmd) {
   return /\.(cmd|bat)$/i.test(cmd) || ['npm', 'npx', 'yarn', 'pnpm', 'bun', 'tsc', 'eslint', 'prettier'].includes(cmd);
 }
 
+function hasUnsafeCmdMeta(value) {
+  // cmd.exe expands %VAR% even inside quotes and treats these characters as
+  // control syntax in at least one quoting context. Slimout promises argv-style
+  // execution, not shell evaluation, so refusing ambiguous input is safer than
+  // silently changing its meaning.
+  return /[\r\n&|<>^%]/.test(String(value));
+}
+
 function runCommand(argv) {
-  const [cmd, ...args] = argv;
+  const list = Array.isArray(argv) ? argv : [];
+  const [cmd, ...args] = list;
+  if (typeof cmd !== 'string' || !cmd.trim()) {
+    return { output: '[slimout] failed to spawn: missing command\n', exitCode: 127, spawnError: 'missing command' };
+  }
   let result = spawnSync(cmd, args, {
     encoding: 'utf8',
     maxBuffer: 1024 * 1024 * 64,
   });
   if ((result.error || result.status === null) && needsShell(cmd)) {
-    const quote = (a) => (/\s|"/.test(a) ? `"${a.replace(/"/g, '""')}"` : a);
-    result = spawnSync('cmd.exe', ['/d', '/s', '/c', [cmd, ...args].map(quote).join(' ')], {
+    if ([cmd, ...args].some(hasUnsafeCmdMeta)) {
+      const output = '[slimout] refused unsafe cmd.exe metacharacters in Windows shim fallback\n';
+      return { output, exitCode: 126, spawnError: 'unsafe Windows shell metacharacters' };
+    }
+    const quote = (a) => `"${String(a).replace(/"/g, '""')}"`;
+    result = spawnSync('cmd.exe', ['/d', '/v:off', '/s', '/c', [cmd, ...args].map(quote).join(' ')], {
       encoding: 'utf8',
       maxBuffer: 1024 * 1024 * 64,
     });
@@ -38,4 +54,4 @@ function runCommand(argv) {
   return { output, exitCode };
 }
 
-module.exports = { runCommand };
+module.exports = { runCommand, needsShell, hasUnsafeCmdMeta };
