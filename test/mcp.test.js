@@ -70,6 +70,26 @@ test('MCP command tokenizer preserves quotes, empty args, and Windows backslashe
   assert.throws(() => splitCommandLine('node -e "unterminated'), /Unterminated quoted argument/);
 });
 
+test('MCP command tokenizer rejects unquoted shell syntax but allows it inside quoted argv', () => {
+  for (const command of [
+    'npm test && echo done',
+    'npm test | tee log.txt',
+    'node a.js; node b.js',
+    'cat input > output',
+    'cat < input',
+    'echo $(whoami)',
+    'echo `whoami`',
+    'echo first\nsecond',
+  ]) {
+    assert.throws(() => splitCommandLine(command), /Shell .*not supported|Shell operators are not supported/);
+  }
+
+  assert.deepEqual(
+    splitCommandLine('node -e "console.log(\\"a|b;c>d<e&&f\\")"'),
+    ['node', '-e', 'console.log("a|b;c>d<e&&f")']
+  );
+});
+
 const FAILING_OUTPUT = [
   'FAIL src/add.test.js > adds numbers',
   'AssertionError: expected 3 to equal 2',
