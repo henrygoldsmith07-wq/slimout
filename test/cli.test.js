@@ -36,6 +36,22 @@ test('--maximum selects the documented maximum tier', () => {
   assert.match(out, /level=maximum/);
 });
 
+test('--auto overrides fixed config and selects adaptive mode', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(
+    path.join(cwd, '.slimout', 'config.json'),
+    JSON.stringify({ aggressiveness: 'aggressive' })
+  );
+
+  const out = execFileSync(
+    'node',
+    [BIN, 'err', '--auto', '--dry-run', 'node', '-e', "console.log('ok')"],
+    { cwd, encoding: 'utf8' }
+  );
+  assert.match(out, /level=adaptive/);
+});
+
 test('unknown Slimout flags fail instead of being silently ignored', () => {
   const cwd = tempDir();
   assert.throws(
