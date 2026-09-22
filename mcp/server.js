@@ -11,6 +11,7 @@
  *   tools/call              -> dispatch by params.name
  */
 
+const path = require('path');
 const pkg = require('../package.json');
 const PROTOCOL_VERSION = '2024-11-05';
 
@@ -192,8 +193,10 @@ function dispatch(id, method, params) {
           const { runCommand } = require('../src/run');
           const api = require('../src/api');
           const stats = require('../src/stats');
-          const cwd = typeof args.cwd === 'string' && args.cwd ? args.cwd : process.cwd();
           const prevCwd = process.cwd();
+          const cwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(prevCwd, args.cwd)
+            : prevCwd;
           if (cwd !== prevCwd) {
             try {
               process.chdir(cwd);
