@@ -90,6 +90,45 @@ test('init --show reports integration state without mutating the project', () =>
   assert.match(out, /cursor: not installed/);
 });
 
+test('init integration management is global by default and project only with --project', () => {
+  const cwd = tempDir();
+
+  const globalOut = execFileSync(
+    'node',
+    [BIN, 'init', '--agents=definitely-unknown', '--show'],
+    { cwd, encoding: 'utf8' }
+  );
+  assert.match(globalOut, /scope: global/);
+
+  const projectOut = execFileSync(
+    'node',
+    [BIN, 'init', '--agents=definitely-unknown', '--project', '--show'],
+    { cwd, encoding: 'utf8' }
+  );
+  assert.match(projectOut, /scope: project/);
+});
+
+test('OpenCode uninstall reports when a previous custom plugin was restored', () => {
+  const cwd = tempDir();
+  const p = path.join(cwd, '.opencode', 'plugins', 'slimout.js');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, 'export default { id: "custom" };\n');
+
+  execFileSync(
+    'node',
+    [BIN, 'init', '--agents=opencode', '--project'],
+    { cwd, encoding: 'utf8' }
+  );
+  const out = execFileSync(
+    'node',
+    [BIN, 'init', '--agents=opencode', '--project', '--uninstall'],
+    { cwd, encoding: 'utf8' }
+  );
+
+  assert.match(out, /restored previous file/);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'export default { id: "custom" };\n');
+});
+
 test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
