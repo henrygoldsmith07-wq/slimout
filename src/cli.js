@@ -322,7 +322,9 @@ async function main(argv) {
       }
       for (const r of integrateAgents(agents, { scope, remove: uninstall })) {
         if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
-        if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
+        if (uninstall && r.preserved) console.log(`[ok] ${r.agent}: non-Slimout file left unchanged (${r.path})`);
+        else if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
+        else if (uninstall && r.restored) console.log(`[ok] removed ${r.agent} integration and restored previous file (${r.path})`);
         else if (uninstall) console.log(`[ok] removed ${r.agent} integration (${r.path})`);
         else console.log(`[ok] ${r.agent}: installed -> ${r.path}${r.note ? ` (${r.note})` : ''}`);
       }
