@@ -60,7 +60,7 @@ const CRITICAL_LABELS = new Set(['critical', 'error', 'warning', 'assertion', 's
 
 const DEFAULT_ENDPOINT = 'https://classifier.dev/v1/classify';
 
-const DEFAULT_TIMEOUT_MS = 250;
+const DEFAULT_TIMEOUT_MS = 2000;
 
 const CONFIDENCE_THRESHOLD = 0.75;
 
