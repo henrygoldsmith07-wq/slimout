@@ -13,6 +13,29 @@ function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-cli-test-'));
 }
 
+test('CLI version stays in sync with package.json', () => {
+  const pkg = require('../package.json');
+  const { VERSION } = require('../src/cli');
+
+  assert.equal(VERSION, pkg.version);
+
+  const out = execFileSync('node', [BIN, '--version'], {
+    cwd: tempDir(),
+    encoding: 'utf8',
+  });
+  assert.equal(out.trim(), `slimout ${pkg.version}`);
+});
+
+test('--maximum selects the documented maximum tier', () => {
+  const out = execFileSync(
+    'node',
+    [BIN, 'err', '--maximum', '--dry-run', 'node', '-e', "console.log('ok')"],
+    { cwd: tempDir(), encoding: 'utf8' }
+  );
+
+  assert.match(out, /level=maximum/);
+});
+
 test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
