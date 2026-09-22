@@ -7,6 +7,7 @@ const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
+const { splitCommandLine } = require('../mcp/server');
 
 function startServer() {
   const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -54,6 +55,18 @@ function startServer() {
   });
   return { child, request, notify, stop };
 }
+
+test('MCP command tokenizer preserves quotes, empty args, and Windows backslashes', () => {
+  assert.deepEqual(
+    splitCommandLine('node -e "console.log(\\"hello world\\")" "two words" ""'),
+    ['node', '-e', 'console.log("hello world")', 'two words', '']
+  );
+  assert.deepEqual(
+    splitCommandLine('tool "C:\\Program Files\\demo" plain\\path'),
+    ['tool', 'C:\\Program Files\\demo', 'plain\\path']
+  );
+  assert.throws(() => splitCommandLine('node -e "unterminated'), /Unterminated quoted argument/);
+});
 
 const FAILING_OUTPUT = [
   'FAIL src/add.test.js > adds numbers',
@@ -108,6 +121,30 @@ test('mcp server: slimout_run executes a command and returns compressed output',
 
     const bad = await s.request('tools/call', { name: 'slimout_run', arguments: {} });
     assert.equal(bad.error.code, -32602);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: slimout_run accepts exact argv and rejects invalid cwd', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.error('FAIL quoted path test'); console.error('AssertionError: spaced argument survived'); process.exit(1)"],
+      },
+    });
+    assert.equal(res.error, undefined);
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.exitCode, 1);
+    assert.match(parsed.output, /FAIL|AssertionError/);
+
+    const badCwd = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: [process.execPath, '-e', 'process.exit(0)'], cwd: path.join(__dirname, '__definitely_missing__') },
+    });
+    assert.equal(badCwd.error.code, -32602);
+    assert.match(badCwd.error.message, /Invalid cwd/);
   } finally { await s.stop(); }
 });
 
