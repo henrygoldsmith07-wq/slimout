@@ -59,6 +59,21 @@ test('wrapped command flags remain untouched after the command starts', () => {
   assert.deepEqual(parsed.flags.unknown, []);
 });
 
+test('init --show reports integration state without mutating the project', () => {
+  const cwd = tempDir();
+  const before = fs.readdirSync(cwd);
+  const out = execFileSync(
+    'node',
+    [BIN, 'init', '--agents=claude,cursor', '--project', '--show'],
+    { cwd, encoding: 'utf8' }
+  );
+  const after = fs.readdirSync(cwd);
+
+  assert.deepEqual(after, before);
+  assert.match(out, /claude: not installed/);
+  assert.match(out, /cursor: not installed/);
+});
+
 test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
