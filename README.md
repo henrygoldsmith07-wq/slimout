@@ -404,7 +404,7 @@ raw output
     "enabled": true,
     "endpoint": "https://classifier.dev/v1/classify",
     "apiKey": "sk-...",
-    "timeoutMs": 250
+    "timeoutMs": 2000
   }
 }
 ```
