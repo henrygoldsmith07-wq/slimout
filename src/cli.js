@@ -192,7 +192,8 @@ classifier.dev fallback (config.classifierDev — DEFAULT: disabled / opt-in):
   slimout's existing preservation machinery: critical-line guarantee + confidence verification. Unknown/low-
   confidence content is ALWAYS preserved; critical lines override classifier output. Any classifier failure
   (network error, timeout, non-2xx, malformed response) returns the original passthrough. Set
-  SLIMOUT_CLASSIFIER_DEV=1 or config.classifierDev.enabled=true to opt in.
+  Set SLIMOUT_CLASSIFIER_DEV=1 to consent to network classification. Project config may provide
+  endpoint/apiKey/timeout but cannot enable outbound transmission by itself.
 
 Examples:
   slimout err npm test
