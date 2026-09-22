@@ -51,7 +51,7 @@ function parseFlags(argv) {
     level: null, aggressive: false, maximum: false, conservative: false, balanced: false, auto: false,
     dryRun: false, preset: null, contextWindow: null, otel: false, safe: false,
     file: null, parser: null,
-    exitCode: null, help: false,
+    exitCode: null, help: false, version: false,
   };
   const rest = [];
   // slimout owns flags up to the wrapped command; the subcommand is allowed one
@@ -79,6 +79,7 @@ function parseFlags(argv) {
       else if (a === '--balanced') flags.balanced = true;
       else if (a === '--auto') flags.auto = true;
       else if (a === '--help' || a === '-h') flags.help = true;
+      else if (a === '--version') flags.version = true;
       else if (a.startsWith('--level=')) flags.level = a.split('=')[1];
       else if (a === '--level' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.level = argv[i + 1]; i++; }
       else if (a.startsWith('--preset=')) flags.preset = a.split('=')[1];
@@ -237,6 +238,12 @@ async function main(argv) {
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
     console.error(`[slimout] unknown level "${globalFlags.level}" (expected: safe|balanced|maximum)`);
     process.exitCode = 2;
+    return;
+  }
+
+  if (globalFlags.version && !sub) {
+    if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
+    else console.log(`slimout ${VERSION}`);
     return;
   }
 
