@@ -373,7 +373,7 @@ Structural helpers (dedup, stack, diff, JSON) are conservative: they only collap
 
 **When it engages:**
 - The existing parser detection + confidence ladder has already fallen through to `passthrough` on the `generic` parser (i.e., the output shape was not recognized)
-- `config.classifierDev.enabled` is `true` (or `SLIMOUT_CLASSIFIER_DEV=1` env var)
+- `SLIMOUT_CLASSIFIER_DEV=1` provides process-level consent for network classification; config alone cannot enable outbound requests
 
 **The classification pipeline:**
 ```
@@ -408,6 +408,13 @@ raw output
   }
 }
 ```
+
+If the endpoint is a remote host other than the official `classifier.dev`
+endpoint, Slimout also requires `SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT=1`.
+Loopback endpoints are allowed for local testing. Prefer
+`SLIMOUT_CLASSIFIER_API_KEY` (or `CLASSIFIER_API_KEY`) over storing a key in
+repository config.
+
 
 The classifier endpoint receives `{ lines: string[] }` and must return `{ results: [{ labels: string[], confidence: number }][] }`. See `src/classifier.js` for the validation contract.
 
