@@ -1,7 +1,7 @@
 {
   "name": "slimout",
   "version": "0.4.0",
-  "description": "AI-agent tool-output compression — filters noisy command output to what an LLM agent needs: per-tool parsers (15+ tools), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, preservation guarantees",
+  "description": "AI-agent tool-output compression — filters noisy command output to what an LLM agent needs: per-tool parsers (20+ tool families), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, preservation guarantees",
   "license": "MIT",
   "author": "henrygoldsmith07-wq",
   "repository": {
