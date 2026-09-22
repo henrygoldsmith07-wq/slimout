@@ -226,6 +226,7 @@ function resolveLevel(flags, cfg) {
     const canon = LEVEL_ALIAS[flags.level] || flags.level;
     if (VALID_LEVELS.includes(canon)) return canon;
   }
+  if (flags.auto) return 'adaptive';
   if (flags.aggressive || flags.maximum) return 'aggressive';
   if (flags.conservative || flags.safe) return 'conservative'; // --safe === Safe tier
   if (flags.balanced) return 'balanced';
