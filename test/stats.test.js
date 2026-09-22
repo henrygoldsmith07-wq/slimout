@@ -51,6 +51,23 @@ test('parallel processes do not lose stats updates', async () => {
   assert.equal(fs.existsSync(path.join(cwd, '.slimout', STATS_LOCK_NAME)), false);
 });
 
+test('record skips a sample instead of writing without a live lock', () => {
+  const cwd = tempDir();
+  record(cwd, 'baseline', 10, 2);
+
+  const lock = path.join(cwd, '.slimout', STATS_LOCK_NAME);
+  fs.mkdirSync(lock, { recursive: true });
+
+  const before = fs.readFileSync(path.join(cwd, '.slimout', 'stats.json'), 'utf8');
+  const data = record(cwd, 'must-not-race', 999, 1, { lockTimeoutMs: 0 });
+  const after = fs.readFileSync(path.join(cwd, '.slimout', 'stats.json'), 'utf8');
+
+  assert.equal(after, before);
+  assert.equal(data.commands['must-not-race'], undefined);
+  assert.equal(fs.existsSync(lock), true, 'record must not remove another process\'s live lock');
+  fs.rmSync(lock, { recursive: true, force: true });
+});
+
 test('record recovers a stale stats lock left by a crashed process', () => {
   const cwd = tempDir();
   const slimoutDir = path.join(cwd, '.slimout');
