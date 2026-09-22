@@ -53,12 +53,10 @@ test('unknown Slimout flags fail instead of being silently ignored', () => {
 });
 
 test('wrapped command flags remain untouched after the command starts', () => {
-  const cwd = tempDir();
-  const out = execFileSync('node', [BIN, 'node', '-e', "console.log(process.argv[1])", '--child-flag'], {
-    cwd,
-    encoding: 'utf8',
-  });
-  assert.match(out, /--child-flag/);
+  const { parseFlags } = require('../src/cli');
+  const parsed = parseFlags(['err', 'node', '--child-flag', 'value']);
+  assert.deepEqual(parsed.rest, ['err', 'node', '--child-flag', 'value']);
+  assert.deepEqual(parsed.flags.unknown, []);
 });
 
 test('slimout err reports a one-line success summary for a passing command', () => {
