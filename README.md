@@ -53,6 +53,8 @@ slimout init --show / --uninstall / --legacy         # inspect · remove · old 
 | Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml`, or project `.codex/config.toml` with `--project` |
 | Any MCP client | stdio server: `node bin/slimout.js mcp` | your client's config |
 
+Slimout's stdio MCP server supports the legacy initialize-handshake revisions through `2025-11-25` and the modern `2026-07-28` discovery era via `server/discover`. Modern clients can discover capabilities and call tools without a session handshake.
+
 The MCP `slimout_run` tool accepts either a quoted `command` string or an
 exact `argv` array; use `argv` when arguments contain complex quoting or
 spaces. Cursor and Codex registrations launch the `mcp` subcommand directly.
