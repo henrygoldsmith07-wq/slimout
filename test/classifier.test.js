@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { PARSERS } = require('../src/parsers');
-const { filterAdaptive } = require('../src/adaptive');
+const { filterAdaptive, filterAdaptiveAsync } = require('../src/adaptive');
 const { classifyLines, classifyAndCompress, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS } = require('../src/classifier');
 const { stripAnsi, safeDecode } = require('../src/ansi');
 
@@ -113,7 +113,7 @@ test('classifyLines supports the Node HTTP fallback when global fetch is unavail
   });
 });
 
-test('adaptive generic fallback can engage the resolved flat classifier config', async () => {
+test('async adaptive generic fallback engages the resolved flat classifier config', async () => {
   await withClassifierOptIn(async () => {
     let calls = 0;
     await withClassifierServer((req, res) => {
@@ -139,6 +139,38 @@ test('adaptive generic fallback can engage the resolved flat classifier config',
         rules: [],
         filter() { throw new Error('force classifier fallback'); },
       };
+      const result = await filterAdaptiveAsync({
+        output: raw,
+        exitCode: 1,
+        parser,
+        classifier: { enabled: true, endpoint, timeoutMs: 1000 },
+        riskModel: null,
+      });
+
+      assert.ok(calls >= 1);
+      assert.equal(result.level, 'classifier-dev');
+      assert.equal(result.failOpen, false);
+      assert.match(result.output, /KEEP final summary/);
+      assert.doesNotMatch(result.output, /boring noise 0/);
+      assert.equal(result.classifier.source, 'classifier-dev');
+    });
+  });
+});
+
+test('synchronous adaptive filtering never performs classifier network I/O', async () => {
+  await withClassifierOptIn(async () => {
+    let calls = 0;
+    await withClassifierServer((req, res) => {
+      calls++;
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ results: [] }));
+    }, async (endpoint) => {
+      const raw = 'unrecognized content that should pass through';
+      const parser = {
+        name: 'generic',
+        rules: [],
+        filter() { throw new Error('force passthrough'); },
+      };
       const result = filterAdaptive({
         output: raw,
         exitCode: 1,
@@ -146,15 +178,11 @@ test('adaptive generic fallback can engage the resolved flat classifier config',
         classifier: { enabled: true, endpoint, timeoutMs: 1000 },
         riskModel: null,
       });
-      // The classifier request is async internally; filterAdaptive currently
-      // treats async classifier work as fail-open, so exercise the network
-      // contract directly below as the source of truth for this path.
-      const classified = await classifyAndCompress(raw, { enabled: true, endpoint, timeoutMs: 1000 });
-      assert.ok(classified);
-      assert.ok(calls >= 1);
-      assert.match(classified.emitted, /KEEP final summary/);
-      assert.doesNotMatch(classified.emitted, /boring noise 0/);
+
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      assert.equal(calls, 0);
       assert.equal(result.level, 'passthrough');
+      assert.equal(result.classifier, undefined);
     });
   });
 });
