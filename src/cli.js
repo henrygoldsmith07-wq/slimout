@@ -51,7 +51,7 @@ function parseFlags(argv) {
     level: null, aggressive: false, maximum: false, conservative: false, balanced: false, auto: false,
     dryRun: false, preset: null, contextWindow: null, otel: false, safe: false,
     file: null, parser: null,
-    exitCode: null, help: false, version: false,
+    exitCode: null, help: false, version: false, unknown: [],
   };
   const rest = [];
   // slimout owns flags up to the wrapped command; the subcommand is allowed one
@@ -100,6 +100,7 @@ function parseFlags(argv) {
       else if (a === '--yes' || a === '-y') flags.yes = true;
       else if (a === '--project') flags.project = true;
       else if (a === '--legacy') flags.legacy = true;
+      else flags.unknown.push(a);
       i++;
       continue;
     }
@@ -234,6 +235,12 @@ function resolveLevel(flags, cfg) {
 async function main(argv) {
   const { flags: globalFlags, rest: afterGlobal } = parseFlags(argv);
   const [sub, ...restRaw] = afterGlobal;
+
+  if (globalFlags.unknown.length) {
+    console.error(`[slimout] unknown option ${JSON.stringify(globalFlags.unknown[0])}; use --help for supported options or -- before the wrapped command`);
+    process.exitCode = 2;
+    return;
+  }
 
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
     console.error(`[slimout] unknown level "${globalFlags.level}" (expected: safe|balanced|maximum)`);
