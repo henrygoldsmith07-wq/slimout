@@ -13,6 +13,25 @@ function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-cli-test-'));
 }
 
+test('command metadata and CLI-style secret flags are always redacted', () => {
+  const { safeCommandText, commandLabel } = require('../src/cli');
+  const { redact } = require('../src/redact');
+  const token = 'ghp_' + 'D'.repeat(30);
+
+  assert.doesNotMatch(safeCommandText(['tool', '--token', token]), new RegExp(token));
+  assert.doesNotMatch(commandLabel(['tool', `token=${token}`]), new RegExp(token));
+  assert.doesNotMatch(redact(`tool --api-key ${token}`).text, new RegExp(token));
+
+  const out = execFileSync(
+    'node',
+    [BIN, 'err', '--json', '--dry-run', 'tool', '--token', token],
+    { cwd: tempDir(), encoding: 'utf8' }
+  );
+  const payload = JSON.parse(out);
+  assert.doesNotMatch(payload.command, new RegExp(token));
+  assert.match(payload.command, /REDACTED/);
+});
+
 test('CLI version stays in sync with package.json', () => {
   const pkg = require('../package.json');
   const { VERSION } = require('../src/cli');
