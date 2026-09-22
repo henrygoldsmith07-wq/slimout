@@ -38,6 +38,24 @@ const TAXONOMY = [
   'summary', 'progress', 'debug', 'noise', 'unknown',
 ];
 
+const CLASSIFIER_LABEL_MAP = {
+  critical: 'critical failure signal that must be preserved',
+  error: 'error message describing a failure',
+  warning: 'warning message that may affect correctness',
+  assertion: 'assertion or expectation failure',
+  stack: 'stack trace frame',
+  'file-location': 'file path or source code location',
+  summary: 'final summary or result status',
+  progress: 'progress update or phase marker',
+  debug: 'debug diagnostic that is usually secondary',
+  noise: 'repetitive or low-value noise',
+  unknown: 'unknown or uncategorized content',
+};
+const CLASSIFIER_LABELS = TAXONOMY.map((label) => CLASSIFIER_LABEL_MAP[label]);
+const CLASSIFIER_LABEL_TO_INTERNAL = Object.fromEntries(
+  Object.entries(CLASSIFIER_LABEL_MAP).map(([internal, external]) => [external, internal])
+);
+
 const CRITICAL_LABELS = new Set(['critical', 'error', 'warning', 'assertion', 'stack', 'file-location']);
 
 const DEFAULT_ENDPOINT = 'https://classifier.dev/v1/classify';
@@ -199,7 +217,7 @@ async function classifyLines(lines, config) {
   if (!Array.isArray(lines) || !lines.length || lines.length > MAX_CLASSIFIER_LINES) return null;
   const body = JSON.stringify({
     inputs: lines,
-    labels: TAXONOMY,
+    labels: CLASSIFIER_LABELS,
     instructions: 'Classify each command-output line by its information value. Use noise/debug only for expendable chatter; use unknown when the line does not fit confidently.',
     multi: true,
     max_labels: 3,
@@ -289,10 +307,13 @@ async function classifyLines(lines, config) {
       confidence = 0;
     }
     if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1 || !labels.length) return null;
-    for (const l of labels) {
-      if (!TAXONOMY.includes(l)) return null;
+    const normalized = [];
+    for (const label of labels) {
+      const internal = CLASSIFIER_LABEL_TO_INTERNAL[label] || (TAXONOMY.includes(label) ? label : null);
+      if (!internal) return null;
+      if (!normalized.includes(internal)) normalized.push(internal);
     }
-    out.push({ labels, confidence });
+    out.push({ labels: normalized, confidence });
   }
   return out;
 }
@@ -436,6 +457,8 @@ function resolveClassifierConfig(config) {
 
 module.exports = {
   TAXONOMY,
+  CLASSIFIER_LABEL_MAP,
+  CLASSIFIER_LABELS,
   CRITICAL_LABELS,
   DEFAULT_ENDPOINT,
   DEFAULT_TIMEOUT_MS,
