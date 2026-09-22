@@ -245,6 +245,33 @@ test('classifyLines maps unscored classifier.dev results to unknown so content i
   });
 });
 
+test('classifier metadata never echoes raw dropped-line content', async () => {
+  await withClassifierOptIn(async () => {
+    const token = 'ghp_' + 'C'.repeat(30);
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(body);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.inputs.map(() => ({ label: 'noise', confidence: 0.99 })),
+        }));
+      });
+    }, async (endpoint) => {
+      const classified = await classifyAndCompress(
+        `github_token=${token}\nordinary chatter`,
+        { enabled: true, endpoint, timeoutMs: 1000 }
+      );
+      assert.ok(classified);
+      const metadata = JSON.stringify(classified.classification);
+      assert.doesNotMatch(metadata, new RegExp(token));
+      assert.equal(classified.classification.droppedReasons.every((row) => typeof row.index === 'number'), true);
+    });
+  });
+});
+
 test('classifyLines rejects explicit non-2xx responses', async () => {
   await withClassifierOptIn(async () => {
     await withClassifierServer((req, res) => {
