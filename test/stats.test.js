@@ -5,7 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { record, load, formatGain } = require('../src/stats');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
+const execFileAsync = promisify(execFile);
+const { record, load, formatGain, STATS_LOCK_NAME } = require('../src/stats');
 
 function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-stats-test-'));
@@ -24,6 +27,43 @@ test('record accumulates invocations and chars per label', () => {
   assert.equal(data.commands['npm test'].rawChars, 18400);
   assert.equal(data.commands['npm test'].emittedChars, 88);
   assert.equal(data.commands['git status'].invocations, 1);
+});
+
+test('parallel processes do not lose stats updates', async () => {
+  const cwd = tempDir();
+  const statsModule = path.join(__dirname, '..', 'src', 'stats.js');
+  const script = [
+    `const { record } = require(${JSON.stringify(statsModule)});`,
+    "record(process.env.SLIMOUT_STATS_TARGET, 'parallel', 10, 1);",
+  ].join(' ');
+
+  await Promise.all(Array.from({ length: 12 }, () =>
+    execFileAsync(process.execPath, ['-e', script], {
+      env: { ...process.env, SLIMOUT_STATS_TARGET: cwd },
+      cwd,
+    })
+  ));
+
+  const data = load(cwd);
+  assert.equal(data.commands.parallel.invocations, 12);
+  assert.equal(data.commands.parallel.rawChars, 120);
+  assert.equal(data.commands.parallel.emittedChars, 12);
+  assert.equal(fs.existsSync(path.join(cwd, '.slimout', STATS_LOCK_NAME)), false);
+});
+
+test('record recovers a stale stats lock left by a crashed process', () => {
+  const cwd = tempDir();
+  const slimoutDir = path.join(cwd, '.slimout');
+  const lock = path.join(slimoutDir, STATS_LOCK_NAME);
+  fs.mkdirSync(lock, { recursive: true });
+  const stale = new Date(Date.now() - 60_000);
+  fs.utimesSync(lock, stale, stale);
+
+  record(cwd, 'after crash', 20, 2);
+  const data = load(cwd);
+
+  assert.equal(data.commands['after crash'].invocations, 1);
+  assert.equal(fs.existsSync(lock), false);
 });
 
 test('formatGain reports totals and per-command savings', () => {
