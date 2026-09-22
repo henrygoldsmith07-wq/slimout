@@ -165,6 +165,20 @@ test('cross-platform: runCommand handles missing argv without throwing', () => {
 // Executable invocation + exit-code passthrough (real CLI, current platform)
 // ---------------------------------------------------------------------------
 
+test('cross-platform: runCommand cwd is explicit and never mutates the caller process', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-run-cwd-'));
+  const nested = path.join(root, 'nested');
+  fs.mkdirSync(nested);
+  const before = process.cwd();
+
+  const result = runCommand([process.execPath, '-e', 'console.log(process.cwd())'], { cwd: nested });
+
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.output.trim(), nested);
+  assert.equal(process.cwd(), before);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test('cross-platform: CLI passes through exit code 0 on success', () => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
   const out = execFileSync('node', [BIN, 'err', 'node', '-e', "console.log('3 tests passed')"], { cwd, encoding: 'utf8' });
