@@ -107,6 +107,22 @@ test('doctor fails (exit 1, config row FAIL) when the config cannot be parsed', 
   assert.match(cfg.detail, /config\.json/);
 });
 
+test('doctor fails when a preservation regex cannot compile', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(
+    path.join(cwd, '.slimout', 'config.json'),
+    JSON.stringify({ preservation: [{ pattern: '([broken', flags: 'i' }] })
+  );
+
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const cfg = report.checks.find((row) => row.check === 'config');
+  assert.equal(cfg.status, 'fail');
+  assert.match(cfg.detail, /preservation\[0\] invalid regex/);
+});
+
 test('doctor fails on semantically invalid config even when JSON parses', () => {
   const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, '.slimout'));
