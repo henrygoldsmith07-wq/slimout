@@ -473,7 +473,9 @@ async function main(argv) {
     const pLevel = resolveLevel(
       {
         level: pf.level || (globalFlags.level && VALID_LEVELS.includes(globalFlags.level) ? globalFlags.level : null),
+        auto: pf.auto || globalFlags.auto,
         aggressive: pf.aggressive || globalFlags.aggressive,
+        maximum: pf.maximum || globalFlags.maximum,
         conservative: pf.conservative || globalFlags.conservative,
         safe: pf.safe || globalFlags.safe,
         balanced: pf.balanced || globalFlags.balanced,
