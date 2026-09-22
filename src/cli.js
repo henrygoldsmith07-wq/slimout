@@ -8,7 +8,7 @@ const { pickParser } = require('./parsers');
 const { redact } = require('./redact');
 const { writeRaw } = require('./raw');
 const { explainLines, formatExplain } = require('./explain');
-const { loadConfig, VALID_LEVELS } = require('./config');
+const { loadConfig, VALID_LEVELS, applyLevelPolicy } = require('./config');
 const { applyStructural } = require('./structural');
 const { completionScript } = require('./completion');
 
@@ -460,7 +460,7 @@ async function main(argv) {
 
     // Config + level resolution — same precedence as `slimout err` (flag > env > config).
     const pcwd = process.cwd();
-    let pConfig = loadConfig(pcwd).config;
+    let pConfig = loadConfig(pcwd, { applyLevel: false }).config;
     try {
       const { resolvePreset, applyPreset } = require('./presets');
       const presetName = globalFlags.preset || envFirst('SLIMOUT_PRESET','RTK_PRESET') || pConfig.preset;
@@ -482,12 +482,13 @@ async function main(argv) {
       },
       pConfig
     );
+    pConfig = applyLevelPolicy(pConfig, pLevel);
 
     const { runPreview } = require('./preview');
     const report = runPreview({
       output: input,
       commandArgv: [],
-        level: displayLevel(pLevel),
+      level: pLevel,
       parserName: inParser,
       redactEnabled: globalFlags.redact && pf.redact,
       config: pConfig,
@@ -526,7 +527,7 @@ async function main(argv) {
 
   // Config and level resolution
   const cwd = process.cwd();
-  let { config: baseConfig } = loadConfig(cwd);
+  let { config: baseConfig } = loadConfig(cwd, { applyLevel: false });
   // Preset resolution (flag > env > config)
   try {
     const { resolvePreset, applyPreset } = require('./presets');
@@ -539,6 +540,7 @@ async function main(argv) {
     baseConfig.contextWindow = Math.max(0, Math.min(10, Math.round(globalFlags.contextWindow)));
   }
   const effLevel = resolveLevel(globalFlags, baseConfig);
+  baseConfig = applyLevelPolicy(baseConfig, effLevel);
 
   if (sub === 'err') {
     if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
@@ -555,6 +557,7 @@ async function main(argv) {
     if (globalFlags.stats) flags.stats = true;
     if (globalFlags.stdin) flags.stdin = true;
     if (globalFlags.aggressive) flags.aggressive = true;
+    if (globalFlags.maximum) flags.maximum = true;
     if (globalFlags.conservative) flags.conservative = true;
     if (globalFlags.safe) flags.safe = true;
     if (globalFlags.balanced) flags.balanced = true;
@@ -565,8 +568,7 @@ async function main(argv) {
     if (globalFlags.contextWindow != null) flags.contextWindow = globalFlags.contextWindow;
     if (globalFlags.otel) flags.otel = true;
 
-    let finalLevel = resolveLevel(flags, { aggressiveness: effLevel });
-    let { config } = loadConfig(cwd);
+    let { config } = loadConfig(cwd, { applyLevel: false });
     // apply preset again for err subcommand
     try {
       const { resolvePreset, applyPreset } = require('./presets');
@@ -575,14 +577,8 @@ async function main(argv) {
       if (preset) config = applyPreset(config, preset);
     } catch {}
     if (flags.contextWindow != null && !isNaN(flags.contextWindow)) config.contextWindow = Math.max(0, Math.min(10, Math.round(flags.contextWindow)));
-    config.aggressiveness = finalLevel;
-    if (finalLevel === 'conservative') {
-      config.truncate.headLines = Math.max(config.truncate.headLines, 30);
-      config.truncate.tailLines = Math.max(config.truncate.tailLines, 10);
-    } else if (finalLevel === 'aggressive') {
-      config.truncate.headLines = Math.min(config.truncate.headLines, 12);
-      config.truncate.tailLines = Math.min(config.truncate.tailLines, 3);
-    }
+    const finalLevel = resolveLevel(flags, config);
+    config = applyLevelPolicy(config, finalLevel);
     // OTel flag
     if (flags.otel) config.otel = { ...(config.otel || {}), enabled: true };
 
