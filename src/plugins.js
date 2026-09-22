@@ -8,7 +8,13 @@ const path = require('path');
 
 function loadPlugins(cwd, config) {
   const plugins = [];
-  const pluginPaths = (config && config.plugins) || [];
+  // Every plugin path ultimately executes JavaScript with the user's
+  // privileges. Repository config is not a sufficient trust signal because it
+  // can arrive from an untrusted clone, so all executable plugin loading is
+  // gated behind an explicit process-level opt-in.
+  if (process.env.SLIMOUT_ALLOW_PLUGINS !== '1') return plugins;
+
+  const pluginPaths = (config && Array.isArray(config.plugins)) ? config.plugins : [];
   for (const p of pluginPaths) {
     const resolved = path.isAbsolute(p) ? p : path.resolve(cwd, p);
     try {
@@ -16,13 +22,10 @@ function loadPlugins(cwd, config) {
       if (mod && typeof mod.filter === 'function' && typeof mod.name === 'string') plugins.push(mod);
     } catch (_) { /* ignore broken plugin */ }
   }
-  // Auto-load .slimout/plugins/**/*.js only with explicit consent: requiring
-  // arbitrary JS from a cloned repo would run attacker code on every
-  // `slimout err` inside it. Config-listed plugins are already explicit user
-  // choices and load without the env flag.
+  // Auto-load .slimout/plugins/*.js only with the same explicit consent.
   const autoDir = path.join(cwd, '.slimout', 'plugins');
   try {
-    if (process.env.SLIMOUT_ALLOW_PLUGINS === '1' && fs.existsSync(autoDir)) {
+    if (fs.existsSync(autoDir)) {
       for (const f of fs.readdirSync(autoDir)) {
         if (!f.endsWith('.js')) continue;
         const full = path.join(autoDir, f);
