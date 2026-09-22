@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { PARSERS } = require('../src/parsers');
 const { filterAdaptive, filterAdaptiveAsync } = require('../src/adaptive');
-const { classifyLines, classifyAndCompress, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS } = require('../src/classifier');
+const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS } = require('../src/classifier');
 const { stripAnsi, safeDecode } = require('../src/ansi');
 
 // Helper: build a fake classifier config that is opt-in but uses a mock
@@ -69,6 +69,54 @@ test('classifyLines returns null on network failure after explicit opt-in', asyn
     const cfg = { enabled: true, endpoint: 'http://127.0.0.1:1/classify', timeoutMs: 100 };
     const result = await classifyLines(['test'], cfg);
     assert.equal(result, null);
+  });
+});
+
+test('classifier transport redacts credentials while preserving line alignment', () => {
+  const token = 'ghp_' + 'A'.repeat(30);
+  const raw = [
+    `github_token=${token}`,
+    '-----BEGIN PRIVATE KEY-----',
+    'secret-key-material',
+    '-----END PRIVATE KEY-----',
+    'ordinary line',
+  ].join('\n');
+
+  const lines = classifierTransportLines(raw);
+  assert.equal(lines.length, 5);
+  assert.equal(lines.some((line) => line.includes(token)), false);
+  assert.match(lines[0], /REDACTED/);
+  assert.deepEqual(lines.slice(1, 4), [
+    '[REDACTED-PRIVATE-KEY]',
+    '[REDACTED-PRIVATE-KEY]',
+    '[REDACTED-PRIVATE-KEY]',
+  ]);
+  assert.equal(lines[4], 'ordinary line');
+});
+
+test('classifier network request never receives raw secrets', async () => {
+  await withClassifierOptIn(async () => {
+    const token = 'ghp_' + 'B'.repeat(30);
+    let received = '';
+    await withClassifierServer((req, res) => {
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { received += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(received);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.lines.map(() => ({ labels: ['summary'], confidence: 0.99 })),
+        }));
+      });
+    }, async (endpoint) => {
+      const classified = await classifyAndCompress(
+        `github_token=${token}\nKEEP summary`,
+        { enabled: true, endpoint, timeoutMs: 1000 }
+      );
+      assert.ok(classified);
+      assert.doesNotMatch(received, new RegExp(token));
+      assert.match(received, /REDACTED/);
+    });
   });
 });
 
