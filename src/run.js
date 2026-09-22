@@ -24,10 +24,11 @@ function runCommand(argv) {
     });
   }
   if (result.error) {
-    // Previously a failed spawn produced empty output + exit 1 with zero
-    // diagnostics; surface what actually went wrong.
-    console.error(`[slimout] failed to spawn "${cmd}": ${result.error.message}`);
-    return { output: '', exitCode: 127 };
+    // Keep the diagnostic in the command-output channel so JSON/MCP/programmatic
+    // callers receive the real cause instead of an empty payload plus an
+    // out-of-band stderr line.
+    const output = `[slimout] failed to spawn "${cmd}": ${result.error.message}\n`;
+    return { output, exitCode: 127, spawnError: result.error.message };
   }
   // Normalize stdout to end with a newline before appending stderr — gluing
   // them together corrupted line-based parsing when stdout had no trailing \n.
