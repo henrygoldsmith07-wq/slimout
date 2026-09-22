@@ -105,7 +105,7 @@ test('classifier network request never receives raw secrets', async () => {
         const payload = JSON.parse(received);
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({
-          results: payload.lines.map(() => ({ labels: ['summary'], confidence: 0.99 })),
+          results: payload.inputs.map(() => ({ labels: ['summary'], confidence: 0.99 })),
         }));
       });
     }, async (endpoint) => {
@@ -116,6 +116,55 @@ test('classifier network request never receives raw secrets', async () => {
       assert.ok(classified);
       assert.doesNotMatch(received, new RegExp(token));
       assert.match(received, /REDACTED/);
+    });
+  });
+});
+
+test('classifyLines sends classifier.dev v1 inputs/labels contract and accepts single-label responses', async () => {
+  await withClassifierOptIn(async () => {
+    let seen = null;
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        seen = JSON.parse(body);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: seen.inputs.map(() => ({ label: 'summary', confidence: 0.91, scores: { summary: 0.91 } })),
+        }));
+      });
+    }, async (endpoint) => {
+      const result = await classifyLines(['one', 'two'], { enabled: true, endpoint, timeoutMs: 1000 });
+      assert.deepEqual(seen.inputs, ['one', 'two']);
+      assert.deepEqual(seen.labels, TAXONOMY);
+      assert.equal(seen.multi, true);
+      assert.equal(seen.max_labels, 3);
+      assert.match(seen.instructions, /command-output line/i);
+      assert.deepEqual(result, [
+        { labels: ['summary'], confidence: 0.91 },
+        { labels: ['summary'], confidence: 0.91 },
+      ]);
+    });
+  });
+});
+
+test('classifyLines maps unscored classifier.dev results to unknown so content is preserved', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(body);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.inputs.map(() => ({ label: 'noise', confidence: null, unscored: 'no language' })),
+        }));
+      });
+    }, async (endpoint) => {
+      const result = await classifyLines(['---'], { enabled: true, endpoint, timeoutMs: 1000 });
+      assert.deepEqual(result, [{ labels: ['unknown'], confidence: 0 }]);
     });
   });
 });
@@ -204,7 +253,7 @@ test('classifyLines supports the Node HTTP fallback when global fetch is unavail
         const payload = JSON.parse(body);
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({
-          results: payload.lines.map(() => ({ labels: ['summary'], confidence: 0.99 })),
+          results: payload.inputs.map(() => ({ labels: ['summary'], confidence: 0.99 })),
         }));
       });
     }, async (endpoint) => {
@@ -235,7 +284,7 @@ test('async adaptive generic fallback engages the resolved flat classifier confi
         const payload = JSON.parse(body);
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({
-          results: payload.lines.map((line) => (
+          results: payload.inputs.map((line) => (
             line.startsWith('KEEP')
               ? { labels: ['summary'], confidence: 0.99 }
               : { labels: ['noise'], confidence: 0.99 }
@@ -277,7 +326,7 @@ test('async classifier fallback re-applies user preservation rules', async () =>
         const payload = JSON.parse(body);
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({
-          results: payload.lines.map(() => ({ labels: ['noise'], confidence: 0.99 })),
+          results: payload.inputs.map(() => ({ labels: ['noise'], confidence: 0.99 })),
         }));
       });
     }, async (endpoint) => {
