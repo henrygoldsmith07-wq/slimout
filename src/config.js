@@ -263,9 +263,9 @@ const DEFAULTS = {
   },
   structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true },
   rawFallback: { enabled: true, maxRawChars: 20000, minConfidence: 0.4, minReductionPct: 10 },
-  // classifier.dev — OPTIONAL, opt-in network classification fallback for
-  // unrecognized output only. Never enabled by default. Requires explicit
-  // config.classifierDev.enabled=true and an endpoint.
+  // classifier.dev — OPTIONAL network classification fallback for
+  // unrecognized output only. Repository config may supply connection
+  // settings, but outbound use requires SLIMOUT_CLASSIFIER_DEV=1.
   classifierDev: { enabled: false, endpoint: null, apiKey: null, timeoutMs: 250 },
   contextWindow: 2,
   dedupAcrossCommands: false,
