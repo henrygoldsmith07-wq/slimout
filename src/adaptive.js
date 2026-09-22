@@ -314,8 +314,15 @@ function filterAdaptive(opts = {}) {
   // classifier.dev is an OPTIONAL fallback for unrecognized output only.
   // Opt-in via config.classifierDev.enabled or opts.classifier (truthy = enabled).
   // When disabled (the default), behavior is identical to the pre-classifier path.
-  const classifierDev = opts.classifier === false ? null
-    : (opts.classifier || loadClassifierConfig());
+  let classifierDev = null;
+  if (opts.classifier !== false) {
+    try {
+      const { resolveClassifierConfig } = require('./classifier');
+      classifierDev = resolveClassifierConfig(opts.classifier || loadClassifierConfig());
+    } catch {
+      classifierDev = null;
+    }
+  }
 
   const structural = opts.structural === undefined ? defaultStructural() : opts.structural;
   // Risk gate is active only when a valid model is available. Callers can
