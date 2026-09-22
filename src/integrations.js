@@ -290,18 +290,49 @@ function opencodePluginPath(scope, cwd) {
     : path.join(cwd || process.cwd(), '.opencode', 'plugins', 'slimout.js');
 }
 
+function isSlimoutOpencodeSource(src) {
+  return typeof src === 'string'
+    && src.includes('slimout integration')
+    && /['"]hook['"]\s*,\s*['"]opencode['"]/.test(src);
+}
+
 function integrateOpencode({ scope = 'project', cwd } = {}) {
   const p = opencodePluginPath(scope, cwd);
+  const next = opencodePluginSource(BIN_PATH);
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, opencodePluginSource(BIN_PATH));
-  return { path: p };
+
+  let existing = null;
+  try { existing = fs.readFileSync(p, 'utf8'); } catch {}
+  if (existing === next) return { path: p, changed: false, backup: `${p}.bak-slimout` };
+
+  if (existing != null && !isSlimoutOpencodeSource(existing)) {
+    const bak = `${p}.bak-slimout`;
+    if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
+  }
+
+  fs.writeFileSync(p, next);
+  return { path: p, changed: true, backup: `${p}.bak-slimout` };
 }
 
 function uninstallOpencode({ scope = 'project', cwd } = {}) {
   const p = opencodePluginPath(scope, cwd);
-  const removed = fs.existsSync(p);
-  if (removed) fs.rmSync(p);
-  return { path: p, removed };
+  if (!fs.existsSync(p)) return { path: p, removed: false };
+
+  let current = '';
+  try { current = fs.readFileSync(p, 'utf8'); } catch {}
+  if (!isSlimoutOpencodeSource(current)) {
+    return { path: p, removed: false, preserved: true };
+  }
+
+  const bak = `${p}.bak-slimout`;
+  if (fs.existsSync(bak)) {
+    fs.copyFileSync(bak, p);
+    fs.rmSync(bak);
+    return { path: p, removed: true, restored: true };
+  }
+
+  fs.rmSync(p);
+  return { path: p, removed: true, restored: false };
 }
 
 function cursorMcpPath(scope, cwd) {
@@ -598,6 +629,7 @@ module.exports = {
   uninstallClaude,
   integrateOpencode,
   uninstallOpencode,
+  isSlimoutOpencodeSource,
   integrateCursor,
   uninstallCursor,
   integrateCodex,
