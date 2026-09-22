@@ -12,7 +12,7 @@ const { loadConfig, VALID_LEVELS } = require('./config');
 const { applyStructural } = require('./structural');
 const { completionScript } = require('./completion');
 
-const VERSION = '0.3.0';
+const VERSION = require('../package.json').version;
 
 // SLIMOUT_* preferred; RTK_* kept as a deprecated alias across the rename.
 function envFirst(newName, oldName) {
@@ -48,7 +48,7 @@ function removalSummary(rawText, rules, emittedText) {
 function parseFlags(argv) {
   const flags = {
     json: false, explain: false, raw: false, redact: true, stats: false, stdin: false,
-    level: null, aggressive: false, conservative: false, balanced: false, auto: false,
+    level: null, aggressive: false, maximum: false, conservative: false, balanced: false, auto: false,
     dryRun: false, preset: null, contextWindow: null, otel: false, safe: false,
     file: null, parser: null,
     exitCode: null, help: false,
@@ -73,6 +73,7 @@ function parseFlags(argv) {
       else if (a === '--dry-run') flags.dryRun = true;
       else if (a === '--otel') flags.otel = true;
       else if (a === '--aggressive') flags.aggressive = true;
+      else if (a === '--maximum') flags.maximum = true;
       else if (a === '--conservative') flags.conservative = true;
       else if (a === '--safe') flags.safe = true; // alias for --conservative
       else if (a === '--balanced') flags.balanced = true;
