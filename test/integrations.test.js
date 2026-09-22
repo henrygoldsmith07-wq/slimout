@@ -128,7 +128,7 @@ test('cursor mcp merge is idempotent and uninstallable', () => {
   const cwd = tmpDir();
   const r1 = integrateCursor({ scope: 'project', cwd });
   const cfg1 = JSON.parse(fs.readFileSync(r1.path, 'utf8'));
-  assert.equal(cfg1.mcpServers.slimout.args.length, 1);
+  assert.deepEqual(cfg1.mcpServers.slimout.args.slice(-2), [require('../src/integrations').BIN_PATH, 'mcp']);
   integrateCursor({ scope: 'project', cwd });
   const cfg2 = JSON.parse(fs.readFileSync(r1.path, 'utf8'));
   assert.deepEqual(Object.keys(cfg2.mcpServers), ['slimout']);
@@ -146,6 +146,7 @@ test('codex toml gains exactly one mcp_servers block across double-install', () 
     const toml = fs.readFileSync(path.join(sandbox, '.codex', 'config.toml'), 'utf8');
     assert.equal(toml.match(/\[mcp_servers\.slimout\]/g).length, 1);
     assert.match(toml, /command = /);
+    assert.match(toml, /args = \[.*slimout\.js.*\"mcp\"\]/);
   } finally {
     os.homedir = realHomedir;
   }
