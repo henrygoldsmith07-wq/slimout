@@ -245,11 +245,40 @@ test('integration inspection is read-only when nothing is installed', () => {
   assert.equal(rows.every((r) => r.ok && r.installed === false && r.healthy === false), true);
 });
 
-test('opencode plugin file is generated as ESM delegating to the binary', () => {
+test('opencode plugin supports V2 and legacy V1 while delegating policy to the binary', () => {
   const cwd = tmpDir();
   const r = integrateOpencode({ scope: 'project', cwd });
   const src = fs.readFileSync(r.path, 'utf8');
+
+  // Legacy V1 named-function contract.
   assert.match(src, /export const SlimoutPlugin/);
   assert.match(src, /tool\.execute\.before/);
+
+  // V2 default-export contract: stable id + setup() registering execute.before.
+  assert.match(src, /export default/);
+  assert.match(src, /id: 'slimout'/);
+  assert.match(src, /async setup\(ctx\)/);
+  assert.match(src, /ctx\.tool\.hook\('execute\.before'/);
+  assert.match(src, /event\.input/);
+
+  // Both versions share the same thin delegator.
   assert.match(src, /'hook', 'opencode'/);
+});
+
+test('integration inspection marks a legacy V1-only OpenCode plugin as stale', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.opencode', 'plugins', 'slimout.js');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, [
+    "import { spawnSync } from 'node:child_process';",
+    `const BIN = ${JSON.stringify(BIN_PATH)};`,
+    "export const SlimoutPlugin = async () => ({",
+    "  'tool.execute.before': async () => spawnSync(process.execPath, [BIN, 'hook', 'opencode']),",
+    "});",
+  ].join('\n'));
+
+  const [row] = inspectAgents(['opencode'], { scope: 'project', cwd });
+  assert.equal(row.installed, true);
+  assert.equal(row.healthy, false);
+  assert.match(row.detail, /stale|V2/i);
 });
