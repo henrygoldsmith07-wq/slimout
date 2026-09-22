@@ -369,7 +369,7 @@ Structural helpers (dedup, stack, diff, JSON) are conservative: they only collap
 
 ### classifier.dev fallback (optional, opt-in)
 
-`classifier.dev` is an **optional** network-based line classification fallback for **unrecognized output only**. It is disabled by default and must be explicitly opted in — slimout never makes a network call unless the user configures it.
+`classifier.dev` is an **optional** network-based line classification fallback for **unrecognized output only**. It is disabled by default and must be explicitly opted in — Slimout never makes a classifier network call unless `SLIMOUT_CLASSIFIER_DEV=1` is set.
 
 **When it engages:**
 - The existing parser detection + confidence ladder has already fallen through to `passthrough` on the `generic` parser (i.e., the output shape was not recognized)
@@ -416,7 +416,7 @@ Loopback endpoints are allowed for local testing. Prefer
 repository config.
 
 
-The classifier endpoint receives `{ lines: string[] }` and must return `{ results: [{ labels: string[], confidence: number }][] }`. See `src/classifier.js` for the validation contract.
+Slimout uses classifier.dev's v1 batch contract: `{ inputs, labels, instructions, multi, max_labels }`. It accepts both single-label `{ label, confidence }` and multi-label `{ labels, confidence }` results; unscored/null-confidence results are treated as `unknown` and preserved. See `src/classifier.js` for the validation contract.
 
 ## Usage
 
