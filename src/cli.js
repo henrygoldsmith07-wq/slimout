@@ -304,10 +304,11 @@ async function main(argv) {
         ? agentsArg.split('=')[1].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
         : ['claude', 'opencode', 'cursor', 'codex'];
       if (show) {
+        const { inspectAgents } = require('./integrations');
         console.log(`slimout integrations (scope: ${scope})`);
-        for (const r of integrateAgents(agents, { scope, remove: false })) {
-          // --show probes paths without rewriting; report what exists today.
-          console.log(`  ${r.agent}: ${r.ok ? JSON.stringify(r) : 'error: ' + r.error}`);
+        for (const r of inspectAgents(agents, { scope, cwd: process.cwd() })) {
+          if (!r.ok) console.log(`  ${r.agent}: error: ${r.error}`);
+          else console.log(`  ${r.agent}: ${r.healthy ? 'healthy' : r.installed ? 'stale' : 'not installed'} — ${r.path || r.detail || ''}`);
         }
         return;
       }
