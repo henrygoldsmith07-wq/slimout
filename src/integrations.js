@@ -355,6 +355,15 @@ function mcpServerEntry() {
   return { command: nodeCmd(), args: [BIN_PATH, 'mcp'] };
 }
 
+function isSlimoutMcpEntry(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  const command = String(entry.command || '');
+  const args = Array.isArray(entry.args) ? entry.args.map(String) : [];
+  return /(?:^|[\\/])slimout(?:\.js)?$/i.test(command)
+    || args.some((arg) => /(?:^|[\\/])slimout\.js$/i.test(arg))
+    || (command === nodeCmd() && args.some((arg) => /slimout\.js$/i.test(arg)));
+}
+
 function integrateCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
   const cfg = readJsonForUpdate(p);
@@ -371,9 +380,18 @@ function uninstallCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
   const cfg = readJsonSafe(p);
   if (!cfg || !cfg.mcpServers || !cfg.mcpServers.slimout) return { path: p, removed: false };
-  delete cfg.mcpServers.slimout;
+
+  const bak = `${p}.bak-slimout`;
+  const backup = readJsonSafe(bak);
+  const original = backup && backup.mcpServers && backup.mcpServers.slimout;
+  const restoreOriginal = original && !isSlimoutMcpEntry(original);
+
+  if (restoreOriginal) cfg.mcpServers.slimout = original;
+  else delete cfg.mcpServers.slimout;
+
   writeJsonWithBackup(p, cfg);
-  return { path: p, removed: true };
+  try { if (fs.existsSync(bak)) fs.rmSync(bak); } catch {}
+  return { path: p, removed: true, restored: !!restoreOriginal };
 }
 
 function codexConfigPath() {
@@ -444,14 +462,43 @@ function removeCodexToml(input) {
   return { toml: next, changed: true };
 }
 
+function extractCodexSlimoutSection(input) {
+  const lines = String(input || '').split('\n');
+  const start = lines.findIndex((line) => line.trim() === '[mcp_servers.slimout]');
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
+  return lines.slice(start, end).join('\n').trimEnd();
+}
+
+function isSlimoutCodexSection(section) {
+  if (!section) return false;
+  return /slimout\.js/i.test(section)
+    || /^\s*command\s*=\s*["']slimout["']/mi.test(section);
+}
+
 function uninstallCodex() {
   const p = codexConfigPath();
   if (!fs.existsSync(p)) return { path: p, removed: false };
   const toml = fs.readFileSync(p, 'utf8');
   const removed = removeCodexToml(toml);
   if (!removed.changed) return { path: p, removed: false };
-  fs.writeFileSync(p, removed.toml);
-  return { path: p, removed: true };
+
+  const bak = `${p}.bak-slimout`;
+  let originalSection = null;
+  try {
+    if (fs.existsSync(bak)) originalSection = extractCodexSlimoutSection(fs.readFileSync(bak, 'utf8'));
+  } catch {}
+  const restoreOriginal = originalSection && !isSlimoutCodexSection(originalSection);
+
+  let next = removed.toml;
+  if (restoreOriginal) {
+    if (next.length && !next.endsWith('\n')) next += '\n';
+    next += `\n${originalSection}\n`;
+  }
+  fs.writeFileSync(p, next);
+  try { if (fs.existsSync(bak)) fs.rmSync(bak); } catch {}
+  return { path: p, removed: true, restored: !!restoreOriginal };
 }
 
 function inspectClaude({ scope = 'project', cwd } = {}) {
@@ -645,6 +692,7 @@ module.exports = {
   isSlimoutOpencodeSource,
   integrateCursor,
   uninstallCursor,
+  isSlimoutMcpEntry,
   integrateCodex,
   uninstallCodex,
   configureCodexToml,
