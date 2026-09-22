@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { PARSERS } = require('../src/parsers');
 const { filterAdaptive, filterAdaptiveAsync } = require('../src/adaptive');
-const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS } = require('../src/classifier');
+const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS, MAX_CLASSIFIER_LINES, MAX_CLASSIFIER_REQUEST_BYTES, MAX_CLASSIFIER_RESPONSE_BYTES } = require('../src/classifier');
 const { stripAnsi, safeDecode } = require('../src/ansi');
 
 // Helper: build a fake classifier config that is opt-in but uses a mock
@@ -125,6 +125,38 @@ test('classifyLines rejects explicit non-2xx responses', async () => {
     await withClassifierServer((req, res) => {
       res.statusCode = 503;
       res.end(JSON.stringify({ results: [{ labels: ['summary'], confidence: 1 }] }));
+    }, async (endpoint) => {
+      const result = await classifyLines(['line'], { enabled: true, endpoint, timeoutMs: 1000 });
+      assert.equal(result, null);
+    });
+  });
+});
+
+test('classifier refuses oversized request bodies before opening the network', async () => {
+  await withClassifierOptIn(async () => {
+    let calls = 0;
+    await withClassifierServer((req, res) => {
+      calls++;
+      res.end(JSON.stringify({ results: [] }));
+    }, async (endpoint) => {
+      const tooManyLines = Array.from({ length: MAX_CLASSIFIER_LINES + 1 }, () => 'x');
+      assert.equal(await classifyLines(tooManyLines, { enabled: true, endpoint }), null);
+
+      const huge = ['x'.repeat(MAX_CLASSIFIER_REQUEST_BYTES + 100)];
+      assert.equal(await classifyLines(huge, { enabled: true, endpoint }), null);
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(calls, 0);
+    });
+  });
+});
+
+test('classifier refuses oversized responses', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.setHeader('content-length', String(MAX_CLASSIFIER_RESPONSE_BYTES + 1));
+      res.end('x');
     }, async (endpoint) => {
       const result = await classifyLines(['line'], { enabled: true, endpoint, timeoutMs: 1000 });
       assert.equal(result, null);
