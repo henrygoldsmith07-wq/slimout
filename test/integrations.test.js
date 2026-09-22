@@ -275,6 +275,25 @@ test('integration inspection is read-only when nothing is installed', () => {
   assert.equal(rows.every((r) => r.ok && r.installed === false && r.healthy === false), true);
 });
 
+test('OpenCode install backs up and uninstall restores a pre-existing custom plugin', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.opencode', 'plugins', 'slimout.js');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const custom = 'export default { id: "my-custom-plugin" };\n';
+  fs.writeFileSync(p, custom);
+
+  const installed = integrateOpencode({ scope: 'project', cwd });
+  assert.equal(installed.changed, true);
+  assert.equal(fs.existsSync(`${p}.bak-slimout`), true);
+  assert.notEqual(fs.readFileSync(p, 'utf8'), custom);
+
+  const removed = require('../src/integrations').uninstallOpencode({ scope: 'project', cwd });
+  assert.equal(removed.removed, true);
+  assert.equal(removed.restored, true);
+  assert.equal(fs.readFileSync(p, 'utf8'), custom);
+  assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
+});
+
 test('opencode plugin supports V2 and legacy V1 while delegating policy to the binary', () => {
   const cwd = tmpDir();
   const r = integrateOpencode({ scope: 'project', cwd });
