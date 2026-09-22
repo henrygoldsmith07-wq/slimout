@@ -115,7 +115,7 @@ function printHelp() {
   console.log(`slimout v${VERSION} — cut tool-call tokens, keep the signal
 
 Usage:
-  slimout init [--agents=...] [-g|--project] [--yes] [--show] [--uninstall] [--legacy]
+  slimout init [--agents=...] [--project] [--yes] [--show] [--uninstall] [--legacy]
                                     invisible setup: detect agents, one prompt, done (legacy = CLAUDE.md block)
   slimout hook <claude|opencode>    internal: PreToolUse/plugin adapter (JSON on stdin)
   slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
@@ -305,7 +305,7 @@ async function main(argv) {
       : restRaw.find((a) => a.startsWith('--agents='));
     const uninstall = restRaw.includes('--uninstall') || !!globalFlags.uninstall;
     const show = restRaw.includes('--show') || !!globalFlags.show;
-    const scope = restRaw.includes('-g') || restRaw.includes('--global') || globalFlags.global ? 'global' : 'project';
+    const scope = restRaw.includes('--project') || globalFlags.project ? 'project' : 'global';
     if (agentsArg || uninstall || show) {
       const { integrateAgents } = require('./integrations');
       const agents = agentsArg
