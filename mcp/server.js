@@ -116,7 +116,10 @@ function splitCommandLine(input) {
     if (ch === '\n' || ch === '\r') {
       throw new Error('Shell newlines are not supported; pass exact argv instead');
     }
-    if ('&|;<>'.includes(ch) || ch.charCodeAt(0) === 96 || (ch === '
+    if ('&|;<>'.includes(ch) || ch.charCodeAt(0) === 96 || (ch.charCodeAt(0) === 36 && text[i + 1] === '(')) {
+      throw new Error('Shell operators are not supported; pass exact argv instead');
+    }
+    if (/\s/.test(ch)) {
       if (started) {
         argv.push(current);
         current = '';
