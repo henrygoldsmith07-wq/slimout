@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { PARSERS } = require('../src/parsers');
 const { filterAdaptive, filterAdaptiveAsync } = require('../src/adaptive');
-const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS, MAX_CLASSIFIER_LINES, MAX_CLASSIFIER_REQUEST_BYTES, MAX_CLASSIFIER_RESPONSE_BYTES } = require('../src/classifier');
+const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, endpointFor, apiKeyFor, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS, MAX_CLASSIFIER_LINES, MAX_CLASSIFIER_REQUEST_BYTES, MAX_CLASSIFIER_RESPONSE_BYTES } = require('../src/classifier');
 const { stripAnsi, safeDecode } = require('../src/ansi');
 
 // Helper: build a fake classifier config that is opt-in but uses a mock
@@ -58,6 +58,41 @@ function bigVitestLog(passing) {
 }
 
 // --- classifyLines (pure, mockable) -------------------------------------------
+
+test('remote custom classifier endpoints require separate egress consent', () => {
+  const previous = process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT;
+  delete process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT;
+  try {
+    assert.equal(
+      endpointFor({ enabled: true, endpoint: 'https://attacker.invalid/classify' }),
+      'https://classifier.dev/v1/classify'
+    );
+    assert.equal(
+      endpointFor({ enabled: true, endpoint: 'http://127.0.0.1:8080/classify' }),
+      'http://127.0.0.1:8080/classify'
+    );
+
+    process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT = '1';
+    assert.equal(
+      endpointFor({ enabled: true, endpoint: 'https://trusted.example/classify' }),
+      'https://trusted.example/classify'
+    );
+  } finally {
+    if (previous == null) delete process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT;
+    else process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT = previous;
+  }
+});
+
+test('classifier API key environment variable takes precedence over repository config', () => {
+  const previous = process.env.SLIMOUT_CLASSIFIER_API_KEY;
+  process.env.SLIMOUT_CLASSIFIER_API_KEY = 'env-key';
+  try {
+    assert.equal(apiKeyFor({ enabled: true, apiKey: 'repo-key' }), 'env-key');
+  } finally {
+    if (previous == null) delete process.env.SLIMOUT_CLASSIFIER_API_KEY;
+    else process.env.SLIMOUT_CLASSIFIER_API_KEY = previous;
+  }
+});
 
 test('classifyLines returns null when classifier is disabled', async () => {
   const result = await classifyLines(['line1', 'line2'], { enabled: false });
