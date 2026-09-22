@@ -482,7 +482,7 @@ test('resolveClassifierConfig provides defaults but keeps network disabled witho
   assert.equal(r.requested, true);
   assert.equal(r.endpoint, 'https://classifier.dev/v1/classify');
   assert.equal(r.apiKey, null);
-  assert.equal(r.timeoutMs, 250);
+  assert.equal(r.timeoutMs, 2000);
 });
 
 test('resolveClassifierConfig supports flat sections and enables only with process opt-in', async () => {
