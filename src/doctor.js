@@ -94,13 +94,12 @@ function checkStatsDir(cwd) {
   if (!fs.existsSync(dir)) {
     return { name: 'stats-dir', status: 'warn', detail: `${dir} does not exist yet (created on first recorded run)` };
   }
-  const probe = path.join(dir, `.slimout-doctor-probe-${process.pid}-${Date.now()}`);
+  // Doctor is strictly read-only. accessSync tests the OS permission model
+  // without creating even a temporary probe file in the user's project.
   try {
-    fs.writeFileSync(probe, 'probe');
-    try { fs.unlinkSync(probe); } catch {}
+    fs.accessSync(dir, fs.constants.W_OK);
     return { name: 'stats-dir', status: 'ok', detail: `${dir} writable` };
   } catch (e) {
-    try { fs.unlinkSync(probe); } catch {}
     return { name: 'stats-dir', status: 'fail', detail: `${dir} not writable: ${e.message}` };
   }
 }
@@ -147,6 +146,40 @@ function checkRedactionPatterns() {
   };
 }
 
+function checkIntegrations(cwd) {
+  const { detectAgents, inspectAgents } = require('./integrations');
+  const detected = detectAgents({ cwd }).filter((d) => d.detected).map((d) => d.id);
+  if (!detected.length) {
+    return { name: 'integrations', status: 'ok', detail: 'no supported coding agents detected' };
+  }
+
+  const globalRows = inspectAgents(detected, { scope: 'global', cwd });
+  const projectRows = inspectAgents(detected, { scope: 'project', cwd });
+  const issues = [];
+  let healthy = 0;
+
+  for (const agent of detected) {
+    const candidates = [...globalRows, ...projectRows].filter((r) => r.agent === agent);
+    if (candidates.some((r) => r.healthy)) {
+      healthy++;
+      continue;
+    }
+    const stale = candidates.find((r) => r.installed && !r.healthy);
+    if (stale) issues.push(`${agent}: stale (${stale.path || stale.detail || 'integration'})`);
+  }
+
+  if (issues.length) {
+    return { name: 'integrations', status: 'warn', detail: issues.join('; ') };
+  }
+  return {
+    name: 'integrations',
+    status: 'ok',
+    detail: healthy
+      ? `${healthy}/${detected.length} detected agent integration(s) healthy`
+      : `${detected.length} supported agent(s) detected; no Slimout integration installed`,
+  };
+}
+
 function runDoctor({ cwd, repoRoot } = {}) {
   const workdir = cwd || process.cwd();
   const root = repoRoot || path.join(__dirname, '..');
@@ -174,6 +207,7 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkParsers);
   attempt(() => checkCorpusManifest(root));
   attempt(checkRedactionPatterns);
+  attempt(() => checkIntegrations(workdir));
 
   const anyFail = rows.some((r) => r.status === 'fail');
   return { cwd: workdir, rows, anyFail };
