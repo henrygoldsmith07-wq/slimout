@@ -18,6 +18,17 @@ function makeMockConfig(resultsByLine) {
   };
 }
 
+async function withClassifierOptIn(fn) {
+  const previous = process.env.SLIMOUT_CLASSIFIER_DEV;
+  process.env.SLIMOUT_CLASSIFIER_DEV = '1';
+  try {
+    return await fn();
+  } finally {
+    if (previous == null) delete process.env.SLIMOUT_CLASSIFIER_DEV;
+    else process.env.SLIMOUT_CLASSIFIER_DEV = previous;
+  }
+}
+
 function bigVitestLog(passing) {
   const lines = [];
   for (let i = 0; i < passing; i++) {
@@ -41,11 +52,12 @@ test('classifyLines returns null when classifier is disabled', async () => {
   assert.equal(result, null);
 });
 
-test('classifyLines returns null on non-2xx / malformed response', async () => {
-  // No real network — simulate by passing a config that points to a bogus endpoint
-  const cfg = { enabled: true, endpoint: 'http://127.0.0.1:1/classify', timeoutMs: 100 };
-  const result = await classifyLines(['test'], cfg);
-  assert.equal(result, null);
+test('classifyLines returns null on network failure after explicit opt-in', async () => {
+  await withClassifierOptIn(async () => {
+    const cfg = { enabled: true, endpoint: 'http://127.0.0.1:1/classify', timeoutMs: 100 };
+    const result = await classifyLines(['test'], cfg);
+    assert.equal(result, null);
+  });
 });
 
 test('classifyLines validates taxonomy — unknown label returns null', async () => {
@@ -73,27 +85,37 @@ test('CRITICAL_LABELS set contains all preservation-critical labels', () => {
   assert.ok(CRITICAL_LABELS.has('file-location'));
 });
 
-test('isOptIn returns false for undefined / disabled config', () => {
+test('isOptIn requires both config enablement and process-level network consent', async () => {
   assert.equal(isOptIn(undefined), false);
   assert.equal(isOptIn({}), false);
   assert.equal(isOptIn({ classifierDev: {} }), false);
   assert.equal(isOptIn({ classifierDev: { enabled: false } }), false);
-  assert.equal(isOptIn({ classifierDev: { enabled: true, endpoint: 'http://x' } }), true);
+  assert.equal(isOptIn({ classifierDev: { enabled: true, endpoint: 'http://x' } }), false);
+  assert.equal(isOptIn({ enabled: true, endpoint: 'http://x' }), false);
+
+  await withClassifierOptIn(async () => {
+    assert.equal(isOptIn({ classifierDev: { enabled: true, endpoint: 'http://x' } }), true);
+    assert.equal(isOptIn({ enabled: true, endpoint: 'http://x' }), true);
+  });
 });
 
-test('resolveClassifierConfig provides correct defaults', () => {
+test('resolveClassifierConfig provides defaults but keeps network disabled without process opt-in', () => {
   const r = resolveClassifierConfig({ classifierDev: { enabled: true } });
-  assert.equal(r.enabled, true);
+  assert.equal(r.enabled, false);
+  assert.equal(r.requested, true);
   assert.equal(r.endpoint, 'https://classifier.dev/v1/classify');
   assert.equal(r.apiKey, null);
   assert.equal(r.timeoutMs, 250);
 });
 
-test('resolveClassifierConfig uses user-provided endpoint and timeout', () => {
-  const r = resolveClassifierConfig({ classifierDev: { enabled: true, endpoint: 'http://localhost:8080/classify', apiKey: 'sk-test', timeoutMs: 1000 } });
-  assert.equal(r.endpoint, 'http://localhost:8080/classify');
-  assert.equal(r.apiKey, 'sk-test');
-  assert.equal(r.timeoutMs, 1000);
+test('resolveClassifierConfig supports flat sections and enables only with process opt-in', async () => {
+  await withClassifierOptIn(async () => {
+    const r = resolveClassifierConfig({ enabled: true, endpoint: 'http://localhost:8080/classify', apiKey: 'sk-test', timeoutMs: 1000 });
+    assert.equal(r.enabled, true);
+    assert.equal(r.endpoint, 'http://localhost:8080/classify');
+    assert.equal(r.apiKey, 'sk-test');
+    assert.equal(r.timeoutMs, 1000);
+  });
 });
 
 test('resolveClassifierConfig returns disabled for undefined', () => {
@@ -114,6 +136,18 @@ test('classifier.dev does not engage when config has it disabled', async () => {
 });
 
 // --- classifier.dev is opt-in by default ---------------------------------------
+
+test('project/config enablement alone cannot activate network classification', async () => {
+  const out = 'some random unrecognized output line that does not match anything';
+  const r = filterAdaptive({
+    output: out,
+    exitCode: 1,
+    parser: PARSERS.generic,
+    classifier: { enabled: true, endpoint: 'http://127.0.0.1:1/classify', timeoutMs: 50 },
+  });
+  assert.equal(r.classifier, undefined);
+  assert.equal(r.level, 'passthrough');
+});
 
 test('classifier is NOT engaged by default (no config.classifierDev)', async () => {
   const out = 'some random unrecognized output line that does not match anything';
