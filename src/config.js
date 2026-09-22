@@ -140,6 +140,10 @@ function loadConfig(cwd) {
   const envWindow = envFirst('SLIMOUT_CONTEXT_WINDOW', 'RTK_CONTEXT_WINDOW');
   if (envWindow != null && /^\d+$/.test(String(envWindow))) merged.contextWindow = Math.max(0, Math.min(10, parseInt(envWindow, 10)));
   if (!VALID_LEVELS.includes(merged.aggressiveness)) merged.aggressiveness = 'adaptive';
+  // Public tier names are aliases; canonicalize once at the config boundary so
+  // every downstream path sees the same internal values.
+  if (merged.aggressiveness === 'safe') merged.aggressiveness = 'conservative';
+  else if (merged.aggressiveness === 'maximum') merged.aggressiveness = 'aggressive';
   // 'adaptive' needs no static cap rewriting: the level is chosen per call by
   // src/adaptive.js from measured confidence, not fixed in config.
   if (merged.aggressiveness === 'conservative') {
