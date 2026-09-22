@@ -159,7 +159,11 @@ function readJsonSafe(p) {
 function readJsonForUpdate(p) {
   if (!fs.existsSync(p)) return {};
   try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('root must be a JSON object');
+    }
+    return parsed;
   } catch (e) {
     throw new Error(`refusing to modify invalid JSON ${p}: ${e.message}`);
   }
