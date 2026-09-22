@@ -151,6 +151,36 @@ test('classifier refuses oversized request bodies before opening the network', a
   });
 });
 
+test('classifier timeout actively aborts a hanging fetch', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((_req, _res) => {
+      // Deliberately never respond. The client must abort its own request.
+    }, async (endpoint) => {
+      const started = Date.now();
+      const result = await classifyLines(['line'], { enabled: true, endpoint, timeoutMs: 50 });
+      const elapsed = Date.now() - started;
+      assert.equal(result, null);
+      assert.ok(elapsed < 1000, `timeout should settle promptly, took ${elapsed}ms`);
+    });
+  });
+});
+
+test('classifier streaming cap rejects chunked responses without Content-Length', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((_req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.write(Buffer.alloc(MAX_CLASSIFIER_RESPONSE_BYTES + 4096, 120));
+      res.end();
+    }, async (endpoint) => {
+      const started = Date.now();
+      const result = await classifyLines(['line'], { enabled: true, endpoint, timeoutMs: 1000 });
+      const elapsed = Date.now() - started;
+      assert.equal(result, null);
+      assert.ok(elapsed < 2000, `stream cap should reject promptly, took ${elapsed}ms`);
+    });
+  });
+});
+
 test('classifier refuses oversized responses', async () => {
   await withClassifierOptIn(async () => {
     await withClassifierServer((req, res) => {
