@@ -408,8 +408,10 @@ function uninstallCursor({ scope = 'project', cwd } = {}) {
   return { path: p, removed: true, restored: !!restoreOriginal };
 }
 
-function codexConfigPath() {
-  return path.join(os.homedir(), '.codex', 'config.toml');
+function codexConfigPath(scope = 'global', cwd) {
+  return scope === 'project'
+    ? path.join(cwd || process.cwd(), '.codex', 'config.toml')
+    : path.join(os.homedir(), '.codex', 'config.toml');
 }
 
 const TOML_SECTION_RE = /^\s*(?:\[[^\[\]\r\n]+\]|\[\[[^\[\]\r\n]+\]\])\s*$/;
@@ -450,8 +452,8 @@ function configureCodexToml(input) {
   return { toml: next, changed: next !== String(input || '') };
 }
 
-function integrateCodex() {
-  const p = codexConfigPath();
+function integrateCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
   let toml = '';
   try { toml = fs.readFileSync(p, 'utf8'); } catch {}
   const configured = configureCodexToml(toml);
@@ -491,8 +493,8 @@ function isSlimoutCodexSection(section) {
     || /^\s*command\s*=\s*["']slimout["']/mi.test(section);
 }
 
-function uninstallCodex() {
-  const p = codexConfigPath();
+function uninstallCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
   if (!fs.existsSync(p)) return { path: p, removed: false };
   const toml = fs.readFileSync(p, 'utf8');
   const removed = removeCodexToml(toml);
@@ -565,8 +567,8 @@ function inspectCursor({ scope = 'project', cwd } = {}) {
   return { path: p, installed, healthy, detail: installed ? 'MCP entry present' : 'MCP entry missing' };
 }
 
-function inspectCodex() {
-  const p = codexConfigPath();
+function inspectCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
   let toml = '';
   try { toml = fs.readFileSync(p, 'utf8'); } catch {}
   const header = '[mcp_servers.slimout]';
@@ -591,7 +593,7 @@ function inspectAgents(agents, { scope = 'project', cwd } = {}) {
     if (name === 'claude') run(name, () => inspectClaude({ scope, cwd }));
     else if (name === 'opencode') run(name, () => inspectOpencode({ scope, cwd }));
     else if (name === 'cursor') run(name, () => inspectCursor({ scope, cwd }));
-    else if (name === 'codex') run(name, inspectCodex);
+    else if (name === 'codex') run(name, () => inspectCodex({ scope, cwd }));
     else if (name === 'mcp') run(name, () => ({ installed: true, healthy: true, detail: 'manual MCP registration' }));
     else results.push({ agent: name, ok: false, installed: false, healthy: false, error: 'unknown agent' });
   }
@@ -609,7 +611,7 @@ function integrateAgents(agents, { scope = 'project', cwd, remove = false } = {}
     if (name === 'claude') run(name, () => (remove ? uninstallClaude({ scope, cwd }) : integrateClaude({ scope, cwd })));
     else if (name === 'opencode') run(name, () => (remove ? uninstallOpencode({ scope, cwd }) : integrateOpencode({ scope, cwd })));
     else if (name === 'cursor') run(name, () => (remove ? uninstallCursor({ scope, cwd }) : integrateCursor({ scope, cwd })));
-    else if (name === 'codex') run(name, () => (remove ? uninstallCodex() : integrateCodex()));
+    else if (name === 'codex') run(name, () => (remove ? uninstallCodex({ scope, cwd }) : integrateCodex({ scope, cwd })));
     else if (name === 'mcp') run(name, () => ({ note: 'use slimout_run over MCP; register this binary as an MCP server' }));
     else results.push({ agent: name, ok: false, error: 'unknown agent' });
   }
@@ -708,6 +710,7 @@ module.exports = {
   integrateCursor,
   uninstallCursor,
   isSlimoutMcpEntry,
+  codexConfigPath,
   integrateCodex,
   uninstallCodex,
   configureCodexToml,
