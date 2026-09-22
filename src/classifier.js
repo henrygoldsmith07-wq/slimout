@@ -64,6 +64,20 @@ function networkOptIn() {
   return raw === '1' || raw === 'true';
 }
 
+function customEndpointOptIn() {
+  const raw = process.env.SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT;
+  return raw === '1' || raw === 'true';
+}
+
+function isLocalEndpoint(endpoint) {
+  try {
+    const url = new URL(endpoint);
+    return ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function isOptIn(config) {
   const cd = classifierSection(config);
   return !!(cd && cd.enabled && networkOptIn());
@@ -71,7 +85,13 @@ function isOptIn(config) {
 
 function endpointFor(config) {
   const cd = classifierSection(config);
-  if (cd && typeof cd.endpoint === 'string' && cd.endpoint.trim()) return cd.endpoint.trim();
+  const requested = cd && typeof cd.endpoint === 'string' ? cd.endpoint.trim() : '';
+  if (!requested || requested === DEFAULT_ENDPOINT) return DEFAULT_ENDPOINT;
+  // A cloned repository may contain config. Network consent alone should not
+  // let that repository redirect log content to an arbitrary third-party host.
+  // Local development endpoints are safe to opt into implicitly; remote custom
+  // destinations require a separate process-level consent switch.
+  if (isLocalEndpoint(requested) || customEndpointOptIn()) return requested;
   return DEFAULT_ENDPOINT;
 }
 
@@ -82,6 +102,8 @@ function timeoutFor(config) {
 }
 
 function apiKeyFor(config) {
+  const envKey = process.env.SLIMOUT_CLASSIFIER_API_KEY || process.env.CLASSIFIER_API_KEY;
+  if (typeof envKey === 'string' && envKey.trim()) return envKey.trim();
   const cd = classifierSection(config);
   if (cd && typeof cd.apiKey === 'string' && cd.apiKey.trim()) return cd.apiKey.trim();
   return null;
@@ -424,6 +446,8 @@ module.exports = {
   MAX_CLASSIFIER_RESPONSE_BYTES,
   classifierSection,
   networkOptIn,
+  customEndpointOptIn,
+  isLocalEndpoint,
   isOptIn,
   endpointFor,
   timeoutFor,
