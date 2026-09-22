@@ -61,7 +61,7 @@ jobs:
       - run: npm test
 
   release:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release)')
     needs: [verify, compat]
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -71,6 +71,5 @@ jobs:
         with: { node-version: 20, registry-url: 'https://registry.npmjs.org' }
       - run: npm ci
       - run: npm publish --access public
-        if: startsWith(github.event.head_commit.message, 'chore(release)')
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
