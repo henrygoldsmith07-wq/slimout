@@ -155,6 +155,19 @@ test('public tier aliases canonicalize to the measured internal policies', () =>
   assert.ok(Object.values(safe.parsers).every((p) => p.maxLines >= 80));
 });
 
+test('dotnet and javac parser limits survive config merging', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(
+    path.join(cwd, '.slimout', 'config.json'),
+    JSON.stringify({ parsers: { dotnet: { maxLines: 37 }, javac: { maxLines: 41 } } })
+  );
+  const { loadConfig } = require('../src/config');
+  const cfg = loadConfig(cwd, { applyLevel: false }).config;
+  assert.equal(cfg.parsers.dotnet.maxLines, 37);
+  assert.equal(cfg.parsers.javac.maxLines, 41);
+});
+
 // ── slimout preview ─────────────────────────────────────────────────────────────
 
 const SAMPLE_LOG = [
