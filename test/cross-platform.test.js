@@ -13,6 +13,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { PARSERS, pickParser } = require('../src/parsers');
 const { loadConfig } = require('../src/config');
+const { runCommand, hasUnsafeCmdMeta } = require('../src/run');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
@@ -139,6 +140,25 @@ test('cross-platform: pwsh wrapper routes vitest run to vitest parser', () => {
 test('cross-platform: ./gradlew with forward and backslash argv both detect gradle', () => {
   assert.equal(pickParser(['./gradlew', 'test'], 'BUILD FAILED'), PARSERS.gradle);
   assert.equal(pickParser(['.\\gradlew.bat', 'test'], 'BUILD FAILED'), PARSERS.gradle);
+});
+
+// ---------------------------------------------------------------------------
+// Windows cmd.exe shim safety (pure checks run on every platform)
+// ---------------------------------------------------------------------------
+
+test('cross-platform: Windows shell-control metacharacters are detected', () => {
+  for (const arg of ['a&b', 'a|b', 'a>b', 'a<b', 'a^b', '%PATH%', 'line\nnext']) {
+    assert.equal(hasUnsafeCmdMeta(arg), true, arg);
+  }
+  for (const arg of ['--grep=hello world', 'C:\\Program Files\\node', 'plain-value', 'name=(safe)']) {
+    assert.equal(hasUnsafeCmdMeta(arg), false, arg);
+  }
+});
+
+test('cross-platform: runCommand handles missing argv without throwing', () => {
+  const result = runCommand([]);
+  assert.equal(result.exitCode, 127);
+  assert.match(result.output, /missing command/);
 });
 
 // ---------------------------------------------------------------------------
