@@ -9,7 +9,7 @@ const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
-const { splitCommandLine } = require('../mcp/server');
+const { splitCommandLine, PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS } = require('../mcp/server');
 
 function startServer(cwd) {
   const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}) });
@@ -94,6 +94,18 @@ test('mcp server: initialize handshake', async () => {
   } finally { await s.stop(); }
 });
 
+test('mcp server: negotiates supported handshake versions and falls back to latest', async () => {
+  const s = startServer();
+  try {
+    for (const version of SUPPORTED_HANDSHAKE_VERSIONS) {
+      const res = await s.request('initialize', { protocolVersion: version });
+      assert.equal(res.result.protocolVersion, version);
+    }
+    const fallback = await s.request('initialize', { protocolVersion: '2099-01-01' });
+    assert.equal(fallback.result.protocolVersion, PROTOCOL_VERSION);
+  } finally { await s.stop(); }
+});
+
 test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
   const s = startServer();
   try {
@@ -103,6 +115,10 @@ test('mcp server: tools/list exposes exactly the four slimout tools', async () =
     const names = res.result.tools.map((t) => t.name).sort();
     assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
+    const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('safe'));
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('maximum'));
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('adaptive'));
   } finally { await s.stop(); }
 });
 
