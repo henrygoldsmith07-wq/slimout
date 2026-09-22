@@ -166,6 +166,36 @@ test('mcp server: slimout_run accepts exact argv and rejects invalid cwd', async
   } finally { await s.stop(); }
 });
 
+test('mcp server: one request cwd never leaks into the next request', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-isolation-'));
+  const nested = path.join(root, 'nested');
+  fs.mkdirSync(nested);
+  const s = startServer(root);
+  try {
+    const first = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', 'console.log(process.cwd())'],
+        cwd: 'nested',
+      },
+    });
+    const firstPayload = JSON.parse(first.result.content[0].text);
+    assert.equal(firstPayload.output.trim(), nested);
+
+    const second = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', 'console.log(process.cwd())'],
+      },
+    });
+    const secondPayload = JSON.parse(second.result.content[0].text);
+    assert.equal(secondPayload.output.trim(), root);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('mcp server: relative cwd records stats in the resolved execution directory', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-'));
   fs.mkdirSync(path.join(root, 'sub'));
