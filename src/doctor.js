@@ -112,22 +112,25 @@ function checkStatsDir(cwd) {
   }
 }
 
-function checkPlugins(config) {
+function checkPlugins(config, cwd) {
   const gateOn = process.env.SLIMOUT_ALLOW_PLUGINS === '1';
-  const gateNote = `auto-dir .slimout/plugins loads only with SLIMOUT_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
+  const gateNote = `executable plugins require SLIMOUT_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
   const listed = Array.isArray(config.plugins) ? config.plugins : [];
   if (!listed.length) {
     return { name: 'plugins', status: 'ok', detail: `none configured — ${gateNote}` };
   }
   const missing = [];
   for (const p of listed) {
-    const resolved = path.isAbsolute(p) ? p : path.resolve(process.cwd(), p);
+    const resolved = path.isAbsolute(p) ? p : path.resolve(cwd, p);
     if (!fs.existsSync(resolved)) missing.push(p);
   }
   if (missing.length) {
     return { name: 'plugins', status: 'fail', detail: `missing on disk: ${missing.join(', ')} — ${gateNote}` };
   }
-  return { name: 'plugins', status: 'ok', detail: `${listed.length} listed plugin(s) exist on disk — ${gateNote}` };
+  if (!gateOn) {
+    return { name: 'plugins', status: 'warn', detail: `${listed.length} configured plugin(s) disabled — ${gateNote}` };
+  }
+  return { name: 'plugins', status: 'ok', detail: `${listed.length} configured plugin(s) enabled — ${gateNote}` };
 }
 
 function checkParsers() {
@@ -211,7 +214,7 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkTokenizer);
   attempt(() => checkConfig(workdir));
   attempt(() => checkStatsDir(workdir));
-  attempt(() => checkPlugins(config));
+  attempt(() => checkPlugins(config, workdir));
   attempt(checkParsers);
   attempt(() => checkCorpusManifest(root));
   attempt(checkRedactionPatterns);
