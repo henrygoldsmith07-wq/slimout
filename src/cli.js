@@ -704,8 +704,8 @@ async function main(argv) {
         // Core algorithm: walk aggressive → balanced → conservative, keep the
         // strongest rung whose measured confidence clears its learned bar,
         // pass through raw when nothing does. `--auto` is an alias.
-        const { filterAdaptive } = require('./adaptive');
-        adaptiveResult = filterAdaptive({
+        const { filterAdaptiveAsync } = require('./adaptive');
+        adaptiveResult = await filterAdaptiveAsync({
           output: outputStripped,
           exitCode,
           parser: effectiveParser,
