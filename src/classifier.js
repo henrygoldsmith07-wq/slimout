@@ -181,13 +181,37 @@ async function classifyLines(lines, config) {
  * @returns {Promise<{emitted: string, classification: object|null, source: string} | null>}
  *          null means the classifier did not engage or failed → caller uses existing path
  */
+function classifierTransportLines(rawText) {
+  const lines = String(rawText || '').split('\n').filter((l) => l.length > 0);
+  let inPrivateKey = false;
+  return lines.map((line) => {
+    if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(line)) inPrivateKey = true;
+    if (inPrivateKey) {
+      const isEnd = /-----END [A-Z ]*PRIVATE KEY-----/.test(line);
+      if (isEnd) inPrivateKey = false;
+      return '[REDACTED-PRIVATE-KEY]';
+    }
+    try {
+      const { redact } = require('./redact');
+      return redact(line, { enabled: true }).text;
+    } catch {
+      // If the redactor itself is unavailable, do not transmit potentially
+      // sensitive content. A null classifier result is safer than raw egress.
+      return null;
+    }
+  });
+}
+
 async function classifyAndCompress(rawText, config) {
   if (!isOptIn(config)) return null;
 
   const lines = String(rawText || '').split('\n').filter((l) => l.length > 0);
   if (!lines.length) return null;
 
-  const results = await classifyLines(lines, config);
+  const transportLines = classifierTransportLines(rawText);
+  if (transportLines.length !== lines.length || transportLines.some((line) => line == null)) return null;
+
+  const results = await classifyLines(transportLines, config);
   if (!results) return null;
 
   const kept = [];
@@ -286,6 +310,7 @@ module.exports = {
   endpointFor,
   timeoutFor,
   apiKeyFor,
+  classifierTransportLines,
   classifyLines,
   classifyAndCompress,
   withCriticalGuarantee,
