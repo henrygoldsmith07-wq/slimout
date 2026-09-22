@@ -3,14 +3,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
 const { splitCommandLine } = require('../mcp/server');
 
-function startServer() {
-  const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
+function startServer(cwd) {
+  const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}) });
   let buf = '';
   let stderr = '';
   const pending = new Map();
@@ -145,6 +147,25 @@ test('mcp server: slimout_run accepts exact argv and rejects invalid cwd', async
     });
     assert.equal(badCwd.error.code, -32602);
     assert.match(badCwd.error.message, /Invalid cwd/);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: relative cwd records stats in the resolved execution directory', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-'));
+  fs.mkdirSync(path.join(root, 'sub'));
+  const s = startServer(root);
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.log('ok')"],
+        cwd: 'sub',
+      },
+    });
+    assert.equal(res.error, undefined);
+    assert.equal(fs.existsSync(path.join(root, 'sub', '.slimout', 'stats.json')), true);
+    assert.equal(fs.existsSync(path.join(root, 'sub', 'sub', '.slimout', 'stats.json')), false);
   } finally { await s.stop(); }
 });
 
