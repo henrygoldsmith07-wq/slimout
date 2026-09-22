@@ -248,7 +248,11 @@ function dispatch(id, method, params) {
             cwd,
             ...(projectLevel ? { level: projectLevel } : {}),
           });
-          try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
+          try {
+            let statLabel = argv.slice(0, 2).join(' ');
+            try { statLabel = require('../src/redact').redact(statLabel, { enabled: true }).text; } catch {}
+            stats.record(cwd, statLabel, r.output.length, filtered.output.length);
+          } catch {}
           result = {
             exitCode: r.exitCode,
             rawChars: r.output.length,
