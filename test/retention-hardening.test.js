@@ -14,6 +14,21 @@ const { retentionGuarantee, FIELD_DEFS } = require('../src/fields');
 
 const { generic, tsc, cargo, maven, gradle, dotnet, javac, vitest } = PARSERS;
 
+test('user preservation rules remain stateless even when configured with g/y flags', () => {
+  const { loadPreservationRules } = require('../src/plugins');
+  const rules = loadPreservationRules(process.cwd(), {
+    preservation: [{ pattern: '^KEEP:', flags: 'gi', reason: 'must keep' }],
+  });
+  assert.equal(rules.length, 1);
+  const re = rules[0].re;
+  assert.equal(re.global, false);
+  assert.equal(re.sticky, false);
+  for (const line of ['KEEP: one', 'KEEP: two', 'KEEP: three']) {
+    assert.equal(re.test(line), true, `preservation regex skipped ${line}`);
+  }
+});
+
+
 // --- 1. Remediation hints survive everywhere ---------------------------------
 test('remediation: generic keeps hint-only lines (no error keyword)', () => {
   const output = ['Error: build failed', 'To resolve this, see https://example.com/fix-docs'].join('\n');
