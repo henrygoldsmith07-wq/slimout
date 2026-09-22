@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { PARSERS } = require('../src/parsers');
 const { filterAdaptive, filterAdaptiveAsync } = require('../src/adaptive');
-const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, endpointFor, apiKeyFor, resolveClassifierConfig, TAXONOMY, CRITICAL_LABELS, MAX_CLASSIFIER_LINES, MAX_CLASSIFIER_REQUEST_BYTES, MAX_CLASSIFIER_RESPONSE_BYTES } = require('../src/classifier');
+const { classifyLines, classifyAndCompress, classifierTransportLines, withCriticalGuarantee, isOptIn, endpointFor, apiKeyFor, resolveClassifierConfig, TAXONOMY, CLASSIFIER_LABELS, CRITICAL_LABELS, MAX_CLASSIFIER_LINES, MAX_CLASSIFIER_REQUEST_BYTES, MAX_CLASSIFIER_RESPONSE_BYTES } = require('../src/classifier');
 const { stripAnsi, safeDecode } = require('../src/ansi');
 
 // Helper: build a fake classifier config that is opt-in but uses a mock
@@ -172,7 +172,7 @@ test('classifyLines sends classifier.dev v1 inputs/labels contract and accepts s
     }, async (endpoint) => {
       const result = await classifyLines(['one', 'two'], { enabled: true, endpoint, timeoutMs: 1000 });
       assert.deepEqual(seen.inputs, ['one', 'two']);
-      assert.deepEqual(seen.labels, TAXONOMY);
+      assert.deepEqual(seen.labels, CLASSIFIER_LABELS);
       assert.equal(seen.multi, true);
       assert.equal(seen.max_labels, 3);
       assert.match(seen.instructions, /command-output line/i);
@@ -180,6 +180,27 @@ test('classifyLines sends classifier.dev v1 inputs/labels contract and accepts s
         { labels: ['summary'], confidence: 0.91 },
         { labels: ['summary'], confidence: 0.91 },
       ]);
+    });
+  });
+});
+
+test('classifyLines maps descriptive classifier.dev labels back to Slimout taxonomy', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(body);
+        const summaryLabel = payload.labels.find((label) => /final summary/i.test(label));
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.inputs.map(() => ({ label: summaryLabel, confidence: 0.95 })),
+        }));
+      });
+    }, async (endpoint) => {
+      const result = await classifyLines(['Tests: 10 passed'], { enabled: true, endpoint, timeoutMs: 1000 });
+      assert.deepEqual(result, [{ labels: ['summary'], confidence: 0.95 }]);
     });
   });
 });
