@@ -38,6 +38,27 @@ test('validateConfigObject reports semantic errors with precise field names', ()
   assert.ok(errors.some((e) => e.startsWith('preservation[0].pattern ')));
 });
 
+test('preservation regex validation catches malformed patterns and flags', () => {
+  const patternErrors = validateConfigObject({
+    preservation: [{ pattern: '([unclosed', flags: 'i' }],
+  });
+  assert.ok(patternErrors.some((e) => /preservation\[0\] invalid regex/.test(e)));
+
+  const flagErrors = validateConfigObject({
+    preservation: [{ pattern: '^KEEP:', flags: 'iz' }],
+  });
+  assert.ok(flagErrors.some((e) => /preservation\[0\] invalid regex/.test(e)));
+
+  const clean = sanitizeConfigObject({
+    preservation: [
+      { pattern: '^KEEP:', flags: 'gi' },
+      { pattern: '([broken', flags: 'i' },
+    ],
+  });
+  assert.equal(clean.preservation.length, 1);
+  assert.equal(clean.preservation[0].pattern, '^KEEP:');
+});
+
 test('sanitizeConfigObject removes only invalid known values and preserves unknown extension fields', () => {
   const clean = sanitizeConfigObject({
     aggressiveness: 'not-real',
