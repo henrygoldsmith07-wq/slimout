@@ -223,6 +223,36 @@ test('cursor integration refuses to overwrite malformed existing JSON', () => {
   assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
 });
 
+test('cursor uninstall restores a pre-existing custom slimout entry without rolling back later edits', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, '.cursor', 'mcp.json');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const originalEntry = { command: 'python', args: ['custom-server.py'] };
+  fs.writeFileSync(p, JSON.stringify({
+    mcpServers: {
+      slimout: originalEntry,
+      keep: { command: 'node', args: ['keep.js'] },
+    },
+    theme: 'dark',
+  }, null, 2));
+
+  integrateCursor({ scope: 'project', cwd });
+  const afterInstall = JSON.parse(fs.readFileSync(p, 'utf8'));
+  afterInstall.mcpServers.addedLater = { command: 'node', args: ['later.js'] };
+  afterInstall.theme = 'light';
+  fs.writeFileSync(p, JSON.stringify(afterInstall, null, 2));
+
+  const removed = uninstallCursor({ scope: 'project', cwd });
+  assert.equal(removed.removed, true);
+  assert.equal(removed.restored, true);
+
+  const finalCfg = JSON.parse(fs.readFileSync(p, 'utf8'));
+  assert.deepEqual(finalCfg.mcpServers.slimout, originalEntry);
+  assert.deepEqual(finalCfg.mcpServers.addedLater, { command: 'node', args: ['later.js'] });
+  assert.equal(finalCfg.theme, 'light');
+  assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
+});
+
 test('cursor mcp merge is idempotent and uninstallable', () => {
   const cwd = tmpDir();
   const r1 = integrateCursor({ scope: 'project', cwd });
@@ -246,6 +276,49 @@ test('codex toml gains exactly one mcp_servers block across double-install', () 
     assert.equal(toml.match(/\[mcp_servers\.slimout\]/g).length, 1);
     assert.match(toml, /command = /);
     assert.match(toml, /args = \[.*slimout\.js.*\"mcp\"\]/);
+  } finally {
+    os.homedir = realHomedir;
+  }
+});
+
+test('codex uninstall restores a pre-existing custom slimout section without rolling back later edits', () => {
+  const sandbox = tmpDir();
+  const realHomedir = os.homedir;
+  os.homedir = () => sandbox;
+  try {
+    const p = path.join(sandbox, '.codex', 'config.toml');
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, [
+      '[model]',
+      'name = "before"',
+      '',
+      '[mcp_servers.slimout]',
+      'command = "python"',
+      'args = ["custom-server.py"]',
+      'custom_flag = true',
+      '',
+      '[keep.section]',
+      'value = 1',
+      '',
+    ].join('\n'));
+
+    integrateCodex();
+    let current = fs.readFileSync(p, 'utf8');
+    current += '\n[after.install]\nvalue = 2\n';
+    fs.writeFileSync(p, current);
+
+    const removed = uninstallCodex();
+    assert.equal(removed.removed, true);
+    assert.equal(removed.restored, true);
+
+    const finalToml = fs.readFileSync(p, 'utf8');
+    assert.match(finalToml, /\[mcp_servers\.slimout\]/);
+    assert.match(finalToml, /command = "python"/);
+    assert.match(finalToml, /args = \["custom-server\.py"\]/);
+    assert.match(finalToml, /custom_flag = true/);
+    assert.match(finalToml, /\[after\.install\][\s\S]*value = 2/);
+    assert.match(finalToml, /\[keep\.section\][\s\S]*value = 1/);
+    assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
   } finally {
     os.homedir = realHomedir;
   }
