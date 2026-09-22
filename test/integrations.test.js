@@ -160,6 +160,28 @@ test('agent JSON integrations refuse valid JSON with a non-object root', () => {
   assert.equal(fs.readFileSync(cursorPath, 'utf8'), 'null');
 });
 
+test('agent integrations refuse incompatible nested config shapes', () => {
+  const claudeCwd = tmpDir();
+  const claudePath = path.join(claudeCwd, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(claudePath), { recursive: true });
+  fs.writeFileSync(claudePath, JSON.stringify({ hooks: [] }));
+  assert.throws(
+    () => integrateClaude({ scope: 'project', cwd: claudeCwd }),
+    /hooks must be a JSON object/
+  );
+  assert.deepEqual(JSON.parse(fs.readFileSync(claudePath, 'utf8')), { hooks: [] });
+
+  const cursorCwd = tmpDir();
+  const cursorPath = path.join(cursorCwd, '.cursor', 'mcp.json');
+  fs.mkdirSync(path.dirname(cursorPath), { recursive: true });
+  fs.writeFileSync(cursorPath, JSON.stringify({ mcpServers: [] }));
+  assert.throws(
+    () => integrateCursor({ scope: 'project', cwd: cursorCwd }),
+    /mcpServers must be a JSON object/
+  );
+  assert.deepEqual(JSON.parse(fs.readFileSync(cursorPath, 'utf8')), { mcpServers: [] });
+});
+
 test('claude settings merge is idempotent, backs up, and uninstalls cleanly', () => {
   const cwd = tmpDir();
   const first = integrateClaude({ scope: 'project', cwd });
