@@ -202,8 +202,14 @@ function claudeSettingsPath(scope, cwd) {
 function integrateClaude({ scope = 'project', cwd } = {}) {
   const p = claudeSettingsPath(scope, cwd);
   const settings = readJsonForUpdate(p);
-  if (!settings.hooks || typeof settings.hooks !== 'object') settings.hooks = {};
-  if (!Array.isArray(settings.hooks.PreToolUse)) settings.hooks.PreToolUse = [];
+  if (settings.hooks == null) settings.hooks = {};
+  else if (typeof settings.hooks !== 'object' || Array.isArray(settings.hooks)) {
+    throw new Error(`refusing to modify ${p}: hooks must be a JSON object`);
+  }
+  if (settings.hooks.PreToolUse == null) settings.hooks.PreToolUse = [];
+  else if (!Array.isArray(settings.hooks.PreToolUse)) {
+    throw new Error(`refusing to modify ${p}: hooks.PreToolUse must be an array`);
+  }
   // Replace any previous slimout entries (keeps user's other hooks intact).
   settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
     (group) => !(group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler))
@@ -352,7 +358,10 @@ function mcpServerEntry() {
 function integrateCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
   const cfg = readJsonForUpdate(p);
-  if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object') cfg.mcpServers = {};
+  if (cfg.mcpServers == null) cfg.mcpServers = {};
+  else if (typeof cfg.mcpServers !== 'object' || Array.isArray(cfg.mcpServers)) {
+    throw new Error(`refusing to modify ${p}: mcpServers must be a JSON object`);
+  }
   cfg.mcpServers.slimout = mcpServerEntry();
   writeJsonWithBackup(p, cfg);
   return { path: p, backup: `${p}.bak-slimout` };
