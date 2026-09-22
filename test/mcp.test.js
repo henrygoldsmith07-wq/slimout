@@ -158,6 +158,9 @@ test('mcp server: negotiates supported handshake versions and falls back to late
       const res = await s.request('initialize', { protocolVersion: version });
       assert.equal(res.result.protocolVersion, version);
     }
+    const modernViaLegacyHandshake = await s.request('initialize', { protocolVersion: MODERN_PROTOCOL_VERSION });
+    assert.equal(modernViaLegacyHandshake.result.protocolVersion, PROTOCOL_VERSION);
+
     const fallback = await s.request('initialize', { protocolVersion: '2099-01-01' });
     assert.equal(fallback.result.protocolVersion, PROTOCOL_VERSION);
   } finally { await s.stop(); }
