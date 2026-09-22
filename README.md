@@ -513,7 +513,9 @@ code you trust; `slimout doctor` reports whether configured plugins are enabled.
 ## Install
 
 ```bash
-cd apps/slimout
+# from a clone of this repository
+npm ci
+npm test
 npm link              # exposes `slimout` on PATH (dev)
 npm pack && npm i -g slimout-*.tgz   # local tarball install
 # when published:
