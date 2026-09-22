@@ -200,35 +200,29 @@ function dispatch(id, method, params) {
           const { runCommand } = require('../src/run');
           const api = require('../src/api');
           const stats = require('../src/stats');
-          const prevCwd = process.cwd();
+          const serverCwd = process.cwd();
           const cwd = typeof args.cwd === 'string' && args.cwd
-            ? path.resolve(prevCwd, args.cwd)
-            : prevCwd;
-          if (cwd !== prevCwd) {
-            try {
-              process.chdir(cwd);
-            } catch (e) {
-              fail(id, -32602, `Invalid cwd: ${e.message}`);
-              return;
-            }
-          }
+            ? path.resolve(serverCwd, args.cwd)
+            : serverCwd;
           try {
-            const r = runCommand(argv);
-            const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode });
-            try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
-            result = {
-              exitCode: r.exitCode,
-              rawChars: r.output.length,
-              emittedChars: filtered.output.length,
-              reductionPct: r.output.length ? Math.round((1 - filtered.output.length / r.output.length) * 100) : 0,
-              parser: filtered.parser,
-              output: filtered.output || '(no output)',
-            };
-          } finally {
-            if (process.cwd() !== prevCwd) {
-              try { process.chdir(prevCwd); } catch {}
-            }
+            const stat = require('fs').statSync(cwd);
+            if (!stat.isDirectory()) throw new Error('not a directory');
+          } catch (e) {
+            fail(id, -32602, `Invalid cwd: ${e.message}`);
+            return;
           }
+
+          const r = runCommand(argv, { cwd });
+          const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode, cwd });
+          try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
+          result = {
+            exitCode: r.exitCode,
+            rawChars: r.output.length,
+            emittedChars: filtered.output.length,
+            reductionPct: r.output.length ? Math.round((1 - filtered.output.length / r.output.length) * 100) : 0,
+            parser: filtered.parser,
+            output: filtered.output || '(no output)',
+          };
           break;
         }
         case 'slimout_gain': {
