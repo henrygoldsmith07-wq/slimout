@@ -9,6 +9,22 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function normalizePreservationFlags(flags) {
+  const raw = flags == null ? 'i' : String(flags);
+  return [...new Set(raw.replace(/[gy]/g, '').split(''))].join('');
+}
+
+function preservationRegexError(rule) {
+  if (!isPlainObject(rule) || typeof rule.pattern !== 'string') return null;
+  if (rule.flags != null && typeof rule.flags !== 'string') return null;
+  try {
+    new RegExp(rule.pattern, normalizePreservationFlags(rule.flags));
+    return null;
+  } catch (e) {
+    return String((e && e.message) || e);
+  }
+}
+
 function validateConfigObject(value) {
   const errors = [];
   if (!isPlainObject(value)) return ['config root must be an object'];
@@ -106,6 +122,8 @@ function validateConfigObject(value) {
           if (rule.flags != null && typeof rule.flags !== 'string') errors.push(`preservation[${i}].flags must be a string`);
           if (rule.reason != null && typeof rule.reason !== 'string') errors.push(`preservation[${i}].reason must be a string`);
           if (rule.keep != null && !bool(rule.keep)) errors.push(`preservation[${i}].keep must be boolean`);
+          const regexError = preservationRegexError(rule);
+          if (regexError) errors.push(`preservation[${i}] invalid regex: ${regexError}`);
         }
       });
     }
@@ -194,6 +212,7 @@ function sanitizeConfigObject(value) {
       && (rule.flags == null || typeof rule.flags === 'string')
       && (rule.reason == null || typeof rule.reason === 'string')
       && (rule.keep == null || bool(rule.keep))
+      && !preservationRegexError(rule)
     );
   }
   return out;
@@ -400,6 +419,8 @@ module.exports = {
   globalConfigPath,
   validateConfigObject,
   sanitizeConfigObject,
+  normalizePreservationFlags,
+  preservationRegexError,
   canonicalLevel,
   applyLevelPolicy,
 };
