@@ -36,6 +36,31 @@ test('--maximum selects the documented maximum tier', () => {
   assert.match(out, /level=maximum/);
 });
 
+test('unknown Slimout flags fail instead of being silently ignored', () => {
+  const cwd = tempDir();
+  assert.throws(
+    () => execFileSync('node', [BIN, 'err', '--maximun', 'node', '-e', "console.log('ok')"], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }),
+    (err) => {
+      assert.equal(err.status, 2);
+      assert.match(String(err.stderr), /unknown option/);
+      return true;
+    }
+  );
+});
+
+test('wrapped command flags remain untouched after the command starts', () => {
+  const cwd = tempDir();
+  const out = execFileSync('node', [BIN, 'node', '-e', "console.log(process.argv[1])", '--child-flag'], {
+    cwd,
+    encoding: 'utf8',
+  });
+  assert.match(out, /--child-flag/);
+});
+
 test('slimout err reports a one-line success summary for a passing command', () => {
   const cwd = tempDir();
 
