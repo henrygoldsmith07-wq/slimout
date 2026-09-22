@@ -19,8 +19,13 @@ function envFirst(newName, oldName) {
   return process.env[newName] != null ? process.env[newName] : process.env[oldName];
 }
 
+function safeCommandText(argv) {
+  const text = Array.isArray(argv) ? argv.join(' ') : String(argv || '');
+  try { return redact(text, { enabled: true }).text; } catch { return text; }
+}
+
 function commandLabel(argv) {
-  return argv.slice(0, 2).join(' ') || argv[0];
+  return safeCommandText(Array.isArray(argv) ? argv.slice(0, 2) : argv) || (argv && argv[0]);
 }
 
 // Machine-readable account of what was removed vs preserved, per rule
@@ -606,7 +611,7 @@ async function main(argv) {
         level: finalLevel === 'adaptive' ? 'adaptive (measured-risk)' : displayLevel(finalLevel),
         contextWindow: config.contextWindow,
         preset: config.preset || null,
-        command: flags.stdin ? 'stdin' : (rest.join(' ') || '(no command)'),
+        command: flags.stdin ? 'stdin' : (safeCommandText(rest) || '(no command)'),
         configPath: loadConfig(cwd).path,
         wouldRedact: flags.redact,
         wouldWriteRaw: flags.raw,
@@ -851,7 +856,7 @@ async function main(argv) {
     // Command header preservation: failing non-JSON output gets `$ <command>`
     // as its first line so agents know what produced it (skipped for stdin).
     const commandHeader = (!flags.stdin && exitCode !== 0 && rest.length && !/^\s*[[{]/.test(redactedCore))
-      ? `$ ${rest.join(' ')}`
+      ? `$ ${safeCommandText(rest)}`
       : null;
 
     const rawLines = outputStripped.split('\n').length;
@@ -879,7 +884,7 @@ async function main(argv) {
       const rawInfo = flags.raw ? writeRaw(cwd, label, output) : null;
       const payload = {
         parser: effectiveParser.name,
-        command: flags.stdin ? 'stdin' : rest.join(' '),
+        command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
         emittedChars: redactedCore.length,
@@ -933,7 +938,7 @@ async function main(argv) {
     if (flags.json) {
       const payload = {
         parser: effectiveParser.name,
-        command: flags.stdin ? 'stdin' : rest.join(' '),
+        command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
         emittedChars: redactedCore.length,
