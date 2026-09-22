@@ -44,6 +44,39 @@ test('doctor reports ok/warn/fail rows as a table and exits 0 on a clean tree', 
   assert.equal(fs.existsSync(path.join(cwd, '.slimout')), false);
 });
 
+test('doctor never writes probe files into an existing .slimout directory', () => {
+  const cwd = tempDir();
+  const slimoutDir = path.join(cwd, '.slimout');
+  fs.mkdirSync(slimoutDir);
+  fs.writeFileSync(path.join(slimoutDir, 'keep.txt'), 'unchanged');
+  const before = fs.readdirSync(slimoutDir).sort();
+
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 0);
+  const after = fs.readdirSync(slimoutDir).sort();
+
+  assert.deepEqual(after, before);
+  assert.equal(fs.readFileSync(path.join(slimoutDir, 'keep.txt'), 'utf8'), 'unchanged');
+});
+
+test('doctor reports a stale detected integration without failing the whole environment', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.cursor'), { recursive: true });
+  fs.writeFileSync(path.join(cwd, '.cursor', 'mcp.json'), JSON.stringify({
+    mcpServers: {
+      slimout: { command: process.execPath, args: [BIN] },
+    },
+  }));
+
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 0);
+  const report = JSON.parse(res.stdout);
+  const integration = report.checks.find((row) => row.check === 'integrations');
+  assert.ok(integration);
+  assert.equal(integration.status, 'warn');
+  assert.match(integration.detail, /cursor: stale/);
+});
+
 test('doctor --json emits a structured report with all expected checks', () => {
   const cwd = tempDir();
   const res = runCli(['doctor', '--json'], { cwd });
@@ -51,7 +84,7 @@ test('doctor --json emits a structured report with all expected checks', () => {
   const report = JSON.parse(res.stdout);
   assert.equal(report.ok, true);
   const byName = Object.fromEntries(report.checks.map((c) => [c.check, c]));
-  const expected = ['node', 'tokenizer', 'config', 'stats-dir', 'plugins', 'parsers', 'corpus-manifest', 'redaction'];
+  const expected = ['node', 'tokenizer', 'config', 'stats-dir', 'plugins', 'parsers', 'corpus-manifest', 'redaction', 'integrations'];
   for (const name of expected) {
     assert.ok(byName[name], `missing check row: ${name}`);
     assert.ok(['ok', 'warn', 'fail'].includes(byName[name].status), `${name} has a known status`);
