@@ -107,6 +107,22 @@ test('doctor fails (exit 1, config row FAIL) when the config cannot be parsed', 
   assert.match(cfg.detail, /config\.json/);
 });
 
+test('doctor fails on semantically invalid config even when JSON parses', () => {
+  const cwd = tempDir();
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(
+    path.join(cwd, '.slimout', 'config.json'),
+    JSON.stringify({ truncate: { maxChars: 'a lot' }, contextWindow: 99 })
+  );
+
+  const res = runCli(['doctor', '--json'], { cwd });
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const cfg = report.checks.find((c) => c.check === 'config');
+  assert.equal(cfg.status, 'fail');
+  assert.match(cfg.detail, /truncate\.maxChars|contextWindow/);
+});
+
 test('doctor passes with a valid user config including rawFallback overrides', () => {
   const cwd = tempDir();
   fs.mkdirSync(path.join(cwd, '.slimout'));
