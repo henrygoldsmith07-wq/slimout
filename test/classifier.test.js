@@ -205,6 +205,26 @@ test('classifyLines maps descriptive classifier.dev labels back to Slimout taxon
   });
 });
 
+test('classifyLines uses the top label when multi-label response is empty', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(body);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.inputs.map(() => ({ label: 'summary', labels: [], confidence: 0.62 })),
+        }));
+      });
+    }, async (endpoint) => {
+      const result = await classifyLines(['done'], { enabled: true, endpoint, timeoutMs: 1000 });
+      assert.deepEqual(result, [{ labels: ['summary'], confidence: 0.62 }]);
+    });
+  });
+});
+
 test('classifyLines maps unscored classifier.dev results to unknown so content is preserved', async () => {
   await withClassifierOptIn(async () => {
     await withClassifierServer((req, res) => {
