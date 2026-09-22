@@ -87,6 +87,79 @@ function apiKeyFor(config) {
   return null;
 }
 
+async function discardResponse(res) {
+  try {
+    if (res && res.body && typeof res.body.cancel === 'function') await res.body.cancel();
+    else if (res && typeof res.destroy === 'function') res.destroy();
+  } catch {}
+}
+
+async function readResponseTextLimited(res, maxBytes = MAX_CLASSIFIER_RESPONSE_BYTES) {
+  if (!res) return null;
+
+  // WHATWG fetch response (Node 18+): stream with an actual byte ceiling so
+  // a server cannot make us buffer an arbitrarily large chunked response.
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let bytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = Buffer.from(value);
+        bytes += chunk.length;
+        if (bytes > maxBytes) {
+          try { await reader.cancel(); } catch {}
+          return null;
+        }
+        chunks.push(chunk);
+      }
+      return Buffer.concat(chunks, bytes).toString('utf8');
+    } catch {
+      try { await reader.cancel(); } catch {}
+      return null;
+    }
+  }
+
+  // Node IncomingMessage fallback.
+  if (typeof res.on === 'function') {
+    return await new Promise((resolve) => {
+      let body = '';
+      let bytes = 0;
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      res.setEncoding?.('utf8');
+      res.on('data', (chunk) => {
+        if (settled) return;
+        bytes += Buffer.byteLength(String(chunk), 'utf8');
+        if (bytes > maxBytes) {
+          try { res.destroy?.(); } catch {}
+          finish(null);
+          return;
+        }
+        body += String(chunk);
+      });
+      res.on('end', () => finish(body));
+      res.on('error', () => finish(null));
+    });
+  }
+
+  if (typeof res.text === 'function') {
+    try {
+      const text = await res.text();
+      return Buffer.byteLength(text, 'utf8') <= maxBytes ? text : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 /**
  * Classify a batch of text lines via the classifier.dev endpoint.
  * Returns null on any failure (network error, non-2xx, malformed JSON,
@@ -105,16 +178,26 @@ async function classifyLines(lines, config) {
   const body = JSON.stringify({ lines });
   if (Buffer.byteLength(body, 'utf8') > MAX_CLASSIFIER_REQUEST_BYTES) return null;
 
-  const headers = { 'content-type': 'application/json' };
+  const headers = { 'content-type': 'application/json', connection: 'close' };
   if (apiKey) headers.authorization = `Bearer ${apiKey}`;
 
   let res;
   try {
     if (typeof fetch === 'function') {
-      res = await Promise.race([
-        fetch(endpoint, { method: 'POST', headers, body }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('classifier.dev timeout')), timeout)),
-      ]);
+      if (typeof AbortController === 'function') {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        try {
+          res = await fetch(endpoint, { method: 'POST', headers, body, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      } else {
+        res = await Promise.race([
+          fetch(endpoint, { method: 'POST', headers, body }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('classifier.dev timeout')), timeout)),
+        ]);
+      }
     } else {
       const https = require(endpoint.startsWith('https') ? 'https' : 'http');
       const url = new URL(endpoint);
@@ -125,44 +208,29 @@ async function classifyLines(lines, config) {
         req.write(body);
         req.end();
       });
-      setTimeout(() => { if (!res.complete) res.destroy?.(); }, timeout);
     }
   } catch {
     return null;
   }
 
   const status = typeof res.status === 'number' ? res.status : res.statusCode;
-  if (typeof status === 'number' && (status < 200 || status >= 300)) return null;
+  if (typeof status === 'number' && (status < 200 || status >= 300)) {
+    await discardResponse(res);
+    return null;
+  }
   const contentLength = Number(
     (res.headers && typeof res.headers.get === 'function' && res.headers.get('content-length'))
       || (res.headers && res.headers['content-length'])
   );
-  if (Number.isFinite(contentLength) && contentLength > MAX_CLASSIFIER_RESPONSE_BYTES) return null;
+  if (Number.isFinite(contentLength) && contentLength > MAX_CLASSIFIER_RESPONSE_BYTES) {
+    await discardResponse(res);
+    return null;
+  }
 
   let data;
   try {
-    let text;
-    if (typeof res.text === 'function') {
-      text = await res.text();
-      if (Buffer.byteLength(text, 'utf8') > MAX_CLASSIFIER_RESPONSE_BYTES) return null;
-    } else {
-      text = await new Promise((resolve, reject) => {
-        let body = '';
-        let bytes = 0;
-        res.setEncoding?.('utf8');
-        res.on('data', (chunk) => {
-          bytes += Buffer.byteLength(String(chunk), 'utf8');
-          if (bytes > MAX_CLASSIFIER_RESPONSE_BYTES) {
-            res.destroy?.();
-            reject(new Error('classifier.dev response too large'));
-            return;
-          }
-          body += String(chunk);
-        });
-        res.on('end', () => resolve(body));
-        res.on('error', reject);
-      });
-    }
+    const text = await readResponseTextLimited(res, MAX_CLASSIFIER_RESPONSE_BYTES);
+    if (text == null) return null;
     data = JSON.parse(text);
   } catch {
     return null;
@@ -334,6 +402,8 @@ module.exports = {
   endpointFor,
   timeoutFor,
   apiKeyFor,
+  discardResponse,
+  readResponseTextLimited,
   classifierTransportLines,
   classifyLines,
   classifyAndCompress,
