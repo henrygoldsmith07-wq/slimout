@@ -14,7 +14,18 @@
 const path = require('path');
 const pkg = require('../package.json');
 const SUPPORTED_HANDSHAKE_VERSIONS = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'];
+const MODERN_PROTOCOL_VERSION = '2026-07-28';
 const PROTOCOL_VERSION = SUPPORTED_HANDSHAKE_VERSIONS[SUPPORTED_HANDSHAKE_VERSIONS.length - 1];
+
+function serverInfoMeta() {
+  return {
+    'io.modelcontextprotocol/serverInfo': {
+      name: 'slimout',
+      version: pkg.version,
+      description: 'Slimout command-output compression tools',
+    },
+  };
+}
 
 function toolDefinitions() {
   return [
@@ -139,6 +150,16 @@ function splitCommandLine(input) {
 // -32601 unknown method, -32602 invalid params/unknown tool, -32700 parse error,
 // -32603 internal error.
 function dispatch(id, method, params) {
+  if (method === 'server/discover') {
+    ok(id, {
+      supportedVersions: [MODERN_PROTOCOL_VERSION, ...SUPPORTED_HANDSHAKE_VERSIONS],
+      capabilities: { tools: {} },
+      instructions: 'Use slimout_run for noisy commands, slimout_filter for existing output, and slimout_gain for cumulative savings.',
+      _meta: serverInfoMeta(),
+    });
+    return;
+  }
+
   if (method === 'initialize') {
     const requested = isPlainObject(params) && typeof params.protocolVersion === 'string'
       ? params.protocolVersion
@@ -155,7 +176,7 @@ function dispatch(id, method, params) {
   }
 
   if (method === 'tools/list') {
-    ok(id, { tools: toolDefinitions() });
+    ok(id, { tools: toolDefinitions(), _meta: serverInfoMeta() });
     return;
   }
 
@@ -290,7 +311,10 @@ function dispatch(id, method, params) {
       fail(id, -32603, `Tool execution failed: ${e.message}`);
       return;
     }
-    ok(id, { content: [{ type: 'text', text: JSON.stringify(result) }] });
+    ok(id, {
+      content: [{ type: 'text', text: JSON.stringify(result) }],
+      _meta: serverInfoMeta(),
+    });
     return;
   }
 
@@ -340,7 +364,7 @@ function start() {
   process.on('SIGHUP', () => process.exit(0));
 }
 
-module.exports = { start, splitCommandLine, toolDefinitions, PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS };
+module.exports = { start, splitCommandLine, toolDefinitions, PROTOCOL_VERSION, MODERN_PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS, serverInfoMeta };
 
 if (require.main === module) start();
  && text[i + 1] === '(')) {
