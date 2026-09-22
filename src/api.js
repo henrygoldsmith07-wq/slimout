@@ -46,7 +46,12 @@ function filterOutput(opts = {}) {
   if (!output) return { output: '', parser: opts.parserName || 'generic', rawChars: 0, emittedChars: 0, meta };
 
   let config = { parsers: {}, structural: {} };
-  try { config = require('./config').loadConfig(process.cwd()).config; } catch {}
+  let applyLevelPolicy = (cfg) => cfg;
+  try {
+    const configMod = require('./config');
+    config = configMod.loadConfig(process.cwd(), { applyLevel: false }).config;
+    applyLevelPolicy = configMod.applyLevelPolicy;
+  } catch {}
 
   const P = parsers();
   let parser;
@@ -64,6 +69,7 @@ function filterOutput(opts = {}) {
     const requestedLevel = LEVEL_ALIAS[opts.level] || opts.level;
     const isAdaptive = requestedLevel === 'adaptive';
     const level = ['conservative', 'balanced', 'aggressive'].includes(requestedLevel) ? requestedLevel : 'balanced';
+    if (!isAdaptive) config = applyLevelPolicy(config, level);
     if (isAdaptive) {
       // Core algorithm: confidence ladder with learned thresholds.
       const { filterAdaptive } = require('./adaptive');
