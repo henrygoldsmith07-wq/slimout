@@ -320,15 +320,18 @@ async function main(argv) {
         }
         return;
       }
-      for (const r of integrateAgents(agents, { scope, remove: uninstall })) {
-        if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+      const integrationResults = integrateAgents(agents, { scope, remove: uninstall });
+      let integrationFailed = false;
+      for (const r of integrationResults) {
+        if (!r.ok) { integrationFailed = true; console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
         if (uninstall && r.preserved) console.log(`[ok] ${r.agent}: non-Slimout file left unchanged (${r.path})`);
         else if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
         else if (uninstall && r.restored) console.log(`[ok] removed ${r.agent} integration and restored previous file (${r.path})`);
         else if (uninstall) console.log(`[ok] removed ${r.agent} integration (${r.path})`);
         else console.log(`[ok] ${r.agent}: installed -> ${r.path}${r.note ? ` (${r.note})` : ''}`);
       }
-      if (!uninstall) console.log('[ok] restart your agent session so hooks/MCP servers reload');
+      if (!uninstall && !integrationFailed) console.log('[ok] restart your agent session so hooks/MCP servers reload');
+      if (integrationFailed) process.exitCode = 1;
       return;
     }
 
@@ -385,11 +388,18 @@ async function main(argv) {
     }
 
     const { integrateAgents } = require('./integrations');
-    for (const r of integrateAgents(plan.agents, { scope: plan.scope })) {
-      if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+    const integrationResults = integrateAgents(plan.agents, { scope: plan.scope });
+    let integrationFailed = false;
+    for (const r of integrationResults) {
+      if (!r.ok) { integrationFailed = true; console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
       console.log(`[ok] ${r.agent}: ${r.path}${r.note ? ` (${r.note})` : ''}`);
     }
     console.log('');
+    if (integrationFailed) {
+      console.error('Some integrations could not be installed. Existing agent configuration was left intact where modification was unsafe.');
+      process.exitCode = 1;
+      return;
+    }
     console.log('Done. Commands are now compressed automatically - use your agent normally.');
     console.log('(restart the agent session once so hooks/MCP servers reload)');
     return;
