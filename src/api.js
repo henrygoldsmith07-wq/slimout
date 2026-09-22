@@ -26,6 +26,7 @@ function parsers() {
  *   maxLines      number — per-parser cap override
  *   contextWindow number — causal-context expansion 0..10 (default 0)
  *   redactSecrets boolean (default true)
+ *   cwd           string — config lookup root (default process.cwd())
  * @returns {{ output: string, parser: string, rawChars, emittedChars,
  *             tokens?: {raw, emitted}, meta: {apiVersion, degraded:boolean} }}
  */
@@ -49,7 +50,8 @@ function filterOutput(opts = {}) {
   let applyLevelPolicy = (cfg) => cfg;
   try {
     const configMod = require('./config');
-    config = configMod.loadConfig(process.cwd(), { applyLevel: false }).config;
+    const configCwd = typeof opts.cwd === 'string' && opts.cwd ? opts.cwd : process.cwd();
+    config = configMod.loadConfig(configCwd, { applyLevel: false }).config;
     applyLevelPolicy = configMod.applyLevelPolicy;
   } catch {}
 
