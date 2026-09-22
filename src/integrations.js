@@ -169,13 +169,27 @@ function readJsonForUpdate(p) {
   }
 }
 
+function atomicWriteFile(p, data) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const tmp = path.join(
+    path.dirname(p),
+    `.${path.basename(p)}.slimout-tmp-${process.pid}-${Date.now()}`
+  );
+  try {
+    fs.writeFileSync(tmp, data);
+    fs.renameSync(tmp, p);
+  } finally {
+    try { if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true }); } catch {}
+  }
+}
+
 function writeJsonWithBackup(p, obj) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   if (fs.existsSync(p)) {
     const bak = `${p}.bak-slimout`;
     if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
   }
-  fs.writeFileSync(p, `${JSON.stringify(obj, null, 2)}\n`);
+  atomicWriteFile(p, `${JSON.stringify(obj, null, 2)}\n`);
 }
 
 function nodeCmd() {
@@ -320,7 +334,7 @@ function integrateOpencode({ scope = 'project', cwd } = {}) {
     if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
   }
 
-  fs.writeFileSync(p, next);
+  atomicWriteFile(p, next);
   return { path: p, changed: true, backup: `${p}.bak-slimout` };
 }
 
@@ -336,7 +350,7 @@ function uninstallOpencode({ scope = 'project', cwd } = {}) {
 
   const bak = `${p}.bak-slimout`;
   if (fs.existsSync(bak)) {
-    fs.copyFileSync(bak, p);
+    atomicWriteFile(p, fs.readFileSync(bak));
     fs.rmSync(bak);
     return { path: p, removed: true, restored: true };
   }
@@ -445,7 +459,7 @@ function integrateCodex() {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   const bak = `${p}.bak-slimout`;
   if (fs.existsSync(p) && !fs.existsSync(bak)) fs.copyFileSync(p, bak);
-  fs.writeFileSync(p, configured.toml);
+  atomicWriteFile(p, configured.toml);
   return { path: p, changed: true };
 }
 
@@ -496,7 +510,7 @@ function uninstallCodex() {
     if (next.length && !next.endsWith('\n')) next += '\n';
     next += `\n${originalSection}\n`;
   }
-  fs.writeFileSync(p, next);
+  atomicWriteFile(p, next);
   try { if (fs.existsSync(bak)) fs.rmSync(bak); } catch {}
   return { path: p, removed: true, restored: !!restoreOriginal };
 }
@@ -675,6 +689,7 @@ function planInit({ detections, yes = false, project = false, tty = true, agents
 
 module.exports = {
   BIN_PATH,
+  atomicWriteFile,
   decide,
   rewriteCommand,
   handleClaudeHook,
