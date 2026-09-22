@@ -38,10 +38,11 @@ function toolDefinitions() {
       inputSchema: {
         type: 'object',
         properties: {
-          command: { type: 'string', description: 'Command line to execute, e.g. "npm test"' },
+          command: { type: 'string', description: 'Command line to execute, e.g. "npm test". Quoted arguments are preserved.' },
+          argv: { type: 'array', items: { type: 'string' }, description: 'Exact argv array. Preferred when arguments contain complex quoting.' },
           cwd: { type: 'string', description: 'Working directory (defaults to server cwd)' },
         },
-        required: ['command'],
+        anyOf: [{ required: ['command'] }, { required: ['argv'] }],
       },
     },
     {
@@ -71,6 +72,54 @@ function write(msg) {
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function splitCommandLine(input) {
+  const text = String(input || '');
+  const argv = [];
+  let current = '';
+  let quote = null;
+  let started = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) {
+        quote = null;
+        continue;
+      }
+      // Inside double quotes, support the two escapes agents commonly emit
+      // without treating Windows path backslashes as generic shell escapes.
+      if (quote === '"' && ch === '\\' && i + 1 < text.length && ['"', '\\'].includes(text[i + 1])) {
+        current += text[++i];
+        started = true;
+        continue;
+      }
+      current += ch;
+      started = true;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      started = true;
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      if (started) {
+        argv.push(current);
+        current = '';
+        started = false;
+      }
+      continue;
+    }
+    current += ch;
+    started = true;
+  }
+
+  if (quote) throw new Error('Unterminated quoted argument');
+  if (started) argv.push(current);
+  return argv;
 }
 
 // -32601 unknown method, -32602 invalid params/unknown tool, -32700 parse error,
@@ -119,19 +168,41 @@ function dispatch(id, method, params) {
           break;
         }
         case 'slimout_run': {
-          if (typeof args.command !== 'string' || !args.command.trim()) {
-            fail(id, -32602, "Invalid params: slimout_run requires string 'command'");
+          const exactArgv = Array.isArray(args.argv)
+            && args.argv.length > 0
+            && args.argv.every((v) => typeof v === 'string');
+          const hasCommand = typeof args.command === 'string' && args.command.trim();
+          if (!exactArgv && !hasCommand) {
+            fail(id, -32602, "Invalid params: slimout_run requires non-empty 'argv' or string 'command'");
             return;
           }
+
+          let argv;
+          try {
+            argv = exactArgv ? args.argv.slice() : splitCommandLine(args.command);
+          } catch (e) {
+            fail(id, -32602, `Invalid command: ${e.message}`);
+            return;
+          }
+          if (!argv.length || !argv[0]) {
+            fail(id, -32602, 'Invalid params: command resolves to an empty argv');
+            return;
+          }
+
           const { runCommand } = require('../src/run');
           const api = require('../src/api');
           const stats = require('../src/stats');
           const cwd = typeof args.cwd === 'string' && args.cwd ? args.cwd : process.cwd();
           const prevCwd = process.cwd();
-          try { process.chdir(cwd); } catch {}
+          if (cwd !== prevCwd) {
+            try {
+              process.chdir(cwd);
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
           try {
-            // Tokenize on whitespace; runCommand handles Windows .cmd shims.
-            const argv = args.command.trim().split(/\s+/);
             const r = runCommand(argv);
             const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode });
             try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
@@ -144,7 +215,9 @@ function dispatch(id, method, params) {
               output: filtered.output || '(no output)',
             };
           } finally {
-            try { process.chdir(prevCwd); } catch {}
+            if (process.cwd() !== prevCwd) {
+              try { process.chdir(prevCwd); } catch {}
+            }
           }
           break;
         }
@@ -214,6 +287,6 @@ function start() {
   process.on('SIGHUP', () => process.exit(0));
 }
 
-module.exports = { start };
+module.exports = { start, splitCommandLine, toolDefinitions };
 
 if (require.main === module) start();
