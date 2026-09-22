@@ -303,6 +303,32 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
  * Walk the ladder. Returns the accepted attempt, or a passthrough carrying
  * the raw text untouched.
  */
+function applyPreservationGuarantee(rawText, emittedText, preservationRules) {
+  if (!Array.isArray(preservationRules) || !preservationRules.length) return String(emittedText || '');
+  let emitted = String(emittedText || '');
+  const emittedSet = new Set(emitted.split('\n').map((line) => line.trim()).filter(Boolean));
+  const missing = [];
+
+  for (const line of String(rawText || '').split('\n')) {
+    for (const rule of preservationRules) {
+      if (!rule || rule.keep === false || !(rule.re instanceof RegExp)) continue;
+      // Be robust to directly injected global/sticky regexes as well as the
+      // stateless regexes produced by loadPreservationRules().
+      rule.re.lastIndex = 0;
+      const matched = rule.re.test(line);
+      rule.re.lastIndex = 0;
+      if (matched && !emittedSet.has(line.trim())) {
+        missing.push(line);
+        emittedSet.add(line.trim());
+        break;
+      }
+    }
+  }
+
+  if (missing.length) emitted += (emitted ? '\n' : '') + missing.join('\n');
+  return emitted;
+}
+
 function filterAdaptive(opts = {}) {
   const output = typeof opts.output === 'string' ? opts.output : '';
   const exitCode = typeof opts.exitCode === 'number' ? opts.exitCode : 1;
@@ -446,7 +472,8 @@ async function filterAdaptiveAsync(opts = {}) {
     const classified = await classifyAndCompress(output, classifierDev);
     if (!classified) return { ...base, classifierConfig: { enabled: true } };
 
-    const guaranteed = withCriticalGuarantee(output, classified.emitted);
+    const criticalGuaranteed = withCriticalGuarantee(output, classified.emitted);
+    const guaranteed = applyPreservationGuarantee(output, criticalGuaranteed, opts.preservationRules);
     const conf = computeConfidence({ rawText: output, emittedText: guaranteed });
     const thresholds = base.thresholdsUsed || opts.thresholds || loadThresholds();
     if (
@@ -532,6 +559,7 @@ module.exports = {
   riskCeilings,
   priorSignals,
   attemptAtLevel,
+  applyPreservationGuarantee,
   filterAdaptive,
   filterAdaptiveAsync,
   explainAdaptive,
