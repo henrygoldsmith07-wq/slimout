@@ -157,6 +157,41 @@ test('async adaptive generic fallback engages the resolved flat classifier confi
   });
 });
 
+test('async classifier fallback re-applies user preservation rules', async () => {
+  await withClassifierOptIn(async () => {
+    await withClassifierServer((req, res) => {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        const payload = JSON.parse(body);
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({
+          results: payload.lines.map(() => ({ labels: ['noise'], confidence: 0.99 })),
+        }));
+      });
+    }, async (endpoint) => {
+      const raw = ['ordinary noise', 'PRESERVE: custom diagnostic'].join('\n');
+      const parser = {
+        name: 'generic',
+        rules: [],
+        filter() { throw new Error('force classifier fallback'); },
+      };
+      const result = await filterAdaptiveAsync({
+        output: raw,
+        exitCode: 1,
+        parser,
+        classifier: { enabled: true, endpoint, timeoutMs: 1000 },
+        preservationRules: [{ re: /^PRESERVE:/g, keep: true, reason: 'user guarantee' }],
+        riskModel: null,
+      });
+
+      assert.equal(result.level, 'classifier-dev');
+      assert.match(result.output, /PRESERVE: custom diagnostic/);
+    });
+  });
+});
+
 test('synchronous adaptive filtering never performs classifier network I/O', async () => {
   await withClassifierOptIn(async () => {
     let calls = 0;
