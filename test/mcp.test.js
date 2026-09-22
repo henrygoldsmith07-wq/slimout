@@ -116,6 +116,9 @@ test('mcp server: tools/list exposes exactly the four slimout tools', async () =
     assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
     const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
+    const gainTool = res.result.tools.find((t) => t.name === 'slimout_gain');
+    assert.ok(filterTool.inputSchema.properties.cwd);
+    assert.ok(gainTool.inputSchema.properties.cwd);
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('safe'));
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('maximum'));
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('adaptive'));
@@ -190,6 +193,67 @@ test('mcp server: one request cwd never leaks into the next request', async () =
     });
     const secondPayload = JSON.parse(second.result.content[0].text);
     assert.equal(secondPayload.output.trim(), root);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: gain can read stats from the same explicit project cwd used by run', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-gain-cwd-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(project);
+  const s = startServer(root);
+  try {
+    await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.log('hello from project')"],
+        cwd: 'project',
+      },
+    });
+
+    const gain = await s.request('tools/call', {
+      name: 'slimout_gain',
+      arguments: { cwd: 'project' },
+    });
+    const payload = JSON.parse(gain.result.content[0].text);
+    assert.equal(payload.cwd, project);
+    assert.match(payload.text, /node -e|efficiency|saved/i);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: filter cwd selects project config without mutating server cwd', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-filter-cwd-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
+    parsers: { generic: { maxLines: 2 } },
+  }));
+  const s = startServer(root);
+  try {
+    const noisy = Array.from({ length: 12 }, (_, i) => `Error: generic failure ${i}`).join('\n');
+    const filtered = await s.request('tools/call', {
+      name: 'slimout_filter',
+      arguments: {
+        output: noisy,
+        exitCode: 1,
+        parserName: 'generic',
+        cwd: 'project',
+      },
+    });
+    const payload = JSON.parse(filtered.result.content[0].text);
+    assert.equal(payload.parser, 'generic');
+    assert.ok(payload.output.split('\n').filter(Boolean).length < 12);
+
+    const run = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: [process.execPath, '-e', 'console.log(process.cwd())'] },
+    });
+    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), root);
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });
