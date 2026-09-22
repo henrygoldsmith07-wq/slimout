@@ -293,6 +293,8 @@ function codexConfigPath() {
   return path.join(os.homedir(), '.codex', 'config.toml');
 }
 
+const TOML_SECTION_RE = /^\s*(?:\[[^\[\]\r\n]+\]|\[\[[^\[\]\r\n]+\]\])\s*$/;
+
 function configureCodexToml(input) {
   let toml = String(input || '');
   const lines = toml.split('\n');
@@ -310,7 +312,7 @@ function configureCodexToml(input) {
   }
 
   let end = start + 1;
-  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
 
   // command/args are Slimout-owned keys. Preserve any future/user keys in the
   // section while repairing old installs that omitted the required "mcp" arg.
@@ -350,7 +352,7 @@ function removeCodexToml(input) {
   if (start < 0) return { toml, changed: false };
 
   let end = start + 1;
-  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
   const next = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
   return { toml: next, changed: true };
 }
@@ -417,7 +419,7 @@ function inspectCodex() {
   const start = lines.findIndex((line) => line.trim() === header);
   if (start < 0) return { path: p, installed: false, healthy: false, detail: 'MCP entry missing' };
   let end = start + 1;
-  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
   const body = lines.slice(start + 1, end).join('\n');
   const healthy = body.includes(JSON.stringify(BIN_PATH))
     && /^\s*args\s*=.*["']mcp["']/m.test(body);
