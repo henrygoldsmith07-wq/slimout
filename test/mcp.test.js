@@ -185,6 +185,22 @@ test('mcp server: relative cwd records stats in the resolved execution directory
   } finally { await s.stop(); }
 });
 
+test('mcp server: missing executable returns exit 127 with the spawn diagnostic', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: ['__slimout_command_that_does_not_exist__'] },
+    });
+    assert.equal(res.error, undefined);
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.exitCode, 127);
+    assert.match(parsed.output, /failed to spawn/i);
+    assert.match(parsed.output, /__slimout_command_that_does_not_exist__/);
+  } finally { await s.stop(); }
+});
+
 test('mcp server: tools/call slimout_filter returns filtered output shape', async () => {
   const s = startServer();
   try {
