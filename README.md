@@ -50,7 +50,7 @@ slimout init --show / --uninstall / --legacy         # inspect · remove · old 
 | Claude Code | PreToolUse hook rewrites Bash/PowerShell commands (`permissionDecision: allow` + `updatedInput`, per the hooks reference) and adds one context line noting the output was compressed | `.claude/settings.json` or `~/.claude/settings.json` |
 | OpenCode | Plugin mutates `args.command` in `tool.execute.before` (thin delegator to the binary) | `.opencode/plugins/slimout.js` |
 | Cursor | MCP registration exposing `slimout_run` / `slimout_filter` | `.cursor/mcp.json` or `~/.cursor/mcp.json` |
-| Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml` |
+| Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml`, or project `.codex/config.toml` with `--project` |
 | Any MCP client | stdio server: `node bin/slimout.js mcp` | your client's config |
 
 The MCP `slimout_run` tool accepts either a quoted `command` string or an
