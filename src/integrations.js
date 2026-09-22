@@ -216,28 +216,62 @@ function uninstallClaude({ scope = 'project', cwd } = {}) {
 }
 
 function opencodePluginSource(binPath) {
-  return `'use strict';
-// slimout integration — rewrites noisy shell commands before they run.
-// Thin delegator: all rewrite policy lives in the slimout binary, so updates
-// apply without reinstalling this plugin.
+  return `// slimout integration — rewrites noisy shell commands before they run.
+// Supports both OpenCode V2 (default export + setup/tool hook) and the V1
+// hook-object contract. The actual rewrite policy remains in the Slimout
+// binary so upgrades take effect without regenerating this file.
 import { spawnSync } from 'node:child_process';
 
-export const SlimoutPlugin = async () => ({
-  'tool.execute.before': async (input, output) => {
-    try {
-      if (input.tool !== 'bash') return;
-      const command = output.args && output.args.command;
-      if (typeof command !== 'string' || !command.trim()) return;
-      const r = spawnSync(${JSON.stringify(nodeCmd())}, [${JSON.stringify(binPath)}, 'hook', 'opencode'], {
-        input: JSON.stringify({ command }),
-        encoding: 'utf8',
-      });
-      if (r.status === 0 && typeof r.stdout === 'string' && r.stdout.trim()) {
-        output.args.command = r.stdout.trim();
-      }
-    } catch {}
+function rewrite(command) {
+  if (typeof command !== 'string' || !command.trim()) return null;
+  try {
+    const r = spawnSync(${JSON.stringify(nodeCmd())}, [${JSON.stringify(binPath)}, 'hook', 'opencode'], {
+      input: JSON.stringify({ command }),
+      encoding: 'utf8',
+    });
+    return r.status === 0 && typeof r.stdout === 'string' && r.stdout.trim()
+      ? r.stdout.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function v1Hooks() {
+  return {
+    'tool.execute.before': async (input, output) => {
+      try {
+        if (input.tool !== 'bash') return;
+        const command = output.args && output.args.command;
+        const rewritten = rewrite(command);
+        if (rewritten) output.args.command = rewritten;
+      } catch {}
+    },
+  };
+}
+
+// Older V1 releases discover named plugin functions.
+export const SlimoutPlugin = async () => v1Hooks();
+
+// OpenCode V2 reads the default export's stable id + setup() method.
+// V1 >= 1.18.29 can use server() from the same default export.
+export default {
+  id: 'slimout',
+  async setup(ctx) {
+    await ctx.tool.hook('execute.before', async (event) => {
+      try {
+        if (event.tool !== 'bash') return;
+        const input = event.input;
+        const command = input && input.command;
+        const rewritten = rewrite(command);
+        if (rewritten && input && typeof input === 'object') input.command = rewritten;
+      } catch {}
+    });
   },
-});
+  async server() {
+    return v1Hooks();
+  },
+};
 `;
 }
 
@@ -395,8 +429,15 @@ function inspectOpencode({ scope = 'project', cwd } = {}) {
   let src = '';
   try { src = fs.readFileSync(p, 'utf8'); } catch {}
   const installed = !!src;
-  const healthy = installed && src.includes(BIN_PATH) && /hook['"],\s*['"]opencode/.test(src);
-  return { path: p, installed, healthy, detail: installed ? 'plugin present' : 'plugin missing' };
+  const hasDelegator = src.includes(BIN_PATH) && /hook['"],\s*['"]opencode/.test(src);
+  const hasV2 = /export\s+default/.test(src) && /ctx\.tool\.hook\(['"]execute\.before['"]/.test(src);
+  const healthy = installed && hasDelegator && hasV2;
+  return {
+    path: p,
+    installed,
+    healthy,
+    detail: !installed ? 'plugin missing' : healthy ? 'V1/V2 plugin healthy' : 'plugin stale (missing V2 hook)',
+  };
 }
 
 function inspectCursor({ scope = 'project', cwd } = {}) {
