@@ -9,7 +9,7 @@ const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
-const { splitCommandLine, PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS } = require('../mcp/server');
+const { splitCommandLine, PROTOCOL_VERSION, MODERN_PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS } = require('../mcp/server');
 
 function startServer(cwd) {
   const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}) });
@@ -111,6 +111,43 @@ test('mcp server: initialize handshake', async () => {
     assert.equal(res.result.serverInfo.name, 'slimout');
     assert.equal(typeof res.result.serverInfo.version, 'string');
     assert.ok(res.result.capabilities.tools);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: advertises the 2026 modern era through server/discover', async () => {
+  const s = startServer();
+  try {
+    const discover = await s.request('server/discover', {
+      _meta: {
+        'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION,
+        'io.modelcontextprotocol/clientInfo': { name: 'slimout-test', version: '1.0.0' },
+      },
+    });
+
+    assert.ok(discover.result.supportedVersions.includes(MODERN_PROTOCOL_VERSION));
+    assert.ok(discover.result.supportedVersions.includes(PROTOCOL_VERSION));
+    assert.deepEqual(discover.result.capabilities, { tools: {} });
+    assert.equal(
+      discover.result._meta['io.modelcontextprotocol/serverInfo'].version,
+      require('../package.json').version
+    );
+
+    // Modern clients do not send initialize; tools must be usable directly.
+    const list = await s.request('tools/list', {
+      _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
+    });
+    assert.equal(list.result.tools.length, 4);
+    assert.equal(
+      list.result._meta['io.modelcontextprotocol/serverInfo'].name,
+      'slimout'
+    );
+
+    const version = await s.request('tools/call', {
+      name: 'slimout_version',
+      arguments: {},
+      _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
+    });
+    assert.equal(JSON.parse(version.result.content[0].text).version, require('../package.json').version);
   } finally { await s.stop(); }
 });
 
