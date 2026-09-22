@@ -234,7 +234,17 @@ function dispatch(id, method, params) {
           }
 
           const r = runCommand(argv, { cwd });
-          const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode, cwd });
+          let projectLevel;
+          try {
+            projectLevel = require('../src/config').loadConfig(cwd, { applyLevel: false }).config.aggressiveness;
+          } catch {}
+          const filtered = api.filterOutput({
+            argv,
+            output: r.output,
+            exitCode: r.exitCode,
+            cwd,
+            ...(projectLevel ? { level: projectLevel } : {}),
+          });
           try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
           result = {
             exitCode: r.exitCode,
