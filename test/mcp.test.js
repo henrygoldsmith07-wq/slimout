@@ -219,6 +219,35 @@ test('mcp server: one request cwd never leaks into the next request', async () =
   }
 });
 
+test('mcp server: run honors the target project compression tier', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-project-tier-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
+    aggressiveness: 'conservative',
+    parsers: { generic: { maxLines: 2 } },
+  }));
+
+  const script = "for (let i=0;i<30;i++) console.error('Error: project failure '+i); process.exit(1)";
+  const s = startServer(root);
+  try {
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', script],
+        cwd: 'project',
+      },
+    });
+    const payload = JSON.parse(res.result.content[0].text);
+    const lines = payload.output.split('\n').filter(Boolean);
+    assert.equal(payload.exitCode, 1);
+    assert.ok(lines.length > 4, `conservative project tier should not use balanced maxLines=2 cap: ${lines.length}`);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('mcp server: gain can read stats from the same explicit project cwd used by run', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-gain-cwd-'));
   const project = path.join(root, 'project');
