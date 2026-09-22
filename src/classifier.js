@@ -48,26 +48,37 @@ const CONFIDENCE_THRESHOLD = 0.75;
 
 const LOW_CONFIDENCE_THRESHOLD = 0.45;
 
+function classifierSection(config) {
+  if (!config || typeof config !== 'object') return null;
+  if (config.classifierDev && typeof config.classifierDev === 'object') return config.classifierDev;
+  // Adaptive filtering passes the already-resolved classifierDev section.
+  return config;
+}
+
+function networkOptIn() {
+  const raw = process.env.SLIMOUT_CLASSIFIER_DEV ?? process.env.RTK_CLASSIFIER_DEV;
+  return raw === '1' || raw === 'true';
+}
+
 function isOptIn(config) {
-  const cd = config && config.classifierDev;
-  if (!cd) return false;
-  return !!cd.enabled;
+  const cd = classifierSection(config);
+  return !!(cd && cd.enabled && networkOptIn());
 }
 
 function endpointFor(config) {
-  const cd = config && config.classifierDev;
+  const cd = classifierSection(config);
   if (cd && typeof cd.endpoint === 'string' && cd.endpoint.trim()) return cd.endpoint.trim();
   return DEFAULT_ENDPOINT;
 }
 
 function timeoutFor(config) {
-  const cd = config && config.classifierDev;
+  const cd = classifierSection(config);
   if (cd && Number.isFinite(cd.timeoutMs) && cd.timeoutMs > 0) return cd.timeoutMs;
   return DEFAULT_TIMEOUT_MS;
 }
 
 function apiKeyFor(config) {
-  const cd = config && config.classifierDev;
+  const cd = classifierSection(config);
   if (cd && typeof cd.apiKey === 'string' && cd.apiKey.trim()) return cd.apiKey.trim();
   return null;
 }
@@ -237,12 +248,13 @@ function withCriticalGuarantee(rawText, emitted) {
 }
 
 function resolveClassifierConfig(config) {
-  const cd = config && config.classifierDev;
-  if (!cd || typeof cd !== 'object') return { enabled: false };
+  const cd = classifierSection(config);
+  if (!cd) return { enabled: false };
   return {
-    enabled: !!cd.enabled,
-    endpoint: typeof cd.endpoint === 'string' ? cd.endpoint : DEFAULT_ENDPOINT,
-    apiKey: typeof cd.apiKey === 'string' ? cd.apiKey : null,
+    enabled: !!cd.enabled && networkOptIn(),
+    requested: !!cd.enabled,
+    endpoint: typeof cd.endpoint === 'string' && cd.endpoint.trim() ? cd.endpoint.trim() : DEFAULT_ENDPOINT,
+    apiKey: typeof cd.apiKey === 'string' && cd.apiKey.trim() ? cd.apiKey.trim() : null,
     timeoutMs: Number.isFinite(cd.timeoutMs) && cd.timeoutMs > 0 ? cd.timeoutMs : DEFAULT_TIMEOUT_MS,
   };
 }
@@ -254,6 +266,8 @@ module.exports = {
   DEFAULT_TIMEOUT_MS,
   CONFIDENCE_THRESHOLD,
   LOW_CONFIDENCE_THRESHOLD,
+  classifierSection,
+  networkOptIn,
   isOptIn,
   endpointFor,
   timeoutFor,
