@@ -47,9 +47,8 @@ function loadPreservationRules(cwd, config) {
       // Preservation matching is repeated line-by-line. Global/sticky regexes
       // carry lastIndex between test() calls and can skip later matching lines,
       // so strip only those stateful flags while preserving case/unicode/etc.
-      const rawFlags = r.flags == null ? 'i' : String(r.flags);
-      const flags = [...new Set(rawFlags.replace(/[gy]/g, '').split(''))].join('');
-      const re = new RegExp(r.pattern, flags);
+      const { normalizePreservationFlags } = require('./config');
+      const re = new RegExp(r.pattern, normalizePreservationFlags(r.flags));
       rules.push({ re, keep: r.keep !== false, reason: r.reason || `user: /${r.pattern}/` });
     } catch {}
   }
