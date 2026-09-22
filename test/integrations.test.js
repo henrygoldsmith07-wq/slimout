@@ -138,6 +138,28 @@ test('claude integration refuses to overwrite malformed existing JSON', () => {
   assert.equal(fs.existsSync(`${p}.bak-slimout`), false);
 });
 
+test('agent JSON integrations refuse valid JSON with a non-object root', () => {
+  const claudeCwd = tmpDir();
+  const claudePath = path.join(claudeCwd, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(claudePath), { recursive: true });
+  fs.writeFileSync(claudePath, '[]');
+  assert.throws(
+    () => integrateClaude({ scope: 'project', cwd: claudeCwd }),
+    /root must be a JSON object/
+  );
+  assert.equal(fs.readFileSync(claudePath, 'utf8'), '[]');
+
+  const cursorCwd = tmpDir();
+  const cursorPath = path.join(cursorCwd, '.cursor', 'mcp.json');
+  fs.mkdirSync(path.dirname(cursorPath), { recursive: true });
+  fs.writeFileSync(cursorPath, 'null');
+  assert.throws(
+    () => integrateCursor({ scope: 'project', cwd: cursorCwd }),
+    /root must be a JSON object/
+  );
+  assert.equal(fs.readFileSync(cursorPath, 'utf8'), 'null');
+});
+
 test('claude settings merge is idempotent, backs up, and uninstalls cleanly', () => {
   const cwd = tmpDir();
   const first = integrateClaude({ scope: 'project', cwd });
