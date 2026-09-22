@@ -96,11 +96,14 @@ function save(cwd, data) {
   }
 }
 
-function record(cwd, label, rawChars, emittedChars) {
-  const lock = acquireStatsLock(cwd);
+function record(cwd, label, rawChars, emittedChars, { lockTimeoutMs = STATS_LOCK_TIMEOUT_MS } = {}) {
+  const lock = acquireStatsLock(cwd, lockTimeoutMs);
+  // Telemetry is best-effort. If another process owns the lock for too long,
+  // skipping one sample is safer than performing an unlocked read-modify-write
+  // that can corrupt or overwrite the other process's counters.
+  if (!lock) return load(cwd);
+
   try {
-    // If lock acquisition times out, preserve the historical best-effort
-    // behavior rather than letting telemetry break the wrapped command.
     const data = load(cwd);
     const entry = data.commands[label] || { invocations: 0, rawChars: 0, emittedChars: 0 };
     entry.invocations += 1;
@@ -110,7 +113,7 @@ function record(cwd, label, rawChars, emittedChars) {
     save(cwd, data);
     return data;
   } finally {
-    if (lock) lock.release();
+    lock.release();
   }
 }
 
