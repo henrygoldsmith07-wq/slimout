@@ -17,6 +17,7 @@ const {
   uninstallCursor,
   integrateCodex,
   uninstallCodex,
+  removeCodexToml,
   inspectAgents,
   BIN_PATH,
 } = require('../src/integrations');
@@ -215,6 +216,23 @@ test('codex install repairs a stale MCP block without deleting extra settings', 
   } finally {
     os.homedir = realHomedir;
   }
+});
+
+test('Codex section removal stops before TOML array-table headers', () => {
+  const input = [
+    '[mcp_servers.slimout]',
+    'command = "node"',
+    'args = ["slimout.js", "mcp"]',
+    '',
+    '[[other.servers]]',
+    'name = "keep-me"',
+    '',
+  ].join('\n');
+  const removed = removeCodexToml(input);
+  assert.equal(removed.changed, true);
+  assert.doesNotMatch(removed.toml, /mcp_servers\.slimout/);
+  assert.match(removed.toml, /\[\[other\.servers\]\]/);
+  assert.match(removed.toml, /name = "keep-me"/);
 });
 
 test('integration inspection is read-only when nothing is installed', () => {
