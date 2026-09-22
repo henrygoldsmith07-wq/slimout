@@ -1,9 +1,11 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } from '../benchmark/paired-stats.js';
-import { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } from '../benchmark/freeze-study.js';
+'use strict';
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } = require('../benchmark/paired-stats');
+const { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } = require('../benchmark/freeze-study');
 
 describe('paired statistics (frozen study)', () => {
   it('outcome table buckets all four cells', () => {
@@ -47,7 +49,7 @@ describe('paired statistics (frozen study)', () => {
 });
 
 describe('treatment freeze + artifact manifest', () => {
-  const ROOT = path.join(import.meta.dirname, '..');
+  const ROOT = path.join(__dirname, '..');
 
   it('collectFreeze captures identity fields from the real repo', () => {
     const f = collectFreeze({
@@ -63,7 +65,7 @@ describe('treatment freeze + artifact manifest', () => {
   });
 
   it('artifacts manifest detects tampering', () => {
-    const dir = fs.mkdtempSync(path.join(import.meta.dirname, 'fx-art-'));
+    const dir = fs.mkdtempSync(path.join(__dirname, 'fx-art-'));
     fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
     writeArtifactsManifest(dir);
     assert.equal(verifyArtifactsManifest(dir).ok, true);
