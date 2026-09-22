@@ -137,6 +137,24 @@ test('doctor passes with a valid user config including rawFallback overrides', (
   assert.equal(cfg.status, 'ok');
 });
 
+test('public tier aliases canonicalize to the measured internal policies', () => {
+  const { loadConfig, applyLevelPolicy } = require('../src/config');
+  const cwd = tempDir();
+  const base = loadConfig(cwd, { applyLevel: false }).config;
+
+  const maximum = applyLevelPolicy(base, 'maximum');
+  assert.equal(maximum.aggressiveness, 'aggressive');
+  assert.equal(maximum.truncate.headLines, 12);
+  assert.equal(maximum.truncate.tailLines, 3);
+  assert.ok(Object.values(maximum.parsers).every((p) => p.maxLines <= 25));
+
+  const safe = applyLevelPolicy(base, 'safe');
+  assert.equal(safe.aggressiveness, 'conservative');
+  assert.ok(safe.truncate.headLines >= 30);
+  assert.ok(safe.truncate.tailLines >= 10);
+  assert.ok(Object.values(safe.parsers).every((p) => p.maxLines >= 80));
+});
+
 // ── slimout preview ─────────────────────────────────────────────────────────────
 
 const SAMPLE_LOG = [
@@ -195,6 +213,27 @@ test('preview honors --level and --parser overrides', () => {
   const p = JSON.parse(res.stdout);
   assert.equal(p.level, 'maximum');
   assert.equal(p.parser, 'pytest');
+});
+
+test('preview honors public --maximum and --auto tier selectors', () => {
+  const cwd = tempDir();
+
+  const maximum = JSON.parse(runCli(
+    ['preview', '--maximum', '--json'],
+    { cwd, input: SAMPLE_LOG }
+  ).stdout);
+  assert.equal(maximum.level, 'maximum');
+
+  fs.mkdirSync(path.join(cwd, '.slimout'));
+  fs.writeFileSync(
+    path.join(cwd, '.slimout', 'config.json'),
+    JSON.stringify({ aggressiveness: 'maximum' })
+  );
+  const auto = JSON.parse(runCli(
+    ['preview', '--auto', '--json'],
+    { cwd, input: SAMPLE_LOG }
+  ).stdout);
+  assert.ok(auto.compression.adaptive, 'auto should run the adaptive ladder even over a fixed config');
 });
 
 // ── --safe alias ────────────────────────────────────────────────────────────
