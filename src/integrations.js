@@ -342,13 +342,26 @@ function integrateCodex() {
   return { path: p, changed: true };
 }
 
+function removeCodexToml(input) {
+  const toml = String(input || '');
+  const lines = toml.split('\n');
+  const header = '[mcp_servers.slimout]';
+  const start = lines.findIndex((line) => line.trim() === header);
+  if (start < 0) return { toml, changed: false };
+
+  let end = start + 1;
+  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+  const next = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
+  return { toml: next, changed: true };
+}
+
 function uninstallCodex() {
   const p = codexConfigPath();
   if (!fs.existsSync(p)) return { path: p, removed: false };
   const toml = fs.readFileSync(p, 'utf8');
-  const re = /\n?\[mcp_servers\.slimout\]\n(command[^\n]*\nargs[^\n]*\n?)/;
-  if (!re.test(toml)) return { path: p, removed: false };
-  fs.writeFileSync(p, toml.replace(re, '\n'));
+  const removed = removeCodexToml(toml);
+  if (!removed.changed) return { path: p, removed: false };
+  fs.writeFileSync(p, removed.toml);
   return { path: p, removed: true };
 }
 
@@ -538,6 +551,7 @@ module.exports = {
   integrateCodex,
   uninstallCodex,
   configureCodexToml,
+  removeCodexToml,
   detectAgents,
   planInit,
 };
