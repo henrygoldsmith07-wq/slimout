@@ -278,6 +278,32 @@ test('cursor mcp merge is idempotent and uninstallable', () => {
   assert.equal(JSON.parse(fs.readFileSync(r1.path, 'utf8')).mcpServers.slimout, undefined);
 });
 
+test('Codex project scope writes .codex/config.toml in the project and uninstalls there', () => {
+  const sandbox = tmpDir();
+  const project = path.join(sandbox, 'project');
+  const fakeHome = path.join(sandbox, 'home');
+  fs.mkdirSync(project, { recursive: true });
+  fs.mkdirSync(fakeHome, { recursive: true });
+  const realHomedir = os.homedir;
+  os.homedir = () => fakeHome;
+  try {
+    const installed = integrateCodex({ scope: 'project', cwd: project });
+    const projectConfig = path.join(project, '.codex', 'config.toml');
+    const globalConfig = path.join(fakeHome, '.codex', 'config.toml');
+
+    assert.equal(installed.path, projectConfig);
+    assert.equal(fs.existsSync(projectConfig), true);
+    assert.equal(fs.existsSync(globalConfig), false);
+    assert.match(fs.readFileSync(projectConfig, 'utf8'), /\[mcp_servers\.slimout\]/);
+
+    const removed = uninstallCodex({ scope: 'project', cwd: project });
+    assert.equal(removed.removed, true);
+    assert.doesNotMatch(fs.readFileSync(projectConfig, 'utf8'), /\[mcp_servers\.slimout\]/);
+  } finally {
+    os.homedir = realHomedir;
+  }
+});
+
 test('codex toml gains exactly one mcp_servers block across double-install', () => {
   const sandbox = tmpDir();
   const realHomedir = os.homedir;
