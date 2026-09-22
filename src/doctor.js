@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { loadConfig, findConfig, VALID_LEVELS } = require('./config');
+const { loadConfig, findConfig, VALID_LEVELS, validateConfigObject } = require('./config');
 const { findSlimoutDir } = require('./stats');
 const parsers = require('./parsers');
 const { PATTERNS: REDACTION_PATTERNS } = require('./redact');
@@ -73,15 +73,23 @@ function checkConfig(cwd) {
   }
   // Pre-check ourselves so we can quote the real parse error.
   let parseError = null;
+  let parsed = null;
   try {
-    JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
   } catch (e) {
     parseError = e;
   }
+  const validationErrors = parseError ? [] : validateConfigObject(parsed);
   const { warnings } = loadConfigCapturingWarnings(cwd);
-  if (parseError || warnings) {
-    const first = (parseError && parseError.message) || warnings.split('\n')[0];
-    return { name: 'config', status: 'fail', detail: `${cfgPath}: ${first}` };
+  if (parseError || validationErrors.length || warnings) {
+    const first = (parseError && parseError.message)
+      || validationErrors[0]
+      || warnings.split('\n')[0];
+    return {
+      name: 'config',
+      status: 'fail',
+      detail: `${cfgPath}: ${first}${validationErrors.length > 1 ? ` (+${validationErrors.length - 1} more)` : ''}`,
+    };
   }
   const level = (() => {
     try { return loadConfig(cwd).config.aggressiveness; } catch { return '?'; }
