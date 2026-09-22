@@ -13,7 +13,8 @@
 
 const path = require('path');
 const pkg = require('../package.json');
-const PROTOCOL_VERSION = '2024-11-05';
+const SUPPORTED_HANDSHAKE_VERSIONS = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'];
+const PROTOCOL_VERSION = SUPPORTED_HANDSHAKE_VERSIONS[SUPPORTED_HANDSHAKE_VERSIONS.length - 1];
 
 function toolDefinitions() {
   return [
@@ -26,7 +27,7 @@ function toolDefinitions() {
           argv: { type: 'array', items: { type: 'string' }, description: 'Command argv used for tool detection' },
           output: { type: 'string', description: 'Raw command output to filter (required)' },
           exitCode: { type: 'number', description: 'Process exit code (default 1)' },
-          level: { type: 'string', enum: ['conservative', 'balanced', 'aggressive'], description: 'Aggressiveness (default balanced)' },
+          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default balanced)' },
           parserName: { type: 'string', description: 'Force a parser, skipping detection' },
           redactSecrets: { type: 'boolean', description: 'Redact secrets in output (default true)' },
         },
@@ -127,8 +128,14 @@ function splitCommandLine(input) {
 // -32603 internal error.
 function dispatch(id, method, params) {
   if (method === 'initialize') {
+    const requested = isPlainObject(params) && typeof params.protocolVersion === 'string'
+      ? params.protocolVersion
+      : null;
+    const negotiated = requested && SUPPORTED_HANDSHAKE_VERSIONS.includes(requested)
+      ? requested
+      : PROTOCOL_VERSION;
     ok(id, {
-      protocolVersion: PROTOCOL_VERSION,
+      protocolVersion: negotiated,
       capabilities: { tools: {} },
       serverInfo: { name: 'slimout', version: pkg.version },
     });
@@ -290,6 +297,6 @@ function start() {
   process.on('SIGHUP', () => process.exit(0));
 }
 
-module.exports = { start, splitCommandLine, toolDefinitions };
+module.exports = { start, splitCommandLine, toolDefinitions, PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS };
 
 if (require.main === module) start();
