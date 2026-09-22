@@ -18,15 +18,17 @@ function hasUnsafeCmdMeta(value) {
   return /[\r\n&|<>^%]/.test(String(value));
 }
 
-function runCommand(argv) {
+function runCommand(argv, options = {}) {
   const list = Array.isArray(argv) ? argv : [];
   const [cmd, ...args] = list;
   if (typeof cmd !== 'string' || !cmd.trim()) {
     return { output: '[slimout] failed to spawn: missing command\n', exitCode: 127, spawnError: 'missing command' };
   }
+  const cwd = typeof options.cwd === 'string' && options.cwd ? options.cwd : undefined;
   let result = spawnSync(cmd, args, {
     encoding: 'utf8',
     maxBuffer: 1024 * 1024 * 64,
+    ...(cwd ? { cwd } : {}),
   });
   if ((result.error || result.status === null) && needsShell(cmd)) {
     if ([cmd, ...args].some(hasUnsafeCmdMeta)) {
@@ -37,6 +39,7 @@ function runCommand(argv) {
     result = spawnSync('cmd.exe', ['/d', '/v:off', '/s', '/c', [cmd, ...args].map(quote).join(' ')], {
       encoding: 'utf8',
       maxBuffer: 1024 * 1024 * 64,
+      ...(cwd ? { cwd } : {}),
     });
   }
   if (result.error) {
