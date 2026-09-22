@@ -21,6 +21,51 @@ function ensureSlimoutDir(dir) {
   return dir;
 }
 
+const STATS_LOCK_NAME = '.stats.lock';
+const STATS_LOCK_STALE_MS = 30_000;
+const STATS_LOCK_TIMEOUT_MS = 1_000;
+
+function sleepSync(ms) {
+  try {
+    const buf = new SharedArrayBuffer(4);
+    Atomics.wait(new Int32Array(buf), 0, 0, ms);
+  } catch {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {}
+  }
+}
+
+function acquireStatsLock(cwd, timeoutMs = STATS_LOCK_TIMEOUT_MS) {
+  const dir = ensureSlimoutDir(findSlimoutDir(cwd));
+  const lockPath = path.join(dir, STATS_LOCK_NAME);
+  const deadline = Date.now() + timeoutMs;
+
+  while (true) {
+    try {
+      fs.mkdirSync(lockPath);
+      return {
+        path: lockPath,
+        release() {
+          try { fs.rmSync(lockPath, { recursive: true, force: true }); } catch {}
+        },
+      };
+    } catch (e) {
+      if (!e || e.code !== 'EEXIST') return null;
+      try {
+        const stat = fs.statSync(lockPath);
+        if (Date.now() - stat.mtimeMs > STATS_LOCK_STALE_MS) {
+          fs.rmSync(lockPath, { recursive: true, force: true });
+          continue;
+        }
+      } catch {
+        continue;
+      }
+      if (Date.now() >= deadline) return null;
+      sleepSync(5);
+    }
+  }
+}
+
 function statsPath(cwd) {
   return path.join(findSlimoutDir(cwd), 'stats.json');
 }
@@ -52,14 +97,21 @@ function save(cwd, data) {
 }
 
 function record(cwd, label, rawChars, emittedChars) {
-  const data = load(cwd);
-  const entry = data.commands[label] || { invocations: 0, rawChars: 0, emittedChars: 0 };
-  entry.invocations += 1;
-  entry.rawChars += rawChars;
-  entry.emittedChars += emittedChars;
-  data.commands[label] = entry;
-  save(cwd, data);
-  return data;
+  const lock = acquireStatsLock(cwd);
+  try {
+    // If lock acquisition times out, preserve the historical best-effort
+    // behavior rather than letting telemetry break the wrapped command.
+    const data = load(cwd);
+    const entry = data.commands[label] || { invocations: 0, rawChars: 0, emittedChars: 0 };
+    entry.invocations += 1;
+    entry.rawChars += rawChars;
+    entry.emittedChars += emittedChars;
+    data.commands[label] = entry;
+    save(cwd, data);
+    return data;
+  } finally {
+    if (lock) lock.release();
+  }
 }
 
 function approxTokens(chars) {
@@ -125,4 +177,4 @@ function formatGain(data) {
   return lines.join('\n');
 }
 
-module.exports = { findSlimoutDir, ensureSlimoutDir, statsPath, load, save, record, formatGain };
+module.exports = { findSlimoutDir, ensureSlimoutDir, statsPath, load, save, record, formatGain, acquireStatsLock, STATS_LOCK_NAME };
