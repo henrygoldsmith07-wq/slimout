@@ -195,6 +195,8 @@ test('cross-platform: package.json files entries exist on disk', () => {
   }
   assert.ok(pkg.bin['slimout'].endsWith('slimout.js'), 'bin entry points at slimout.js');
   assert.ok(fs.existsSync(path.join(__dirname, '..', pkg.bin['slimout'])), 'bin target missing');
+  assert.ok(pkg.bin.rtk && pkg.bin.rtk.endsWith('rtk-alias.js'), 'legacy rtk bin is declared');
+  assert.equal(pkg.files.some((entry) => /^benchmark\/?$/.test(entry)), false, 'benchmark corpus must not ship in the npm tarball');
 });
 
 test('cross-platform: engines floor is satisfied by the running node', () => {
