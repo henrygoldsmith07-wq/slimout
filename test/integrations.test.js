@@ -16,6 +16,7 @@ const {
   integrateCursor,
   uninstallCursor,
   integrateCodex,
+  uninstallCodex,
   inspectAgents,
   BIN_PATH,
 } = require('../src/integrations');
@@ -203,6 +204,14 @@ test('codex install repairs a stale MCP block without deleting extra settings', 
     assert.match(toml, /startup_timeout_sec = 10/);
     assert.match(toml, /\[another\.section\]/);
     assert.ok(fs.existsSync(`${p}.bak-slimout`));
+
+    const removed = uninstallCodex();
+    assert.equal(removed.removed, true);
+    const after = fs.readFileSync(p, 'utf8');
+    assert.doesNotMatch(after, /\[mcp_servers\.slimout\]/);
+    assert.doesNotMatch(after, /startup_timeout_sec = 10/);
+    assert.match(after, /\[another\.section\]/);
+    assert.match(after, /enabled = true/);
   } finally {
     os.homedir = realHomedir;
   }
