@@ -524,7 +524,7 @@ npm i -g slimout
 npx slimout err npm test
 ```
 
-Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling. Startup is < 30ms (single `require`, no async).
+Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); wrapped commands use bounded `spawnSync` execution and binary-safe NUL handling. Optional network classification is isolated to the async adaptive CLI path and remains disabled unless explicitly opted in.
 
 ## Compatibility
 
