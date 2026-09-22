@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {
+  atomicWriteFile,
   decide,
   rewriteCommand,
   handleClaudeHook,
@@ -21,6 +22,18 @@ const {
   inspectAgents,
   BIN_PATH,
 } = require('../src/integrations');
+
+test('atomic integration writes replace contents and leave no temp files', () => {
+  const cwd = tmpDir();
+  const p = path.join(cwd, 'nested', 'config.txt');
+
+  atomicWriteFile(p, 'first');
+  atomicWriteFile(p, 'second');
+
+  assert.equal(fs.readFileSync(p, 'utf8'), 'second');
+  const leftovers = fs.readdirSync(path.dirname(p)).filter((name) => name.includes('.slimout-tmp-'));
+  assert.deepEqual(leftovers, []);
+});
 
 // --- Rewrite policy -----------------------------------------------------------
 
