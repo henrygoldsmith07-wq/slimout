@@ -265,7 +265,7 @@ function cursorMcpPath(scope, cwd) {
 }
 
 function mcpServerEntry() {
-  return { command: nodeCmd(), args: [BIN_PATH] };
+  return { command: nodeCmd(), args: [BIN_PATH, 'mcp'] };
 }
 
 function integrateCursor({ scope = 'project', cwd } = {}) {
@@ -297,7 +297,7 @@ function integrateCodex() {
   if (/\[mcp_servers\.slimout\]/.test(toml)) return { path: p, changed: false };
   fs.mkdirSync(path.dirname(p), { recursive: true });
   if (toml.length && !toml.endsWith('\n')) toml += '\n';
-  toml += `\n[mcp_servers.slimout]\ncommand = ${JSON.stringify(nodeCmd())}\nargs = [${JSON.stringify(BIN_PATH)}]\n`;
+  toml += `\n[mcp_servers.slimout]\ncommand = ${JSON.stringify(nodeCmd())}\nargs = [${JSON.stringify(BIN_PATH)}, \"mcp\"]\n`;
   const bak = `${p}.bak-slimout`;
   if (fs.existsSync(p) && !fs.existsSync(bak)) fs.copyFileSync(p, bak);
   fs.writeFileSync(p, toml);
