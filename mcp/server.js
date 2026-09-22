@@ -5,7 +5,8 @@
  * Newline-delimited JSON over process.stdin/stdout. stderr stays free for logs.
  *
  * Methods:
- *   initialize              -> protocol/capabilities handshake
+ *   server/discover         -> MCP 2026 modern capability discovery
+ *   initialize              -> legacy protocol/capabilities handshake
  *   notifications/initialized (notification, ignored)
  *   tools/list              -> slimout_filter, slimout_run, slimout_gain, slimout_version
  *   tools/call              -> dispatch by params.name
@@ -48,7 +49,7 @@ function toolDefinitions() {
     },
     {
       name: 'slimout_run',
-      description: 'Run a shell command and return the COMPRESSED output (failures kept, passing noise collapsed). Prefer this over running noisy commands (tests/builds/git/docker/kubectl) directly — same exit code, a fraction of the tokens.',
+      description: 'Run a command directly from argv (no shell) and return the COMPRESSED output (failures kept, passing noise collapsed). Prefer this over running noisy commands (tests/builds/git/docker/kubectl) directly — same exit code, a fraction of the tokens.',
       inputSchema: {
         type: 'object',
         properties: {
