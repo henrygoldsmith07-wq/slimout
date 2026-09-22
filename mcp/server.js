@@ -30,6 +30,7 @@ function toolDefinitions() {
           level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default balanced)' },
           parserName: { type: 'string', description: 'Force a parser, skipping detection' },
           redactSecrets: { type: 'boolean', description: 'Redact secrets in output (default true)' },
+          cwd: { type: 'string', description: 'Project directory for config lookup (defaults to server cwd)' },
         },
         required: ['output'],
       },
@@ -50,7 +51,12 @@ function toolDefinitions() {
     {
       name: 'slimout_gain',
       description: 'Report cumulative token/char savings recorded by slimout so far.',
-      inputSchema: { type: 'object', properties: {} },
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: { type: 'string', description: 'Project directory whose recorded savings to report (defaults to server cwd)' },
+        },
+      },
     },
     {
       name: 'slimout_version',
@@ -165,6 +171,17 @@ function dispatch(id, method, params) {
             fail(id, -32602, "Invalid params: slimout_filter requires string 'output'");
             return;
           }
+          let filterCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            filterCwd = path.resolve(process.cwd(), args.cwd);
+            try {
+              const stat = require('fs').statSync(filterCwd);
+              if (!stat.isDirectory()) throw new Error('not a directory');
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
           result = require('../src/api').filterOutput({
             argv: Array.isArray(args.argv) ? args.argv : [],
             output: args.output,
@@ -172,6 +189,7 @@ function dispatch(id, method, params) {
             level: args.level,
             parserName: typeof args.parserName === 'string' ? args.parserName : undefined,
             redactSecrets: args.redactSecrets !== false,
+            cwd: filterCwd,
           });
           break;
         }
@@ -227,7 +245,18 @@ function dispatch(id, method, params) {
         }
         case 'slimout_gain': {
           const stats = require('../src/stats');
-          result = { text: stats.formatGain(stats.load(process.cwd())) };
+          let gainCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            gainCwd = path.resolve(process.cwd(), args.cwd);
+            try {
+              const stat = require('fs').statSync(gainCwd);
+              if (!stat.isDirectory()) throw new Error('not a directory');
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
+          result = { text: stats.formatGain(stats.load(gainCwd)), cwd: gainCwd };
           break;
         }
         case 'slimout_version':
