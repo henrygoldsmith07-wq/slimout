@@ -285,7 +285,7 @@ const DEFAULTS = {
   // classifier.dev — OPTIONAL network classification fallback for
   // unrecognized output only. Repository config may supply connection
   // settings, but outbound use requires SLIMOUT_CLASSIFIER_DEV=1.
-  classifierDev: { enabled: false, endpoint: null, apiKey: null, timeoutMs: 250 },
+  classifierDev: { enabled: false, endpoint: null, apiKey: null, timeoutMs: 2000 },
   contextWindow: 2,
   dedupAcrossCommands: false,
   otel: { enabled: false, file: null },
