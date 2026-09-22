@@ -53,6 +53,10 @@ slimout init --show / --uninstall / --legacy         # inspect · remove · old 
 | Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml` |
 | Any MCP client | stdio server: `node bin/slimout.js mcp` | your client's config |
 
+The MCP `slimout_run` tool accepts either a quoted `command` string or an
+exact `argv` array; use `argv` when arguments contain complex quoting or
+spaces. Cursor and Codex registrations launch the `mcp` subcommand directly.
+
 Rewrite policy is conservative by design: known-noisy commands only (tests,
 builds, linters, package installs, log-like listings); never compound
 pipelines, redirects, `sudo`, interactive programs, or slimout itself. The
@@ -61,8 +65,11 @@ broken session is not. Existing settings are backed up (`*.bak-slimout`) on
 first modification, other hooks/MCP servers are preserved, and everything is
 idempotent across repeated installs.
 
-Without `--agents`, plain `slimout init` keeps the classic behaviour: writing
-a slimout instructions block into `./CLAUDE.md`.
+Plain `slimout init` now detects supported coding agents and installs the
+appropriate integration after one confirmation. Use `slimout init --legacy`
+only when you explicitly want the older `./CLAUDE.md` instruction-block flow.
+`slimout init --show` is read-only: it reports whether each selected
+integration is healthy, stale, or not installed without rewriting config.
 
 ## Adaptive compression — the design principle
 
@@ -461,10 +468,13 @@ slimout err --no-redact npm test  # disable for this run
 slimout completion bash   # also: zsh, fish
 # add to ~/.bashrc: eval "$(slimout completion bash)"
 
-# wire a project up so Claude Code / Codex / Freebuff picks slimout on its own
-slimout init                 # creates .slimout/ + .slimout/config.json + appends to ./CLAUDE.md (idempotent)
+# install invisible integrations for detected coding agents
+slimout init
+slimout init --show          # read-only integration health/status
+slimout init --project       # install into this repo instead of globally
+slimout init --legacy        # old CLAUDE.md/.slimout instruction flow
 
-slimout version / slimout --help
+slimout version / slimout --version / slimout --help
 ```
 
 `slimout err` inspects the exit code; `slimout <command>` truncates long stdout/stderr to head/tail (configurable via `.slimout/config.json` `truncate`). Every invocation logs raw vs. emitted sizes to `.slimout/stats.json` (tokenizer-accurate when js-tiktoken installed) (nearest ancestor `.slimout/` or cwd); `slimout gain` reports totals, efficiency bar, tokens saved (~chars/4), and per-command breakdown.
