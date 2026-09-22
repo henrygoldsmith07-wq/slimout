@@ -156,6 +156,15 @@ function readJsonSafe(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
+function readJsonForUpdate(p) {
+  if (!fs.existsSync(p)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    throw new Error(`refusing to modify invalid JSON ${p}: ${e.message}`);
+  }
+}
+
 function writeJsonWithBackup(p, obj) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   if (fs.existsSync(p)) {
@@ -188,7 +197,7 @@ function claudeSettingsPath(scope, cwd) {
 
 function integrateClaude({ scope = 'project', cwd } = {}) {
   const p = claudeSettingsPath(scope, cwd);
-  const settings = readJsonSafe(p) || {};
+  const settings = readJsonForUpdate(p);
   if (!settings.hooks || typeof settings.hooks !== 'object') settings.hooks = {};
   if (!Array.isArray(settings.hooks.PreToolUse)) settings.hooks.PreToolUse = [];
   // Replace any previous slimout entries (keeps user's other hooks intact).
@@ -307,7 +316,7 @@ function mcpServerEntry() {
 
 function integrateCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
-  const cfg = readJsonSafe(p) || {};
+  const cfg = readJsonForUpdate(p);
   if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object') cfg.mcpServers = {};
   cfg.mcpServers.slimout = mcpServerEntry();
   writeJsonWithBackup(p, cfg);
