@@ -408,7 +408,7 @@ async function classifyAndCompress(rawText, config) {
     }
 
     if (keep) kept.push(line);
-    else dropped.push({ line, reason });
+    else dropped.push({ index: i, reason });
   }
 
   const emitted = kept.length ? kept.join('\n') : lines.slice(-15).join('\n');
@@ -423,7 +423,7 @@ async function classifyAndCompress(rawText, config) {
       unknownKept: unknownKept.length,
       confidenceThreshold: CONFIDENCE_THRESHOLD,
       lowConfidenceThreshold: LOW_CONFIDENCE_THRESHOLD,
-      droppedReasons: dropped.slice(0, 20).map((d) => ({ line: d.line.slice(0, 200), reason: d.reason })),
+      droppedReasons: dropped.slice(0, 20).map((d) => ({ index: d.index, reason: d.reason })),
     },
     source: 'classifier-dev',
   };
