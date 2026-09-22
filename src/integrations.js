@@ -352,6 +352,82 @@ function uninstallCodex() {
   return { path: p, removed: true };
 }
 
+function inspectClaude({ scope = 'project', cwd } = {}) {
+  const p = claudeSettingsPath(scope, cwd);
+  const settings = readJsonSafe(p);
+  const groups = settings && settings.hooks && Array.isArray(settings.hooks.PreToolUse)
+    ? settings.hooks.PreToolUse
+    : [];
+  const slimoutGroups = groups.filter(
+    (group) => group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler)
+  );
+  const currentPathGroups = slimoutGroups.filter((group) =>
+    group.hooks.some((h) => typeof h.command === 'string' && h.command.includes(BIN_PATH))
+  );
+  const matchers = new Set(currentPathGroups.map((group) => group.matcher));
+  return {
+    path: p,
+    installed: slimoutGroups.length > 0,
+    healthy: matchers.has('Bash') && matchers.has('PowerShell') && currentPathGroups.length === 2,
+    detail: slimoutGroups.length
+      ? `${slimoutGroups.length} Slimout hook group(s)`
+      : 'no Slimout hook found',
+  };
+}
+
+function inspectOpencode({ scope = 'project', cwd } = {}) {
+  const p = opencodePluginPath(scope, cwd);
+  let src = '';
+  try { src = fs.readFileSync(p, 'utf8'); } catch {}
+  const installed = !!src;
+  const healthy = installed && src.includes(BIN_PATH) && /hook['"],\s*['"]opencode/.test(src);
+  return { path: p, installed, healthy, detail: installed ? 'plugin present' : 'plugin missing' };
+}
+
+function inspectCursor({ scope = 'project', cwd } = {}) {
+  const p = cursorMcpPath(scope, cwd);
+  const cfg = readJsonSafe(p);
+  const entry = cfg && cfg.mcpServers && cfg.mcpServers.slimout;
+  const installed = !!entry;
+  const args = installed && Array.isArray(entry.args) ? entry.args : [];
+  const healthy = installed && entry.command === nodeCmd()
+    && args[0] === BIN_PATH && args[1] === 'mcp';
+  return { path: p, installed, healthy, detail: installed ? 'MCP entry present' : 'MCP entry missing' };
+}
+
+function inspectCodex() {
+  const p = codexConfigPath();
+  let toml = '';
+  try { toml = fs.readFileSync(p, 'utf8'); } catch {}
+  const header = '[mcp_servers.slimout]';
+  const lines = toml.split('\n');
+  const start = lines.findIndex((line) => line.trim() === header);
+  if (start < 0) return { path: p, installed: false, healthy: false, detail: 'MCP entry missing' };
+  let end = start + 1;
+  while (end < lines.length && !/^\s*\[[^\]]+\]\s*$/.test(lines[end])) end++;
+  const body = lines.slice(start + 1, end).join('\n');
+  const healthy = body.includes(JSON.stringify(BIN_PATH))
+    && /^\s*args\s*=.*["']mcp["']/m.test(body);
+  return { path: p, installed: true, healthy, detail: healthy ? 'MCP entry healthy' : 'MCP entry stale' };
+}
+
+function inspectAgents(agents, { scope = 'project', cwd } = {}) {
+  const results = [];
+  const run = (name, fn) => {
+    try { results.push({ agent: name, ok: true, ...fn() }); }
+    catch (e) { results.push({ agent: name, ok: false, installed: false, healthy: false, error: e.message }); }
+  };
+  for (const name of agents) {
+    if (name === 'claude') run(name, () => inspectClaude({ scope, cwd }));
+    else if (name === 'opencode') run(name, () => inspectOpencode({ scope, cwd }));
+    else if (name === 'cursor') run(name, () => inspectCursor({ scope, cwd }));
+    else if (name === 'codex') run(name, inspectCodex);
+    else if (name === 'mcp') run(name, () => ({ installed: true, healthy: true, detail: 'manual MCP registration' }));
+    else results.push({ agent: name, ok: false, installed: false, healthy: false, error: 'unknown agent' });
+  }
+  return results;
+}
+
 /** Install/uninstall a set of agents. Returns per-agent result records. */
 function integrateAgents(agents, { scope = 'project', cwd, remove = false } = {}) {
   const results = [];
@@ -448,6 +524,11 @@ module.exports = {
   handleClaudeHook,
   handleOpencodeHook,
   integrateAgents,
+  inspectAgents,
+  inspectClaude,
+  inspectOpencode,
+  inspectCursor,
+  inspectCodex,
   integrateClaude,
   uninstallClaude,
   integrateOpencode,
