@@ -125,9 +125,23 @@ async function classifyLines(lines, config) {
     return null;
   }
 
+  const status = typeof res.status === 'number' ? res.status : res.statusCode;
+  if (typeof status === 'number' && (status < 200 || status >= 300)) return null;
+
   let data;
   try {
-    const text = await res.text();
+    let text;
+    if (typeof res.text === 'function') {
+      text = await res.text();
+    } else {
+      text = await new Promise((resolve, reject) => {
+        let body = '';
+        res.setEncoding?.('utf8');
+        res.on('data', (chunk) => { body += String(chunk); });
+        res.on('end', () => resolve(body));
+        res.on('error', reject);
+      });
+    }
     data = JSON.parse(text);
   } catch {
     return null;
@@ -137,7 +151,7 @@ async function classifyLines(lines, config) {
 
   const out = [];
   for (const r of data.results) {
-    if (!r || !Array.isArray(r.labels) || typeof r.confidence !== 'number') return null;
+    if (!r || !Array.isArray(r.labels) || !Number.isFinite(r.confidence) || r.confidence < 0 || r.confidence > 1) return null;
     for (const l of r.labels) {
       if (!TAXONOMY.includes(l)) return null;
     }
