@@ -248,6 +248,30 @@ test('mcp server: run honors the target project compression tier', async () => {
   }
 });
 
+test('mcp server: stats labels never persist secret command arguments', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-secret-stats-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(project);
+  const token = 'ghp_' + 'E'.repeat(30);
+  const s = startServer(root);
+  try {
+    await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, token],
+        cwd: 'project',
+      },
+    });
+
+    const stats = fs.readFileSync(path.join(project, '.slimout', 'stats.json'), 'utf8');
+    assert.doesNotMatch(stats, new RegExp(token));
+    assert.match(stats, /REDACTED/);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('mcp server: gain can read stats from the same explicit project cwd used by run', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-gain-cwd-'));
   const project = path.join(root, 'project');
