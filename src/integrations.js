@@ -156,13 +156,40 @@ function readJsonSafe(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
+function readJsonForUpdate(p) {
+  if (!fs.existsSync(p)) return {};
+  try {
+    const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('root must be a JSON object');
+    }
+    return parsed;
+  } catch (e) {
+    throw new Error(`refusing to modify invalid JSON ${p}: ${e.message}`);
+  }
+}
+
+function atomicWriteFile(p, data) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const tmp = path.join(
+    path.dirname(p),
+    `.${path.basename(p)}.slimout-tmp-${process.pid}-${Date.now()}`
+  );
+  try {
+    fs.writeFileSync(tmp, data);
+    fs.renameSync(tmp, p);
+  } finally {
+    try { if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true }); } catch {}
+  }
+}
+
 function writeJsonWithBackup(p, obj) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   if (fs.existsSync(p)) {
     const bak = `${p}.bak-slimout`;
     if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
   }
-  fs.writeFileSync(p, `${JSON.stringify(obj, null, 2)}\n`);
+  atomicWriteFile(p, `${JSON.stringify(obj, null, 2)}\n`);
 }
 
 function nodeCmd() {
@@ -174,7 +201,10 @@ function claudeHandlerCommand() {
 }
 
 function isSlimoutClaudeHandler(h) {
-  return typeof h.command === 'string' && h.command.includes(BIN_PATH) && /hook claude/.test(h.command);
+  if (!h || typeof h.command !== 'string') return false;
+  // Match older install paths too, so upgrades replace stale hooks instead of
+  // stacking a second Slimout hook beside the old one.
+  return /(?:slimout\.js["']?|(?:^|\s)slimout)\s+["']?hook\s+claude\b/i.test(h.command);
 }
 
 function claudeSettingsPath(scope, cwd) {
@@ -185,9 +215,15 @@ function claudeSettingsPath(scope, cwd) {
 
 function integrateClaude({ scope = 'project', cwd } = {}) {
   const p = claudeSettingsPath(scope, cwd);
-  const settings = readJsonSafe(p) || {};
-  if (!settings.hooks || typeof settings.hooks !== 'object') settings.hooks = {};
-  if (!Array.isArray(settings.hooks.PreToolUse)) settings.hooks.PreToolUse = [];
+  const settings = readJsonForUpdate(p);
+  if (settings.hooks == null) settings.hooks = {};
+  else if (typeof settings.hooks !== 'object' || Array.isArray(settings.hooks)) {
+    throw new Error(`refusing to modify ${p}: hooks must be a JSON object`);
+  }
+  if (settings.hooks.PreToolUse == null) settings.hooks.PreToolUse = [];
+  else if (!Array.isArray(settings.hooks.PreToolUse)) {
+    throw new Error(`refusing to modify ${p}: hooks.PreToolUse must be an array`);
+  }
   // Replace any previous slimout entries (keeps user's other hooks intact).
   settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
     (group) => !(group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler))
@@ -213,28 +249,62 @@ function uninstallClaude({ scope = 'project', cwd } = {}) {
 }
 
 function opencodePluginSource(binPath) {
-  return `'use strict';
-// slimout integration — rewrites noisy shell commands before they run.
-// Thin delegator: all rewrite policy lives in the slimout binary, so updates
-// apply without reinstalling this plugin.
+  return `// slimout integration — rewrites noisy shell commands before they run.
+// Supports both OpenCode V2 (default export + setup/tool hook) and the V1
+// hook-object contract. The actual rewrite policy remains in the Slimout
+// binary so upgrades take effect without regenerating this file.
 import { spawnSync } from 'node:child_process';
 
-export const SlimoutPlugin = async () => ({
-  'tool.execute.before': async (input, output) => {
-    try {
-      if (input.tool !== 'bash') return;
-      const command = output.args && output.args.command;
-      if (typeof command !== 'string' || !command.trim()) return;
-      const r = spawnSync(${JSON.stringify(nodeCmd())}, [${JSON.stringify(binPath)}, 'hook', 'opencode'], {
-        input: JSON.stringify({ command }),
-        encoding: 'utf8',
-      });
-      if (r.status === 0 && typeof r.stdout === 'string' && r.stdout.trim()) {
-        output.args.command = r.stdout.trim();
-      }
-    } catch {}
+function rewrite(command) {
+  if (typeof command !== 'string' || !command.trim()) return null;
+  try {
+    const r = spawnSync(${JSON.stringify(nodeCmd())}, [${JSON.stringify(binPath)}, 'hook', 'opencode'], {
+      input: JSON.stringify({ command }),
+      encoding: 'utf8',
+    });
+    return r.status === 0 && typeof r.stdout === 'string' && r.stdout.trim()
+      ? r.stdout.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function v1Hooks() {
+  return {
+    'tool.execute.before': async (input, output) => {
+      try {
+        if (input.tool !== 'bash') return;
+        const command = output.args && output.args.command;
+        const rewritten = rewrite(command);
+        if (rewritten) output.args.command = rewritten;
+      } catch {}
+    },
+  };
+}
+
+// Older V1 releases discover named plugin functions.
+export const SlimoutPlugin = async () => v1Hooks();
+
+// OpenCode V2 reads the default export's stable id + setup() method.
+// V1 >= 1.18.29 can use server() from the same default export.
+export default {
+  id: 'slimout',
+  async setup(ctx) {
+    await ctx.tool.hook('execute.before', async (event) => {
+      try {
+        if (event.tool !== 'bash') return;
+        const input = event.input;
+        const command = input && input.command;
+        const rewritten = rewrite(command);
+        if (rewritten && input && typeof input === 'object') input.command = rewritten;
+      } catch {}
+    });
   },
-});
+  async server() {
+    return v1Hooks();
+  },
+};
 `;
 }
 
@@ -244,18 +314,49 @@ function opencodePluginPath(scope, cwd) {
     : path.join(cwd || process.cwd(), '.opencode', 'plugins', 'slimout.js');
 }
 
+function isSlimoutOpencodeSource(src) {
+  return typeof src === 'string'
+    && src.includes('slimout integration')
+    && /['"]hook['"]\s*,\s*['"]opencode['"]/.test(src);
+}
+
 function integrateOpencode({ scope = 'project', cwd } = {}) {
   const p = opencodePluginPath(scope, cwd);
+  const next = opencodePluginSource(BIN_PATH);
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, opencodePluginSource(BIN_PATH));
-  return { path: p };
+
+  let existing = null;
+  try { existing = fs.readFileSync(p, 'utf8'); } catch {}
+  if (existing === next) return { path: p, changed: false, backup: `${p}.bak-slimout` };
+
+  if (existing != null && !isSlimoutOpencodeSource(existing)) {
+    const bak = `${p}.bak-slimout`;
+    if (!fs.existsSync(bak)) fs.copyFileSync(p, bak);
+  }
+
+  atomicWriteFile(p, next);
+  return { path: p, changed: true, backup: `${p}.bak-slimout` };
 }
 
 function uninstallOpencode({ scope = 'project', cwd } = {}) {
   const p = opencodePluginPath(scope, cwd);
-  const removed = fs.existsSync(p);
-  if (removed) fs.rmSync(p);
-  return { path: p, removed };
+  if (!fs.existsSync(p)) return { path: p, removed: false };
+
+  let current = '';
+  try { current = fs.readFileSync(p, 'utf8'); } catch {}
+  if (!isSlimoutOpencodeSource(current)) {
+    return { path: p, removed: false, preserved: true };
+  }
+
+  const bak = `${p}.bak-slimout`;
+  if (fs.existsSync(bak)) {
+    atomicWriteFile(p, fs.readFileSync(bak));
+    fs.rmSync(bak);
+    return { path: p, removed: true, restored: true };
+  }
+
+  fs.rmSync(p);
+  return { path: p, removed: true, restored: false };
 }
 
 function cursorMcpPath(scope, cwd) {
@@ -265,13 +366,25 @@ function cursorMcpPath(scope, cwd) {
 }
 
 function mcpServerEntry() {
-  return { command: nodeCmd(), args: [BIN_PATH] };
+  return { command: nodeCmd(), args: [BIN_PATH, 'mcp'] };
+}
+
+function isSlimoutMcpEntry(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  const command = String(entry.command || '');
+  const args = Array.isArray(entry.args) ? entry.args.map(String) : [];
+  return /(?:^|[\\/])slimout(?:\.js)?$/i.test(command)
+    || args.some((arg) => /(?:^|[\\/])slimout\.js$/i.test(arg))
+    || (command === nodeCmd() && args.some((arg) => /slimout\.js$/i.test(arg)));
 }
 
 function integrateCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
-  const cfg = readJsonSafe(p) || {};
-  if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object') cfg.mcpServers = {};
+  const cfg = readJsonForUpdate(p);
+  if (cfg.mcpServers == null) cfg.mcpServers = {};
+  else if (typeof cfg.mcpServers !== 'object' || Array.isArray(cfg.mcpServers)) {
+    throw new Error(`refusing to modify ${p}: mcpServers must be a JSON object`);
+  }
   cfg.mcpServers.slimout = mcpServerEntry();
   writeJsonWithBackup(p, cfg);
   return { path: p, backup: `${p}.bak-slimout` };
@@ -281,37 +394,210 @@ function uninstallCursor({ scope = 'project', cwd } = {}) {
   const p = cursorMcpPath(scope, cwd);
   const cfg = readJsonSafe(p);
   if (!cfg || !cfg.mcpServers || !cfg.mcpServers.slimout) return { path: p, removed: false };
-  delete cfg.mcpServers.slimout;
+
+  const bak = `${p}.bak-slimout`;
+  const backup = readJsonSafe(bak);
+  const original = backup && backup.mcpServers && backup.mcpServers.slimout;
+  const restoreOriginal = original && !isSlimoutMcpEntry(original);
+
+  if (restoreOriginal) cfg.mcpServers.slimout = original;
+  else delete cfg.mcpServers.slimout;
+
   writeJsonWithBackup(p, cfg);
-  return { path: p, removed: true };
+  try { if (fs.existsSync(bak)) fs.rmSync(bak); } catch {}
+  return { path: p, removed: true, restored: !!restoreOriginal };
 }
 
-function codexConfigPath() {
-  return path.join(os.homedir(), '.codex', 'config.toml');
+function codexConfigPath(scope = 'global', cwd) {
+  return scope === 'project'
+    ? path.join(cwd || process.cwd(), '.codex', 'config.toml')
+    : path.join(os.homedir(), '.codex', 'config.toml');
 }
 
-function integrateCodex() {
-  const p = codexConfigPath();
+const TOML_SECTION_RE = /^\s*(?:\[[^\[\]\r\n]+\]|\[\[[^\[\]\r\n]+\]\])\s*$/;
+
+function configureCodexToml(input) {
+  let toml = String(input || '');
+  const lines = toml.split('\n');
+  const header = '[mcp_servers.slimout]';
+  const commandLine = `command = ${JSON.stringify(nodeCmd())}`;
+  const argsLine = `args = [${JSON.stringify(BIN_PATH)}, "mcp"]`;
+  const start = lines.findIndex((line) => line.trim() === header);
+
+  if (start < 0) {
+    if (toml.length && !toml.endsWith('\n')) toml += '\n';
+    return {
+      toml: toml + `\n${header}\n${commandLine}\n${argsLine}\n`,
+      changed: true,
+    };
+  }
+
+  let end = start + 1;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
+
+  // command/args are Slimout-owned keys. Preserve any future/user keys in the
+  // section while repairing old installs that omitted the required "mcp" arg.
+  const extras = lines
+    .slice(start + 1, end)
+    .filter((line) => !/^\s*(?:command|args)\s*=/.test(line));
+  const nextLines = [
+    ...lines.slice(0, start),
+    header,
+    commandLine,
+    argsLine,
+    ...extras,
+    ...lines.slice(end),
+  ];
+  const next = nextLines.join('\n');
+  return { toml: next, changed: next !== String(input || '') };
+}
+
+function integrateCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
   let toml = '';
   try { toml = fs.readFileSync(p, 'utf8'); } catch {}
-  if (/\[mcp_servers\.slimout\]/.test(toml)) return { path: p, changed: false };
+  const configured = configureCodexToml(toml);
+  if (!configured.changed) return { path: p, changed: false };
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  if (toml.length && !toml.endsWith('\n')) toml += '\n';
-  toml += `\n[mcp_servers.slimout]\ncommand = ${JSON.stringify(nodeCmd())}\nargs = [${JSON.stringify(BIN_PATH)}]\n`;
   const bak = `${p}.bak-slimout`;
   if (fs.existsSync(p) && !fs.existsSync(bak)) fs.copyFileSync(p, bak);
-  fs.writeFileSync(p, toml);
+  atomicWriteFile(p, configured.toml);
   return { path: p, changed: true };
 }
 
-function uninstallCodex() {
-  const p = codexConfigPath();
+function removeCodexToml(input) {
+  const toml = String(input || '');
+  const lines = toml.split('\n');
+  const header = '[mcp_servers.slimout]';
+  const start = lines.findIndex((line) => line.trim() === header);
+  if (start < 0) return { toml, changed: false };
+
+  let end = start + 1;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
+  const next = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
+  return { toml: next, changed: true };
+}
+
+function extractCodexSlimoutSection(input) {
+  const lines = String(input || '').split('\n');
+  const start = lines.findIndex((line) => line.trim() === '[mcp_servers.slimout]');
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
+  return lines.slice(start, end).join('\n').trimEnd();
+}
+
+function isSlimoutCodexSection(section) {
+  if (!section) return false;
+  return /slimout\.js/i.test(section)
+    || /^\s*command\s*=\s*["']slimout["']/mi.test(section);
+}
+
+function uninstallCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
   if (!fs.existsSync(p)) return { path: p, removed: false };
   const toml = fs.readFileSync(p, 'utf8');
-  const re = /\n?\[mcp_servers\.slimout\]\n(command[^\n]*\nargs[^\n]*\n?)/;
-  if (!re.test(toml)) return { path: p, removed: false };
-  fs.writeFileSync(p, toml.replace(re, '\n'));
-  return { path: p, removed: true };
+  const removed = removeCodexToml(toml);
+  if (!removed.changed) return { path: p, removed: false };
+
+  const bak = `${p}.bak-slimout`;
+  let originalSection = null;
+  try {
+    if (fs.existsSync(bak)) originalSection = extractCodexSlimoutSection(fs.readFileSync(bak, 'utf8'));
+  } catch {}
+  const restoreOriginal = originalSection && !isSlimoutCodexSection(originalSection);
+
+  let next = removed.toml;
+  if (restoreOriginal) {
+    if (next.length && !next.endsWith('\n')) next += '\n';
+    next += `\n${originalSection}\n`;
+  }
+  atomicWriteFile(p, next);
+  try { if (fs.existsSync(bak)) fs.rmSync(bak); } catch {}
+  return { path: p, removed: true, restored: !!restoreOriginal };
+}
+
+function inspectClaude({ scope = 'project', cwd } = {}) {
+  const p = claudeSettingsPath(scope, cwd);
+  const settings = readJsonSafe(p);
+  const groups = settings && settings.hooks && Array.isArray(settings.hooks.PreToolUse)
+    ? settings.hooks.PreToolUse
+    : [];
+  const slimoutGroups = groups.filter(
+    (group) => group && Array.isArray(group.hooks) && group.hooks.some(isSlimoutClaudeHandler)
+  );
+  const currentPathGroups = slimoutGroups.filter((group) =>
+    group.hooks.some((h) => typeof h.command === 'string' && h.command.includes(BIN_PATH))
+  );
+  const matchers = new Set(currentPathGroups.map((group) => group.matcher));
+  return {
+    path: p,
+    installed: slimoutGroups.length > 0,
+    healthy: matchers.has('Bash') && matchers.has('PowerShell') && currentPathGroups.length === 2,
+    detail: slimoutGroups.length
+      ? `${slimoutGroups.length} Slimout hook group(s)`
+      : 'no Slimout hook found',
+  };
+}
+
+function inspectOpencode({ scope = 'project', cwd } = {}) {
+  const p = opencodePluginPath(scope, cwd);
+  let src = '';
+  try { src = fs.readFileSync(p, 'utf8'); } catch {}
+  const installed = !!src;
+  const hasDelegator = src.includes(BIN_PATH) && /hook['"],\s*['"]opencode/.test(src);
+  const hasV2 = /export\s+default/.test(src) && /ctx\.tool\.hook\(['"]execute\.before['"]/.test(src);
+  const healthy = installed && hasDelegator && hasV2;
+  return {
+    path: p,
+    installed,
+    healthy,
+    detail: !installed ? 'plugin missing' : healthy ? 'V1/V2 plugin healthy' : 'plugin stale (missing V2 hook)',
+  };
+}
+
+function inspectCursor({ scope = 'project', cwd } = {}) {
+  const p = cursorMcpPath(scope, cwd);
+  const cfg = readJsonSafe(p);
+  const entry = cfg && cfg.mcpServers && cfg.mcpServers.slimout;
+  const installed = !!entry;
+  const args = installed && Array.isArray(entry.args) ? entry.args : [];
+  const healthy = installed && entry.command === nodeCmd()
+    && args[0] === BIN_PATH && args[1] === 'mcp';
+  return { path: p, installed, healthy, detail: installed ? 'MCP entry present' : 'MCP entry missing' };
+}
+
+function inspectCodex({ scope = 'global', cwd } = {}) {
+  const p = codexConfigPath(scope, cwd);
+  let toml = '';
+  try { toml = fs.readFileSync(p, 'utf8'); } catch {}
+  const header = '[mcp_servers.slimout]';
+  const lines = toml.split('\n');
+  const start = lines.findIndex((line) => line.trim() === header);
+  if (start < 0) return { path: p, installed: false, healthy: false, detail: 'MCP entry missing' };
+  let end = start + 1;
+  while (end < lines.length && !TOML_SECTION_RE.test(lines[end])) end++;
+  const body = lines.slice(start + 1, end).join('\n');
+  const healthy = body.includes(JSON.stringify(BIN_PATH))
+    && /^\s*args\s*=.*["']mcp["']/m.test(body);
+  return { path: p, installed: true, healthy, detail: healthy ? 'MCP entry healthy' : 'MCP entry stale' };
+}
+
+function inspectAgents(agents, { scope = 'project', cwd } = {}) {
+  const results = [];
+  const run = (name, fn) => {
+    try { results.push({ agent: name, ok: true, ...fn() }); }
+    catch (e) { results.push({ agent: name, ok: false, installed: false, healthy: false, error: e.message }); }
+  };
+  for (const name of agents) {
+    if (name === 'claude') run(name, () => inspectClaude({ scope, cwd }));
+    else if (name === 'opencode') run(name, () => inspectOpencode({ scope, cwd }));
+    else if (name === 'cursor') run(name, () => inspectCursor({ scope, cwd }));
+    else if (name === 'codex') run(name, () => inspectCodex({ scope, cwd }));
+    else if (name === 'mcp') run(name, () => ({ installed: true, healthy: true, detail: 'manual MCP registration' }));
+    else results.push({ agent: name, ok: false, installed: false, healthy: false, error: 'unknown agent' });
+  }
+  return results;
 }
 
 /** Install/uninstall a set of agents. Returns per-agent result records. */
@@ -325,7 +611,7 @@ function integrateAgents(agents, { scope = 'project', cwd, remove = false } = {}
     if (name === 'claude') run(name, () => (remove ? uninstallClaude({ scope, cwd }) : integrateClaude({ scope, cwd })));
     else if (name === 'opencode') run(name, () => (remove ? uninstallOpencode({ scope, cwd }) : integrateOpencode({ scope, cwd })));
     else if (name === 'cursor') run(name, () => (remove ? uninstallCursor({ scope, cwd }) : integrateCursor({ scope, cwd })));
-    else if (name === 'codex') run(name, () => (remove ? uninstallCodex() : integrateCodex()));
+    else if (name === 'codex') run(name, () => (remove ? uninstallCodex({ scope, cwd }) : integrateCodex({ scope, cwd })));
     else if (name === 'mcp') run(name, () => ({ note: 'use slimout_run over MCP; register this binary as an MCP server' }));
     else results.push({ agent: name, ok: false, error: 'unknown agent' });
   }
@@ -358,8 +644,9 @@ function detectAgents({ home, cwd, pathDelimiter = path.delimiter, PATH = proces
   const probes = [
     {
       id: 'claude', label: 'Claude Code',
-      detected: exists(path.join(homeDir, '.claude')) || onPath('claude'),
-      how: exists(path.join(homeDir, '.claude')) ? '~/.claude' : 'claude on PATH',
+      detected: exists(path.join(homeDir, '.claude')) || exists(path.join(workDir, '.claude')) || onPath('claude'),
+      how: exists(path.join(homeDir, '.claude')) ? '~/.claude'
+        : exists(path.join(workDir, '.claude')) ? './.claude' : 'claude on PATH',
     },
     {
       id: 'opencode', label: 'OpenCode',
@@ -369,8 +656,9 @@ function detectAgents({ home, cwd, pathDelimiter = path.delimiter, PATH = proces
     },
     {
       id: 'codex', label: 'Codex',
-      detected: exists(path.join(homeDir, '.codex')) || onPath('codex'),
-      how: exists(path.join(homeDir, '.codex')) ? '~/.codex' : 'codex on PATH',
+      detected: exists(path.join(homeDir, '.codex')) || exists(path.join(workDir, '.codex')) || onPath('codex'),
+      how: exists(path.join(homeDir, '.codex')) ? '~/.codex'
+        : exists(path.join(workDir, '.codex')) ? './.codex' : 'codex on PATH',
     },
     {
       id: 'cursor', label: 'Cursor',
@@ -405,19 +693,30 @@ function planInit({ detections, yes = false, project = false, tty = true, agents
 
 module.exports = {
   BIN_PATH,
+  atomicWriteFile,
   decide,
   rewriteCommand,
   handleClaudeHook,
   handleOpencodeHook,
   integrateAgents,
+  inspectAgents,
+  inspectClaude,
+  inspectOpencode,
+  inspectCursor,
+  inspectCodex,
   integrateClaude,
   uninstallClaude,
   integrateOpencode,
   uninstallOpencode,
+  isSlimoutOpencodeSource,
   integrateCursor,
   uninstallCursor,
+  isSlimoutMcpEntry,
+  codexConfigPath,
   integrateCodex,
   uninstallCodex,
+  configureCodexToml,
+  removeCodexToml,
   detectAgents,
   planInit,
 };

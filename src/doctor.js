@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { loadConfig, findConfig, VALID_LEVELS } = require('./config');
+const { loadConfig, findConfig, VALID_LEVELS, validateConfigObject } = require('./config');
 const { findSlimoutDir } = require('./stats');
 const parsers = require('./parsers');
 const { PATTERNS: REDACTION_PATTERNS } = require('./redact');
@@ -73,15 +73,23 @@ function checkConfig(cwd) {
   }
   // Pre-check ourselves so we can quote the real parse error.
   let parseError = null;
+  let parsed = null;
   try {
-    JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
   } catch (e) {
     parseError = e;
   }
+  const validationErrors = parseError ? [] : validateConfigObject(parsed);
   const { warnings } = loadConfigCapturingWarnings(cwd);
-  if (parseError || warnings) {
-    const first = (parseError && parseError.message) || warnings.split('\n')[0];
-    return { name: 'config', status: 'fail', detail: `${cfgPath}: ${first}` };
+  if (parseError || validationErrors.length || warnings) {
+    const first = (parseError && parseError.message)
+      || validationErrors[0]
+      || warnings.split('\n')[0];
+    return {
+      name: 'config',
+      status: 'fail',
+      detail: `${cfgPath}: ${first}${validationErrors.length > 1 ? ` (+${validationErrors.length - 1} more)` : ''}`,
+    };
   }
   const level = (() => {
     try { return loadConfig(cwd).config.aggressiveness; } catch { return '?'; }
@@ -94,33 +102,35 @@ function checkStatsDir(cwd) {
   if (!fs.existsSync(dir)) {
     return { name: 'stats-dir', status: 'warn', detail: `${dir} does not exist yet (created on first recorded run)` };
   }
-  const probe = path.join(dir, `.slimout-doctor-probe-${process.pid}-${Date.now()}`);
+  // Doctor is strictly read-only. accessSync tests the OS permission model
+  // without creating even a temporary probe file in the user's project.
   try {
-    fs.writeFileSync(probe, 'probe');
-    try { fs.unlinkSync(probe); } catch {}
+    fs.accessSync(dir, fs.constants.W_OK);
     return { name: 'stats-dir', status: 'ok', detail: `${dir} writable` };
   } catch (e) {
-    try { fs.unlinkSync(probe); } catch {}
     return { name: 'stats-dir', status: 'fail', detail: `${dir} not writable: ${e.message}` };
   }
 }
 
-function checkPlugins(config) {
+function checkPlugins(config, cwd) {
   const gateOn = process.env.SLIMOUT_ALLOW_PLUGINS === '1';
-  const gateNote = `auto-dir .slimout/plugins loads only with SLIMOUT_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
+  const gateNote = `executable plugins require SLIMOUT_ALLOW_PLUGINS=1 (currently ${gateOn ? 'on' : 'off'})`;
   const listed = Array.isArray(config.plugins) ? config.plugins : [];
   if (!listed.length) {
     return { name: 'plugins', status: 'ok', detail: `none configured — ${gateNote}` };
   }
   const missing = [];
   for (const p of listed) {
-    const resolved = path.isAbsolute(p) ? p : path.resolve(process.cwd(), p);
+    const resolved = path.isAbsolute(p) ? p : path.resolve(cwd, p);
     if (!fs.existsSync(resolved)) missing.push(p);
   }
   if (missing.length) {
     return { name: 'plugins', status: 'fail', detail: `missing on disk: ${missing.join(', ')} — ${gateNote}` };
   }
-  return { name: 'plugins', status: 'ok', detail: `${listed.length} listed plugin(s) exist on disk — ${gateNote}` };
+  if (!gateOn) {
+    return { name: 'plugins', status: 'warn', detail: `${listed.length} configured plugin(s) disabled — ${gateNote}` };
+  }
+  return { name: 'plugins', status: 'ok', detail: `${listed.length} configured plugin(s) enabled — ${gateNote}` };
 }
 
 function checkParsers() {
@@ -147,6 +157,40 @@ function checkRedactionPatterns() {
   };
 }
 
+function checkIntegrations(cwd) {
+  const { detectAgents, inspectAgents } = require('./integrations');
+  const detected = detectAgents({ cwd }).filter((d) => d.detected).map((d) => d.id);
+  if (!detected.length) {
+    return { name: 'integrations', status: 'ok', detail: 'no supported coding agents detected' };
+  }
+
+  const globalRows = inspectAgents(detected, { scope: 'global', cwd });
+  const projectRows = inspectAgents(detected, { scope: 'project', cwd });
+  const issues = [];
+  let healthy = 0;
+
+  for (const agent of detected) {
+    const candidates = [...globalRows, ...projectRows].filter((r) => r.agent === agent);
+    if (candidates.some((r) => r.healthy)) {
+      healthy++;
+      continue;
+    }
+    const stale = candidates.find((r) => r.installed && !r.healthy);
+    if (stale) issues.push(`${agent}: stale (${stale.path || stale.detail || 'integration'})`);
+  }
+
+  if (issues.length) {
+    return { name: 'integrations', status: 'warn', detail: issues.join('; ') };
+  }
+  return {
+    name: 'integrations',
+    status: 'ok',
+    detail: healthy
+      ? `${healthy}/${detected.length} detected agent integration(s) healthy`
+      : `${detected.length} supported agent(s) detected; no Slimout integration installed`,
+  };
+}
+
 function runDoctor({ cwd, repoRoot } = {}) {
   const workdir = cwd || process.cwd();
   const root = repoRoot || path.join(__dirname, '..');
@@ -170,10 +214,11 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkTokenizer);
   attempt(() => checkConfig(workdir));
   attempt(() => checkStatsDir(workdir));
-  attempt(() => checkPlugins(config));
+  attempt(() => checkPlugins(config, workdir));
   attempt(checkParsers);
   attempt(() => checkCorpusManifest(root));
   attempt(checkRedactionPatterns);
+  attempt(() => checkIntegrations(workdir));
 
   const anyFail = rows.some((r) => r.status === 'fail');
   return { cwd: workdir, rows, anyFail };

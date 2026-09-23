@@ -11,11 +11,11 @@ Route noisy or log-heavy commands through \`slimout\` instead of running them di
 - Tests/builds: \`slimout err <command>\` — one line on success, only failing details on failure (15+ parsers: vitest/jest, tsc, next, eslint, pytest, ruff, mypy, cargo, go test, gradle/maven, docker, k8s, terraform, npm/yarn/pnpm, git, GHA).
 - Anything else verbose (git, find, grep, cat, ls, etc.): \`slimout <command>\` — same output, long runs truncated.
 - Pipe mode: \`cat log | slimout err --stdin --json\` or \`slimout err --stdin < log\` — composable in shell pipelines, streaming-safe.
-- Config: \`.slimout/config.json\` or \`.slimoutrc.json\` (repo-local) and \`~/.config/slimout/config.json\` (global). Keys: \`aggressiveness\` (conservative|balanced|aggressive), \`contextWindow\` (0-10), \`preset\` (claude-code|codex|cursor), \`preservation\` (user file:line patterns that are never dropped).
+- Config: \`.slimout/config.json\` or \`.slimoutrc.json\` (repo-local) and \`~/.config/slimout/config.json\` (global). Keys: \`aggressiveness\` (adaptive|safe|balanced|maximum; legacy conservative/aggressive aliases still accepted), \`contextWindow\` (0-10), \`preset\` (claude-code|codex|cursor), \`preservation\` (user file:line patterns that are never dropped).
 - Agent presets: \`slimout err --preset=claude-code\` (also \`SLIMOUT_PRESET\` env or \`config.preset\`) tunes defaults for Claude Code vs Codex etc.
 - Dry-run: \`slimout err --dry-run <command>\` shows parser/level/preset without running.
 - Tokens: \`slimout gain\` and \`slimout err --stats --json\` report tokenizer-accurate tokens (o200k_base when js-tiktoken installed) + $ saved.
-- Completion: \`slimout completion <bash|zsh|fish>\` — also supports \`--preset\`, \`--context-window\`, \`--dry-run\`, \`--otel\`.
+- Completion: \`slimout completion <bash|zsh|fish>\` — completes current tiers, preview/doctor, presets and integration setup flags.
 Run \`slimout gain\` any time to see cumulative token savings. Claude Code / Codex / Freebuff: this repo prefers \`slimout err\` for test/build tool calls and \`slimout\` for verbose listings — stats in \`.slimout/stats.json\`, raw logs in \`.slimout/raw/\`.
 `;
 

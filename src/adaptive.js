@@ -303,6 +303,32 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
  * Walk the ladder. Returns the accepted attempt, or a passthrough carrying
  * the raw text untouched.
  */
+function applyPreservationGuarantee(rawText, emittedText, preservationRules) {
+  if (!Array.isArray(preservationRules) || !preservationRules.length) return String(emittedText || '');
+  let emitted = String(emittedText || '');
+  const emittedSet = new Set(emitted.split('\n').map((line) => line.trim()).filter(Boolean));
+  const missing = [];
+
+  for (const line of String(rawText || '').split('\n')) {
+    for (const rule of preservationRules) {
+      if (!rule || rule.keep === false || !(rule.re instanceof RegExp)) continue;
+      // Be robust to directly injected global/sticky regexes as well as the
+      // stateless regexes produced by loadPreservationRules().
+      rule.re.lastIndex = 0;
+      const matched = rule.re.test(line);
+      rule.re.lastIndex = 0;
+      if (matched && !emittedSet.has(line.trim())) {
+        missing.push(line);
+        emittedSet.add(line.trim());
+        break;
+      }
+    }
+  }
+
+  if (missing.length) emitted += (emitted ? '\n' : '') + missing.join('\n');
+  return emitted;
+}
+
 function filterAdaptive(opts = {}) {
   const output = typeof opts.output === 'string' ? opts.output : '';
   const exitCode = typeof opts.exitCode === 'number' ? opts.exitCode : 1;
@@ -310,12 +336,6 @@ function filterAdaptive(opts = {}) {
   const thresholds = opts.thresholds || loadThresholds();
   const empty = { output: '', level: 'passthrough', confidence: 1, reductionPct: 0, attempts: [], thresholdsUsed: thresholds };
   if (!output || !parser) return empty;
-
-  // classifier.dev is an OPTIONAL fallback for unrecognized output only.
-  // Opt-in via config.classifierDev.enabled or opts.classifier (truthy = enabled).
-  // When disabled (the default), behavior is identical to the pre-classifier path.
-  const classifierDev = opts.classifier === false ? null
-    : (opts.classifier || loadClassifierConfig());
 
   const structural = opts.structural === undefined ? defaultStructural() : opts.structural;
   // Risk gate is active only when a valid model is available. Callers can
@@ -396,63 +416,6 @@ function filterAdaptive(opts = {}) {
   const riskVetoed = attempts.some((a) => a.vetoReason);
   const failOpenReasons = attempts.filter((a) => a.vetoReason && /fail-open/.test(a.vetoReason)).map((a) => a.vetoReason);
 
-  // classifier.dev OPTIONAL fallback: only for unrecognized (generic) output
-  // that already fell through to passthrough. The classifier runs its candidate
-  // through the SAME preservation machinery (critical-line guarantee + confidence)
-  // so existing guarantees are never weakened. On any classifier failure, the
-  // original passthrough result is returned untouched.
-  let classifierResult = null;
-  if (unfamiliar && classifierDev && classifierDev.enabled) {
-    try {
-      const { classifyAndCompress, withCriticalGuarantee } = require('./classifier');
-      const classified = classifyAndCompress(output, classifierDev);
-      if (classified) {
-        // Re-run critical-line guarantee on the classifier's emission — same
-        // safety net the normal path uses, applied to the classifier candidate.
-        const guaranteed = withCriticalGuarantee(output, classified.emitted);
-        const conf = computeConfidence({ rawText: output, emittedText: guaranteed });
-        // The classifier candidate is only accepted if it improves on raw WITHOUT
-        // weakening preservation: confidence must stay above the passthrough floor
-        // and the critical-line guarantee must still hold.
-        if (conf.confidence >= thresholds.passthroughBelow && guaranteed.trim().length > 0) {
-          classifierResult = {
-            emitted: guaranteed,
-            confidence: conf.confidence,
-            criticalCoverage: conf.details.criticalCoverage,
-            fieldRetention: conf.details.fieldRetention,
-            reductionPct: output.length ? 1 - guaranteed.length / output.length : 0,
-            classification: classified.classification,
-          };
-        }
-      }
-    } catch {
-      classifierResult = null;
-    }
-  }
-
-  if (classifierResult) {
-    return {
-      output: classifierResult.emitted,
-      level: 'classifier-dev',
-      confidence: classifierResult.confidence,
-      criticalCoverage: classifierResult.criticalCoverage,
-      fieldRetention: classifierResult.fieldRetention,
-      reductionPct: classifierResult.reductionPct,
-      attempts,
-      thresholdsUsed: thresholds,
-      failOpen: false,
-      failOpenReason: null,
-      risk: lastRisk ? { p: lastRisk.p, band: lastRisk.band } : undefined,
-      reason: `classifier.dev fallback engaged on unrecognized output; preservation checks re-applied.`,
-      prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
-      classifier: {
-        enabled: true,
-        source: 'classifier-dev',
-        classification: classifierResult.classification,
-      },
-    };
-  }
-
   return {
     output,
     level: 'passthrough',
@@ -473,8 +436,74 @@ function filterAdaptive(opts = {}) {
       ? `${attempts.filter((a) => a.vetoReason).map((a) => a.vetoReason).join('; ')} → minimal/passthrough.`
       : `No level retained enough signal (best confidence ${attempts.length ? Math.max(...attempts.map((a) => a.confidence)).toFixed(2) : 'n/a'} < conservative floor ${thresholds.accept.conservative}${unfamiliar ? `, +${(UNFAMILIAR_FORMAT_UPLIFT * 100).toFixed(0)}pt unfamiliar-format uplift` : ''}).`,
     prior: opts.rawSignals !== false ? priorSignals({ parserName: parser.name, argvMatched: !!opts.argvMatched, rawText: output }) : undefined,
-    ...(classifierDev ? { classifierConfig: { enabled: true } } : {}),
   };
+}
+
+async function filterAdaptiveAsync(opts = {}) {
+  // The stable synchronous path deliberately performs no network I/O.
+  // Run all local parser/risk/preservation logic first and only consider the
+  // optional classifier after the honest local result is passthrough.
+  const base = filterAdaptive({ ...opts, classifier: false });
+  const output = typeof opts.output === 'string' ? opts.output : '';
+  const parser = opts.parser;
+  if (
+    !output ||
+    !parser ||
+    parser.name !== 'generic' ||
+    base.level !== 'passthrough' ||
+    opts.classifier === false
+  ) return base;
+
+  let classifierDev;
+  try {
+    const { resolveClassifierConfig } = require('./classifier');
+    classifierDev = resolveClassifierConfig(opts.classifier || loadClassifierConfig());
+  } catch {
+    return base;
+  }
+  if (!classifierDev || !classifierDev.enabled) {
+    return classifierDev && classifierDev.requested
+      ? { ...base, classifierConfig: { enabled: false, requested: true } }
+      : base;
+  }
+
+  try {
+    const { classifyAndCompress, withCriticalGuarantee } = require('./classifier');
+    const classified = await classifyAndCompress(output, classifierDev);
+    if (!classified) return { ...base, classifierConfig: { enabled: true } };
+
+    const criticalGuaranteed = withCriticalGuarantee(output, classified.emitted);
+    const guaranteed = applyPreservationGuarantee(output, criticalGuaranteed, opts.preservationRules);
+    const conf = computeConfidence({ rawText: output, emittedText: guaranteed });
+    const thresholds = base.thresholdsUsed || opts.thresholds || loadThresholds();
+    if (
+      !guaranteed.trim() ||
+      conf.confidence < thresholds.passthroughBelow
+    ) {
+      return { ...base, classifierConfig: { enabled: true } };
+    }
+
+    return {
+      ...base,
+      output: guaranteed,
+      level: 'classifier-dev',
+      confidence: conf.confidence,
+      criticalCoverage: conf.details.criticalCoverage,
+      fieldRetention: conf.details.fieldRetention,
+      reductionPct: output.length ? 1 - guaranteed.length / output.length : 0,
+      failOpen: false,
+      failOpenReason: null,
+      reason: 'classifier.dev fallback engaged on unrecognized output; preservation checks re-applied.',
+      classifierConfig: { enabled: true },
+      classifier: {
+        enabled: true,
+        source: 'classifier-dev',
+        classification: classified.classification,
+      },
+    };
+  } catch {
+    return { ...base, classifierConfig: { enabled: true } };
+  }
 }
 
 let _structural = undefined;
@@ -530,7 +559,9 @@ module.exports = {
   riskCeilings,
   priorSignals,
   attemptAtLevel,
+  applyPreservationGuarantee,
   filterAdaptive,
+  filterAdaptiveAsync,
   explainAdaptive,
   loadClassifierConfig,
 };

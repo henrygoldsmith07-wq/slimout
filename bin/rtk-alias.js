@@ -22,4 +22,7 @@ if (process.env.SLIMOUT_QUIET_ALIAS == null) {
   );
 }
 
-main(process.argv.slice(2));
+main(process.argv.slice(2)).catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

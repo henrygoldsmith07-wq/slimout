@@ -50,8 +50,14 @@ slimout init --show / --uninstall / --legacy         # inspect · remove · old 
 | Claude Code | PreToolUse hook rewrites Bash/PowerShell commands (`permissionDecision: allow` + `updatedInput`, per the hooks reference) and adds one context line noting the output was compressed | `.claude/settings.json` or `~/.claude/settings.json` |
 | OpenCode | Plugin mutates `args.command` in `tool.execute.before` (thin delegator to the binary) | `.opencode/plugins/slimout.js` |
 | Cursor | MCP registration exposing `slimout_run` / `slimout_filter` | `.cursor/mcp.json` or `~/.cursor/mcp.json` |
-| Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml` |
+| Codex | MCP server under `[mcp_servers.slimout]` | `~/.codex/config.toml`, or project `.codex/config.toml` with `--project` |
 | Any MCP client | stdio server: `node bin/slimout.js mcp` | your client's config |
+
+Slimout's stdio MCP server supports the legacy initialize-handshake revisions through `2025-11-25` and the modern `2026-07-28` discovery era via `server/discover`. Modern clients can discover capabilities and call tools without a session handshake.
+
+The MCP `slimout_run` tool accepts either a quoted `command` string or an
+exact `argv` array; use `argv` when arguments contain complex quoting or
+spaces. Cursor and Codex registrations launch the `mcp` subcommand directly.
 
 Rewrite policy is conservative by design: known-noisy commands only (tests,
 builds, linters, package installs, log-like listings); never compound
@@ -61,8 +67,11 @@ broken session is not. Existing settings are backed up (`*.bak-slimout`) on
 first modification, other hooks/MCP servers are preserved, and everything is
 idempotent across repeated installs.
 
-Without `--agents`, plain `slimout init` keeps the classic behaviour: writing
-a slimout instructions block into `./CLAUDE.md`.
+Plain `slimout init` now detects supported coding agents and installs the
+appropriate integration after one confirmation. Use `slimout init --legacy`
+only when you explicitly want the older `./CLAUDE.md` instruction-block flow.
+`slimout init --show` is read-only: it reports whether each selected
+integration is healthy, stale, or not installed without rewriting config.
 
 ## Adaptive compression — the design principle
 
@@ -362,11 +371,11 @@ Structural helpers (dedup, stack, diff, JSON) are conservative: they only collap
 
 ### classifier.dev fallback (optional, opt-in)
 
-`classifier.dev` is an **optional** network-based line classification fallback for **unrecognized output only**. It is disabled by default and must be explicitly opted in — slimout never makes a network call unless the user configures it.
+`classifier.dev` is an **optional** network-based line classification fallback for **unrecognized output only**. It is disabled by default and must be explicitly opted in — Slimout never makes a classifier network call unless `SLIMOUT_CLASSIFIER_DEV=1` is set.
 
 **When it engages:**
 - The existing parser detection + confidence ladder has already fallen through to `passthrough` on the `generic` parser (i.e., the output shape was not recognized)
-- `config.classifierDev.enabled` is `true` (or `SLIMOUT_CLASSIFIER_DEV=1` env var)
+- `SLIMOUT_CLASSIFIER_DEV=1` provides process-level consent for network classification; config alone cannot enable outbound requests
 
 **The classification pipeline:**
 ```
@@ -397,12 +406,19 @@ raw output
     "enabled": true,
     "endpoint": "https://classifier.dev/v1/classify",
     "apiKey": "sk-...",
-    "timeoutMs": 250
+    "timeoutMs": 2000
   }
 }
 ```
 
-The classifier endpoint receives `{ lines: string[] }` and must return `{ results: [{ labels: string[], confidence: number }][] }`. See `src/classifier.js` for the validation contract.
+If the endpoint is a remote host other than the official `classifier.dev`
+endpoint, Slimout also requires `SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT=1`.
+Loopback endpoints are allowed for local testing. Prefer
+`SLIMOUT_CLASSIFIER_API_KEY` (or `CLASSIFIER_API_KEY`) over storing a key in
+repository config.
+
+
+Slimout uses classifier.dev's v1 batch contract: `{ inputs, labels, instructions, multi, max_labels }`. It accepts both single-label `{ label, confidence }` and multi-label `{ labels, confidence }` results; unscored/null-confidence results are treated as `unknown` and preserved. See `src/classifier.js` for the validation contract.
 
 ## Usage
 
@@ -424,7 +440,7 @@ echo "$output" | slimout --stdin
 slimout gain
 slimout gain --json
 
-# per-tool parsers (auto-selected from argv + output sniffing; 15+ tools)
+# per-tool parsers (auto-selected from argv + output sniffing; 20+ tool families)
 #   vitest/jest/eslint, tsc, next, pytest/ruff/mypy, cargo, go test, gradle/maven, docker, k8s, terraform, pm (npm/yarn/pnpm), git, GHA → specific parser, else → generic
 slimout err npx tsc --noEmit
 slimout err npm run build   # next build when next is in the command
@@ -461,10 +477,13 @@ slimout err --no-redact npm test  # disable for this run
 slimout completion bash   # also: zsh, fish
 # add to ~/.bashrc: eval "$(slimout completion bash)"
 
-# wire a project up so Claude Code / Codex / Freebuff picks slimout on its own
-slimout init                 # creates .slimout/ + .slimout/config.json + appends to ./CLAUDE.md (idempotent)
+# install invisible integrations for detected coding agents
+slimout init
+slimout init --show          # read-only integration health/status
+slimout init --project       # install into this repo instead of globally
+slimout init --legacy        # old CLAUDE.md/.slimout instruction flow
 
-slimout version / slimout --help
+slimout version / slimout --version / slimout --help
 ```
 
 `slimout err` inspects the exit code; `slimout <command>` truncates long stdout/stderr to head/tail (configurable via `.slimout/config.json` `truncate`). Every invocation logs raw vs. emitted sizes to `.slimout/stats.json` (tokenizer-accurate when js-tiktoken installed) (nearest ancestor `.slimout/` or cwd); `slimout gain` reports totals, efficiency bar, tokens saved (~chars/4), and per-command breakdown.
@@ -485,13 +504,20 @@ Raw logs live in `.slimout/raw/` and are never emitted to the agent — they’r
 ```
 
 Levels: `adaptive` (default — per-call confidence ladder, thresholds learned from
-the benchmark corpus), or a fixed rung: `conservative` (head 30/tail 10/maxLines 80),
-`balanced` (20/5/60), `aggressive` (12/3/25).
+the benchmark corpus), or a fixed measured-risk rung: `safe`, `balanced`, or
+`maximum`. The legacy names `conservative` and `aggressive` remain accepted
+as aliases for `safe` and `maximum`.
+
+Executable JavaScript plugins are disabled by default, including paths listed in
+repository config. Set `SLIMOUT_ALLOW_PLUGINS=1` only for a project whose plugin
+code you trust; `slimout doctor` reports whether configured plugins are enabled.
 
 ## Install
 
 ```bash
-cd apps/slimout
+# from a clone of this repository
+npm ci
+npm test
 npm link              # exposes `slimout` on PATH (dev)
 npm pack && npm i -g slimout-*.tgz   # local tarball install
 # when published:
@@ -500,7 +526,7 @@ npm i -g slimout
 npx slimout err npm test
 ```
 
-Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling. Startup is < 30ms (single `require`, no async).
+Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); wrapped commands use bounded `spawnSync` execution and binary-safe NUL handling. Optional network classification is isolated to the async adaptive CLI path and remains disabled unless explicitly opted in.
 
 ## Compatibility
 

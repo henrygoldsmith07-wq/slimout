@@ -8,19 +8,24 @@ const { pickParser } = require('./parsers');
 const { redact } = require('./redact');
 const { writeRaw } = require('./raw');
 const { explainLines, formatExplain } = require('./explain');
-const { loadConfig, VALID_LEVELS } = require('./config');
+const { loadConfig, VALID_LEVELS, applyLevelPolicy } = require('./config');
 const { applyStructural } = require('./structural');
 const { completionScript } = require('./completion');
 
-const VERSION = '0.3.0';
+const VERSION = require('../package.json').version;
 
 // SLIMOUT_* preferred; RTK_* kept as a deprecated alias across the rename.
 function envFirst(newName, oldName) {
   return process.env[newName] != null ? process.env[newName] : process.env[oldName];
 }
 
+function safeCommandText(argv) {
+  const text = Array.isArray(argv) ? argv.join(' ') : String(argv || '');
+  try { return redact(text, { enabled: true }).text; } catch { return text; }
+}
+
 function commandLabel(argv) {
-  return argv.slice(0, 2).join(' ') || argv[0];
+  return safeCommandText(Array.isArray(argv) ? argv.slice(0, 2) : argv) || (argv && argv[0]);
 }
 
 // Machine-readable account of what was removed vs preserved, per rule
@@ -48,10 +53,10 @@ function removalSummary(rawText, rules, emittedText) {
 function parseFlags(argv) {
   const flags = {
     json: false, explain: false, raw: false, redact: true, stats: false, stdin: false,
-    level: null, aggressive: false, conservative: false, balanced: false, auto: false,
+    level: null, aggressive: false, maximum: false, conservative: false, balanced: false, auto: false,
     dryRun: false, preset: null, contextWindow: null, otel: false, safe: false,
     file: null, parser: null,
-    exitCode: null, help: false,
+    exitCode: null, help: false, version: false, unknown: [],
   };
   const rest = [];
   // slimout owns flags up to the wrapped command; the subcommand is allowed one
@@ -73,11 +78,13 @@ function parseFlags(argv) {
       else if (a === '--dry-run') flags.dryRun = true;
       else if (a === '--otel') flags.otel = true;
       else if (a === '--aggressive') flags.aggressive = true;
+      else if (a === '--maximum') flags.maximum = true;
       else if (a === '--conservative') flags.conservative = true;
       else if (a === '--safe') flags.safe = true; // alias for --conservative
       else if (a === '--balanced') flags.balanced = true;
       else if (a === '--auto') flags.auto = true;
       else if (a === '--help' || a === '-h') flags.help = true;
+      else if (a === '--version') flags.version = true;
       else if (a.startsWith('--level=')) flags.level = a.split('=')[1];
       else if (a === '--level' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.level = argv[i + 1]; i++; }
       else if (a.startsWith('--preset=')) flags.preset = a.split('=')[1];
@@ -98,6 +105,7 @@ function parseFlags(argv) {
       else if (a === '--yes' || a === '-y') flags.yes = true;
       else if (a === '--project') flags.project = true;
       else if (a === '--legacy') flags.legacy = true;
+      else flags.unknown.push(a);
       i++;
       continue;
     }
@@ -112,7 +120,7 @@ function printHelp() {
   console.log(`slimout v${VERSION} — cut tool-call tokens, keep the signal
 
 Usage:
-  slimout init [--agents=...] [-g|--project] [--yes] [--show] [--uninstall] [--legacy]
+  slimout init [--agents=...] [--project] [--yes] [--show] [--uninstall] [--legacy]
                                     invisible setup: detect agents, one prompt, done (legacy = CLAUDE.md block)
   slimout hook <claude|opencode>    internal: PreToolUse/plugin adapter (JSON on stdin)
   slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
@@ -181,15 +189,18 @@ Raw-output fallback (config.rawFallback — defaults shown):
   truncation limits.
 
 classifier.dev fallback (config.classifierDev — DEFAULT: disabled / opt-in):
-  { \"enabled\": true, \"endpoint\": \"https://classifier.dev/v1/classify\", \"apiKey\": \"sk-...\", \"timeoutMs\": 250 }
+  { \"enabled\": true, \"endpoint\": \"https://classifier.dev/v1/classify\", \"apiKey\": null, \"timeoutMs\": 2000 }
   Optional network-based line classification for UNRECOGNIZED output only. Engages when the existing
   parser detection + confidence ladder fall through to passthrough on generic/unrecognized output. The
   classifier labels lines (critical, error, warning, assertion, stack, file-location, summary, progress,
   debug, noise, unknown) and produces a compression candidate, but the candidate is THEN re-run through
   slimout's existing preservation machinery: critical-line guarantee + confidence verification. Unknown/low-
   confidence content is ALWAYS preserved; critical lines override classifier output. Any classifier failure
-  (network error, timeout, non-2xx, malformed response) returns the original passthrough. Set
-  SLIMOUT_CLASSIFIER_DEV=1 or config.classifierDev.enabled=true to opt in.
+  (network error, timeout, non-2xx, malformed response) returns the original passthrough.
+  Set SLIMOUT_CLASSIFIER_DEV=1 to consent to network classification. Project config may provide
+  endpoint/apiKey/timeout but cannot enable outbound transmission by itself. Remote custom endpoints
+  additionally require SLIMOUT_CLASSIFIER_ALLOW_CUSTOM_ENDPOINT=1; prefer SLIMOUT_CLASSIFIER_API_KEY
+  over storing credentials in repository config.
 
 Examples:
   slimout err npm test
@@ -223,6 +234,7 @@ function resolveLevel(flags, cfg) {
     const canon = LEVEL_ALIAS[flags.level] || flags.level;
     if (VALID_LEVELS.includes(canon)) return canon;
   }
+  if (flags.auto) return 'adaptive';
   if (flags.aggressive || flags.maximum) return 'aggressive';
   if (flags.conservative || flags.safe) return 'conservative'; // --safe === Safe tier
   if (flags.balanced) return 'balanced';
@@ -233,9 +245,21 @@ async function main(argv) {
   const { flags: globalFlags, rest: afterGlobal } = parseFlags(argv);
   const [sub, ...restRaw] = afterGlobal;
 
+  if (globalFlags.unknown.length) {
+    console.error(`[slimout] unknown option ${JSON.stringify(globalFlags.unknown[0])}; use --help for supported options or -- before the wrapped command`);
+    process.exitCode = 2;
+    return;
+  }
+
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
     console.error(`[slimout] unknown level "${globalFlags.level}" (expected: safe|balanced|maximum)`);
     process.exitCode = 2;
+    return;
+  }
+
+  if (globalFlags.version && !sub) {
+    if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
+    else console.log(`slimout ${VERSION}`);
     return;
   }
 
@@ -289,27 +313,33 @@ async function main(argv) {
       : restRaw.find((a) => a.startsWith('--agents='));
     const uninstall = restRaw.includes('--uninstall') || !!globalFlags.uninstall;
     const show = restRaw.includes('--show') || !!globalFlags.show;
-    const scope = restRaw.includes('-g') || restRaw.includes('--global') || globalFlags.global ? 'global' : 'project';
+    const scope = restRaw.includes('--project') || globalFlags.project ? 'project' : 'global';
     if (agentsArg || uninstall || show) {
       const { integrateAgents } = require('./integrations');
       const agents = agentsArg
         ? agentsArg.split('=')[1].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
         : ['claude', 'opencode', 'cursor', 'codex'];
       if (show) {
+        const { inspectAgents } = require('./integrations');
         console.log(`slimout integrations (scope: ${scope})`);
-        for (const r of integrateAgents(agents, { scope, remove: false })) {
-          // --show probes paths without rewriting; report what exists today.
-          console.log(`  ${r.agent}: ${r.ok ? JSON.stringify(r) : 'error: ' + r.error}`);
+        for (const r of inspectAgents(agents, { scope, cwd: process.cwd() })) {
+          if (!r.ok) console.log(`  ${r.agent}: error: ${r.error}`);
+          else console.log(`  ${r.agent}: ${r.healthy ? 'healthy' : r.installed ? 'stale' : 'not installed'} — ${r.path || r.detail || ''}`);
         }
         return;
       }
-      for (const r of integrateAgents(agents, { scope, remove: uninstall })) {
-        if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
-        if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
+      const integrationResults = integrateAgents(agents, { scope, remove: uninstall });
+      let integrationFailed = false;
+      for (const r of integrationResults) {
+        if (!r.ok) { integrationFailed = true; console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+        if (uninstall && r.preserved) console.log(`[ok] ${r.agent}: non-Slimout file left unchanged (${r.path})`);
+        else if (r.removed === false && uninstall) console.log(`[ok] ${r.agent}: nothing to remove (${r.path})`);
+        else if (uninstall && r.restored) console.log(`[ok] removed ${r.agent} integration and restored previous file (${r.path})`);
         else if (uninstall) console.log(`[ok] removed ${r.agent} integration (${r.path})`);
         else console.log(`[ok] ${r.agent}: installed -> ${r.path}${r.note ? ` (${r.note})` : ''}`);
       }
-      if (!uninstall) console.log('[ok] restart your agent session so hooks/MCP servers reload');
+      if (!uninstall && !integrationFailed) console.log('[ok] restart your agent session so hooks/MCP servers reload');
+      if (integrationFailed) process.exitCode = 1;
       return;
     }
 
@@ -366,11 +396,18 @@ async function main(argv) {
     }
 
     const { integrateAgents } = require('./integrations');
-    for (const r of integrateAgents(plan.agents, { scope: plan.scope })) {
-      if (!r.ok) { console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
+    const integrationResults = integrateAgents(plan.agents, { scope: plan.scope });
+    let integrationFailed = false;
+    for (const r of integrationResults) {
+      if (!r.ok) { integrationFailed = true; console.error(`[slimout] ${r.agent}: ${r.error}`); continue; }
       console.log(`[ok] ${r.agent}: ${r.path}${r.note ? ` (${r.note})` : ''}`);
     }
     console.log('');
+    if (integrationFailed) {
+      console.error('Some integrations could not be installed. Existing agent configuration was left intact where modification was unsafe.');
+      process.exitCode = 1;
+      return;
+    }
     console.log('Done. Commands are now compressed automatically - use your agent normally.');
     console.log('(restart the agent session once so hooks/MCP servers reload)');
     return;
@@ -443,7 +480,7 @@ async function main(argv) {
 
     // Config + level resolution — same precedence as `slimout err` (flag > env > config).
     const pcwd = process.cwd();
-    let pConfig = loadConfig(pcwd).config;
+    let pConfig = loadConfig(pcwd, { applyLevel: false }).config;
     try {
       const { resolvePreset, applyPreset } = require('./presets');
       const presetName = globalFlags.preset || envFirst('SLIMOUT_PRESET','RTK_PRESET') || pConfig.preset;
@@ -456,19 +493,22 @@ async function main(argv) {
     const pLevel = resolveLevel(
       {
         level: pf.level || (globalFlags.level && VALID_LEVELS.includes(globalFlags.level) ? globalFlags.level : null),
+        auto: pf.auto || globalFlags.auto,
         aggressive: pf.aggressive || globalFlags.aggressive,
+        maximum: pf.maximum || globalFlags.maximum,
         conservative: pf.conservative || globalFlags.conservative,
         safe: pf.safe || globalFlags.safe,
         balanced: pf.balanced || globalFlags.balanced,
       },
       pConfig
     );
+    pConfig = applyLevelPolicy(pConfig, pLevel);
 
     const { runPreview } = require('./preview');
     const report = runPreview({
       output: input,
       commandArgv: [],
-        level: displayLevel(pLevel),
+      level: pLevel,
       parserName: inParser,
       redactEnabled: globalFlags.redact && pf.redact,
       config: pConfig,
@@ -507,7 +547,7 @@ async function main(argv) {
 
   // Config and level resolution
   const cwd = process.cwd();
-  let { config: baseConfig } = loadConfig(cwd);
+  let { config: baseConfig } = loadConfig(cwd, { applyLevel: false });
   // Preset resolution (flag > env > config)
   try {
     const { resolvePreset, applyPreset } = require('./presets');
@@ -520,6 +560,7 @@ async function main(argv) {
     baseConfig.contextWindow = Math.max(0, Math.min(10, Math.round(globalFlags.contextWindow)));
   }
   const effLevel = resolveLevel(globalFlags, baseConfig);
+  baseConfig = applyLevelPolicy(baseConfig, effLevel);
 
   if (sub === 'err') {
     if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
@@ -536,6 +577,7 @@ async function main(argv) {
     if (globalFlags.stats) flags.stats = true;
     if (globalFlags.stdin) flags.stdin = true;
     if (globalFlags.aggressive) flags.aggressive = true;
+    if (globalFlags.maximum) flags.maximum = true;
     if (globalFlags.conservative) flags.conservative = true;
     if (globalFlags.safe) flags.safe = true;
     if (globalFlags.balanced) flags.balanced = true;
@@ -546,8 +588,7 @@ async function main(argv) {
     if (globalFlags.contextWindow != null) flags.contextWindow = globalFlags.contextWindow;
     if (globalFlags.otel) flags.otel = true;
 
-    let finalLevel = resolveLevel(flags, { aggressiveness: effLevel });
-    let { config } = loadConfig(cwd);
+    let { config } = loadConfig(cwd, { applyLevel: false });
     // apply preset again for err subcommand
     try {
       const { resolvePreset, applyPreset } = require('./presets');
@@ -556,14 +597,8 @@ async function main(argv) {
       if (preset) config = applyPreset(config, preset);
     } catch {}
     if (flags.contextWindow != null && !isNaN(flags.contextWindow)) config.contextWindow = Math.max(0, Math.min(10, Math.round(flags.contextWindow)));
-    config.aggressiveness = finalLevel;
-    if (finalLevel === 'conservative') {
-      config.truncate.headLines = Math.max(config.truncate.headLines, 30);
-      config.truncate.tailLines = Math.max(config.truncate.tailLines, 10);
-    } else if (finalLevel === 'aggressive') {
-      config.truncate.headLines = Math.min(config.truncate.headLines, 12);
-      config.truncate.tailLines = Math.min(config.truncate.tailLines, 3);
-    }
+    const finalLevel = resolveLevel(flags, config);
+    config = applyLevelPolicy(config, finalLevel);
     // OTel flag
     if (flags.otel) config.otel = { ...(config.otel || {}), enabled: true };
 
@@ -576,7 +611,7 @@ async function main(argv) {
         level: finalLevel === 'adaptive' ? 'adaptive (measured-risk)' : displayLevel(finalLevel),
         contextWindow: config.contextWindow,
         preset: config.preset || null,
-        command: flags.stdin ? 'stdin' : (rest.join(' ') || '(no command)'),
+        command: flags.stdin ? 'stdin' : (safeCommandText(rest) || '(no command)'),
         configPath: loadConfig(cwd).path,
         wouldRedact: flags.redact,
         wouldWriteRaw: flags.raw,
@@ -677,8 +712,8 @@ async function main(argv) {
         // Core algorithm: walk aggressive → balanced → conservative, keep the
         // strongest rung whose measured confidence clears its learned bar,
         // pass through raw when nothing does. `--auto` is an alias.
-        const { filterAdaptive } = require('./adaptive');
-        adaptiveResult = filterAdaptive({
+        const { filterAdaptiveAsync } = require('./adaptive');
+        adaptiveResult = await filterAdaptiveAsync({
           output: outputStripped,
           exitCode,
           parser: effectiveParser,
@@ -821,7 +856,7 @@ async function main(argv) {
     // Command header preservation: failing non-JSON output gets `$ <command>`
     // as its first line so agents know what produced it (skipped for stdin).
     const commandHeader = (!flags.stdin && exitCode !== 0 && rest.length && !/^\s*[[{]/.test(redactedCore))
-      ? `$ ${rest.join(' ')}`
+      ? `$ ${safeCommandText(rest)}`
       : null;
 
     const rawLines = outputStripped.split('\n').length;
@@ -849,7 +884,7 @@ async function main(argv) {
       const rawInfo = flags.raw ? writeRaw(cwd, label, output) : null;
       const payload = {
         parser: effectiveParser.name,
-        command: flags.stdin ? 'stdin' : rest.join(' '),
+        command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
         emittedChars: redactedCore.length,
@@ -903,7 +938,7 @@ async function main(argv) {
     if (flags.json) {
       const payload = {
         parser: effectiveParser.name,
-        command: flags.stdin ? 'stdin' : rest.join(' '),
+        command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
         emittedChars: redactedCore.length,

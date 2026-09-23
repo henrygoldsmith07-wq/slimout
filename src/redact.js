@@ -12,6 +12,12 @@ const PATTERNS = [
     replace: '$1$2[REDACTED]$2',
     reason: 'key-value secret',
   },
+  // CLI flag style: --token value / --password value / --api-key value
+  {
+    re: /((?:--?(?:api[_-]?key|secret|token|password|passwd|pwd|auth[_-]?token|access[_-]?token)\s+)(["']?))([^\s"']{8,})\2/gi,
+    replace: '$1[REDACTED]$2',
+    reason: 'cli-flag secret',
+  },
   // Bearer / Token header style
   {
     re: /(bearer\s+)[A-Za-z0-9_\-./+]{16,}/gi,

@@ -161,7 +161,10 @@ function runPreview({ output, commandArgv = [], level = 'balanced', parserName =
       finalText = t.emitted;
       truncatedRaw = !!t.truncated;
     } catch {
-      finalText = outputStripped;
+      // Redaction is a safety boundary. If fallback processing itself fails,
+      // retain the already-redacted candidate rather than exposing raw input.
+      finalText = redactedText;
+      fallbackUsed = false;
     }
   }
 

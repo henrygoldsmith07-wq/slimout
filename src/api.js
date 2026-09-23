@@ -22,10 +22,11 @@ function parsers() {
  *   exitCode      number (default 1)
  *   argv          string[] — command argv used for tool detection
  *   parserName    string — force a parser from PARSERS (skips detection)
- *   level         'adaptive' (confidence ladder, learned thresholds) | 'conservative'|'balanced'|'aggressive' (default 'balanced')
+ *   level         'adaptive' | 'safe'|'conservative'|'balanced'|'maximum'|'aggressive' (default 'balanced')
  *   maxLines      number — per-parser cap override
  *   contextWindow number — causal-context expansion 0..10 (default 0)
  *   redactSecrets boolean (default true)
+ *   cwd           string — config lookup root (default process.cwd())
  * @returns {{ output: string, parser: string, rawChars, emittedChars,
  *             tokens?: {raw, emitted}, meta: {apiVersion, degraded:boolean} }}
  */
@@ -46,7 +47,13 @@ function filterOutput(opts = {}) {
   if (!output) return { output: '', parser: opts.parserName || 'generic', rawChars: 0, emittedChars: 0, meta };
 
   let config = { parsers: {}, structural: {} };
-  try { config = require('./config').loadConfig(process.cwd()).config; } catch {}
+  let applyLevelPolicy = (cfg) => cfg;
+  try {
+    const configMod = require('./config');
+    const configCwd = typeof opts.cwd === 'string' && opts.cwd ? opts.cwd : process.cwd();
+    config = configMod.loadConfig(configCwd, { applyLevel: false }).config;
+    applyLevelPolicy = configMod.applyLevelPolicy;
+  } catch {}
 
   const P = parsers();
   let parser;
@@ -60,8 +67,11 @@ function filterOutput(opts = {}) {
 
   let emitted;
   try {
-    const isAdaptive = opts.level === 'adaptive';
-    const level = ['conservative', 'balanced', 'aggressive'].includes(opts.level) ? opts.level : 'balanced';
+    const LEVEL_ALIAS = { safe: 'conservative', maximum: 'aggressive' };
+    const requestedLevel = LEVEL_ALIAS[opts.level] || opts.level;
+    const isAdaptive = requestedLevel === 'adaptive';
+    const level = ['conservative', 'balanced', 'aggressive'].includes(requestedLevel) ? requestedLevel : 'balanced';
+    if (!isAdaptive) config = applyLevelPolicy(config, level);
     if (isAdaptive) {
       // Core algorithm: confidence ladder with learned thresholds.
       const { filterAdaptive } = require('./adaptive');

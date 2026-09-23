@@ -9,7 +9,7 @@
 
 /** Build the paired 2x2 outcome table from run records.
  *  Returns {bothPass, rawOnly, slimoutOnly, bothFail}. */
-export function outcomeTable(pairs) {
+function outcomeTable(pairs) {
   const t = { bothPass: 0, rawOnly: 0, slimoutOnly: 0, bothFail: 0 };
   for (const p of pairs || []) {
     const r = !!p.rawSuccess;
@@ -27,7 +27,7 @@ export function outcomeTable(pairs) {
  * Two-sided p = 2 * P(X <= min(b,c)) under Binomial(min+max, 0.5),
  * computed with exact rational-free log-gamma to survive large n.
  */
-export function mcnemarExact(b, c) {
+function mcnemarExact(b, c) {
   const n = b + c;
   if (n === 0) return { b, c, p: 1, note: 'no discordant pairs' };
   const k = Math.min(b, c);
@@ -74,7 +74,7 @@ function wilson(x, n, z = 1.959963985) {
   return { p, lo: centre - half, hi: centre + half };
 }
 
-export function pairedNonInferiority(rawPassRawN, slimPassSlimN, margin = 0.05) {
+function pairedNonInferiority(rawPassRawN, slimPassSlimN, margin = 0.05) {
   const pr = wilson(rawPassRawN[0], rawPassRawN[1]);
   const ps = wilson(slimPassSlimN[0], slimPassSlimN[1]);
   if (pr.p == null || ps.p == null) return { applicable: false };
@@ -97,7 +97,7 @@ export function pairedNonInferiority(rawPassRawN, slimPassSlimN, margin = 0.05) 
  * Pair-level bootstrap CI for total-token reduction (secondary telemetry).
  * pairs: [{raw:{totalTokens}, slimout:{totalTokens}}]
  */
-export function bootstrapTokenReduction(pairs, { iterations = 4000, seed = 42 } = {}) {
+function bootstrapTokenReduction(pairs, { iterations = 4000, seed = 42 } = {}) {
   let a = seed >>> 0;
   const rnd = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const stats = [];
@@ -120,3 +120,5 @@ export function bootstrapTokenReduction(pairs, { iterations = 4000, seed = 42 } 
   const q = (qq) => +(stats[Math.floor(qq * (stats.length - 1))]).toFixed(2);
   return { reductionPct: point, ci: [q(0.025), q(0.975)], method: 'pair-bootstrap', iterations, n: usable.length };
 }
+
+module.exports = { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction };

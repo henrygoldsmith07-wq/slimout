@@ -3,13 +3,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
+const { splitCommandLine, PROTOCOL_VERSION, MODERN_PROTOCOL_VERSION, SUPPORTED_HANDSHAKE_VERSIONS } = require('../mcp/server');
 
-function startServer() {
-  const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
+function startServer(cwd) {
+  const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}) });
   let buf = '';
   let stderr = '';
   const pending = new Map();
@@ -55,6 +58,38 @@ function startServer() {
   return { child, request, notify, stop };
 }
 
+test('MCP command tokenizer preserves quotes, empty args, and Windows backslashes', () => {
+  assert.deepEqual(
+    splitCommandLine('node -e "console.log(\\"hello world\\")" "two words" ""'),
+    ['node', '-e', 'console.log("hello world")', 'two words', '']
+  );
+  assert.deepEqual(
+    splitCommandLine('tool "C:\\Program Files\\demo" plain\\path'),
+    ['tool', 'C:\\Program Files\\demo', 'plain\\path']
+  );
+  assert.throws(() => splitCommandLine('node -e "unterminated'), /Unterminated quoted argument/);
+});
+
+test('MCP command tokenizer rejects unquoted shell syntax but allows it inside quoted argv', () => {
+  for (const command of [
+    'npm test && echo done',
+    'npm test | tee log.txt',
+    'node a.js; node b.js',
+    'cat input > output',
+    'cat < input',
+    'echo $(whoami)',
+    'echo `whoami`',
+    'echo first\nsecond',
+  ]) {
+    assert.throws(() => splitCommandLine(command), /Shell .*not supported|Shell operators are not supported/);
+  }
+
+  assert.deepEqual(
+    splitCommandLine('node -e "console.log(\\"a|b;c>d<e&&f\\")"'),
+    ['node', '-e', 'console.log("a|b;c>d<e&&f")']
+  );
+});
+
 const FAILING_OUTPUT = [
   'FAIL src/add.test.js > adds numbers',
   'AssertionError: expected 3 to equal 2',
@@ -79,6 +114,58 @@ test('mcp server: initialize handshake', async () => {
   } finally { await s.stop(); }
 });
 
+test('mcp server: advertises the 2026 modern era through server/discover', async () => {
+  const s = startServer();
+  try {
+    const discover = await s.request('server/discover', {
+      _meta: {
+        'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION,
+        'io.modelcontextprotocol/clientInfo': { name: 'slimout-test', version: '1.0.0' },
+      },
+    });
+
+    assert.ok(discover.result.supportedVersions.includes(MODERN_PROTOCOL_VERSION));
+    assert.ok(discover.result.supportedVersions.includes(PROTOCOL_VERSION));
+    assert.deepEqual(discover.result.capabilities, { tools: {} });
+    assert.equal(
+      discover.result._meta['io.modelcontextprotocol/serverInfo'].version,
+      require('../package.json').version
+    );
+
+    // Modern clients do not send initialize; tools must be usable directly.
+    const list = await s.request('tools/list', {
+      _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
+    });
+    assert.equal(list.result.tools.length, 4);
+    assert.equal(
+      list.result._meta['io.modelcontextprotocol/serverInfo'].name,
+      'slimout'
+    );
+
+    const version = await s.request('tools/call', {
+      name: 'slimout_version',
+      arguments: {},
+      _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
+    });
+    assert.equal(JSON.parse(version.result.content[0].text).version, require('../package.json').version);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: negotiates supported handshake versions and falls back to latest', async () => {
+  const s = startServer();
+  try {
+    for (const version of SUPPORTED_HANDSHAKE_VERSIONS) {
+      const res = await s.request('initialize', { protocolVersion: version });
+      assert.equal(res.result.protocolVersion, version);
+    }
+    const modernViaLegacyHandshake = await s.request('initialize', { protocolVersion: MODERN_PROTOCOL_VERSION });
+    assert.equal(modernViaLegacyHandshake.result.protocolVersion, PROTOCOL_VERSION);
+
+    const fallback = await s.request('initialize', { protocolVersion: '2099-01-01' });
+    assert.equal(fallback.result.protocolVersion, PROTOCOL_VERSION);
+  } finally { await s.stop(); }
+});
+
 test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
   const s = startServer();
   try {
@@ -88,6 +175,13 @@ test('mcp server: tools/list exposes exactly the four slimout tools', async () =
     const names = res.result.tools.map((t) => t.name).sort();
     assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
+    const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
+    const gainTool = res.result.tools.find((t) => t.name === 'slimout_gain');
+    assert.ok(filterTool.inputSchema.properties.cwd);
+    assert.ok(gainTool.inputSchema.properties.cwd);
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('safe'));
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('maximum'));
+    assert.ok(filterTool.inputSchema.properties.level.enum.includes('adaptive'));
   } finally { await s.stop(); }
 });
 
@@ -108,6 +202,209 @@ test('mcp server: slimout_run executes a command and returns compressed output',
 
     const bad = await s.request('tools/call', { name: 'slimout_run', arguments: {} });
     assert.equal(bad.error.code, -32602);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: slimout_run accepts exact argv and rejects invalid cwd', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.error('FAIL quoted path test'); console.error('AssertionError: spaced argument survived'); process.exit(1)"],
+      },
+    });
+    assert.equal(res.error, undefined);
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.exitCode, 1);
+    assert.match(parsed.output, /FAIL|AssertionError/);
+
+    const badCwd = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: [process.execPath, '-e', 'process.exit(0)'], cwd: path.join(__dirname, '__definitely_missing__') },
+    });
+    assert.equal(badCwd.error.code, -32602);
+    assert.match(badCwd.error.message, /Invalid cwd/);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: one request cwd never leaks into the next request', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-isolation-'));
+  const nested = path.join(root, 'nested');
+  fs.mkdirSync(nested);
+  const s = startServer(root);
+  try {
+    const first = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', 'console.log(process.cwd())'],
+        cwd: 'nested',
+      },
+    });
+    const firstPayload = JSON.parse(first.result.content[0].text);
+    assert.equal(firstPayload.output.trim(), nested);
+
+    const second = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', 'console.log(process.cwd())'],
+      },
+    });
+    const secondPayload = JSON.parse(second.result.content[0].text);
+    assert.equal(secondPayload.output.trim(), root);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: run honors the target project compression tier', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-project-tier-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
+    aggressiveness: 'conservative',
+    parsers: { generic: { maxLines: 2 } },
+  }));
+
+  const script = "for (let i=0;i<30;i++) console.error('Error: project failure '+i); process.exit(1)";
+  const s = startServer(root);
+  try {
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', script],
+        cwd: 'project',
+      },
+    });
+    const payload = JSON.parse(res.result.content[0].text);
+    const lines = payload.output.split('\n').filter(Boolean);
+    assert.equal(payload.exitCode, 1);
+    assert.ok(lines.length > 4, `conservative project tier should not use balanced maxLines=2 cap: ${lines.length}`);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: stats labels never persist secret command arguments', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-secret-stats-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(project);
+  const token = 'ghp_' + 'E'.repeat(30);
+  const s = startServer(root);
+  try {
+    await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, token],
+        cwd: 'project',
+      },
+    });
+
+    const stats = fs.readFileSync(path.join(project, '.slimout', 'stats.json'), 'utf8');
+    assert.doesNotMatch(stats, new RegExp(token));
+    assert.match(stats, /REDACTED/);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: gain can read stats from the same explicit project cwd used by run', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-gain-cwd-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(project);
+  const s = startServer(root);
+  try {
+    await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.log('hello from project')"],
+        cwd: 'project',
+      },
+    });
+
+    const gain = await s.request('tools/call', {
+      name: 'slimout_gain',
+      arguments: { cwd: 'project' },
+    });
+    const payload = JSON.parse(gain.result.content[0].text);
+    assert.equal(payload.cwd, project);
+    assert.match(payload.text, /node -e|efficiency|saved/i);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: filter cwd selects project config without mutating server cwd', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-filter-cwd-'));
+  const project = path.join(root, 'project');
+  fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
+    parsers: { generic: { maxLines: 2 } },
+  }));
+  const s = startServer(root);
+  try {
+    const noisy = Array.from({ length: 12 }, (_, i) => `Error: generic failure ${i}`).join('\n');
+    const filtered = await s.request('tools/call', {
+      name: 'slimout_filter',
+      arguments: {
+        output: noisy,
+        exitCode: 1,
+        parserName: 'generic',
+        cwd: 'project',
+      },
+    });
+    const payload = JSON.parse(filtered.result.content[0].text);
+    assert.equal(payload.parser, 'generic');
+    assert.ok(payload.output.split('\n').filter(Boolean).length < 12);
+
+    const run = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: [process.execPath, '-e', 'console.log(process.cwd())'] },
+    });
+    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), root);
+  } finally {
+    await s.stop();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('mcp server: relative cwd records stats in the resolved execution directory', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-'));
+  fs.mkdirSync(path.join(root, 'sub'));
+  const s = startServer(root);
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: {
+        argv: [process.execPath, '-e', "console.log('ok')"],
+        cwd: 'sub',
+      },
+    });
+    assert.equal(res.error, undefined);
+    assert.equal(fs.existsSync(path.join(root, 'sub', '.slimout', 'stats.json')), true);
+    assert.equal(fs.existsSync(path.join(root, 'sub', 'sub', '.slimout', 'stats.json')), false);
+  } finally { await s.stop(); }
+});
+
+test('mcp server: missing executable returns exit 127 with the spawn diagnostic', async () => {
+  const s = startServer();
+  try {
+    await s.request('initialize', {});
+    const res = await s.request('tools/call', {
+      name: 'slimout_run',
+      arguments: { argv: ['__slimout_command_that_does_not_exist__'] },
+    });
+    assert.equal(res.error, undefined);
+    const parsed = JSON.parse(res.result.content[0].text);
+    assert.equal(parsed.exitCode, 127);
+    assert.match(parsed.output, /failed to spawn/i);
+    assert.match(parsed.output, /__slimout_command_that_does_not_exist__/);
   } finally { await s.stop(); }
 });
 

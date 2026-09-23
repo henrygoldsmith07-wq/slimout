@@ -1,6 +1,8 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import { agentTokenReport, renderAgentTokensMd, FAIL_THRESHOLD } from '../benchmark/agent-tokens.js';
+'use strict';
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const { agentTokenReport, renderAgentTokensMd, FAIL_THRESHOLD } = require('../benchmark/agent-tokens');
 
 function run(taskId, arm, { input, output, turns = 3, toolCalls = 4, retries = 0, success = true }) {
   return {

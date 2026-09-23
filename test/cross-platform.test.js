@@ -13,6 +13,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { PARSERS, pickParser } = require('../src/parsers');
 const { loadConfig } = require('../src/config');
+const { runCommand, hasUnsafeCmdMeta } = require('../src/run');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
@@ -142,8 +143,41 @@ test('cross-platform: ./gradlew with forward and backslash argv both detect grad
 });
 
 // ---------------------------------------------------------------------------
+// Windows cmd.exe shim safety (pure checks run on every platform)
+// ---------------------------------------------------------------------------
+
+test('cross-platform: Windows shell-control metacharacters are detected', () => {
+  for (const arg of ['a&b', 'a|b', 'a>b', 'a<b', 'a^b', '%PATH%', 'line\nnext']) {
+    assert.equal(hasUnsafeCmdMeta(arg), true, arg);
+  }
+  for (const arg of ['--grep=hello world', 'C:\\Program Files\\node', 'plain-value', 'name=(safe)']) {
+    assert.equal(hasUnsafeCmdMeta(arg), false, arg);
+  }
+});
+
+test('cross-platform: runCommand handles missing argv without throwing', () => {
+  const result = runCommand([]);
+  assert.equal(result.exitCode, 127);
+  assert.match(result.output, /missing command/);
+});
+
+// ---------------------------------------------------------------------------
 // Executable invocation + exit-code passthrough (real CLI, current platform)
 // ---------------------------------------------------------------------------
+
+test('cross-platform: runCommand cwd is explicit and never mutates the caller process', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-run-cwd-'));
+  const nested = path.join(root, 'nested');
+  fs.mkdirSync(nested);
+  const before = process.cwd();
+
+  const result = runCommand([process.execPath, '-e', 'console.log(process.cwd())'], { cwd: nested });
+
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.output.trim(), nested);
+  assert.equal(process.cwd(), before);
+  fs.rmSync(root, { recursive: true, force: true });
+});
 
 test('cross-platform: CLI passes through exit code 0 on success', () => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
@@ -195,6 +229,8 @@ test('cross-platform: package.json files entries exist on disk', () => {
   }
   assert.ok(pkg.bin['slimout'].endsWith('slimout.js'), 'bin entry points at slimout.js');
   assert.ok(fs.existsSync(path.join(__dirname, '..', pkg.bin['slimout'])), 'bin target missing');
+  assert.ok(pkg.bin.rtk && pkg.bin.rtk.endsWith('rtk-alias.js'), 'legacy rtk bin is declared');
+  assert.equal(pkg.files.some((entry) => /^benchmark\/?$/.test(entry)), false, 'benchmark corpus must not ship in the npm tarball');
 });
 
 test('cross-platform: engines floor is satisfied by the running node', () => {
