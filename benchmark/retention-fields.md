@@ -1,31 +1,31 @@
 # SLIMOUT retention — per-field accuracy
 
-Generated: 2026-08-25T06:17:30.711Z
-SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
-Corpus version: corpus-52-f25f6ab5
+Generated: 2026-09-28T13:38:14.818Z
+SLIMOUT commit: 22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf
+Corpus version: corpus-1146-4b00ddbc
 Tokenizer: o200k_base
 
-> Cases evaluated: 61 (synthetic + adversarial + captured). Captured logs are ground truth for real-world retention; synthetic shows parser robustness.
+> Cases evaluated: 815 (synthetic + adversarial + captured). Captured logs are ground truth for real-world retention; synthetic shows parser robustness.
 
 ## Per-field retention (all cases, where field appears in raw)
 
 | Field | Cases with field | Total instances | Retained | Retention | Cases perfect |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| filename | 49 | 198 | 66 | 33% | 73% |
-| path | 34 | 81 | 47 | 58% | 82% |
-| line number | 37 | 329 | 107 | 33% | 76% |
-| column | 33 | 323 | 102 | 32% | 73% |
-| VS-style positional ref | 1 | 1 | 1 | 100% | 100% |
-| error type | 47 | 62 | 61 | 98% | 98% |
-| failed test name | 10 | 22 | 22 | 100% | 100% |
-| expected value | 9 | 13 | 10 | 77% | 78% |
-| actual value | 5 | 6 | 4 | 67% | 60% |
-| relevant stack frame | 23 | 288 | 77 | 27% | 78% |
-| exit status | 13 | 16 | 15 | 94% | 92% |
-| command | 9 | 16 | 10 | 63% | 56% |
-| warning type | 6 | 11 | 9 | 82% | 67% |
-| root-cause context | 6 | 11 | 5 | 45% | 67% |
-| actionable remediation clues | 7 | 9 | 7 | 78% | 71% |
+| filename | 678 | 2894 | 841 | 29% | 78% |
+| path | 111 | 1172 | 133 | 11% | 40% |
+| line number | 179 | 2682 | 282 | 11% | 17% |
+| column | 165 | 2259 | 204 | 9% | 16% |
+| VS-style positional ref | 541 | 1835 | 1477 | 80% | 88% |
+| error type | 646 | 1044 | 992 | 95% | 95% |
+| failed test name | 16 | 114 | 91 | 80% | 88% |
+| expected value | 23 | 59 | 16 | 27% | 57% |
+| actual value | 13 | 54 | 4 | 7% | 23% |
+| relevant stack frame | 54 | 1397 | 165 | 12% | 52% |
+| exit status | 21 | 24 | 21 | 88% | 86% |
+| command | 110 | 163 | 31 | 19% | 19% |
+| warning type | 59 | 502 | 25 | 5% | 15% |
+| root-cause context | 21 | 42 | 9 | 21% | 38% |
+| actionable remediation clues | 97 | 16685 | 200 | 1% | 27% |
 
 > Critical fields (error type, failed test, exit status) must be ≥95% retained. Filename/line/stack include passing-noise and internal frames that are intentionally collapsed, so their overall pct is lower by design — per-parser tables show the failure-relevant retention.
 
@@ -35,22 +35,23 @@ Tokenizer: o200k_base
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | cargo | 100% | 100% | 100% | 100% | — | 100% | — | — | — | — | — | — | 50% | 0% | 0% |
 | eslint | 100% | 100% | 100% | 100% | — | 100% | — | — | — | — | — | 100% | 100% | — | 100% |
-| generic | 20% | 61% | 83% | 83% | — | 100% | — | 33% | 50% | 85% | 80% | 64% | 100% | 100% | 100% |
+| generic | 9% | 5% | 23% | 26% | — | 74% | 100% | 33% | 50% | 66% | 67% | 14% | 10% | 67% | 2% |
 | gha | 75% | — | 67% | 67% | — | 100% | — | — | — | 67% | 100% | 50% | — | — | — |
 | go-test | 100% | — | 100% | — | — | 100% | 100% | — | — | — | — | — | — | — | — |
-| gradle | 100% | 100% | 100% | 100% | — | 100% | 100% | — | — | — | 100% | — | — | 100% | 100% |
+| gradle | 13% | 50% | 11% | 11% | — | 100% | 100% | — | — | — | 100% | 0% | 0% | 50% | 50% |
 | k8s | — | — | — | — | — | 100% | — | — | — | — | — | — | 100% | — | — |
 | maven | 100% | 100% | — | — | — | 100% | — | — | — | — | 100% | — | — | — | — |
 | next | 100% | 100% | 100% | 100% | — | 100% | — | — | — | 100% | — | — | — | 100% | — |
-| pytest | 100% | 100% | 100% | — | — | 100% | 100% | 100% | 100% | — | — | — | — | — | — |
-| ruff | 100% | — | 1% | 1% | — | 0% | — | — | — | 1% | — | — | — | — | — |
+| pm | 0% | 0% | 3% | 3% | — | 50% | — | 0% | 0% | 6% | — | 0% | 0% | — | 0% |
+| pytest | 1% | 100% | 100% | — | — | 14% | 100% | 100% | 100% | — | — | 0% | 0% | — | 1% |
+| ruff | 76% | 100% | 2% | 2% | — | 40% | — | — | — | 2% | — | — | 0% | — | 0% |
 | terraform | 100% | — | — | — | — | 100% | — | — | — | — | — | — | — | — | — |
-| tsc | 63% | 50% | 77% | 77% | 100% | 100% | — | — | — | 0% | — | — | — | — | — |
-| vitest | 34% | 33% | 65% | 67% | — | 100% | 100% | 89% | 67% | 100% | 100% | — | — | — | — |
+| tsc | 87% | 65% | 11% | 11% | 80% | 98% | — | — | — | 0% | — | 80% | — | 0% | 46% |
+| vitest | 10% | 9% | 5% | 5% | — | 90% | 73% | 26% | 4% | 6% | 100% | 0% | 0% | 0% | 9% |
 
 ## Failing cases (any field <100% where critical)
 
-> 16 case(s) lost a critical field:
+> 242 case(s) lost a critical field:
 
 | File | Parser | Field | Missing |
 | --- | --- | --- | --- |
@@ -79,16 +80,23 @@ Tokenizer: o200k_base
 | real-git-diff.log | generic | filename | github/workflows/rtk.yml, apps/revise/e2e/answer-corpus.spec.ts |
 | real-node-test-fail.log | vitest | filename | Node.js |
 | real-node-test-fail.log | vitest | line_number | :152, :219:10 |
-| synthetic/vitest | vitest | filename | src/lib/foo0.test.ts, src/lib/foo1.test.ts |
-| synthetic/stack | generic | filename | node_modules/vitest/dist/run.js |
-| synthetic/stack | generic | line_number | :95:5 |
+| npm-build-ms-build-out.log | generic | filename | Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\ms\tsdown.config.ts, src\index.ts |
+| npm-build-ms-build-err.log | gradle | filename | Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown-plugin-dts/dist/index.js, Users/henry/AppData/Local/Temp/opencode/rtk-standalone/.corpus-cache/repos/ms/node_modules/rolldown/dist/shared/bindingify-input-options-COG1sboO.mjs |
+| npm-build-ms-build-err.log | gradle | line_number | :781:24, :1569:30 |
+| npm-build-ms-build.log | gradle | filename | Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\ms\tsdown.config.ts, src\index.ts |
+| npm-build-ms-build.log | gradle | line_number | :781:24, :1569:30 |
+| npm-install-express-install-err.log | generic | filename | registry.npmjs.org/ipaddr.js, ipaddr.js |
+| npm-install-express-install.log | generic | filename | registry.npmjs.org/ipaddr.js, ipaddr.js |
+| mocha-express-test-out.log | vitest | filename | express.json, Users\henry\AppData\Local\Temp\opencode\rtk-standalone\.corpus-cache\repos\express\node_modules\supertest\lib\test.js |
+| mocha-express-test-out.log | vitest | line_number | :504:21, :308:13 |
+| mocha-express-test-out.log | vitest | stack_frame | at Context.<anonymous> (test\res.download.js:40:10, at Context.<anonymous> (test\res.download.js:54:10 |
 
 ## Provenance
 
 ```
-slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+slimout commit: 22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf
 benchmark: 0.4.0
-corpus: corpus-52-f25f6ab5
-os: Windows_NT 10.0.26200 x64
-date: 2026-08-25T06:17:30.711Z
+corpus: corpus-1146-4b00ddbc
+os: Windows_NT 10.0.19045 x64
+date: 2026-09-28T13:38:14.818Z
 ```

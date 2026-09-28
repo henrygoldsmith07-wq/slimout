@@ -286,6 +286,10 @@ async function main() {
 
   const result = {
     generatedAt: new Date().toISOString(),
+    // Commit provenance. NOTE: the `byProvenance` field below is a different
+    // thing entirely — it buckets the corpus by how each sample was captured
+    // (synthetic / adversarial / captured). This field ties the run to a commit.
+    provenance: require('../src/provenance').collectProvenance({ benchmarkName: 'competitor' }),
     corpusFiles: rows.length,
     rtk: rtk ? { version: rtk.version, bin: rtk.bin } : null,
     iters,

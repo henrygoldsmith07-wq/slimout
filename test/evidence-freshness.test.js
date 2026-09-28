@@ -122,6 +122,28 @@ test('a commit that touches only docs does not invalidate evidence', () => {
   }
 });
 
+test('every declared benchmark artifact generator stamps commit provenance', () => {
+  // Regression guard: results/retention/detection/competitor/agent-solve used to
+  // write artifacts with only a `generatedAt` timestamp, so the freshness gate
+  // reported them as NO-PROV — evidence that could not be tied to any commit
+  // and therefore could not be verified. Each generator must record provenance.
+  const GENERATORS = [
+    'benchmark/run.js',
+    'benchmark/retention.js',
+    'benchmark/detection.js',
+    'benchmark/competitor.js',
+    'benchmark/agent-solve.js',
+  ];
+  const root = path.join(__dirname, '..');
+  for (const rel of GENERATORS) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.match(src, /collectProvenance/,
+      `${rel} writes a generated artifact but never stamps provenance`);
+    assert.match(src, /provenance:/,
+      `${rel} collects provenance but does not attach it to its output`);
+  }
+});
+
 test('the repository itself reports a computable current commit', () => {
   assert.match(currentCommit(), /^[0-9a-f]{40}$/);
 });

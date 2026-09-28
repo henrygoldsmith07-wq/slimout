@@ -1,5 +1,30 @@
 {
-  "generatedAt": "2026-08-25T06:17:43.000Z",
+  "generatedAt": "2026-09-28T13:37:23.280Z",
+  "provenance": {
+    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "slimoutShortCommit": "22a59dd",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "taskId": null,
+    "model": null,
+    "modelSettings": null,
+    "environment": {
+      "node": "v24.19.0",
+      "platform": "win32",
+      "arch": "x64",
+      "osRelease": "10.0.19045",
+      "osType": "Windows_NT",
+      "cpus": 4,
+      "totalMemMB": 16322,
+      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "ci": false
+    },
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-09-28T13:37:27.186Z",
+    "nodeVersion": "v24.19.0",
+    "benchmarkName": "agent-solve"
+  },
   "tokenizer": "o200k_base",
   "rows": [
     {

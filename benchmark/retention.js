@@ -117,7 +117,11 @@ if (require.main === module) {
   console.log(markdown);
   if (write) {
     fs.writeFileSync(path.join(__dirname, 'retention.md'), markdown);
-    fs.writeFileSync(path.join(__dirname, 'retention.json'), JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2));
+    fs.writeFileSync(path.join(__dirname, 'retention.json'), JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    provenance: require('../src/provenance').collectProvenance({ benchmarkName: 'retention' }),
+    rows,
+  }, null, 2));
     console.log('[slimout retention] wrote benchmark/retention.md and retention.json');
   }
   const broken = rows.filter(r => r.criticalNeedles.length && !r.criticalRetained);

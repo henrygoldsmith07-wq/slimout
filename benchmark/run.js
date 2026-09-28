@@ -104,7 +104,15 @@ function run({ writeJson = false } = {}) {
   md.push('> Representative datasets: GitHub Actions, JSON/search results, CLI verbose, diff, stack, NDJSON, JUnit, SARIF, ANSI, Unicode — plus all 15+ tool parsers.');
   md.push('> Latency: p50/p95 measured in benchmark/perf.js (separate harness).');
 
-  const jsonPayload = { generatedAt: new Date().toISOString(), tokenizer: enc, rows };
+  // Provenance records the exact commit, corpus and environment the numbers
+  // came from, so scripts/evidence-freshness.js can tell whether a generated
+  // artifact still describes the shipped runtime.
+  const jsonPayload = {
+    generatedAt: new Date().toISOString(),
+    provenance: require('../src/provenance').collectProvenance({ benchmarkName: 'run' }),
+    tokenizer: enc,
+    rows,
+  };
   if (writeJson) {
     fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(jsonPayload, null, 2));
   }

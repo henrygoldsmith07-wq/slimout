@@ -73,7 +73,12 @@ function run({ writeArtifacts = false } = {}) {
   const markdown = render(rows);
   if (writeArtifacts) {
     fs.writeFileSync(path.join(__dirname, 'agent-solve.md'), markdown);
-    fs.writeFileSync(path.join(__dirname, 'agent-solve.json'), JSON.stringify({ generatedAt: new Date().toISOString(), tokenizer: encodingName(), rows }, null, 2));
+    fs.writeFileSync(path.join(__dirname, 'agent-solve.json'), JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    provenance: require('../src/provenance').collectProvenance({ benchmarkName: 'agent-solve' }),
+    tokenizer: encodingName(),
+    rows,
+  }, null, 2));
   }
   return { rows, markdown };
 }

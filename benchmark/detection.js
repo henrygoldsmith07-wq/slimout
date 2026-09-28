@@ -94,7 +94,11 @@ function run({ writeArtifacts = false } = {}) {
   const markdown = render(rows);
   if (writeArtifacts) {
     fs.writeFileSync(path.join(__dirname, 'detection.md'), markdown);
-    fs.writeFileSync(path.join(__dirname, 'detection.json'), JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2));
+    fs.writeFileSync(path.join(__dirname, 'detection.json'), JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    provenance: require('../src/provenance').collectProvenance({ benchmarkName: 'detection' }),
+    rows,
+  }, null, 2));
   }
   return { rows, markdown };
 }

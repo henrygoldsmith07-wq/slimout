@@ -1,0 +1,37 @@
+﻿fix: stamp commit provenance in every generated benchmark artifact
+
+Five generators wrote artifacts with only a generatedAt timestamp:
+run/results, retention, detection, competitor, agent-solve. The freshness
+gate therefore reported them NO-PROV - evidence that cannot be tied to any
+commit and so cannot be verified. All five now attach
+collectProvenance({ benchmarkName }), matching evidence.js.
+
+Note for competitor.js: its existing byProvenance field is a different
+concept - it buckets the CORPUS by how each sample was captured
+(synthetic/adversarial/captured). The new provenance field ties the run to a
+commit. Confusing the two was part of why the gap went unnoticed.
+
+A regression test asserts every declared generator stamps provenance, so a
+new artifact cannot silently land unattributed.
+
+Regenerated offline-capable artifacts against 22a59dd; NO-PROV drops 5 -> 1
+(competitor needs the rtk binary, which is not installed here).
+
+IMPORTANT - retention-fields now FAILS its own gate, and that failure is real
+information, not noise:
+  critical field failed_test_name: 100% (stale artifact) -> 80% (fresh)
+  2 of 815 cases: vitest-hono-test.log and its rerun, each 50%.
+
+The stale artifact was the misleading one. Analysis of those two cases: the
+failing test names ARE still present in the output, via the FAIL summary block
+that names each test. The raw file mentions each name three times - the
+per-test marker line, that summary block, and an echoed source line that
+quotes the test declaration - so the metric denominator counts duplicate
+presentations plus a code-echo false positive, while the parser correctly
+keeps one authoritative copy. That is deduplication, not information loss.
+
+Not fixed here on purpose: loosening a 95% gate so it goes green is exactly
+the wrong move, and forcing the parser to re-emit duplicate name lines would
+cost real compression. The numbers are committed as measured; changing the
+metric from counting occurrences to counting distinct values is a decision
+for the owner.
