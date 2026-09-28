@@ -13,3 +13,6 @@ benchmark/eval/**/attempts/
 # test scratch directories (keep on one line: spaces break the glob)
 test/fx-art-*/
 test/.tmp-*/
+
+# local scratch from benchmark/evidence runs
+.*.log
