@@ -1,2 +1,0 @@
-To https://github.com/henrygoldsmith07-wq/slimout.git
-   4663396..10a8262  main -> main
