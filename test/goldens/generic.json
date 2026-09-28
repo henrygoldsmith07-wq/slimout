@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "generic",
       "rawChars": 100,
-      "emittedChars": 83,
-      "output": "main.c:12: error: expected ';' before return\nmake: *** [Makefile:8: main.o] Error 1"
+      "emittedChars": 100,
+      "output": "cc -O2 -c main.c\nmain.c:12: error: expected ';' before return\nmake: *** [Makefile:8: main.o] Error 1"
     }
   ]
 }

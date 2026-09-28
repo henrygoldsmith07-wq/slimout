@@ -130,7 +130,6 @@ module.exports = {
   LEVEL_ALIAS,
   DISPLAY_LEVEL,
   CANONICAL_LEVELS,
-  isCanonicalLevel: (l) => CANONICAL_LEVELS.indexOf(l) !== -1,
   displayLevel,
   canonicalLevel,
   resolvePolicy,

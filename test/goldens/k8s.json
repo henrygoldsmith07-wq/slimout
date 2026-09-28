@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "k8s",
       "rawChars": 167,
-      "emittedChars": 113,
-      "output": "Error from server (CrashLoopBackOff): pod \"web-7d9f\" crashed\nweb-7d9f    0/1     CrashLoopBackOff   5          3m"
+      "emittedChars": 167,
+      "output": "Error from server (CrashLoopBackOff): pod \"web-7d9f\" crashed\nNAME        READY   STATUS             RESTARTS   AGE\nweb-7d9f    0/1     CrashLoopBackOff   5          3m"
     }
   ]
 }

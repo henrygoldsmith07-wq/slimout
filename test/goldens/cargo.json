@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "cargo",
       "rawChars": 193,
-      "emittedChars": 106,
-      "output": "error[E0308]: mismatched types\n --> src/main.rs:4:20\nerror: could not compile `demo` due to previous error"
+      "emittedChars": 193,
+      "output": "error[E0308]: mismatched types\n --> src/main.rs:4:20\n  |\n4 |     let x: u32 = \"hi\";\n  |                  ^^^^ expected `u32`, found `&str`\n\nerror: could not compile `demo` due to previous error"
     }
   ]
 }

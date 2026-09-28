@@ -150,6 +150,45 @@ test('MCP reports a version equal to package.json', () => {
   assert.equal(execFileSync('node', [BIN, 'version'], { encoding: 'utf8' }).trim(), `slimout ${pkgVersion}`);
 });
 
+test('CLI and API agree when contextWindow expansion applies', () => {
+  // Regression: the CLI ran a causal-context expansion pass (prioritize/
+  // withContext) that the API pipeline did not, so the SAME project config
+  // produced 169 chars from the CLI and 71 from the API. The existing parity
+  // test did not catch it because its fixture is small enough that the
+  // expansion is a no-op. Use input where the expansion actually fires.
+  const dir = tempProject({ aggressiveness: 'balanced', contextWindow: 2 });
+  const lines = ['FAIL src/deep.test.js > deep case'];
+  for (let i = 0; i < 40; i++) lines.push(`  filler line ${i}`);
+  lines.push('AssertionError: expected 4 to equal 5');
+  for (let i = 0; i < 40; i++) lines.push(`  more filler ${i}`);
+  const output = lines.join('\n');
+
+  let cliOut;
+  try {
+    cliOut = execFileSync('node', [BIN, 'err', '--stdin', '--json', '--level=balanced', '--exit-code=1'],
+      { cwd: dir, input: output, encoding: 'utf8' });
+  } catch (e) {
+    cliOut = e.stdout; // exits 1 because the fixture is a failure
+  }
+  const cli = JSON.parse(cliOut);
+  const api = filterOutput({ argv: ['vitest'], output, exitCode: 1, level: 'balanced', cwd: dir, includeTokens: false });
+  assert.equal(cli.emittedChars, api.emittedChars, 'context expansion must apply identically in both');
+  assert.equal(cli.output.trim(), api.output.trim(), 'outputs must be byte-identical');
+});
+
+test('the pipeline applies context expansion the CLI applies', () => {
+  const dir = tempProject({ aggressiveness: 'balanced', contextWindow: 2 });
+  const lines = ['FAIL src/deep.test.js > deep case'];
+  for (let i = 0; i < 40; i++) lines.push(`  filler line ${i}`);
+  lines.push('AssertionError: expected 4 to equal 5');
+  for (let i = 0; i < 40; i++) lines.push(`  more filler ${i}`);
+  const output = lines.join('\n');
+  const withWindow = filterOutput({ argv: ['vitest'], output, exitCode: 1, level: 'balanced', contextWindow: 2, cwd: dir, includeTokens: false });
+  const withoutWindow = filterOutput({ argv: ['vitest'], output, exitCode: 1, level: 'balanced', contextWindow: 0, cwd: dir, includeTokens: false });
+  assert.ok(withWindow.emittedChars > withoutWindow.emittedChars,
+    'a wider context window must actually re-admit surrounding lines');
+});
+
 function mcpCall(requests) {
   const child = spawn(process.execPath, [BIN, 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
   const wanted = new Set(requests.map((r) => r.id));

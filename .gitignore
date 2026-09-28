@@ -14,10 +14,20 @@ benchmark/eval/**/attempts/
 test/fx-art-*/
 test/.tmp-*/
 
-# local scratch from background benchmark/test runs
+# local scratch from background benchmark/test/push runs
 .*.log
 .*.err
-.*pid
+
+# push/test redirect output: these are created by background helper runs and
+# are never part of the project. Matched with and without a leading dot.
+*.pid
+*.pid.txt
+pushout.txt
+pushpid.txt
+pusherr.txt
+pe.txt
+po.txt
+ppid.txt
 
 # legacy RTK dir: still read for backwards compatibility, but its generated
 # stats file is local state, not something to track

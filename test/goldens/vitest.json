@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "vitest",
       "rawChars": 266,
-      "emittedChars": 224,
-      "output": " ❯ src/add.test.js (2 tests | 1 failed) 8ms\n   × adds wrong 12ms\n     → expected 4 to be 5\n FAIL  src/add.test.js > adds wrong\nAssertionError: expected 4 to be 5\n Test Files  1 failed (1)\n      Tests  1 failed | 1 passed (2)"
+      "emittedChars": 266,
+      "output": " RUN  v1.6.0 C:/repo\n\n ❯ src/add.test.js (2 tests | 1 failed) 8ms\n   ✓ adds numbers\n   × adds wrong 12ms\n     → expected 4 to be 5\n\n FAIL  src/add.test.js > adds wrong\nAssertionError: expected 4 to be 5\n\n Test Files  1 failed (1)\n      Tests  1 failed | 1 passed (2)"
     }
   ]
 }

@@ -12,8 +12,8 @@
       "exitCode": 1,
       "parser": "next",
       "rawChars": 206,
-      "emittedChars": 162,
-      "output": "Failed to compile.\n./app/page.tsx\nType error: Type '{ children: never[] }' has no properties in common with type 'Props'.\n> Build failed because of webpack errors"
+      "emittedChars": 206,
+      "output": "Failed to compile.\n\n./app/page.tsx\nType error: Type '{ children: never[] }' has no properties in common with type 'Props'.\n\n   L6:5 export default function Page() {\n\n> Build failed because of webpack errors"
     }
   ]
 }
