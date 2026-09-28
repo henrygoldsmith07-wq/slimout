@@ -64,7 +64,11 @@ function checkTokenizer() {
 }
 
 function checkConfig(cwd) {
-  const cfgPath = findConfig(cwd);
+  // findConfig returns { path, scope }; the scope marks whether the file came
+  // from the repository (untrusted for executable settings) or the user's own
+  // global config (trusted).
+  const found = findConfig(cwd);
+  const cfgPath = found && found.path;
   if (!cfgPath) {
     // Still run under capture so env-var weirdness can't print mid-check.
     const { config } = loadConfigCapturingWarnings(cwd);

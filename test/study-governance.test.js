@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } from '../benchmark/paired-stats.js';
 import { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } from '../benchmark/freeze-study.js';
@@ -63,13 +64,20 @@ describe('treatment freeze + artifact manifest', () => {
   });
 
   it('artifacts manifest detects tampering', () => {
-    const dir = fs.mkdtempSync(path.join(import.meta.dirname, 'fx-art-'));
-    fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
-    writeArtifactsManifest(dir);
-    assert.equal(verifyArtifactsManifest(dir).ok, true);
-    fs.writeFileSync(path.join(dir, 'a.txt'), 'tampered');
-    const v = verifyArtifactsManifest(dir);
-    assert.equal(v.ok, false);
-    assert.equal(v.mismatch, 1);
+    // Fixtures belong in the OS temp dir, not the repository tree: creating
+    // them next to the sources left untracked fx-art-* directories behind
+    // after every run (the .gitignore entry meant to hide them was corrupted).
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-fx-art-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
+      writeArtifactsManifest(dir);
+      assert.equal(verifyArtifactsManifest(dir).ok, true);
+      fs.writeFileSync(path.join(dir, 'a.txt'), 'tampered');
+      const v = verifyArtifactsManifest(dir);
+      assert.equal(v.ok, false);
+      assert.equal(v.mismatch, 1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

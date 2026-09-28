@@ -500,11 +500,33 @@ npm i -g slimout
 npx slimout err npm test
 ```
 
-Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling. Startup is < 30ms (single `require`, no async).
+Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer-accurate counts — falls back to chars/4 if unavailable). Cross-platform (Windows/macOS/Linux); `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB and binary-safe NUL handling.
+
+Startup is dominated by Node process launch. The tokenizer (the single most expensive import) is **not loaded** on paths that never print a token count — `slimout --version`, plain `slimout err <cmd>` and plain truncate runs skip it entirely, and load it only for `--json` / `--stats` / `--explain` / OTel.
 
 ## Compatibility
 
-See [COMPATIBILITY.md](./COMPATIBILITY.md). CI (`.github/workflows/slimout.yml`) runs the full suite on **Ubuntu, Windows and macOS** at Node 20, plus Node 18/22 on Linux — type-check + `npm test` + `benchmark/run.js` + `benchmark/families.js` + `benchmark/detection.js` + `benchmark/retention.js` + `benchmark/retention-fields.js` + `benchmark/paired.js --count=250` + `benchmark/levels.js --count=250` + `benchmark/thresholds.js` (zero-loss gate on the learned adaptive bars) + `benchmark/agent-solve.js` + `benchmark/agent-live.js` + `benchmark/perf.js` + `npm pack --dry-run`.
+See [COMPATIBILITY.md](./COMPATIBILITY.md).
+
+CI (`.github/workflows/slimout.yml`) runs a matrix of **Node 18/20/22 on Ubuntu, macOS and Windows** — `type-check` + the complete test suite + the offline benchmark smokes + `npm pack --dry-run`. A separate, cheap `evidence-freshness` job runs on every push and blocks the release when benchmark artifacts describe a different commit (see [Evidence freshness](#evidence-freshness)). Publishing re-checks freshness and depends on every matrix job passing, so a release cannot come from a partially verified commit.
+
+The full benchmark suite (`npm run verify`) is intentionally **not** part of normal CI; run it deliberately, as documented in `package.json`.
+
+### MCP
+
+The stdio server speaks JSON-RPC 2.0 and implements the `2024-11-05` protocol revision. `mcp/server.js` exports `SUPPORTED_PROTOCOL_VERSIONS`, and `test/mcp-protocol.test.js` asserts that the list and the tests agree — so the repository never claims a protocol version it has not exercised. Compatibility beyond that list is not claimed.
+
+## Evidence freshness
+
+Generated benchmark artifacts record the exact commit, version, corpus hash, environment and configuration they were produced from. A release must not present claims measured on materially different code, so:
+
+```bash
+node scripts/evidence-freshness.js          # exits 1 if release-critical evidence is stale
+node scripts/evidence-freshness.js --strict # also fail on non-critical staleness
+node scripts/evidence-freshness.js --json   # machine-readable
+```
+
+Stale evidence is fixed by **re-running the benchmark that owns the artifact** (for example `node benchmark/evidence.js --write`). Generated numbers are never hand-edited.
 
 ## Development
 

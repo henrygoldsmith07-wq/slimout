@@ -5,8 +5,8 @@
       "exitCode": 0,
       "parser": "cargo",
       "rawChars": 193,
-      "emittedChars": 33,
-      "output": "✓ cargo — ok (6 lines suppressed)"
+      "emittedChars": 193,
+      "output": "error[E0308]: mismatched types\n --> src/main.rs:4:20\n  |\n4 |     let x: u32 = \"hi\";\n  |                  ^^^^ expected `u32`, found `&str`\n\nerror: could not compile `demo` due to previous error"
     },
     {
       "exitCode": 1,

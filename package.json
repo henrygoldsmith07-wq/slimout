@@ -39,7 +39,13 @@
     "bin/",
     "src/",
     "mcp/",
-    "benchmark/"
+    "benchmark/*.js",
+    "benchmark/*.cjs",
+    "benchmark/*.mjs",
+    "benchmark/*.json",
+    "benchmark/*.md",
+    "benchmark/corpus/",
+    "benchmark/manifests/"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",

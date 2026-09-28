@@ -5,15 +5,15 @@
       "exitCode": 0,
       "parser": "docker",
       "rawChars": 231,
-      "emittedChars": 36,
-      "output": "✓ docker — done (5 lines suppressed)"
+      "emittedChars": 231,
+      "output": "#12 [builder 4/5] RUN npm ci\n#12 4.213 npm ERR! code E404\n#12 4.214 npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-pad@99\n------\nfailed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
     },
     {
       "exitCode": 1,
       "parser": "docker",
       "rawChars": 231,
-      "emittedChars": 88,
-      "output": "failed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
+      "emittedChars": 231,
+      "output": "#12 [builder 4/5] RUN npm ci\n#12 4.213 npm ERR! code E404\n#12 4.214 npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-pad@99\n------\nfailed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
     }
   ]
 }

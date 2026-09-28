@@ -1,6 +1,10 @@
 # SLIMOUT compatibility matrix
 
-Tested in CI on Node 18, 20, 22 (see `.github/workflows/slimout.yml`). One dependency (`js-tiktoken` for tokenizer-accurate tokens; falls back to chars/4 if not installed).
+Tested in CI on **Node 18, 20 and 22 across Ubuntu, macOS and Windows** (see `.github/workflows/slimout.yml`). One dependency (`js-tiktoken` for tokenizer-accurate tokens; it is loaded lazily and falls back to chars/4 if not installed).
+
+**MCP:** the stdio server speaks JSON-RPC 2.0 and implements protocol revision `2024-11-05`. The authoritative list lives in `mcp/server.js` as `SUPPORTED_PROTOCOL_VERSIONS`, and `test/mcp-protocol.test.js` asserts the list and the tests agree — no protocol version is claimed that is not exercised there. Protocol negotiation echoes the client's requested version when supported and otherwise answers with the latest supported one.
+
+**Version:** `package.json` is the single source of truth. `slimout --version`, `slimout version`, the MCP `slimout_version` tool and the published package all report the same value.
 
 | Tool | Parser | Success signal | What slimout keeps on failure | Notes |
 | --- | --- | --- | --- | --- |
@@ -38,7 +42,25 @@ Raw logs are never filtered: `slimout err --raw <cmd>` writes the full output to
 
 **Platform:** Windows / macOS / Linux. `bin/slimout.js` uses `spawnSync` with `maxBuffer` 64MB; NUL bytes are replaced with `[NUL]` for binary safety. Exit codes are passed through unchanged so `set -e` and CI behave identically.
 
-**Config:** `.slimout/config.json` or `.slimoutrc.json` (repo-local) and `~/.config/slimout/config.json` (global) — `aggressiveness`, `contextWindow` (0-10), `preset` (claude-code/codex/cursor/generic), `truncate`, `structural` (json/ndjson/xml/sarif/annotations/diff/stack/dedup), `parsers` per-tool `maxLines`, `preservation` (user keep-patterns), `plugins` (custom parsers), `otel`. Also `SLIMOUT_AGGRESSIVENESS`/`SLIMOUT_CONTEXT_WINDOW`/`SLIMOUT_PRESET` env and `--level`/`--context-window`/`--preset`/`--dry-run` flags.
+**Config:** `.slimout/config.json` or `.slimoutrc.json` (repo-local) and `~/.config/slimout/config.json` (global) — `aggressiveness` (default `adaptive`), `contextWindow` (0-10), `preset` (claude-code/codex/cursor/generic), `truncate`, `structural` (json/ndjson/xml/sarif/annotations/diff/stack/dedup), `parsers` per-tool `maxLines`, `preservation` (user keep-patterns), `plugins` (custom parsers), `otel`. Also `SLIMOUT_AGGRESSIVENESS`/`SLIMOUT_CONTEXT_WINDOW`/`SLIMOUT_PRESET` env and `--level`/`--context-window`/`--preset`/`--dry-run` flags.
+
+**Config precedence** (identical for the CLI, the programmatic API and MCP):
+
+1. explicit invocation override — `--level` / `opts.level`
+2. environment — `SLIMOUT_*` (the `RTK_*` names remain accepted as deprecated aliases)
+3. project config — `.slimout/config.json`, found by walking up from `cwd`
+4. global config — `~/.config/slimout/config.json`
+5. documented default — `aggressiveness: "adaptive"`
+
+A caller that does not override a setting **inherits** it from the layers above; it never silently falls back to a different default. The public API, the CLI and the MCP server all resolve policy through `src/policy.js` and compress through `src/pipeline.js`, so equivalent inputs produce equivalent output across entry points.
+
+**Executable plugins:** a plugin is arbitrary JavaScript that runs inside the agent process and sees the command output, so it is **disabled by default**:
+
+- `.slimout/plugins/*.js` — only loaded with `SLIMOUT_ALLOW_PLUGINS=1`.
+- plugins named in **project** config — only loaded with `SLIMOUT_ALLOW_PLUGINS=1`, because a cloned repository controls that file.
+- plugins named in **global** config (`~/.config/slimout/config.json`) — trusted, since that is the user's own machine-wide choice.
+
+Without the opt-in, project-listed plugins are ignored with a warning on stderr rather than executed.
 
 **Shell:** `slimout completion <bash|zsh|fish>` — add `eval "$(slimout completion bash)"` to your rc file. Completion covers `--preset`, `--context-window`, `--dry-run`, `--otel`, `--level`.
 

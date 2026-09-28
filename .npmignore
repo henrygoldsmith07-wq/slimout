@@ -1,4 +1,9 @@
 .slimout/
 test/
 benchmark/results.*
+# Research artifacts: scrubbed agent-run transcripts and eval bundles. They are
+# large (tens of MB) and are inputs for re-running the studies, not runtime
+# dependencies. Excluding them keeps the published tarball small; contributors
+# and anyone reproducing a study still have them in the repository.
+benchmark/eval/
 *.tgz

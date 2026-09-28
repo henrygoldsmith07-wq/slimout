@@ -43,19 +43,26 @@ const DEFAULTS = {
   preservation: [],
 };
 
+// Config files come from two very different trust domains:
+//   - project  (.slimout/config.json in a repo) — travels with the code, so a
+//               cloned repository controls it. Anything executable named here
+//               must not run without explicit opt-in.
+//   - global   (~/.config/slimout/config.json) — the user's own machine-wide
+//               choice, trusted like a shell rc file.
+// `findConfig` returns the scope so callers can enforce that distinction.
 function findConfig(cwd) {
   let search = cwd;
   while (true) {
     const cand = path.join(search, '.slimout', 'config.json');
-    if (fs.existsSync(cand)) return cand;
+    if (fs.existsSync(cand)) return { path: cand, scope: 'project' };
     const cand2 = path.join(search, '.slimoutrc.json');
-    if (fs.existsSync(cand2)) return cand2;
+    if (fs.existsSync(cand2)) return { path: cand2, scope: 'project' };
     // Legacy locations (pre-rename): still honored read-only so an existing
     // setup keeps working until `slimout init` writes the new one.
     const legacy1 = path.join(search, '.rtk', 'config.json');
-    if (fs.existsSync(legacy1)) return legacy1;
+    if (fs.existsSync(legacy1)) return { path: legacy1, scope: 'project' };
     const legacy2 = path.join(search, '.rtkrc.json');
-    if (fs.existsSync(legacy2)) return legacy2;
+    if (fs.existsSync(legacy2)) return { path: legacy2, scope: 'project' };
     const parent = path.dirname(search);
     if (parent === search) break;
     search = parent;
@@ -64,15 +71,15 @@ function findConfig(cwd) {
   try {
     const home = os.homedir();
     const g1 = path.join(home, '.config', 'slimout', 'config.json');
-    if (fs.existsSync(g1)) return g1;
+    if (fs.existsSync(g1)) return { path: g1, scope: 'global' };
     const g2 = path.join(home, '.slimoutrc.json');
-    if (fs.existsSync(g2)) return g2;
+    if (fs.existsSync(g2)) return { path: g2, scope: 'global' };
     const lg1 = path.join(home, '.config', 'rtk', 'config.json');
-    if (fs.existsSync(lg1)) return lg1;
+    if (fs.existsSync(lg1)) return { path: lg1, scope: 'global' };
     const lg2 = path.join(home, '.rtkrc.json');
-    if (fs.existsSync(lg2)) return lg2;
+    if (fs.existsSync(lg2)) return { path: lg2, scope: 'global' };
   } catch {}
-  return null;
+  return { path: null, scope: 'default' };
 }
 
 function globalConfigPath() {
@@ -86,7 +93,8 @@ function envFirst(newName, oldName) {
 }
 
 function loadConfig(cwd) {
-  const cfgPath = findConfig(cwd);
+  const found = findConfig(cwd);
+  const cfgPath = found.path;
   let user = {};
   if (cfgPath) {
     try {
@@ -153,7 +161,7 @@ function loadConfig(cwd) {
   }
   if (typeof merged.contextWindow !== 'number' || isNaN(merged.contextWindow)) merged.contextWindow = 2;
   merged.contextWindow = Math.max(0, Math.min(10, Math.round(merged.contextWindow)));
-  return { config: merged, path: cfgPath };
+  return { config: merged, path: cfgPath, scope: found.scope };
 }
 
 module.exports = { loadConfig, DEFAULTS, VALID_LEVELS, findConfig, globalConfigPath };

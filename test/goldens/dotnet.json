@@ -5,15 +5,15 @@
       "exitCode": 0,
       "parser": "dotnet",
       "rawChars": 248,
-      "emittedChars": 42,
-      "output": "Failed! - Failed: 1, Passed: 2, Skipped: 0"
+      "emittedChars": 248,
+      "output": "  Failed Example.Tests.Adds [34 ms]\n  Error Message:\n   Assert.Equal() Failure: Values differ\n  Expected: 5\n  Actual:   4\n  Stack Trace:\n     at Example.Tests.Adds() in C:\\p\\Tests.cs:line 12\n\nFailed! - Failed: 1, Passed: 2, Skipped: 0\nBuild FAILED."
     },
     {
       "exitCode": 1,
       "parser": "dotnet",
       "rawChars": 248,
-      "emittedChars": 247,
-      "output": "  Failed Example.Tests.Adds [34 ms]\n  Error Message:\n   Assert.Equal() Failure: Values differ\n  Expected: 5\n  Actual:   4\n  Stack Trace:\n     at Example.Tests.Adds() in C:\\p\\Tests.cs:line 12\nFailed! - Failed: 1, Passed: 2, Skipped: 0\nBuild FAILED."
+      "emittedChars": 248,
+      "output": "  Failed Example.Tests.Adds [34 ms]\n  Error Message:\n   Assert.Equal() Failure: Values differ\n  Expected: 5\n  Actual:   4\n  Stack Trace:\n     at Example.Tests.Adds() in C:\\p\\Tests.cs:line 12\n\nFailed! - Failed: 1, Passed: 2, Skipped: 0\nBuild FAILED."
     }
   ]
 }

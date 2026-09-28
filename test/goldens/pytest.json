@@ -5,15 +5,15 @@
       "exitCode": 0,
       "parser": "pytest",
       "rawChars": 430,
-      "emittedChars": 79,
-      "output": "=========================== 1 failed, 2 passed in 0.03s ======================="
+      "emittedChars": 430,
+      "output": "============================= test session starts =============================\ncollected 3 items\n\ntest_calc.py F..\n\n================================== FAILURES ===================================\n_________________________________ test_add ____________________________________\n\n    def test_add():\n>       assert add(2, 2) == 5\nE       assert 4 == 5\n\n=========================== 1 failed, 2 passed in 0.03s ======================="
     },
     {
       "exitCode": 1,
       "parser": "pytest",
       "rawChars": 430,
-      "emittedChars": 181,
-      "output": "_________________________________ test_add ____________________________________\nE       assert 4 == 5\n=========================== 1 failed, 2 passed in 0.03s ======================="
+      "emittedChars": 430,
+      "output": "============================= test session starts =============================\ncollected 3 items\n\ntest_calc.py F..\n\n================================== FAILURES ===================================\n_________________________________ test_add ____________________________________\n\n    def test_add():\n>       assert add(2, 2) == 5\nE       assert 4 == 5\n\n=========================== 1 failed, 2 passed in 0.03s ======================="
     }
   ]
 }

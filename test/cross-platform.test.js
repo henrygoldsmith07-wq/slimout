@@ -188,13 +188,30 @@ test('cross-platform: stdin pipe mode works end-to-end', () => {
 // ---------------------------------------------------------------------------
 
 test('cross-platform: package.json files entries exist on disk', () => {
-  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  for (const dir of pkg.files) {
-    const full = path.join(__dirname, '..', dir);
-    assert.ok(fs.existsSync(full), `declared files entry missing: ${dir}`);
+  const root = path.join(__dirname, '..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  for (const entry of pkg.files) {
+    const full = path.join(root, entry);
+    // npm's `files` accepts glob patterns (e.g. "benchmark/*.js"). Node 18 has
+    // no fs.globSync, so expand the simple `dir/pattern` form directly and
+    // require at least one match — otherwise a typo'd pattern ships nothing.
+    if (/[*?[]/.test(entry)) {
+      const slash = entry.lastIndexOf('/');
+      const dir = slash === -1 ? '' : entry.slice(0, slash);
+      const pattern = slash === -1 ? entry : entry.slice(slash + 1);
+      const searchDir = path.join(root, dir);
+      const re = new RegExp('^' + pattern
+        .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*')
+        .replace(/\?/g, '.') + '$');
+      const matches = fs.existsSync(searchDir) ? fs.readdirSync(searchDir).filter((f) => re.test(f)) : [];
+      assert.ok(matches.length > 0, `declared files glob matched nothing: ${entry}`);
+      continue;
+    }
+    assert.ok(fs.existsSync(full), `declared files entry missing: ${entry}`);
   }
   assert.ok(pkg.bin['slimout'].endsWith('slimout.js'), 'bin entry points at slimout.js');
-  assert.ok(fs.existsSync(path.join(__dirname, '..', pkg.bin['slimout'])), 'bin target missing');
+  assert.ok(fs.existsSync(path.join(root, pkg.bin['slimout'])), 'bin target missing');
 });
 
 test('cross-platform: engines floor is satisfied by the running node', () => {

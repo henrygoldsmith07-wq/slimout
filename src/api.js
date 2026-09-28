@@ -5,9 +5,21 @@
  * plugins that compose rather than replace). Contract:
  *  - API_VERSION increases only on breaking changes to this module's surface.
  *  - filterOutput never throws on bad input; failures degrade to raw output.
+ *
+ * This module is a THIN ADAPTER over the canonical pipeline (src/pipeline.js).
+ * It owns no compression logic of its own: the CLI, the MCP server and the hook
+ * adapters all run the same `compress()` call, so a given project config
+ * produces the same output no matter which entry point was used.
+ *
+ * Behaviour change in 0.4.x (bug fix, not a feature):
+ *   `level` no longer silently defaults to 'balanced'. When a caller omits it,
+ *   the effective value is inherited from the project/global configuration
+ *   (documented default: 'adaptive'), matching the CLI. Pass `level` explicitly
+ *   to pin a rung.
  */
 
-const API_VERSION = 1;
+const API_VERSION = 2;
+const { compress } = require('./pipeline');
 
 let _parsers;
 function parsers() {
@@ -21,123 +33,86 @@ function parsers() {
  *   output        string (required)
  *   exitCode      number (default 1)
  *   argv          string[] — command argv used for tool detection
+ *   cwd           string — project directory the config is resolved from
+ *                  (default process.cwd())
  *   parserName    string — force a parser from PARSERS (skips detection)
- *   level         'adaptive' (confidence ladder, learned thresholds) | 'conservative'|'balanced'|'aggressive' (default 'balanced')
+ *   level         'safe'|'balanced'|'maximum' (or the legacy 'conservative'/
+ *                 'aggressive' spellings) to pin a rung. Omit to inherit the
+ *                 configured aggressiveness (default 'adaptive').
+ *   adaptive      boolean — force adaptive mode on/off
  *   maxLines      number — per-parser cap override
- *   contextWindow number — causal-context expansion 0..10 (default 0)
+ *   contextWindow number — causal-context expansion 0..10
  *   redactSecrets boolean (default true)
- * @returns {{ output: string, parser: string, rawChars, emittedChars,
- *             tokens?: {raw, emitted}, meta: {apiVersion, degraded:boolean} }}
+ *   includeTokens boolean (default true) — attach { raw, emitted } token counts
+ * @returns {{ output, parser, rawChars, emittedChars, reductionPct, level,
+ *             contextWindow, preset, redactions, confidence, fallbackUsed,
+ *             tokens?, meta }}
  */
 function filterOutput(opts = {}) {
-  let output = typeof opts.output === 'string' ? opts.output : '';
-  const exitCode = typeof opts.exitCode === 'number' ? opts.exitCode : 1;
-  const meta = { apiVersion: API_VERSION, degraded: false };
-
-  // Same boundary contract as `slimout err` (cli.js): safe-decode + strip ANSI
-  // BEFORE parsing. Embedded consumers (MCP, hooks, mini-agent) previously
-  // received raw escape sequences — including OSC 52 clipboard-write payloads —
-  // that the CLI would have removed.
+  let r;
   try {
-    const { stripAnsi, safeDecode } = require('./ansi');
-    output = stripAnsi(safeDecode(output));
-  } catch { /* never let the boundary itself throw */ }
-
-  if (!output) return { output: '', parser: opts.parserName || 'generic', rawChars: 0, emittedChars: 0, meta };
-
-  let config = { parsers: {}, structural: {} };
-  try { config = require('./config').loadConfig(process.cwd()).config; } catch {}
-
-  const P = parsers();
-  let parser;
-  try {
-    parser = opts.parserName ? P.PARSERS[opts.parserName] : P.pickParser(opts.argv || [], output);
-    if (!parser) parser = P.PARSERS.generic;
-  } catch {
-    parser = P.PARSERS.generic;
-    meta.degraded = true;
+    r = compress({
+      output: opts.output,
+      exitCode: opts.exitCode,
+      argv: opts.argv || [],
+      cwd: opts.cwd,
+      parserName: opts.parserName,
+      level: opts.level,
+      adaptive: opts.adaptive,
+      maxLines: opts.maxLines,
+      contextWindow: opts.contextWindow,
+      redactSecrets: opts.redactSecrets,
+      includeTokens: opts.includeTokens !== false,
+      includeConfidence: true,
+    });
+  } catch (e) {
+    // The pipeline is written not to throw; this is the outermost net so a bug
+    // here still degrades to raw output rather than failing the host program.
+    const raw = typeof opts.output === 'string' ? opts.output : '';
+    r = {
+      output: raw,
+      parser: opts.parserName || 'generic',
+      rawChars: raw.length,
+      emittedChars: raw.length,
+      reductionPct: 0,
+      level: 'unknown',
+      redactions: [],
+      confidence: { confidence: null, criticalCoverage: null, fieldRetention: null },
+      fallbackUsed: true,
+      meta: { degraded: true, failOpen: true, degradedReason: String((e && e.message) || e) },
+    };
   }
 
-  let emitted;
-  try {
-    const isAdaptive = opts.level === 'adaptive';
-    const level = ['conservative', 'balanced', 'aggressive'].includes(opts.level) ? opts.level : 'balanced';
-    if (isAdaptive) {
-      // Core algorithm: confidence ladder with learned thresholds.
-      const { filterAdaptive } = require('./adaptive');
-      const ad = filterAdaptive({
-        output, exitCode, parser,
-        contextWindow: opts.contextWindow || 0,
-        classifier: opts.classifier !== undefined ? opts.classifier : config.classifierDev,
-      });
-      emitted = ad.output;
-      meta.adaptive = {
-        level: ad.level,
-        confidence: ad.confidence,
-        thresholdsSource: ad.thresholdsUsed.source,
-        failOpen: !!ad.failOpen,
-        failOpenReason: ad.failOpenReason || null,
-        classifier: ad.classifier || null,
-      };
-    } else {
-      const maxLines = opts.maxLines != null
-        ? Math.max(1, Math.round(opts.maxLines))
-        : ((config.parsers[parser.name] && config.parsers[parser.name].maxLines) || 60);
-      const filtered = parser.filter(output, exitCode, { maxLines, contextWindow: opts.contextWindow || 0 });
-      emitted = filtered.emitted;
-      if (exitCode !== 0) {
-        const structured = applyStructuralSafe(emitted, output, config);
-        if (structured) emitted = structured;
-      }
-      // Level-aware cap pass (aggressive squeezes harder than parser default)
-      const capByLevel = { conservative: Infinity, balanced: maxLines * 2, aggressive: maxLines };
-      const cap = capByLevel[level];
-      if (cap !== Infinity) {
-        const lines = emitted.split('\n');
-        if (lines.length > cap) emitted = [...lines.slice(0, Math.floor(cap * 0.8)), `… ${lines.length - cap} lines omitted …`, ...lines.slice(-Math.ceil(cap * 0.2))].join('\n');
-      }
-    }
-  } catch {
-    emitted = output.split('\n').slice(-30).join('\n');
-    meta.degraded = true;
-  }
-
-  let text = emitted;
-  let redactions = [];
-  if (opts.redactSecrets !== false) {
-    try {
-      const r = require('./redact').redact(text, { enabled: true });
-      text = r.text;
-      redactions = r.redactions;
-    } catch {}
-  }
-
+  const meta = Object.assign({ apiVersion: API_VERSION }, r.meta);
   const result = {
-    output: text,
-    parser: parser.name,
-    rawChars: output.length,
-    emittedChars: text.length,
+    output: r.output,
+    parser: r.parser,
+    rawChars: r.rawChars,
+    emittedChars: r.emittedChars,
+    reductionPct: r.reductionPct,
+    level: r.level,
+    adaptive: r.adaptive,
+    contextWindow: r.contextWindow,
+    preset: r.preset,
+    fallbackUsed: r.fallbackUsed,
+    confidence: r.confidence,
+    redactions: r.redactions || [],
     meta,
   };
-  if (redactions.length) result.redactions = redactions;
-  try {
-    const { countTokens } = require('./tokens');
-    result.tokens = { raw: countTokens(output), emitted: countTokens(text) };
-  } catch {
-    result.tokens = { raw: Math.round(output.length / 4), emitted: Math.round(text.length / 4) };
-  }
+  if (r.adaptiveDetail) result.adaptiveDetail = r.adaptiveDetail;
+  if (r.tokens) result.tokens = r.tokens;
   return result;
 }
 
-function applyStructuralSafe(emitted, original, config) {
-  try {
-    const { applyStructural } = require('./structural');
-    const lines = emitted.split('\n').filter(Boolean);
-    const out = applyStructural(lines, original, config);
-    return out && out.length ? out.join('\n') : null;
-  } catch {
-    return null;
-  }
-}
+module.exports = {
+  API_VERSION,
+  filterOutput,
+  // The canonical pipeline, exported so other entry points and embedders can
+  // reach the full result surface without re-deriving it.
+  compress,
+  pickParser: (...args) => parsers().pickParser(...args),
+  listParsers: () => parsers().listParsers(),
+  canonicalLevel: (...args) => require('./policy').canonicalLevel(...args),
+  displayLevel: (...args) => require('./policy').displayLevel(...args),
+};
 
-module.exports = { API_VERSION, filterOutput, pickParser: () => parsers().pickParser, listParsers: () => parsers().listParsers() };

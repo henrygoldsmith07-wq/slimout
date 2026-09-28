@@ -11,12 +11,18 @@ const { explainLines, formatExplain } = require('./explain');
 const { loadConfig, VALID_LEVELS } = require('./config');
 const { applyStructural } = require('./structural');
 const { completionScript } = require('./completion');
+const { resolveLevel: _unusedResolveLevel, ...policy } = require('./policy');
+const { VERSION } = require('./version');
 
-const VERSION = '0.3.0';
+// User-facing tier names are risk levels, not sizes; the mapping and the
+// precedence rules live in src/policy.js so the CLI, the API and MCP cannot
+// drift apart. Re-exported here for the callers that already import them.
+const { LEVEL_ALIAS, DISPLAY_LEVEL, displayLevel } = policy;
 
-// SLIMOUT_* preferred; RTK_* kept as a deprecated alias across the rename.
 function envFirst(newName, oldName) {
-  return process.env[newName] != null ? process.env[newName] : process.env[oldName];
+  const v = process.env[newName];
+  if (v != null) return v;
+  return process.env[oldName];
 }
 
 function commandLabel(argv) {
@@ -78,6 +84,10 @@ function parseFlags(argv) {
       else if (a === '--balanced') flags.balanced = true;
       else if (a === '--auto') flags.auto = true;
       else if (a === '--help' || a === '-h') flags.help = true;
+      // `--version`/`-v` were previously unrecognised: parseFlags swallowed them
+      // as unknown flags, so `sub` ended up undefined and `slimout --version`
+      // printed the help text instead of the version.
+      else if (a === '--version' || a === '-v') flags.version = true;
       else if (a.startsWith('--level=')) flags.level = a.split('=')[1];
       else if (a === '--level' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.level = argv[i + 1]; i++; }
       else if (a.startsWith('--preset=')) flags.preset = a.split('=')[1];
@@ -171,7 +181,12 @@ ${
   Config file (.slimout/config.json or .slimoutrc.json, also ~/.config/slimout/config.json):
   { \"aggressiveness\": \"balanced\", \"contextWindow\": 2, \"preset\": \"claude-code\",
     \"truncate\": { \"headLines\": 20 }, \"structural\": { \"json\": true, \"ndjson\": true, \"xml\": true, \"sarif\": true },
-     \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }], \"plugins\": [\"./my-parser.js\"] }
+     \"preservation\": [{ \"pattern\": \"my-error\", \"reason\": \"keep my errors\" }] }
+
+Executable plugins (\"plugins\": [...] and .slimout/plugins/*.js) are DISABLED by default — a plugin is
+arbitrary JavaScript that would run on every command inside a repository you merely cloned. Set
+SLIMOUT_ALLOW_PLUGINS=1 to allow them from a project, or list them in ~/.config/slimout/config.json
+(your own global config, trusted without the env flag).
 
 Raw-output fallback (config.rawFallback — defaults shown):
   { \"enabled\": true, \"maxRawChars\": 20000, \"minConfidence\": 0.4, \"minReductionPct\": 10 }
@@ -212,21 +227,28 @@ Tips:
 `);
 }
 
-// User-facing tiers are MEASURED risk levels bound to the trained model's
-// band ceilings — see src/risk-model.js TIERS + riskModel.json holdout stats.
-const LEVEL_ALIAS = { safe: 'conservative', maximum: 'aggressive' };
-const DISPLAY_LEVEL = { conservative: 'safe', aggressive: 'maximum' };
-const displayLevel = (l) => DISPLAY_LEVEL[l] || l;
-
+/**
+ * Resolve the effective level for the CLI. Thin wrapper over the shared policy
+ * module so the CLI cannot disagree with the API or MCP about tier spellings.
+ * The CLI still owns flag precedence (--level > --aggressive/--safe > config).
+ */
 function resolveLevel(flags, cfg) {
   if (flags.level) {
-    const canon = LEVEL_ALIAS[flags.level] || flags.level;
-    if (VALID_LEVELS.includes(canon)) return canon;
+    const canon = policy.canonicalLevel(flags.level);
+    if (canon) return canon;
   }
   if (flags.aggressive || flags.maximum) return 'aggressive';
   if (flags.conservative || flags.safe) return 'conservative'; // --safe === Safe tier
   if (flags.balanced) return 'balanced';
-  return cfg.aggressiveness;
+  return canonicalLevelOf(cfg);
+}
+
+// `aggressiveness` may legitimately be 'adaptive'; a pinned rung otherwise
+// inherits the configured value verbatim.
+function canonicalLevelOf(cfg) {
+  const v = cfg && cfg.aggressiveness;
+  if (v === 'adaptive') return 'adaptive';
+  return policy.canonicalLevel(v) || 'balanced';
 }
 
 async function main(argv) {
@@ -239,14 +261,17 @@ async function main(argv) {
     return;
   }
 
-  if (!sub || sub === '--help' || sub === '-h' || sub === 'help' || (globalFlags.help && !restRaw.length)) {
-    printHelp();
+  // Version is checked BEFORE the help fallback: `--version` is consumed by
+  // parseFlags, so `sub` is undefined and the help branch below would swallow
+  // it and print the whole usage text instead of the version.
+  if (globalFlags.version || sub === '--version' || sub === '-v' || sub === 'version') {
+    if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
+    else console.log(`slimout ${VERSION}`);
     return;
   }
 
-  if (sub === '--version' || sub === '-v' || sub === 'version') {
-    if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
-    else console.log(`slimout ${VERSION}`);
+  if (!sub || sub === '--help' || sub === '-h' || sub === 'help' || (globalFlags.help && !restRaw.length)) {
+    printHelp();
     return;
   }
 
@@ -547,7 +572,11 @@ async function main(argv) {
     if (globalFlags.otel) flags.otel = true;
 
     let finalLevel = resolveLevel(flags, { aggressiveness: effLevel });
-    let { config } = loadConfig(cwd);
+    // One load, destructured: the scope decides whether project-config plugins
+    // are allowed to execute (see src/plugins.js).
+    const loaded = loadConfig(cwd);
+    let { config } = loaded;
+    const configScope = loaded.scope;
     // apply preset again for err subcommand
     try {
       const { resolvePreset, applyPreset } = require('./presets');
@@ -645,7 +674,7 @@ async function main(argv) {
     let pluginParser = null;
     try {
       const { loadPlugins } = require('./plugins');
-      const plugins = loadPlugins(cwd, config);
+      const plugins = loadPlugins(cwd, config, { scope: configScope });
       for (const p of plugins) {
         if (typeof p.detect === 'function' && p.detect(flags.stdin ? ['stdin'] : rest, outputStripped)) { pluginParser = p; break; }
         if (!p.detect && p.name && outputStripped.includes(p.name)) { pluginParser = p; break; }
@@ -660,13 +689,12 @@ async function main(argv) {
       preservationRules = loadPreservationRules(cwd, config);
     } catch {}
 
-    // Tokenizer + latency (formatCost captured too — bare re-requires inside
-    // template strings turned a broken tokenizer install into a mid-print crash)
-    let countTokens, encodingName, costForTokens, formatCost;
-    try { ({ countTokens, encodingName, costForTokens, formatCost } = require('./tokens')); } catch {
-      countTokens = (s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; costForTokens=()=>0; formatCost = () => '$0';
-    }
-    const rawTokens = countTokens(outputStripped);
+    // Tokenizer is LAZY. Loading the o200k_base ranks costs seconds on a cold
+    // process, and `countTokens` used to run unconditionally on every `slimout
+    // err` even though the plain text path never prints a token count. The
+    // module itself is cheap to require (it defers its own load); encoding only
+    // happens when a counting function is actually called.
+    const tokenizer = require('./tokens');
 
     // Filter
     let adaptiveResult = null;
@@ -826,11 +854,24 @@ async function main(argv) {
 
     const rawLines = outputStripped.split('\n').length;
     const emittedLines = redactedCore ? redactedCore.split('\n').length : 0;
-    const emittedTokens = countTokens(redactedCore);
-    const tokensSaved = Math.max(0, rawTokens - emittedTokens);
-    const costSaved = costForTokens ? costForTokens(tokensSaved, 'gpt-4o') : 0;
     const latencyMs = Date.now() - startMs;
-    const tokenizer = encodingName ? encodingName() : 'chars/4';
+
+    // Token accounting is computed only when something will actually report it
+    // (--json / --stats / --explain / OTel). The plain-text path below prints
+    // chars and never mentions tokens, so it must not pay to load the encoder.
+    const wantsTokens = flags.json || flags.stats || flags.explain || config.otel && config.otel.enabled;
+    let tokensSaved = 0;
+    let costSaved = 0;
+    let emittedTokens = 0;
+    let rawTokens = null;
+    let tokenizerName = 'chars/4';
+    if (wantsTokens) {
+      emittedTokens = tokenizer.countTokens(redactedCore);
+      rawTokens = tokenizer.countTokens(outputStripped);
+      tokensSaved = Math.max(0, rawTokens - emittedTokens);
+      costSaved = tokenizer.costForTokens(tokensSaved, 'gpt-4o');
+      tokenizerName = tokenizer.encodingName();
+    }
 
     // OTel emission
     try {
@@ -858,8 +899,8 @@ async function main(argv) {
         emittedTokens,
         tokensSaved,
         costSaved,
-        costSavedFormatted: formatCost(costSaved),
-        tokenizer,
+        costSavedFormatted: tokenizer.formatCost(costSaved),
+        tokenizer: tokenizerName,
         latencyMs,
         latencyFormatted: `${latencyMs}ms`,
         contextWindow: config.contextWindow,
@@ -890,7 +931,7 @@ async function main(argv) {
       } catch {}
       const trace = formatExplain(explained);
       console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
-      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizer} ${latencyMs}ms`);
+      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${tokenizer.formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizerName} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -912,7 +953,7 @@ async function main(argv) {
         emittedTokens,
         tokensSaved,
         costSaved,
-        tokenizer,
+        tokenizer: tokenizerName,
         latencyMs,
         level: displayLevel(effectiveLevel),
         compression,
@@ -925,11 +966,11 @@ async function main(argv) {
         rawLog: rawPath,
         output: redactedCore,
       };
-      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer, latencyMs, level: effectiveLevel });
+      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer: tokenizerName, latencyMs, level: effectiveLevel });
       console.log(JSON.stringify(payload));
     } else {
       if (redactedCore) console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore);
-      if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizer}, ${formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
+      if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizerName}, ${tokenizer.formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
       if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
     }
     record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
@@ -948,16 +989,21 @@ async function main(argv) {
     const { emitted: truncated, truncated: didTruncate } = truncate(stdin, baseConfig.truncate);
     const { text: redacted, redactions } = redact(truncated, { enabled: globalFlags.redact });
     const rawInfo = globalFlags.raw ? writeRaw(cwd, 'stdin', stdin) : null;
-    let countTokens, encodingName;
-    try { ({ countTokens, encodingName } = require('./tokens')); } catch { countTokens = (s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; }
-    const rawTokens = countTokens(stdin);
-    const emittedTokens = countTokens(redacted);
+    // Lazy: the plain write path below never mentions tokens, so loading the
+    // o200k ranks there would cost seconds for a number nobody sees.
+    const tk = () => require('./tokens');
+    const tokenStats = () => {
+      const t = tk();
+      const rawTokens = t.countTokens(stdin);
+      const emittedTokens = t.countTokens(redacted);
+      return { rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens - emittedTokens), tokenizer: t.encodingName() };
+    };
     if (globalFlags.json) {
-      console.log(JSON.stringify({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }));
+      console.log(JSON.stringify(Object.assign({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }, tokenStats())));
     } else {
       process.stdout.write(redacted.endsWith('\n') ? redacted : `${redacted}\n`);
       if (rawInfo) console.error(`[slimout] raw log: ${rawInfo.path}`);
-      if (globalFlags.stats) console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${Math.max(0, rawTokens-emittedTokens)} tokens ${encodingName()} saved)`);
+      if (globalFlags.stats) { const ts = tokenStats(); console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${ts.tokensSaved} tokens ${ts.tokenizer} saved)`); }
     }
     record(cwd, 'stdin', stdin.length, redacted.length);
     return;
@@ -987,20 +1033,20 @@ async function main(argv) {
   const rawPath = rawInfo ? rawInfo.path : null;
 
   if (mergeJson) {
-    let countTokens, encodingName;
-    try { ({ countTokens, encodingName } = require('./tokens')); } catch { countTokens=(s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; }
-    const rawTokens = countTokens(safeOutput);
-    const emittedTokens = countTokens(emitted);
-    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawPath, output: emitted };
+    const t = require('./tokens');
+    const rawTokens = t.countTokens(safeOutput);
+    const emittedTokens = t.countTokens(emitted);
+    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: t.encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawPath, output: emitted };
     if (wantStats) Object.assign(payload, { rawLines: safeOutput.split('\n').length, emittedLines: emitted.split('\n').length, tokensSaved: Math.max(0, rawTokens-emittedTokens), level: effLevel });
     console.log(JSON.stringify(payload));
   } else {
     process.stdout.write(emitted.endsWith('\n') ? emitted : `${emitted}\n`);
     if (wantStats) {
-      let ct, en;
-      try { ({ countTokens: ct, encodingName: en } = require('./tokens')); } catch { ct=(s)=>Math.round(String(s).length/4); en=()=>'chars/4'; }
-      const saved = Math.max(0, ct(safeOutput)-ct(emitted));
-      console.error(`[slimout] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${en()} saved)`);
+      // Only the --stats line needs the encoder, so load it here rather than
+      // unconditionally for every plain truncate run.
+      const t = require('./tokens');
+      const saved = Math.max(0, t.countTokens(safeOutput) - t.countTokens(emitted));
+      console.error(`[slimout] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${t.encodingName()} saved)`);
     }
     if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
   }

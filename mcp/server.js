@@ -12,7 +12,13 @@
  */
 
 const pkg = require('../package.json');
-const PROTOCOL_VERSION = '2024-11-05';
+
+// Protocol versions this server can actually speak. Only versions covered by
+// the tests in test/mcp-protocol.test.js may be listed here — the repo must not
+// claim compatibility beyond what is exercised.
+const SUPPORTED_PROTOCOL_VERSIONS = ['2024-11-05'];
+const PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
+
 
 function toolDefinitions() {
   return [
@@ -74,14 +80,37 @@ function isPlainObject(v) {
 }
 
 // -32601 unknown method, -32602 invalid params/unknown tool, -32700 parse error,
-// -32603 internal error.
+// -32603 internal error, -32600 invalid request.
 function dispatch(id, method, params) {
   if (method === 'initialize') {
+    // Protocol negotiation: echo the client's requested version when we speak
+    // it, otherwise answer with our own latest so the client can decide. The
+    // previous unconditional hardcode made a newer client believe it had
+    // negotiated down silently.
+    const requested = isPlainObject(params) && typeof params.protocolVersion === 'string'
+      ? params.protocolVersion
+      : null;
+    const negotiated = SUPPORTED_PROTOCOL_VERSIONS.indexOf(requested) !== -1 ? requested : PROTOCOL_VERSION;
     ok(id, {
-      protocolVersion: PROTOCOL_VERSION,
+      protocolVersion: negotiated,
       capabilities: { tools: {} },
       serverInfo: { name: 'slimout', version: pkg.version },
     });
+    return;
+  }
+
+  // `ping` is a liveness probe defined by the base protocol. Answering it (or
+  // a clean -32601) keeps clients that probe before initialize from hanging.
+  if (method === 'ping') {
+    ok(id, {});
+    return;
+  }
+
+  // Lifecycle notifications carry no id and are handled in handleLine; a
+  // client that sends them as requests still deserves a non-error answer
+  // rather than "method not found".
+  if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
+    ok(id, {});
     return;
   }
 
@@ -108,6 +137,10 @@ function dispatch(id, method, params) {
             fail(id, -32602, "Invalid params: slimout_filter requires string 'output'");
             return;
           }
+          // The MCP surface is a thin adapter over the shared API/pipeline, so
+          // a project config produces the same compression here as it does in
+          // the CLI. `cwd` is honoured explicitly rather than relying on
+          // process.cwd(), which `slimout_run` may temporarily change.
           result = require('../src/api').filterOutput({
             argv: Array.isArray(args.argv) ? args.argv : [],
             output: args.output,
@@ -115,6 +148,7 @@ function dispatch(id, method, params) {
             level: args.level,
             parserName: typeof args.parserName === 'string' ? args.parserName : undefined,
             redactSecrets: args.redactSecrets !== false,
+            cwd: typeof args.cwd === 'string' && args.cwd ? args.cwd : process.cwd(),
           });
           break;
         }
@@ -133,7 +167,9 @@ function dispatch(id, method, params) {
             // Tokenize on whitespace; runCommand handles Windows .cmd shims.
             const argv = args.command.trim().split(/\s+/);
             const r = runCommand(argv);
-            const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode });
+            // Pass the target cwd so the project config that actually governs
+            // this directory is applied, even if process.cwd() was moved.
+            const filtered = api.filterOutput({ argv, output: r.output, exitCode: r.exitCode, cwd });
             try { stats.record(cwd, argv.slice(0, 2).join(' '), r.output.length, filtered.output.length); } catch {}
             result = {
               exitCode: r.exitCode,
@@ -181,13 +217,26 @@ function handleLine(line) {
     write({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
     return;
   }
-  if (!msg || typeof msg !== 'object') {
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
     write({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
+    return;
+  }
+  // JSON-RPC 2.0 requires the version tag on every request. Rejecting it here
+  // (rather than silently serving a 1.0-shaped message) keeps the contract
+  // honest for clients that send the wrong envelope.
+  if (msg.jsonrpc !== '2.0') {
+    const id = (typeof msg.id === 'string' || typeof msg.id === 'number') ? msg.id : null;
+    write({ jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid Request: jsonrpc must be "2.0"' } });
     return;
   }
   const hasId = msg.id !== undefined && msg.id !== null;
   if (!hasId) {
     // Notification: initialized (and anything else) is acknowledged silently.
+    // JSON-RPC forbids replying to a notification, so we must not.
+    return;
+  }
+  if (typeof msg.id !== 'string' && typeof msg.id !== 'number') {
+    write({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request: id must be a string or number' } });
     return;
   }
   if (typeof msg.method !== 'string') {
@@ -214,6 +263,6 @@ function start() {
   process.on('SIGHUP', () => process.exit(0));
 }
 
-module.exports = { start };
+module.exports = { start, dispatch, handleLine, toolDefinitions, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS };
 
 if (require.main === module) start();

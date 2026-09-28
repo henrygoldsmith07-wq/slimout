@@ -4,16 +4,16 @@
     {
       "exitCode": 0,
       "parser": "jest",
-      "rawChars": 4,
-      "emittedChars": 36,
-      "output": "✓ jest — passed (1 lines suppressed)"
+      "rawChars": 275,
+      "emittedChars": 275,
+      "output": "FAIL src/app.test.js\n  ● app › renders heading\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: \"Hello\"\n    Received: \"Goodbye\"\n\n      12 |   expect(h1.textContent).toBe(\"Hello\")\nTest Suites: 1 failed, 1 total\nTests:       1 failed, 2 passed, 3 total"
     },
     {
       "exitCode": 1,
       "parser": "jest",
-      "rawChars": 4,
-      "emittedChars": 4,
-      "output": "jest"
+      "rawChars": 275,
+      "emittedChars": 275,
+      "output": "FAIL src/app.test.js\n  ● app › renders heading\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: \"Hello\"\n    Received: \"Goodbye\"\n\n      12 |   expect(h1.textContent).toBe(\"Hello\")\nTest Suites: 1 failed, 1 total\nTests:       1 failed, 2 passed, 3 total"
     }
   ]
 }

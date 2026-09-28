@@ -5,8 +5,8 @@
       "exitCode": 0,
       "parser": "generic",
       "rawChars": 100,
-      "emittedChars": 29,
-      "output": "✓ passed (3 lines suppressed)"
+      "emittedChars": 100,
+      "output": "cc -O2 -c main.c\nmain.c:12: error: expected ';' before return\nmake: *** [Makefile:8: main.o] Error 1"
     },
     {
       "exitCode": 1,
