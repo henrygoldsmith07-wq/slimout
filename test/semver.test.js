@@ -194,7 +194,16 @@ const FIXTURES = {
 };
 
 function capture(name) {
-  const [, output] = FIXTURES[name];
+  // Fixtures are [ ...argvTokens, outputLines ] and the argv token count varies
+  // per tool (`['npx','vitest','run', lines]` vs `['pytest -q', lines]`).
+  // Destructuring `[, output]` therefore captured index 1 — for the multi-token
+  // fixtures that is the literal string 'vitest'/'tsc'/etc., so those golden
+  // snapshots were recording the tool name instead of any real output. Always
+  // take the LAST element, which is unambiguously the output.
+  const fixture = FIXTURES[name];
+  const output = fixture[fixture.length - 1];
+  assert.ok(Array.isArray(output) || typeof output === 'string',
+    `fixture for "${name}" must end with its output lines`);
   const results = [0, 1].map((exitCode) => {
     const r = filterOutput({ output, exitCode, parserName: name, maxLines: 60 });
     return { exitCode, parser: r.parser, rawChars: r.rawChars, emittedChars: r.emittedChars, output: r.output };

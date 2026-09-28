@@ -259,13 +259,17 @@ function priorSignals({ parserName, argvMatched, rawText }) {
 // lives, so "probably fine" is not fine enough there.
 const UNFAMILIAR_FORMAT_UPLIFT = 0.05;
 
-function attemptAtLevel({ output, exitCode, parser, level, structural, contextWindow, preservationRules }) {
+function attemptAtLevel({ output, exitCode, parser, level, structural, contextWindow, preservationRules, maxLines }) {
   const preset = LEVEL_PRESETS[level];
   let emitted;
   let filterError = null;
   try {
     const filtered = parser.filter(output, exitCode, {
-      maxLines: preset.maxLines,
+      // A per-parser maxLines from config (`parsers.<name>.maxLines`) is a
+      // user decision about that tool's verbosity and must survive adaptive
+      // mode; previously the ladder always used its own preset, so the setting
+      // was silently ignored whenever adaptive was active.
+      maxLines: Number.isFinite(maxLines) && maxLines > 0 ? Math.round(maxLines) : preset.maxLines,
       contextWindow: contextWindow || 0,
       preservationRules,
     });
@@ -354,6 +358,9 @@ function filterAdaptive(opts = {}) {
       output, exitCode, parser, level, structural,
       contextWindow: opts.contextWindow,
       preservationRules: opts.preservationRules,
+      // Per-parser cap from config, so `parsers.<name>.maxLines` is honoured in
+      // adaptive mode too rather than being replaced by the ladder preset.
+      maxLines: opts.maxLines,
     });
     // Fail-open uplift for unfamiliar formats (clamped only when applied).
     const floor = unfamiliar

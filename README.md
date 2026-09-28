@@ -530,7 +530,36 @@ Requires Node ≥ 18. One dependency (`js-tiktoken`, loaded lazily for tokenizer
 
 ## Compatibility
 
-See [COMPATIBILITY.md](./COMPATIBILITY.md). CI (`.github/workflows/slimout.yml`) runs the full suite on **Ubuntu, Windows and macOS** at Node 20, plus Node 18/22 on Linux — type-check + `npm test` + `benchmark/run.js` + `benchmark/families.js` + `benchmark/detection.js` + `benchmark/retention.js` + `benchmark/retention-fields.js` + `benchmark/paired.js --count=250` + `benchmark/levels.js --count=250` + `benchmark/thresholds.js` (zero-loss gate on the learned adaptive bars) + `benchmark/agent-solve.js` + `benchmark/agent-live.js` + `benchmark/perf.js` + `npm pack --dry-run`.
+See [COMPATIBILITY.md](./COMPATIBILITY.md).
+
+CI (`.github/workflows/slimout.yml`) runs `verify` on Ubuntu, plus a **Node 18/22 × Ubuntu/macOS/Windows** matrix for the full suite — the cross-platform tests assert Windows/macOS behaviour, so running them only on Linux would not verify what they claim.
+
+A separate `evidence-freshness` job gates the release. Generated benchmark artifacts record the commit they were produced from, and freshness is judged by whether the **runtime code** changed since then:
+
+```bash
+node scripts/evidence-freshness.js          # exits 1 if release-critical evidence is stale
+node scripts/evidence-freshness.js --strict # also fail on non-critical staleness
+node scripts/evidence-freshness.js --json   # machine-readable
+```
+
+Because the check is about runtime code rather than a bare SHA comparison, it is satisfiable: commit code → the gate goes red → re-run the benchmark (`node benchmark/evidence.js --write`) → commit the evidence → green. Stale numbers are fixed by re-running the benchmark that owns them; generated results are never hand-edited.
+
+## One pipeline, four entry points
+
+The CLI (`slimout err`), the programmatic API (`slimout/api`), the MCP server and the agent hook adapters are all thin adapters over one canonical pipeline:
+
+```
+resolve policy → sanitize input → detect parser → compress →
+preservation guarantees → redaction → result
+```
+
+- `src/policy.js` is the only place that decides *how hard* to compress, and the only definition of tier names (`safe`/`balanced`/`maximum` and the legacy spellings).
+- `src/pipeline.js` owns the sequence, including the critical-line guarantee, the raw-output fallback and redaction — so an embedded caller gets the same protection as the CLI.
+- Config precedence is identical everywhere: **invocation → env → project config → global config → documented default** (`adaptive`).
+
+`test/parity.test.js` asserts that equivalent inputs produce equivalent output across the API, the CLI and MCP.
+
+Note: the public API is at **API_VERSION 2** — v1 forced `level: 'balanced'` when a caller omitted it, which made the API compress differently from the CLI on the same project.
 
 ## Development
 

@@ -4,16 +4,16 @@
     {
       "exitCode": 0,
       "parser": "tsc",
-      "rawChars": 3,
-      "emittedChars": 38,
-      "output": "✓ tsc — no errors (1 lines suppressed)"
+      "rawChars": 176,
+      "emittedChars": 176,
+      "output": "src/index.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.\nsrc/util.ts(10,1): error TS2554: Expected 2 arguments, but got 1.\n\nFound 2 errors in 2 files."
     },
     {
       "exitCode": 1,
       "parser": "tsc",
-      "rawChars": 3,
-      "emittedChars": 3,
-      "output": "tsc"
+      "rawChars": 176,
+      "emittedChars": 176,
+      "output": "src/index.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.\nsrc/util.ts(10,1): error TS2554: Expected 2 arguments, but got 1.\n\nFound 2 errors in 2 files."
     }
   ]
 }

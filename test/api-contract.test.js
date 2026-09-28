@@ -12,8 +12,12 @@ const SAMPLE = [
   'Tests: 1 failed, 4 passed',
 ].join('\n');
 
-test('public API version remains stable', () => {
-  assert.equal(API_VERSION, 1);
+test('public API version is 2 (config inheritance)', () => {
+  // v2: when a caller omits `level`, the effective value is INHERITED from the
+  // project/global config (documented default 'adaptive') instead of silently
+  // falling back to 'balanced'. v1 forced 'balanced' here, so the API and the
+  // CLI compressed the same project differently.
+  assert.equal(API_VERSION, 2);
 });
 
 test('safe and maximum aliases match conservative and aggressive API tiers', () => {
@@ -28,7 +32,7 @@ test('safe and maximum aliases match conservative and aggressive API tiers', () 
   assert.equal(maximum.output, aggressive.output);
 });
 
-test('adaptive remains explicitly opt-in in the stable API and exposes adaptive metadata', () => {
+test('adaptive is honoured and exposes adaptive metadata', () => {
   const result = filterOutput({
     output: SAMPLE,
     exitCode: 1,

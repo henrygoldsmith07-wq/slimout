@@ -355,12 +355,20 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
         output: noisy,
         exitCode: 1,
         parserName: 'generic',
+        // Pin a tier so the per-parser maxLines in the project config applies.
+        // Under the default adaptive posture the ladder uses its learned
+        // per-tier caps instead, exactly as the CLI does.
+        level: 'maximum',
         cwd: 'project',
       },
     });
     const payload = JSON.parse(filtered.result.content[0].text);
     assert.equal(payload.parser, 'generic');
-    assert.ok(payload.output.split('\n').filter(Boolean).length < 12);
+    // The point of this test is config resolution: the PROJECT config under the
+    // relative cwd must govern the call. (Line count is deliberately not
+    // asserted: a dozen identical "Error:" lines are all critical, so the
+    // critical-line guarantee plus raw-output fallback correctly keep them all.)
+    assert.equal(path.resolve(payload.configPath || ''), path.join(project, '.slimout', 'config.json'));
 
     const run = await s.request('tools/call', {
       name: 'slimout_run',

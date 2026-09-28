@@ -1,11 +1,10 @@
-'use strict';
-
-const { describe, it } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } = require('../benchmark/paired-stats');
-const { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } = require('../benchmark/freeze-study');
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } from '../benchmark/paired-stats.js';
+import { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } from '../benchmark/freeze-study.js';
 
 describe('paired statistics (frozen study)', () => {
   it('outcome table buckets all four cells', () => {
@@ -49,7 +48,7 @@ describe('paired statistics (frozen study)', () => {
 });
 
 describe('treatment freeze + artifact manifest', () => {
-  const ROOT = path.join(__dirname, '..');
+  const ROOT = path.join(import.meta.dirname, '..');
 
   it('collectFreeze captures identity fields from the real repo', () => {
     const f = collectFreeze({
@@ -65,13 +64,20 @@ describe('treatment freeze + artifact manifest', () => {
   });
 
   it('artifacts manifest detects tampering', () => {
-    const dir = fs.mkdtempSync(path.join(__dirname, 'fx-art-'));
-    fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
-    writeArtifactsManifest(dir);
-    assert.equal(verifyArtifactsManifest(dir).ok, true);
-    fs.writeFileSync(path.join(dir, 'a.txt'), 'tampered');
-    const v = verifyArtifactsManifest(dir);
-    assert.equal(v.ok, false);
-    assert.equal(v.mismatch, 1);
+    // Fixtures belong in the OS temp dir, not the repository tree: creating
+    // them next to the sources left untracked fx-art-* directories behind
+    // after every run (the .gitignore entry meant to hide them was corrupted).
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-fx-art-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
+      writeArtifactsManifest(dir);
+      assert.equal(verifyArtifactsManifest(dir).ok, true);
+      fs.writeFileSync(path.join(dir, 'a.txt'), 'tampered');
+      const v = verifyArtifactsManifest(dir);
+      assert.equal(v.ok, false);
+      assert.equal(v.mismatch, 1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

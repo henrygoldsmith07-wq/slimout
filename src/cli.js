@@ -695,13 +695,14 @@ async function main(argv) {
       preservationRules = loadPreservationRules(cwd, config);
     } catch {}
 
-    // Tokenizer + latency (formatCost captured too — bare re-requires inside
-    // template strings turned a broken tokenizer install into a mid-print crash)
-    let countTokens, encodingName, costForTokens, formatCost;
-    try { ({ countTokens, encodingName, costForTokens, formatCost } = require('./tokens')); } catch {
-      countTokens = (s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; costForTokens=()=>0; formatCost = () => '$0';
-    }
-    const rawTokens = countTokens(outputStripped);
+    // Tokenizer module is cheap to require; the ENCODER is not. Loading the
+    // o200k ranks costs well over a second on a cold process, and countTokens
+    // used to run unconditionally here even though the plain-text path never
+    // prints a token count. Counting is now done lazily, only when something
+    // will actually report it.
+    const tokenizerMod = require('./tokens');
+    let rawTokens = null;
+    const getRawTokens = () => (rawTokens == null ? (rawTokens = tokenizerMod.countTokens(outputStripped)) : rawTokens);
 
     // Filter
     let adaptiveResult = null;
@@ -861,11 +862,23 @@ async function main(argv) {
 
     const rawLines = outputStripped.split('\n').length;
     const emittedLines = redactedCore ? redactedCore.split('\n').length : 0;
-    const emittedTokens = countTokens(redactedCore);
-    const tokensSaved = Math.max(0, rawTokens - emittedTokens);
-    const costSaved = costForTokens ? costForTokens(tokensSaved, 'gpt-4o') : 0;
     const latencyMs = Date.now() - startMs;
-    const tokenizer = encodingName ? encodingName() : 'chars/4';
+
+    // Token accounting is computed only when something will actually report it
+    // (--json / --stats / --explain / OTel). The plain-text path below prints
+    // chars and never mentions tokens, so it must not pay to load the encoder.
+    const wantsTokens = flags.json || flags.stats || flags.explain || (config.otel && config.otel.enabled);
+    let emittedTokens = 0;
+    let tokensSaved = 0;
+    let costSaved = 0;
+    let tokenizerName = 'chars/4';
+    if (wantsTokens) {
+      rawTokens = getRawTokens();
+      emittedTokens = tokenizerMod.countTokens(redactedCore);
+      tokensSaved = Math.max(0, rawTokens - emittedTokens);
+      costSaved = tokenizerMod.costForTokens(tokensSaved, 'gpt-4o');
+      tokenizerName = tokenizerMod.encodingName();
+    }
 
     // OTel emission
     try {
@@ -893,8 +906,8 @@ async function main(argv) {
         emittedTokens,
         tokensSaved,
         costSaved,
-        costSavedFormatted: formatCost(costSaved),
-        tokenizer,
+        costSavedFormatted: tokenizerMod.formatCost(costSaved),
+        tokenizer: tokenizerName,
         latencyMs,
         latencyFormatted: `${latencyMs}ms`,
         contextWindow: config.contextWindow,
@@ -925,7 +938,7 @@ async function main(argv) {
       } catch {}
       const trace = formatExplain(explained);
       console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
-      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizer} ${latencyMs}ms`);
+      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${tokenizerMod.formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizerName} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -947,7 +960,7 @@ async function main(argv) {
         emittedTokens,
         tokensSaved,
         costSaved,
-        tokenizer,
+        tokenizer: tokenizerName,
         latencyMs,
         level: displayLevel(effectiveLevel),
         compression,
@@ -960,11 +973,11 @@ async function main(argv) {
         rawLog: rawPath,
         output: redactedCore,
       };
-      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer, latencyMs, level: effectiveLevel });
+      if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer: tokenizerName, latencyMs, level: effectiveLevel });
       console.log(JSON.stringify(payload));
     } else {
       if (redactedCore) console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore);
-      if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizer}, ${formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
+      if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizerName}, ${tokenizerMod.formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
       if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
     }
     record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
@@ -983,16 +996,21 @@ async function main(argv) {
     const { emitted: truncated, truncated: didTruncate } = truncate(stdin, baseConfig.truncate);
     const { text: redacted, redactions } = redact(truncated, { enabled: globalFlags.redact });
     const rawInfo = globalFlags.raw ? writeRaw(cwd, 'stdin', stdin) : null;
-    let countTokens, encodingName;
-    try { ({ countTokens, encodingName } = require('./tokens')); } catch { countTokens = (s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; }
-    const rawTokens = countTokens(stdin);
-    const emittedTokens = countTokens(redacted);
+    // Lazy: the plain write path below never mentions tokens, so loading the
+    // o200k encoder there would cost a number nobody sees.
+    const tk = () => require('./tokens');
+    const stdinTokenStats = () => {
+      const t = tk();
+      const rawTokens = t.countTokens(stdin);
+      const emittedTokens = t.countTokens(redacted);
+      return { rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens - emittedTokens), tokenizer: t.encodingName() };
+    };
     if (globalFlags.json) {
-      console.log(JSON.stringify({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }));
+      console.log(JSON.stringify(Object.assign({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }, stdinTokenStats())));
     } else {
       process.stdout.write(redacted.endsWith('\n') ? redacted : `${redacted}\n`);
       if (rawInfo) console.error(`[slimout] raw log: ${rawInfo.path}`);
-      if (globalFlags.stats) console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${Math.max(0, rawTokens-emittedTokens)} tokens ${encodingName()} saved)`);
+      if (globalFlags.stats) { const ts = stdinTokenStats(); console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${ts.tokensSaved} tokens ${ts.tokenizer} saved)`); }
     }
     record(cwd, 'stdin', stdin.length, redacted.length);
     return;
@@ -1022,20 +1040,20 @@ async function main(argv) {
   const rawPath = rawInfo ? rawInfo.path : null;
 
   if (mergeJson) {
-    let countTokens, encodingName;
-    try { ({ countTokens, encodingName } = require('./tokens')); } catch { countTokens=(s)=>Math.round(String(s).length/4); encodingName=()=>'chars/4'; }
-    const rawTokens = countTokens(safeOutput);
-    const emittedTokens = countTokens(emitted);
-    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawPath, output: emitted };
+    const t = require('./tokens');
+    const rawTokens = t.countTokens(safeOutput);
+    const emittedTokens = t.countTokens(emitted);
+    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: t.encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawPath, output: emitted };
     if (wantStats) Object.assign(payload, { rawLines: safeOutput.split('\n').length, emittedLines: emitted.split('\n').length, tokensSaved: Math.max(0, rawTokens-emittedTokens), level: effLevel });
     console.log(JSON.stringify(payload));
   } else {
     process.stdout.write(emitted.endsWith('\n') ? emitted : `${emitted}\n`);
     if (wantStats) {
-      let ct, en;
-      try { ({ countTokens: ct, encodingName: en } = require('./tokens')); } catch { ct=(s)=>Math.round(String(s).length/4); en=()=>'chars/4'; }
-      const saved = Math.max(0, ct(safeOutput)-ct(emitted));
-      console.error(`[slimout] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${en()} saved)`);
+      // Only the --stats line needs the encoder, so load it here rather than
+      // unconditionally for every plain truncate run.
+      const t = require('./tokens');
+      const saved = Math.max(0, t.countTokens(safeOutput) - t.countTokens(emitted));
+      console.error(`[slimout] stats: ${safeOutput.length}→${emitted.length} chars (~${saved} tokens ${t.encodingName()} saved)`);
     }
     if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
   }
@@ -1043,4 +1061,6 @@ async function main(argv) {
   process.exitCode = exitCode;
 }
 
-module.exports = { main, commandLabel, VERSION, parseFlags };
+// safeCommandText is exported so the secret-redaction contract can be tested
+// directly, not only through a spawned CLI run.
+module.exports = { main, commandLabel, safeCommandText, VERSION, parseFlags };

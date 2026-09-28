@@ -40,6 +40,25 @@ Raw logs are never filtered: `slimout err --raw <cmd>` writes the full output to
 
 **Config:** `.slimout/config.json` or `.slimoutrc.json` (repo-local) and `~/.config/slimout/config.json` (global) — `aggressiveness`, `contextWindow` (0-10), `preset` (claude-code/codex/cursor/generic), `truncate`, `structural` (json/ndjson/xml/sarif/annotations/diff/stack/dedup), `parsers` per-tool `maxLines`, `preservation` (user keep-patterns), `plugins` (custom parsers), `otel`. Also `SLIMOUT_AGGRESSIVENESS`/`SLIMOUT_CONTEXT_WINDOW`/`SLIMOUT_PRESET` env and `--level`/`--context-window`/`--preset`/`--dry-run` flags.
 
+**Config precedence** (identical for the CLI, the programmatic API and the MCP server):
+
+1. explicit invocation override — `--level` / `opts.level`
+2. environment — `SLIMOUT_*` (the `RTK_*` names remain accepted as deprecated aliases)
+3. project config — `.slimout/config.json`, found by walking up from `cwd`
+4. global config — `~/.config/slimout/config.json`
+5. documented default — `aggressiveness: "adaptive"`
+
+A caller that does not override a setting **inherits** it from the layers above; it never silently falls back to a different default. The public API, the CLI and the MCP server all resolve policy through `src/policy.js` and compress through `src/pipeline.js`, so equivalent inputs produce equivalent output across entry points (`test/parity.test.js`).
+
+Note: `slimout/api` is at **API_VERSION 2**. Version 1 forced `level` to `balanced` when the caller omitted it, so the API compressed differently from the CLI for the same project. Version 2 inherits the configured value instead. Pass `level` explicitly to pin a rung.
+
+**Executable plugins:** a plugin is arbitrary JavaScript that runs inside the agent process and sees the command output, so **all** executable plugin loading is disabled by default:
+
+- `.slimout/plugins/*.js` — only loaded with `SLIMOUT_ALLOW_PLUGINS=1`.
+- plugins named in any config file (project *or* global) — only loaded with `SLIMOUT_ALLOW_PLUGINS=1`.
+
+A repository you have merely cloned therefore cannot execute code on your first `slimout err`, and the opt-in is a single explicit, machine-wide decision.
+
 **Shell:** `slimout completion <bash|zsh|fish>` — add `eval "$(slimout completion bash)"` to your rc file. Completion covers `--preset`, `--context-window`, `--dry-run`, `--otel`, `--level`.
 
 **Pipe mode & streaming:** `cat log | slimout err --stdin --json` — reads stdin (64k chunked, binary-safe), `slimout --stdin` for truncate path; streaming safe for very large outputs (tested to 50k lines, 10ms). NUL → `[NUL]`, broken ANSI stripped, surrogates repaired.

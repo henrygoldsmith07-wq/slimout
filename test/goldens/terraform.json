@@ -5,8 +5,8 @@
       "exitCode": 0,
       "parser": "terraform",
       "rawChars": 176,
-      "emittedChars": 37,
-      "output": "✓ terraform — ok (4 lines suppressed)"
+      "emittedChars": 176,
+      "output": "Error: Unsupported argument\n\n  on main.tf line 12, in resource \"aws_instance\" \"web\":\n  12:   instance_tpye = \"t3.micro\"\n\nAn argument named \"instance_tpye\" is not expected here."
     },
     {
       "exitCode": 1,

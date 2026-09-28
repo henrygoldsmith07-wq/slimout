@@ -5,8 +5,8 @@
       "exitCode": 0,
       "parser": "gha",
       "rawChars": 103,
-      "emittedChars": 44,
-      "output": "##[error]Process completed with exit code 1."
+      "emittedChars": 103,
+      "output": "::error title=Build failed::Compilation exited with code 1\n##[error]Process completed with exit code 1."
     },
     {
       "exitCode": 1,
