@@ -38,34 +38,42 @@ const BIN_PATH = path.join(__dirname, '..', 'bin', 'slimout.js');
 // ---------------------------------------------------------------------------
 
 // Commands routed through `slimout err` (failure-critical filtering).
+//
+// Every pattern is ANCHORED to the start of the command. An earlier revision
+// used unanchored /\b…/ patterns matched against the raw string, so any command
+// that merely MENTIONED a tool got wrapped: `echo "run npm test to check"`,
+// `git commit -m "fix tsc errors"` and `node script.js tsc` all became
+// `slimout err …`. That contradicts the "known-noisy commands only" policy
+// stated above and spent context compressing commands that are not noisy.
+// Patterns are tested against a canonical, de-quoted form of the command (see
+// `canonicalForms`) so a trigger word inside a quoted argument cannot match.
 const ERR_TRIGGERS = [
-  /\btsc(\.cmd)?\b/i,
-  /\bnext build\b/i,
-  /\b(vitest|jest|bun test)\b/i,
-  /\beslint\b/i,
-  /\bruff\b/i,
-  /\bmypy\b/i,
-  /\b(py\.?test|pytest)\b/i,
-  /\bcargo(\.exe)? (build|test|check|clippy)\b/i,
-  /\bgo (test|vet|build)\b/i,
-  /\b(gradle|gradlew|mvn|mvnw)\b/i,
-  /\b(dotnet|msbuild|vstest)\b/i,
-  /\bjavac\b/i,
-  /\bdocker build\b/i,
-  /\bkubectl (apply|delete|patch|scale|rollout)\b/i,
-  /\bhelm (upgrade|install|rollback)\b/i,
-  /\bterraform (plan|apply|validate)\b/i,
-  /\b(npm|pnpm|yarn|bun) (ci|install|add|i|a)\b/i,
-  /\b(npm|pnpm|yarn|bun) (run )?test\b/i,
-  /\bnpx (vitest|jest|tsc|eslint|pytest)\b/i,
+  /^tsc(\.cmd)?\b/i,
+  /^next build\b/i,
+  /^(vitest|jest|bun test)\b/i,
+  /^eslint\b/i,
+  /^ruff\b/i,
+  /^mypy\b/i,
+  /^(py\.?test|pytest)\b/i,
+  /^cargo(\.exe)? (build|test|check|clippy)\b/i,
+  /^go (test|vet|build)\b/i,
+  /^(gradle|gradlew|mvn|mvnw)\b/i,
+  /^(dotnet|msbuild|vstest)\b/i,
+  /^javac\b/i,
+  /^docker build\b/i,
+  /^kubectl (apply|delete|patch|scale|rollout)\b/i,
+  /^helm (upgrade|install|rollback)\b/i,
+  /^terraform (plan|apply|validate)\b/i,
+  /^(npm|pnpm|yarn|bun) (ci|install|add|i|a)\b/i,
+  /^(npm|pnpm|yarn|bun) (run )?test\b/i,
 ];
 
 // Commands routed through plain slimout (truncate long listings, pass exit 0).
 const PLAIN_TRIGGERS = [
-  /^\s*git (status|log|diff|show|branch( -a)?|describe)\b/i,
-  /^\s*docker (logs|ps -a)/i,
-  /^\s*kubectl (logs|get|describe|top)\b/i,
-  /^\s*(find|grep|rg|ag) \S+/i,
+  /^git (status|log|diff|show|branch( -a)?|describe)\b/i,
+  /^docker (logs|ps -a)/i,
+  /^kubectl (logs|get|describe|top)\b/i,
+  /^(find|grep|rg|ag) \S+/i,
 ];
 
 // One-line guard rails. Anything here means "do not touch".
@@ -74,19 +82,84 @@ const REDIRECT = /(>>?|\d>&\d|2>)/;
 const INTERACTIVE = new Set(['vim', 'vi', 'nano', 'nvim', 'less', 'more', 'top', 'htop', 'ssh', 'gdb', 'pdb', 'node REPL']);
 const RESERVED_HEADS = new Set(['slimout', 'sudo', 'cd', 'export', 'source', 'alias', 'unalias', 'set', 'which', 'type']);
 
+// Launcher prefixes that legitimately stand in front of a tool name. Removing
+// one exposes the tool to the anchored triggers, so `python -m pytest`,
+// `npx tsc` and `bunx vitest` keep matching now that triggers are anchored.
+// npm/yarn run-scripts are deliberately absent: `npm test` and `yarn test` are
+// matched as-is by the anchored npm-family patterns above.
+const RUNNER_PREFIX =
+  /^(?:npx|npm\s+(?:run|exec)\s+|yarn\s+(?:run\s+)?|pnpm\s+(?:run|exec)\s+|bunx\s+|bun\s+(?:x\s+)?|python[\d.]*\s+-m\s+)/i;
+
+// A leading `FOO=bar` is an environment assignment, not the command itself.
+const ENV_ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
+
+/**
+ * Quote-aware tokenization. Used ONLY to derive the forms that trigger patterns
+ * are tested against — `rewriteCommand` still emits the original command text,
+ * so argument quoting reaches the shell exactly as the agent wrote it.
+ */
+function tokenize(command) {
+  const out = [];
+  let cur = '';
+  let quoted = false; // a quote was seen, so an empty '' still yields a token
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    if (quote) {
+      if (ch === quote) { quote = null; continue; }
+      if (ch === '\\' && quote === '"' && i + 1 < command.length) { cur += command[++i]; continue; }
+      cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; quoted = true; continue; }
+    if (/\s/.test(ch)) {
+      if (cur || quoted) { out.push(cur); cur = ''; quoted = false; }
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur || quoted) out.push(cur);
+  return out;
+}
+
+/**
+ * The forms a trigger may match, most specific first:
+ *   1. the command with its head reduced to a bare tool name, so
+ *      `./node_modules/.bin/tsc` matches the `tsc` trigger;
+ *   2. the same with a launcher prefix removed, so `python -m pytest` matches
+ *      the `pytest` trigger.
+ * A command consisting only of env assignments yields no forms.
+ */
+function canonicalForms(command) {
+  const tokens = tokenize(command);
+  let i = 0;
+  while (i < tokens.length && ENV_ASSIGN.test(tokens[i])) i++;
+  const rest = tokens.slice(i);
+  if (!rest.length) return [];
+  const head = path.basename(rest[0]).replace(/\.(exe|cmd|bat)$/i, '');
+  const canonical = [head, ...rest.slice(1)].join(' ').trim();
+  if (!canonical) return [];
+  const stripped = canonical.replace(RUNNER_PREFIX, '').trim();
+  return stripped && stripped !== canonical ? [canonical, stripped] : [canonical];
+}
+
 function decide(command) {
   const no = { wrap: false };
   const cmd = String(command == null ? '' : command).trim();
   if (!cmd) return no;
   if (COMPOUND.test(cmd) || REDIRECT.test(cmd)) return no;
-  const head = path.basename(cmd.split(/\s+/)[0]).replace(/\.(exe|cmd|bat)$/i, '');
+  const tokens = tokenize(cmd);
+  if (!tokens.length) return no;
+  const head = path.basename(tokens[0]).replace(/\.(exe|cmd|bat)$/i, '');
   if (RESERVED_HEADS.has(head.toLowerCase())) return no;
   if (INTERACTIVE.has(head.toLowerCase())) return no;
-  for (const re of ERR_TRIGGERS) {
-    if (re.test(cmd)) return { wrap: true, mode: 'err', reason: `known noisy failure-mode command (${re.source})` };
-  }
-  for (const re of PLAIN_TRIGGERS) {
-    if (re.test(cmd)) return { wrap: true, mode: 'plain', reason: 'long listing truncated' };
+  for (const form of canonicalForms(cmd)) {
+    for (const re of ERR_TRIGGERS) {
+      if (re.test(form)) return { wrap: true, mode: 'err', reason: `known noisy failure-mode command (${re.source})` };
+    }
+    for (const re of PLAIN_TRIGGERS) {
+      if (re.test(form)) return { wrap: true, mode: 'plain', reason: 'long listing truncated' };
+    }
   }
   return no;
 }
@@ -719,4 +792,6 @@ module.exports = {
   removeCodexToml,
   detectAgents,
   planInit,
+  tokenize,
+  canonicalForms,
 };

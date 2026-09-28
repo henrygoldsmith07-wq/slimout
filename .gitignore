@@ -32,3 +32,7 @@ ppid.txt
 # legacy RTK dir: still read for backwards compatibility, but its generated
 # stats file is local state, not something to track
 .rtk/stats.json
+
+# superseded risk-model dump kept from before the trainer retrained in place;
+# the live model is src/lib/generated/riskModel.json
+.old-rf.json

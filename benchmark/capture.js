@@ -85,12 +85,70 @@ function binCandidates(bin) {
   return process.platform === 'win32' ? [`${bin}.cmd`, `${bin}.exe`, bin] : [bin];
 }
 
+// PATHEXT drives which extensions Windows considers executable, so a bare
+// `foo` on PATH is really `foo.CMD`/`foo.EXE`.
+function pathExtensions() {
+  if (process.platform !== 'win32') return [''];
+  const ext = process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD';
+  return ['', ...ext.split(';').filter(Boolean).map((e) => e.toLowerCase())];
+}
+
+/**
+ * Is this tool on PATH? Answers "available" for --list/--dry-run WITHOUT
+ * executing anything.
+ *
+ * Probing used to spawn a real `--version` per tool, and --list walked all 70
+ * catalog entries, so listing the catalog could take minutes (and regularly
+ * overran the 120s test timeout). A listing question is a PATH question: no
+ * process needs to start. Real capture still uses `probe()` below, because
+ * there we genuinely need to know the tool RUNS, not merely that it is on PATH.
+ */
+function resolveOnPath(entry, extraPath) {
+  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  if (extraPath) dirs.unshift(extraPath);
+  const exts = pathExtensions();
+  for (const bin of binCandidates(entry.tool)) {
+    for (const dir of dirs) {
+      for (const ext of exts) {
+        const candidate = path.join(dir, ext ? bin + ext : bin);
+        try {
+          if (fs.statSync(candidate).isFile()) return { available: true, bin };
+        } catch { /* keep looking */ }
+      }
+    }
+  }
+  return { available: false, reason: `not found on PATH as ${entry.tool}` };
+}
+
+// Probes run a real `--version`, so the budget per attempt is deliberately much
+// shorter than the 30s DEFAULT_TIMEOUT_MS used for actual captures: a tool that
+// cannot answer `--version` in a few seconds is not going to answer it in thirty.
+const PROBE_TIMEOUT_MS = 5000;
+
+// The catalog has 70 entries but only ~33 distinct tool+args probes, and Windows
+// tries up to 3 candidate binaries per tool. Memoising keeps repeated probes for
+// the same tool free, which is what made --list take minutes.
+const _probeCache = new Map();
+const _pathCache = new Map();
+
 function probe(entry, extraPath) {
+  const key = `${entry.tool}|${(entry.requires || []).join(' ')}|${extraPath || ''}`;
+  if (!_probeCache.has(key)) _probeCache.set(key, runProbe(entry, extraPath));
+  return _probeCache.get(key);
+}
+
+function resolveAvailability(entry, extraPath) {
+  const key = `${entry.tool}|${extraPath || ''}`;
+  if (!_pathCache.has(key)) _pathCache.set(key, resolveOnPath(entry, extraPath));
+  return _pathCache.get(key);
+}
+
+function runProbe(entry, extraPath) {
   const env = { ...process.env, ...(entry.env || {}) };
   if (extraPath) env.PATH = `${extraPath}${path.delimiter}${env.PATH || ''}`;
   for (const bin of binCandidates(entry.tool)) {
     const res = cp.spawnSync(bin, entry.requires, {
-      encoding: 'utf8', timeout: DEFAULT_TIMEOUT_MS, windowsHide: true, shell: process.platform === 'win32', env,
+      encoding: 'utf8', timeout: PROBE_TIMEOUT_MS, windowsHide: true, shell: process.platform === 'win32', env,
     });
     if (!res.error && res.status === 0) return { available: true, bin };
   }
@@ -109,7 +167,9 @@ function printList(flags) {
   const rows = [];
   let lastTool = null;
   for (const e of entries) {
-    const avail = probe(e);
+    // Availability here is a PATH lookup, not an execution: listing the catalog
+    // must not start 33 processes. `capture` still runs the real probe.
+    const avail = resolveAvailability(e);
     rows.push(`${e.tool === lastTool ? '' : e.tool}\t${e.scenario}\t[${e.requires.join(' ')}]\t${avail.available ? 'available' : 'UNAVAILABLE'}`);
     lastTool = e.tool;
   }
@@ -218,7 +278,10 @@ function runCapture(flags) {
   try {
     for (const entry of entries) {
       if (!entry.bin) {
-        Object.assign(entry, probe(entry));
+        // A dry run reports what WOULD be written, so answer availability from
+        // PATH rather than starting every tool. A real capture has to know the
+        // tool actually runs, so that path keeps the executing probe.
+        Object.assign(entry, flags.dryRun ? resolveAvailability(entry) : probe(entry));
         probed += 1;
       }
       if (!entry.available) {
@@ -331,4 +394,13 @@ function main(argv) {
 if (require.main === module) {
   process.exit(main(process.argv));
 }
-module.exports = { parseArgs, probe, planFilename, runCapture, runIngest, main };
+module.exports = {
+  parseArgs,
+  probe,
+  resolveAvailability,
+  resetProbeCache: () => { _probeCache.clear(); _pathCache.clear(); },
+  planFilename,
+  runCapture,
+  runIngest,
+  main,
+};

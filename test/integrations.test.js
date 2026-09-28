@@ -22,6 +22,8 @@ const {
   inspectAgents,
   detectAgents,
   BIN_PATH,
+  tokenize,
+  canonicalForms,
 } = require('../src/integrations');
 
 test('atomic integration writes replace contents and leave no temp files', () => {
@@ -86,6 +88,54 @@ test('leaves ordinary quiet commands untouched', () => {
   for (const cmd of ['node server.js', 'git commit -m "x"', 'mkdir build']) {
     assert.equal(rewriteCommand(cmd), null, cmd);
   }
+});
+
+// Regression: triggers used to be unanchored /\b…/ patterns matched against the
+// raw string, so any command merely MENTIONING a tool was wrapped. That spent
+// context compressing commands that are not noisy and contradicted the
+// "known-noisy commands only" policy.
+test('a trigger word in a quoted argument or later position is not a trigger', () => {
+  for (const cmd of [
+    'echo "run npm test to check"',
+    "echo 'tsc'",
+    'echo "please run: cargo build"',
+    'printf "npm test"',
+    'git commit -m "fix tsc errors"',
+    'node script.js tsc',
+  ]) {
+    assert.equal(rewriteCommand(cmd), null, cmd);
+  }
+});
+
+test('file-reading commands that merely mention a tool stay untouched', () => {
+  for (const cmd of ['cat notes.md', 'cat package.json', 'head -n 5 tsc-report.txt', 'ls -la']) {
+    assert.equal(rewriteCommand(cmd), null, cmd);
+  }
+});
+
+test('anchoring still matches through launcher prefixes and env assignments', () => {
+  for (const cmd of [
+    'npx tsc --noEmit',
+    'npx eslint .',
+    'npx vitest run',
+    'python -m pytest',
+    'python3 -m pytest -q',
+    'bunx vitest run',
+    './node_modules/.bin/tsc --noEmit',
+    'CI=true npm test',
+    'NODE_ENV=production vitest run',
+  ]) {
+    assert.equal(decide(cmd).wrap, true, cmd);
+  }
+});
+
+test('tokenize keeps quoted arguments intact and canonicalForms drops launcher prefixes', () => {
+  assert.deepEqual(tokenize('git commit -m "fix tsc errors"'), ['git', 'commit', '-m', 'fix tsc errors']);
+  assert.deepEqual(tokenize("echo 'a b' c"), ['echo', 'a b', 'c']);
+  assert.deepEqual(tokenize('echo ""'), ['echo', '']);
+  assert.deepEqual(canonicalForms('npx tsc --noEmit'), ['npx tsc --noEmit', 'tsc --noEmit']);
+  assert.deepEqual(canonicalForms('NODE_ENV=x npm test'), ['npm test']);
+  assert.deepEqual(canonicalForms('FOO=1'), []);
 });
 
 // --- Claude Code adapter -------------------------------------------------------

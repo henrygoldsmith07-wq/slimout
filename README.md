@@ -61,7 +61,12 @@ spaces. Cursor and Codex registrations launch the `mcp` subcommand directly.
 
 Rewrite policy is conservative by design: known-noisy commands only (tests,
 builds, linters, package installs, log-like listings); never compound
-pipelines, redirects, `sudo`, interactive programs, or slimout itself. The
+pipelines, redirects, `sudo`, interactive programs, or slimout itself. A
+command must actually *invoke* a known-noisy tool: triggers are anchored to the
+start of the command, so a tool merely mentioned in a quoted argument or a file
+name (`echo "run npm test"`, `git commit -m "fix tsc errors"`, `cat
+tsc-report.txt`) is left alone. Launcher prefixes are still honoured, so
+`npx tsc`, `python -m pytest` and `bunx vitest` are wrapped. The
 hook handler fail-opens on any surprise — a missed compression is cheap, a
 broken session is not. Existing settings are backed up (`*.bak-slimout`) on
 first modification, other hooks/MCP servers are preserved, and everything is
