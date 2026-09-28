@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 const cp = require('child_process');
 const { wilsonInterval } = require('../src/equivalence');
 const lib = require('../benchmark/external-eval-lib');
@@ -367,7 +367,7 @@ test('plan matrix marks available rows when probed and mock never available', ()
 });
 
 test('plan CLI subprocess prints 12-row matrix offline with zero CLIs assumed', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ext-eval-test-'));
+  const dir = mkTemp('ext-eval-test-');
   const tasksFile = path.join(dir, 'tasks.jsonl');
   fs.writeFileSync(tasksFile, tinyTasks(3).map((t) => JSON.stringify(t)).join('\n'));
   const res = cp.spawnSync(process.execPath, [
@@ -388,7 +388,7 @@ test('plan CLI subprocess prints 12-row matrix offline with zero CLIs assumed', 
 // --- Sample generation + provenance ------------------------------------------------------
 
 test('--gen-sample writes 12 clearly-marked internal-sample placeholder tasks', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ext-eval-gen-'));
+  const dir = mkTemp('ext-eval-gen-');
   const file = path.join(dir, 'sample.jsonl');
   runner.genSample(file);
   const tasks = runner.loadTasks(file);
@@ -453,7 +453,7 @@ test('summary markdown includes CI columns and the banner', () => {
 // ===========================================================================
 
 function tmpdir(label) {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `ext-eval-${label}-`));
+  return mkTemp(`ext-eval-${label}-`);
 }
 
 function spawnCli(args) {

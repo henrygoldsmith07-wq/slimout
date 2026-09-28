@@ -3,16 +3,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 const { record, load, formatGain, STATS_LOCK_NAME } = require('../src/stats');
+const { tempDir: mkTemp } = require('./helpers/tempdir');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-stats-test-'));
-}
+const tempDir = () => mkTemp('slimout-stats-test-');
 
 test('record accumulates invocations and chars per label', () => {
   const cwd = tempDir();

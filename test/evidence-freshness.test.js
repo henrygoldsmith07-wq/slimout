@@ -12,7 +12,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const {
@@ -22,8 +21,10 @@ const {
   currentCommit,
 } = require('../src/evidence-freshness');
 
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
 function fixtureRepo(artifacts) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-evidence-'));
+  const root = mkTemp('slimout-evidence-');
   for (const [file, body] of Object.entries(artifacts)) {
     const abs = path.join(root, file);
     fs.mkdirSync(path.dirname(abs), { recursive: true });

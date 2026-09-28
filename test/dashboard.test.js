@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 
 const { SOURCES, buildDashboardData, renderHtml } = require('../benchmark/dashboard');
 const {
@@ -40,7 +40,7 @@ function withSilencedConsole(fn) {
 }
 
 function makeTmp(label) {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `slimout-dashboard-${label}-`));
+  return mkTemp(`slimout-dashboard-${label}-`);
 }
 
 // ---------------------------------------------------------------------------

@@ -3,14 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const { writeRaw, latestRaw, MAX_RAW_BYTES } = require('../src/raw');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-raw-'));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = () => mkTemp('slimout-raw-');
 
 test('raw logs use collision-resistant names and latestRaw returns the newest write', () => {
   const cwd = tempDir();

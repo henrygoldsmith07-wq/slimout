@@ -3,12 +3,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 
 // filterOutput resolves config relative to process.cwd() (.slimout/config.json).
 // Run from a bare temp dir so goldens are identical locally and in CI.
-process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-semver-cwd-')));
+process.chdir(mkTemp('slimout-semver-cwd-'));
 
 const P = require('../src/parsers');
 const { filterOutput } = require('../src/api');

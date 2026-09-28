@@ -11,7 +11,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const { loadPlugins } = require('../src/plugins');
@@ -21,8 +20,10 @@ const { redact } = require('../src/redact');
 
 const ENV_KEY = 'SLIMOUT_ALLOW_PLUGINS';
 
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
 function tempProject() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-sec-'));
+  return mkTemp('slimout-sec-');
 }
 
 function writePlugin(file, marker) {

@@ -4,14 +4,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-cli-test-'));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = () => mkTemp('slimout-cli-test-');
 
 test('command metadata and CLI-style secret flags are always redacted', () => {
   const { safeCommandText, commandLabel } = require('../src/cli');

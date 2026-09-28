@@ -179,8 +179,10 @@ test('opencode delegator returns rewritten command on one line', () => {
 
 // --- Config writers (idempotent + backed up + removable) ------------------------
 
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
 function tmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-int-'));
+  return mkTemp('slimout-int-');
 }
 
 test('claude reinstall replaces a stale hook from an older install path', () => {

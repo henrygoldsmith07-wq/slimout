@@ -3,12 +3,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { detectAgents, planInit } = require('../src/integrations');
 
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
 function sandboxHome(withDirs = []) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-detect-'));
+  const home = mkTemp('slimout-detect-');
   for (const d of withDirs) fs.mkdirSync(path.join(home, d), { recursive: true });
   return home;
 }
@@ -31,7 +32,7 @@ test('detectAgents finds project-level .opencode/.cursor', () => {
 });
 
 test('detectAgents falls back to PATH lookup', () => {
-  const fakeBin = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-bin-'));
+  const fakeBin = mkTemp('slimout-bin-');
   const binName = process.platform === 'win32' ? 'cursor.cmd' : 'cursor';
   fs.writeFileSync(path.join(fakeBin, binName), '');
   const d = detectAgents({

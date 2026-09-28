@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir');
 const cp = require('child_process');
 
 const {
@@ -248,7 +248,7 @@ test('mergeManifest adds _categories note only for legacy entries lacking catego
 });
 
 test('mergeManifest round-trips through JSON preserving existing entries verbatim', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-manifest-test-'));
+  const dir = mkTemp('slimout-manifest-test-');
   try {
     const manifestPath = path.join(dir, 'manifest.json');
     const original = fixtureManifest().files;
@@ -413,7 +413,7 @@ function sha256(buf) {
 }
 
 test('--ingest appends a provenance-complete contributed entry into a temp corpus', () => {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-test-'));
+  const workDir = mkTemp('slimout-ingest-test-');
   try {
     const fixture = path.join(workDir, 'contributed-git-status.log');
     const body = Buffer.from('On branch main\nnothing to commit, working tree clean\n', 'utf8');
@@ -450,7 +450,7 @@ test('--ingest appends a provenance-complete contributed entry into a temp corpu
 });
 
 test('--ingest refuses duplicate sha256 without --force and supersedes with it', () => {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-dup-test-'));
+  const workDir = mkTemp('slimout-ingest-dup-test-');
   try {
     const fixture = path.join(workDir, 'some-tool-output.log');
     fs.writeFileSync(fixture, 'ERR! vitest fail\n1 failed | 2 passed\n');
@@ -486,7 +486,7 @@ test('--ingest refuses duplicate sha256 without --force and supersedes with it',
 
 test('--ingest validates arguments and never touches the default corpus', () => {
   const before = corpusSnapshot();
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-ingest-args-test-'));
+  const workDir = mkTemp('slimout-ingest-args-test-');
   try {
     const missing = runCli('--ingest', path.join(workDir, 'nope.log'), '--tool', 'git');
     assert.equal(missing.status, 1, 'missing file fails cleanly');

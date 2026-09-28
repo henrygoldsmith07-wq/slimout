@@ -7,14 +7,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
-function tempDir(prefix = 'slimout-docprev-') {
-  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = (prefix = 'slimout-docprev-') => mkTemp(prefix);
 
 function runCli(args, { cwd, input = '' } = {}) {
   try {

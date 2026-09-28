@@ -3,15 +3,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 
 const taxonomy = require('../benchmark/failure-taxonomy');
 
 function read(p) { return fs.readFileSync(p, 'utf8'); }
 
 function withTranscripts(files, fn) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'taxonomy-'));
+  const dir = mkTemp('taxonomy-');
   const paths = {};
   for (const [name, content] of Object.entries(files)) {
     paths[name] = path.join(dir, name);
@@ -233,7 +233,7 @@ test('exportCompressionFixtures writes fixtures ONLY for compression-caused cate
         signals: {}, rawRun: { transcriptPath: ro }, slimoutRun: { transcriptPath: so },
       },
     ];
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixtures-'));
+    const dir = mkTemp('fixtures-');
     try {
       const written = taxonomy.exportCompressionFixtures(rows, { outDir: dir, readFileSync: read, sanitizeName: (s) => s });
       assert.equal(written.length, 1);

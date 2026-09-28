@@ -15,7 +15,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 
@@ -25,8 +24,10 @@ const { resolvePolicy, canonicalLevel, displayLevel } = require('../src/policy')
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
 function tempProject(config) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-parity-'));
+  const dir = mkTemp('slimout-parity-');
   fs.mkdirSync(path.join(dir, '.slimout'), { recursive: true });
   if (config) {
     fs.writeFileSync(path.join(dir, '.slimout', 'config.json'), JSON.stringify(config, null, 2));

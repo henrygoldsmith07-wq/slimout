@@ -7,8 +7,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 
 const runner = require('../benchmark/external-eval');
 const lib = require('../benchmark/external-eval-lib');
@@ -177,7 +177,7 @@ test('stage ladder plans nested cohorts with exclusions', () => {
 });
 
 test('versioned preregistration registers fresh, validates existing, NEVER overwrites', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prereg-'));
+  const dir = mkTemp('prereg-');
   try {
     const config = { bundleHash: 'x', arms: ['raw', 'slimout'], delta: 0.05, alpha: 0.05, plannedN: 8 };
     const first = study.handleVersionedPreregistration(dir, config);

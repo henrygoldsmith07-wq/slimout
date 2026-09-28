@@ -4,8 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir');
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
@@ -230,7 +230,7 @@ test('mcp server: slimout_run accepts exact argv and rejects invalid cwd', async
 });
 
 test('mcp server: one request cwd never leaks into the next request', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-isolation-'));
+  const root = mkTemp('slimout-mcp-cwd-isolation-');
   const nested = path.join(root, 'nested');
   fs.mkdirSync(nested);
   const s = startServer(root);
@@ -260,7 +260,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
 });
 
 test('mcp server: run honors the target project compression tier', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-project-tier-'));
+  const root = mkTemp('slimout-mcp-project-tier-');
   const project = path.join(root, 'project');
   fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
   fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
@@ -289,7 +289,7 @@ test('mcp server: run honors the target project compression tier', async () => {
 });
 
 test('mcp server: stats labels never persist secret command arguments', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-secret-stats-'));
+  const root = mkTemp('slimout-mcp-secret-stats-');
   const project = path.join(root, 'project');
   fs.mkdirSync(project);
   const token = 'ghp_' + 'E'.repeat(30);
@@ -313,7 +313,7 @@ test('mcp server: stats labels never persist secret command arguments', async ()
 });
 
 test('mcp server: gain can read stats from the same explicit project cwd used by run', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-gain-cwd-'));
+  const root = mkTemp('slimout-mcp-gain-cwd-');
   const project = path.join(root, 'project');
   fs.mkdirSync(project);
   const s = startServer(root);
@@ -340,7 +340,7 @@ test('mcp server: gain can read stats from the same explicit project cwd used by
 });
 
 test('mcp server: filter cwd selects project config without mutating server cwd', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-filter-cwd-'));
+  const root = mkTemp('slimout-mcp-filter-cwd-');
   const project = path.join(root, 'project');
   fs.mkdirSync(path.join(project, '.slimout'), { recursive: true });
   fs.writeFileSync(path.join(project, '.slimout', 'config.json'), JSON.stringify({
@@ -382,7 +382,7 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
 });
 
 test('mcp server: relative cwd records stats in the resolved execution directory', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-mcp-cwd-'));
+  const root = mkTemp('slimout-mcp-cwd-');
   fs.mkdirSync(path.join(root, 'sub'));
   const s = startServer(root);
   try {

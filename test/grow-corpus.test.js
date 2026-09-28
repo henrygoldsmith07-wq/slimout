@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
 
 const grow = require('../benchmark/grow-lib.cjs');
 const lib = require('../benchmark/capture-lib');
@@ -258,7 +258,7 @@ test('simulated growth merge keeps legacy rows byte-intact and appends full prov
   assert.equal(fixture.command, null);
 
   // round-trip through JSON like commitEntries does
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtk-grow-test-'));
+  const dir = mkTemp('rtk-grow-test-');
   try {
     const p = path.join(dir, 'manifest.json');
     fs.writeFileSync(p, JSON.stringify(result, null, 2));

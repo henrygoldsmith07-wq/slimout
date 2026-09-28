@@ -3,7 +3,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const {
@@ -13,9 +12,9 @@ const {
   DEFAULTS,
 } = require('../src/config');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-config-validation-'));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = () => mkTemp('slimout-config-validation-');
 
 test('validateConfigObject reports semantic errors with precise field names', () => {
   const errors = validateConfigObject({

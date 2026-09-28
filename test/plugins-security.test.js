@@ -3,14 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const { loadPlugins } = require('../src/plugins');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-plugin-security-'));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = () => mkTemp('slimout-plugin-security-');
 
 test('config-listed executable plugins do not load without explicit opt-in', () => {
   const cwd = tempDir();

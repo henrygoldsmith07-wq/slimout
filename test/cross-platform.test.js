@@ -8,8 +8,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { tempDir: mkTemp } = require('./helpers/tempdir');
 const { execFileSync } = require('child_process');
 const { PARSERS, pickParser } = require('../src/parsers');
 const { loadConfig } = require('../src/config');
@@ -87,7 +87,7 @@ test('cross-platform: trailing CRLF does not duplicate summary lines', () => {
 // ---------------------------------------------------------------------------
 
 test('cross-platform: config discovered from nested working directory', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const root = mkTemp('slimout-xplat-');
   const nested = path.join(root, 'a', 'b', 'c');
   fs.mkdirSync(nested, { recursive: true });
   fs.mkdirSync(path.join(root, '.slimout'), { recursive: true });
@@ -99,7 +99,7 @@ test('cross-platform: config discovered from nested working directory', () => {
 });
 
 test('cross-platform: .slimoutrc.json at repo root is honored', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const root = mkTemp('slimout-xplat-');
   const nested = path.join(root, 'deep', 'deeper');
   fs.mkdirSync(nested, { recursive: true });
   fs.writeFileSync(path.join(root, '.slimoutrc.json'), JSON.stringify({ aggressiveness: 'aggressive' }));
@@ -109,7 +109,7 @@ test('cross-platform: .slimoutrc.json at repo root is honored', () => {
 });
 
 test('cross-platform: malformed config file falls back to defaults without throwing', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const root = mkTemp('slimout-xplat-');
   fs.mkdirSync(path.join(root, '.slimout'), { recursive: true });
   fs.writeFileSync(path.join(root, '.slimout', 'config.json'), '{ not valid json !!');
   const { config } = loadConfig(root);
@@ -166,7 +166,7 @@ test('cross-platform: runCommand handles missing argv without throwing', () => {
 // ---------------------------------------------------------------------------
 
 test('cross-platform: runCommand cwd is explicit and never mutates the caller process', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-run-cwd-'));
+  const root = mkTemp('slimout-run-cwd-');
   const nested = path.join(root, 'nested');
   fs.mkdirSync(nested);
   const before = process.cwd();
@@ -180,14 +180,14 @@ test('cross-platform: runCommand cwd is explicit and never mutates the caller pr
 });
 
 test('cross-platform: CLI passes through exit code 0 on success', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const cwd = mkTemp('slimout-xplat-');
   const out = execFileSync('node', [BIN, 'err', 'node', '-e', "console.log('3 tests passed')"], { cwd, encoding: 'utf8' });
   assert.match(out, /passed/);
   fs.rmSync(cwd, { recursive: true, force: true });
 });
 
 test('cross-platform: CLI propagates non-zero exit codes', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const cwd = mkTemp('slimout-xplat-');
   let code = 0;
   try {
     execFileSync('node', [BIN, 'err', 'node', '-e', 'process.exit(7)'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -199,7 +199,7 @@ test('cross-platform: CLI propagates non-zero exit codes', () => {
 });
 
 test('cross-platform: stdin pipe mode works end-to-end', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-xplat-'));
+  const cwd = mkTemp('slimout-xplat-');
   const log = ['FAIL src/a.test.ts > boom', 'AssertionError: expected 1 to equal 2', 'Tests  1 failed'].join('\n');
   let out = '';
   let code = 0;

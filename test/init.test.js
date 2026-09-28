@@ -3,13 +3,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { init, MARKER } = require('../src/init');
 
-function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'slimout-init-test-'));
-}
+const { tempDir: mkTemp } = require('./helpers/tempdir');
+
+const tempDir = () => mkTemp('slimout-init-test-');
 
 test('init creates .slimout dir and appends instructions to a fresh CLAUDE.md', () => {
   const cwd = tempDir();
