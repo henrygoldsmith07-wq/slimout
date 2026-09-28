@@ -14,5 +14,11 @@ benchmark/eval/**/attempts/
 test/fx-art-*/
 test/.tmp-*/
 
-# local scratch from benchmark/evidence runs
+# local scratch from background benchmark/test runs
 .*.log
+.*.err
+.*pid
+
+# legacy RTK dir: still read for backwards compatibility, but its generated
+# stats file is local state, not something to track
+.rtk/stats.json

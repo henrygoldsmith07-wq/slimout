@@ -1,9 +1,0 @@
-{
-  "commands": {
-    "stdin": {
-      "invocations": 4,
-      "rawChars": 153180,
-      "emittedChars": 2420
-    }
-  }
-}
