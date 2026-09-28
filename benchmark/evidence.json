@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-08-25T18:14:52.598Z",
+  "generatedAt": "2026-09-28T12:26:21.344Z",
   "provenance": {
-    "slimoutCommit": "9a6ef7bfc40076100f2c96123a94e4c1cfe076ef",
-    "slimoutShortCommit": "9a6ef7b",
+    "slimoutCommit": "fde50489bb15f7ed2a4825f4d8f75c6865752198",
+    "slimoutShortCommit": "fde5048",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "9a6ef7bfc40076100f2c96123a94e4c1cfe076ef",
+    "repositoryCommit": "fde50489bb15f7ed2a4825f4d8f75c6865752198",
     "taskId": null,
     "model": null,
     "modelSettings": null,
     "environment": {
-      "node": "v24.16.0",
+      "node": "v24.19.0",
       "platform": "win32",
       "arch": "x64",
-      "osRelease": "10.0.26200",
+      "osRelease": "10.0.19045",
       "osType": "Windows_NT",
-      "cpus": 12,
-      "totalMemMB": 15666,
+      "cpus": 4,
+      "totalMemMB": 16322,
       "shell": "C:\\Windows\\system32\\cmd.exe",
       "ci": false
     },
-    "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T18:14:52.598Z",
-    "nodeVersion": "v24.16.0",
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-09-28T12:26:21.344Z",
+    "nodeVersion": "v24.19.0",
     "benchmarkName": "evidence"
   },
   "corpusInventory": {
@@ -58,10 +58,10 @@
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 3520.072800000003,
-      "totalLatencySlimout": 865.1178000000007,
-      "avgLatencyRaw": 11.73357600000001,
-      "avgLatencySlimout": 2.8837260000000025
+      "totalLatencyRaw": 9655.836899999993,
+      "totalLatencySlimout": 3500.3862000000017,
+      "avgLatencyRaw": 32.186122999999974,
+      "avgLatencySlimout": 11.667954000000005
     },
     "equivalence": {
       "n": 300,
