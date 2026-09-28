@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-08-25T06:27:45.598Z",
+  "generatedAt": "2026-09-28T13:47:43.356Z",
   "provenance": {
-    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
-    "slimoutShortCommit": "860730d",
+    "slimoutCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
+    "slimoutShortCommit": "2511112",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-52-f25f6ab5",
-    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
     "taskId": null,
     "model": null,
     "modelSettings": null,
     "environment": {
-      "node": "v24.16.0",
+      "node": "v24.19.0",
       "platform": "win32",
       "arch": "x64",
-      "osRelease": "10.0.26200",
+      "osRelease": "10.0.19045",
       "osType": "Windows_NT",
-      "cpus": 12,
-      "totalMemMB": 15666,
+      "cpus": 4,
+      "totalMemMB": 16322,
       "shell": "C:\\Windows\\system32\\cmd.exe",
       "ci": false
     },
-    "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T06:27:45.598Z",
-    "nodeVersion": "v24.16.0",
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-09-28T13:47:43.356Z",
+    "nodeVersion": "v24.19.0",
     "benchmarkName": "paired"
   },
   "level": "balanced",
@@ -51,10 +51,10 @@
     "avgRawTokens": 4190,
     "avgSlimoutTokens": 103,
     "avgReduction": 98,
-    "totalLatencyRaw": 4290.351299999998,
-    "totalLatencySlimout": 1191.9903000000002,
-    "avgLatencyRaw": 14.301170999999995,
-    "avgLatencySlimout": 3.9733010000000006
+    "totalLatencyRaw": 13463.900900000002,
+    "totalLatencySlimout": 3970.823000000006,
+    "avgLatencyRaw": 44.87966966666667,
+    "avgLatencySlimout": 13.236076666666685
   },
   "equivalence": {
     "n": 300,
@@ -121,13 +121,13 @@
     },
     "latencyAdjusted": {
       "available": true,
-      "rawMsPerTask": 14.301,
-      "slimoutMsPerTask": 3.973,
-      "deltaMsPerTask": 10.328,
-      "latencyFactor": 3.599,
+      "rawMsPerTask": 44.88,
+      "slimoutMsPerTask": 13.236,
+      "deltaMsPerTask": 31.644,
+      "latencyFactor": 3.391,
       "faster": true,
-      "latencyAdjustedReductionPct": 3.5111050912142217,
-      "note": "SLIMOUT averaged 3.97ms vs raw 14ms (3.60×); reduction adjusted to 351.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock."
+      "latencyAdjustedReductionPct": 3.307608301032611,
+      "note": "SLIMOUT averaged 13ms vs raw 45ms (3.39×); reduction adjusted to 330.8%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock."
     },
     "successAdjusted": {
       "available": true,
@@ -156,7 +156,7 @@
       "rawTokens": 20976,
       "slimoutTokens": 268,
       "reductionPct": 99,
-      "latencyMs": 12.990199999999959,
+      "latencyMs": 122.87490000000071,
       "variant": "ansi"
     },
     {
@@ -171,7 +171,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.6454999999998563,
+      "latencyMs": 1.1463000000003376,
       "variant": "duplicate"
     },
     {
@@ -186,7 +186,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.2075999999999567,
+      "latencyMs": 0.37889999999970314,
       "variant": "plain"
     },
     {
@@ -201,7 +201,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.23640000000000327,
+      "latencyMs": 0.3021000000007916,
       "variant": "plain"
     },
     {
@@ -216,7 +216,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.37809999999990396,
+      "latencyMs": 1.1304999999993015,
       "variant": "plain"
     },
     {
@@ -231,7 +231,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.29389999999989413,
+      "latencyMs": 0.6640999999999622,
       "variant": "truncated"
     },
     {
@@ -246,7 +246,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.19700000000011642,
+      "latencyMs": 0.2595000000001164,
       "variant": "plain"
     },
     {
@@ -261,7 +261,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.14699999999993452,
+      "latencyMs": 0.18519999999989523,
       "variant": "windows"
     },
     {
@@ -276,7 +276,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.48900000000003274,
+      "latencyMs": 0.5794999999998254,
       "variant": "plain"
     },
     {
@@ -291,7 +291,7 @@
       "rawTokens": 303,
       "slimoutTokens": 303,
       "reductionPct": 0,
-      "latencyMs": 0.863399999999956,
+      "latencyMs": 1.1777000000001863,
       "variant": "windows-path"
     },
     {
@@ -306,7 +306,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.6429000000000542,
+      "latencyMs": 0.36709999999948195,
       "variant": "plain"
     },
     {
@@ -321,7 +321,7 @@
       "rawTokens": 88412,
       "slimoutTokens": 162,
       "reductionPct": 100,
-      "latencyMs": 41.17859999999996,
+      "latencyMs": 136.02380000000085,
       "variant": "large"
     },
     {
@@ -336,7 +336,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.46410000000014406,
+      "latencyMs": 1.5246999999999389,
       "variant": "plain"
     },
     {
@@ -353,7 +353,7 @@
       "rawTokens": 151,
       "slimoutTokens": 151,
       "reductionPct": 0,
-      "latencyMs": 0.24519999999984066,
+      "latencyMs": 0.28540000000066357,
       "variant": "truncated"
     },
     {
@@ -368,7 +368,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.4839000000001761,
+      "latencyMs": 0.625,
       "variant": "plain"
     },
     {
@@ -383,7 +383,7 @@
       "rawTokens": 24,
       "slimoutTokens": 24,
       "reductionPct": 0,
-      "latencyMs": 0.2112000000001899,
+      "latencyMs": 0.2360000000007858,
       "variant": "plain"
     },
     {
@@ -398,7 +398,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.23260000000004766,
+      "latencyMs": 0.22599999999874854,
       "variant": "plain"
     },
     {
@@ -413,7 +413,7 @@
       "rawTokens": 14993,
       "slimoutTokens": 101,
       "reductionPct": 99,
-      "latencyMs": 10.46289999999999,
+      "latencyMs": 45.62750000000051,
       "variant": "plain"
     },
     {
@@ -428,7 +428,7 @@
       "rawTokens": 11307,
       "slimoutTokens": 162,
       "reductionPct": 99,
-      "latencyMs": 6.090199999999868,
+      "latencyMs": 44.76089999999931,
       "variant": "interleaved"
     },
     {
@@ -443,7 +443,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.5048999999999069,
+      "latencyMs": 0.6304999999993015,
       "variant": "plain"
     },
     {
@@ -458,7 +458,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.6821999999999662,
+      "latencyMs": 0.9657999999999447,
       "variant": "plain"
     },
     {
@@ -473,7 +473,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.14550000000008367,
+      "latencyMs": 0.23080000000118162,
       "variant": "windows"
     },
     {
@@ -488,7 +488,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.08670000000006439,
+      "latencyMs": 0.1415999999990163,
       "variant": "plain"
     },
     {
@@ -503,7 +503,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.4696999999998752,
+      "latencyMs": 0.7269999999989523,
       "variant": "plain"
     },
     {
@@ -518,7 +518,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.07590000000004693,
+      "latencyMs": 0.1312999999991007,
       "variant": "plain"
     },
     {
@@ -533,7 +533,7 @@
       "rawTokens": 143,
       "slimoutTokens": 72,
       "reductionPct": 51,
-      "latencyMs": 0.6313000000000102,
+      "latencyMs": 0.8424000000013621,
       "variant": "ansi"
     },
     {
@@ -548,7 +548,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.2518999999999778,
+      "latencyMs": 0.16330000000016298,
       "variant": "plain"
     },
     {
@@ -563,7 +563,7 @@
       "rawTokens": 22708,
       "slimoutTokens": 194,
       "reductionPct": 99,
-      "latencyMs": 13.932299999999941,
+      "latencyMs": 82.85129999999845,
       "variant": "nested"
     },
     {
@@ -578,7 +578,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.1068000000000211,
+      "latencyMs": 0.1620999999995547,
       "variant": "plain"
     },
     {
@@ -593,7 +593,7 @@
       "rawTokens": 171,
       "slimoutTokens": 171,
       "reductionPct": 0,
-      "latencyMs": 0.15030000000001564,
+      "latencyMs": 0.9413999999997031,
       "variant": "ansi"
     },
     {
@@ -608,7 +608,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.12089999999989232,
+      "latencyMs": 0.24940000000060536,
       "variant": "ansi"
     },
     {
@@ -623,7 +623,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.13149999999995998,
+      "latencyMs": 0.21419999999852735,
       "variant": "windows"
     },
     {
@@ -638,7 +638,7 @@
       "rawTokens": 10908,
       "slimoutTokens": 168,
       "reductionPct": 98,
-      "latencyMs": 6.737700000000132,
+      "latencyMs": 85.30569999999898,
       "variant": "duplicate"
     },
     {
@@ -653,7 +653,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.4096999999999298,
+      "latencyMs": 0.47669999999925494,
       "variant": "plain"
     },
     {
@@ -668,7 +668,7 @@
       "rawTokens": 118,
       "slimoutTokens": 89,
       "reductionPct": 26,
-      "latencyMs": 0.22669999999993706,
+      "latencyMs": 0.36740000000099826,
       "variant": "duplicate"
     },
     {
@@ -683,7 +683,7 @@
       "rawTokens": 135,
       "slimoutTokens": 68,
       "reductionPct": 51,
-      "latencyMs": 0.22090000000002874,
+      "latencyMs": 0.406699999999546,
       "variant": "plain"
     },
     {
@@ -698,7 +698,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.18620000000009895,
+      "latencyMs": 0.346399999998539,
       "variant": "plain"
     },
     {
@@ -713,7 +713,7 @@
       "rawTokens": 17154,
       "slimoutTokens": 118,
       "reductionPct": 99,
-      "latencyMs": 13.293100000000095,
+      "latencyMs": 132.4406999999992,
       "variant": "ansi"
     },
     {
@@ -728,7 +728,7 @@
       "rawTokens": 22748,
       "slimoutTokens": 162,
       "reductionPct": 99,
-      "latencyMs": 14.003600000000006,
+      "latencyMs": 79.71719999999914,
       "variant": "plain"
     },
     {
@@ -743,7 +743,7 @@
       "rawTokens": 171,
       "slimoutTokens": 171,
       "reductionPct": 0,
-      "latencyMs": 0.1574000000000524,
+      "latencyMs": 0.24619999999958964,
       "variant": "ansi"
     },
     {
@@ -758,7 +758,7 @@
       "rawTokens": 169,
       "slimoutTokens": 169,
       "reductionPct": 0,
-      "latencyMs": 0.15470000000004802,
+      "latencyMs": 0.24699999999938882,
       "variant": "plain"
     },
     {
@@ -773,7 +773,7 @@
       "rawTokens": 9381,
       "slimoutTokens": 268,
       "reductionPct": 97,
-      "latencyMs": 8.026000000000067,
+      "latencyMs": 28.020800000000236,
       "variant": "ansi"
     },
     {
@@ -788,7 +788,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.9024000000001706,
+      "latencyMs": 0.9565000000002328,
       "variant": "plain"
     },
     {
@@ -803,7 +803,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.4131999999999607,
+      "latencyMs": 0.368400000001202,
       "variant": "plain"
     },
     {
@@ -818,7 +818,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.12610000000017862,
+      "latencyMs": 0.08849999999983993,
       "variant": "plain"
     },
     {
@@ -833,7 +833,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.080600000000004,
+      "latencyMs": 0.07439999999951397,
       "variant": "plain"
     },
     {
@@ -848,7 +848,7 @@
       "rawTokens": 17065,
       "slimoutTokens": 104,
       "reductionPct": 99,
-      "latencyMs": 13.334600000000137,
+      "latencyMs": 83.45089999999982,
       "variant": "duplicate"
     },
     {
@@ -863,7 +863,7 @@
       "rawTokens": 15399,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 10.439100000000053,
+      "latencyMs": 24.425100000000384,
       "variant": "nested"
     },
     {
@@ -878,7 +878,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.11410000000000764,
+      "latencyMs": 0.15790000000015425,
       "variant": "plain"
     },
     {
@@ -893,7 +893,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.2807000000000244,
+      "latencyMs": 0.4501000000000204,
       "variant": "plain"
     },
     {
@@ -908,7 +908,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.06320000000005166,
+      "latencyMs": 0.09389999999984866,
       "variant": "plain"
     },
     {
@@ -923,7 +923,7 @@
       "rawTokens": 12934,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 8.189399999999978,
+      "latencyMs": 14.790799999998853,
       "variant": "nested"
     },
     {
@@ -938,7 +938,7 @@
       "rawTokens": 88412,
       "slimoutTokens": 162,
       "reductionPct": 100,
-      "latencyMs": 60.31270000000018,
+      "latencyMs": 293.5023999999994,
       "variant": "large"
     },
     {
@@ -953,7 +953,7 @@
       "rawTokens": 60,
       "slimoutTokens": 60,
       "reductionPct": 0,
-      "latencyMs": 0.8411000000000968,
+      "latencyMs": 0.7551999999996042,
       "variant": "plain"
     },
     {
@@ -968,7 +968,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.18049999999993815,
+      "latencyMs": 0.35239999999976135,
       "variant": "plain"
     },
     {
@@ -987,7 +987,7 @@
       "rawTokens": 8853,
       "slimoutTokens": 51,
       "reductionPct": 99,
-      "latencyMs": 7.565299999999979,
+      "latencyMs": 8.12039999999979,
       "variant": "truncated"
     },
     {
@@ -1002,7 +1002,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.20690000000013242,
+      "latencyMs": 0.1723999999994703,
       "variant": "plain"
     },
     {
@@ -1017,7 +1017,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.13989999999989777,
+      "latencyMs": 0.12440000000060536,
       "variant": "plain"
     },
     {
@@ -1032,7 +1032,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.21309999999994034,
+      "latencyMs": 0.20709999999962747,
       "variant": "windows"
     },
     {
@@ -1047,7 +1047,7 @@
       "rawTokens": 107,
       "slimoutTokens": 107,
       "reductionPct": 0,
-      "latencyMs": 0.20109999999999673,
+      "latencyMs": 0.15200000000004366,
       "variant": "windows-path"
     },
     {
@@ -1062,7 +1062,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.39830000000006294,
+      "latencyMs": 0.3515000000006694,
       "variant": "plain"
     },
     {
@@ -1077,7 +1077,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.3017000000002099,
+      "latencyMs": 1.0015000000003056,
       "variant": "duplicate"
     },
     {
@@ -1092,7 +1092,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.21229999999991378,
+      "latencyMs": 0.2382999999990716,
       "variant": "plain"
     },
     {
@@ -1107,7 +1107,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.07449999999994361,
+      "latencyMs": 0.08669999999983702,
       "variant": "plain"
     },
     {
@@ -1122,7 +1122,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.29500000000007276,
+      "latencyMs": 3.9469000000008236,
       "variant": "truncated"
     },
     {
@@ -1137,7 +1137,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.08940000000006876,
+      "latencyMs": 0.1518000000014581,
       "variant": "plain"
     },
     {
@@ -1152,7 +1152,7 @@
       "rawTokens": 132,
       "slimoutTokens": 132,
       "reductionPct": 0,
-      "latencyMs": 0.1894999999999527,
+      "latencyMs": 0.17950000000018917,
       "variant": "crlf"
     },
     {
@@ -1167,7 +1167,7 @@
       "rawTokens": 8141,
       "slimoutTokens": 162,
       "reductionPct": 98,
-      "latencyMs": 6.752299999999877,
+      "latencyMs": 12.74619999999959,
       "variant": "plain"
     },
     {
@@ -1182,7 +1182,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.1190999999998894,
+      "latencyMs": 0.17859999999927823,
       "variant": "plain"
     },
     {
@@ -1197,7 +1197,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.17889999999988504,
+      "latencyMs": 0.2673000000013417,
       "variant": "plain"
     },
     {
@@ -1212,7 +1212,7 @@
       "rawTokens": 15603,
       "slimoutTokens": 268,
       "reductionPct": 98,
-      "latencyMs": 11.399600000000191,
+      "latencyMs": 20.202699999999822,
       "variant": "ansi"
     },
     {
@@ -1227,7 +1227,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.24659999999994398,
+      "latencyMs": 0.13439999999900465,
       "variant": "plain"
     },
     {
@@ -1242,7 +1242,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 1.5145000000002256,
+      "latencyMs": 0.6304000000000087,
       "variant": "plain"
     },
     {
@@ -1257,7 +1257,7 @@
       "rawTokens": 13070,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 10.079799999999977,
+      "latencyMs": 18.860899999999674,
       "variant": "nested"
     },
     {
@@ -1272,7 +1272,7 @@
       "rawTokens": 171,
       "slimoutTokens": 171,
       "reductionPct": 0,
-      "latencyMs": 0.3009999999999309,
+      "latencyMs": 0.22249999999985448,
       "variant": "ansi"
     },
     {
@@ -1287,7 +1287,7 @@
       "rawTokens": 118,
       "slimoutTokens": 89,
       "reductionPct": 26,
-      "latencyMs": 0.2278999999998632,
+      "latencyMs": 0.15900000000146974,
       "variant": "duplicate"
     },
     {
@@ -1302,7 +1302,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.582300000000032,
+      "latencyMs": 0.46929999999883876,
       "variant": "plain"
     },
     {
@@ -1317,7 +1317,7 @@
       "rawTokens": 54,
       "slimoutTokens": 54,
       "reductionPct": 0,
-      "latencyMs": 0.724800000000414,
+      "latencyMs": 0.6255999999993946,
       "variant": "plain"
     },
     {
@@ -1332,7 +1332,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.1356999999998152,
+      "latencyMs": 0.1485000000011496,
       "variant": "plain"
     },
     {
@@ -1347,7 +1347,7 @@
       "rawTokens": 54,
       "slimoutTokens": 54,
       "reductionPct": 0,
-      "latencyMs": 0.08040000000028158,
+      "latencyMs": 2.0342000000000553,
       "variant": "plain"
     },
     {
@@ -1362,7 +1362,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.08919999999989159,
+      "latencyMs": 0.21240000000034343,
       "variant": "plain"
     },
     {
@@ -1377,7 +1377,7 @@
       "rawTokens": 13467,
       "slimoutTokens": 101,
       "reductionPct": 99,
-      "latencyMs": 12.310399999999845,
+      "latencyMs": 19.25120000000061,
       "variant": "interleaved"
     },
     {
@@ -1392,7 +1392,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.2215000000001055,
+      "latencyMs": 0.42669999999998254,
       "variant": "plain"
     },
     {
@@ -1407,7 +1407,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.10770000000002256,
+      "latencyMs": 0.2047999999995227,
       "variant": "plain"
     },
     {
@@ -1422,7 +1422,7 @@
       "rawTokens": 558,
       "slimoutTokens": 100,
       "reductionPct": 81,
-      "latencyMs": 0.32560000000012224,
+      "latencyMs": 3.3634000000001834,
       "variant": "plain"
     },
     {
@@ -1437,7 +1437,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.1560999999996966,
+      "latencyMs": 0.3055999999996857,
       "variant": "plain"
     },
     {
@@ -1452,7 +1452,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.06809999999995853,
+      "latencyMs": 61.79570000000058,
       "variant": "ansi"
     },
     {
@@ -1467,7 +1467,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.06660000000010768,
+      "latencyMs": 0.12420000000020082,
       "variant": "plain"
     },
     {
@@ -1482,7 +1482,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.10140000000001237,
+      "latencyMs": 0.2695000000003347,
       "variant": "plain"
     },
     {
@@ -1497,7 +1497,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.08240000000023429,
+      "latencyMs": 0.1550999999999476,
       "variant": "plain"
     },
     {
@@ -1512,7 +1512,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.1550000000002001,
+      "latencyMs": 0.2143999999989319,
       "variant": "plain"
     },
     {
@@ -1527,7 +1527,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.08349999999973079,
+      "latencyMs": 0.11059999999997672,
       "variant": "plain"
     },
     {
@@ -1542,7 +1542,7 @@
       "rawTokens": 13004,
       "slimoutTokens": 101,
       "reductionPct": 99,
-      "latencyMs": 6.977100000000064,
+      "latencyMs": 23.93790000000081,
       "variant": "plain"
     },
     {
@@ -1557,7 +1557,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.14809999999988577,
+      "latencyMs": 0.10600000000158616,
       "variant": "plain"
     },
     {
@@ -1572,7 +1572,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.12750000000005457,
+      "latencyMs": 0.11239999999997963,
       "variant": "plain"
     },
     {
@@ -1587,7 +1587,7 @@
       "rawTokens": 12305,
       "slimoutTokens": 104,
       "reductionPct": 99,
-      "latencyMs": 6.406100000000151,
+      "latencyMs": 5.639799999999013,
       "variant": "duplicate"
     },
     {
@@ -1602,7 +1602,7 @@
       "rawTokens": 10708,
       "slimoutTokens": 196,
       "reductionPct": 98,
-      "latencyMs": 5.569600000000264,
+      "latencyMs": 15.02889999999934,
       "variant": "ansi"
     },
     {
@@ -1617,7 +1617,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.17830000000003565,
+      "latencyMs": 0.16970000000037544,
       "variant": "plain"
     },
     {
@@ -1632,7 +1632,7 @@
       "rawTokens": 15910,
       "slimoutTokens": 196,
       "reductionPct": 99,
-      "latencyMs": 7.115699999999833,
+      "latencyMs": 14.20089999999982,
       "variant": "ansi"
     },
     {
@@ -1647,7 +1647,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.13990000000012515,
+      "latencyMs": 0.2371000000002823,
       "variant": "duplicate"
     },
     {
@@ -1662,7 +1662,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.06650000000036016,
+      "latencyMs": 0.09599999999954889,
       "variant": "plain"
     },
     {
@@ -1677,7 +1677,7 @@
       "rawTokens": 558,
       "slimoutTokens": 100,
       "reductionPct": 81,
-      "latencyMs": 0.18040000000019063,
+      "latencyMs": 0.2837999999992462,
       "variant": "plain"
     },
     {
@@ -1692,7 +1692,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.44219999999995707,
+      "latencyMs": 0.646999999999025,
       "variant": "plain"
     },
     {
@@ -1707,7 +1707,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.05449999999973443,
+      "latencyMs": 0.10950000000048021,
       "variant": "plain"
     },
     {
@@ -1722,7 +1722,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.0510999999996784,
+      "latencyMs": 0.17449999999917054,
       "variant": "plain"
     },
     {
@@ -1737,7 +1737,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.12800000000015643,
+      "latencyMs": 0.21339999999872816,
       "variant": "duplicate"
     },
     {
@@ -1752,7 +1752,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.18380000000024665,
+      "latencyMs": 0.15530000000035216,
       "variant": "plain"
     },
     {
@@ -1767,7 +1767,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.09290000000009968,
+      "latencyMs": 2.749099999999089,
       "variant": "plain"
     },
     {
@@ -1782,7 +1782,7 @@
       "rawTokens": 135,
       "slimoutTokens": 68,
       "reductionPct": 51,
-      "latencyMs": 0.3079000000002452,
+      "latencyMs": 0.4591999999993277,
       "variant": "plain"
     },
     {
@@ -1797,7 +1797,7 @@
       "rawTokens": 169,
       "slimoutTokens": 169,
       "reductionPct": 0,
-      "latencyMs": 0.1859999999996944,
+      "latencyMs": 0.19909999999981665,
       "variant": "plain"
     },
     {
@@ -1812,7 +1812,7 @@
       "rawTokens": 13751,
       "slimoutTokens": 196,
       "reductionPct": 99,
-      "latencyMs": 5.334500000000389,
+      "latencyMs": 10.069399999998495,
       "variant": "ansi"
     },
     {
@@ -1827,7 +1827,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.14159999999992579,
+      "latencyMs": 0.1286999999992986,
       "variant": "plain"
     },
     {
@@ -1842,7 +1842,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.08760000000029322,
+      "latencyMs": 0.09580000000096334,
       "variant": "plain"
     },
     {
@@ -1857,7 +1857,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.12200000000029831,
+      "latencyMs": 0.1414999999997235,
       "variant": "plain"
     },
     {
@@ -1872,7 +1872,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.06549999999970169,
+      "latencyMs": 0.08289999999942665,
       "variant": "ansi"
     },
     {
@@ -1887,7 +1887,7 @@
       "rawTokens": 214,
       "slimoutTokens": 214,
       "reductionPct": 0,
-      "latencyMs": 0.12770000000000437,
+      "latencyMs": 0.16809999999895808,
       "variant": "crlf"
     },
     {
@@ -1902,7 +1902,7 @@
       "rawTokens": 60,
       "slimoutTokens": 60,
       "reductionPct": 0,
-      "latencyMs": 0.17780000000038854,
+      "latencyMs": 0.1871999999984837,
       "variant": "plain"
     },
     {
@@ -1917,7 +1917,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.15489999999999782,
+      "latencyMs": 0.22780000000057044,
       "variant": "plain"
     },
     {
@@ -1932,7 +1932,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.18739999999979773,
+      "latencyMs": 0.16129999999975553,
       "variant": "plain"
     },
     {
@@ -1951,7 +1951,7 @@
       "rawTokens": 19912,
       "slimoutTokens": 54,
       "reductionPct": 100,
-      "latencyMs": 6.651299999999992,
+      "latencyMs": 15.434100000000399,
       "variant": "truncated"
     },
     {
@@ -1966,7 +1966,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.1914999999999054,
+      "latencyMs": 0.25159999999959837,
       "variant": "plain"
     },
     {
@@ -1981,7 +1981,7 @@
       "rawTokens": 26079,
       "slimoutTokens": 8,
       "reductionPct": 100,
-      "latencyMs": 18.649199999999837,
+      "latencyMs": 22.28689999999915,
       "variant": "plain"
     },
     {
@@ -1996,7 +1996,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.22839999999996508,
+      "latencyMs": 0.15350000000034925,
       "variant": "ansi"
     },
     {
@@ -2011,7 +2011,7 @@
       "rawTokens": 17673,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 15.780099999999948,
+      "latencyMs": 19.688599999999497,
       "variant": "nested"
     },
     {
@@ -2026,7 +2026,7 @@
       "rawTokens": 209,
       "slimoutTokens": 209,
       "reductionPct": 0,
-      "latencyMs": 0.4094999999997526,
+      "latencyMs": 0.32669999999961874,
       "variant": "plain"
     },
     {
@@ -2041,7 +2041,7 @@
       "rawTokens": 21925,
       "slimoutTokens": 101,
       "reductionPct": 100,
-      "latencyMs": 18.5636999999997,
+      "latencyMs": 53.78089999999975,
       "variant": "plain"
     },
     {
@@ -2056,7 +2056,7 @@
       "rawTokens": 17077,
       "slimoutTokens": 2666,
       "reductionPct": 84,
-      "latencyMs": 27.96419999999989,
+      "latencyMs": 99.69120000000112,
       "variant": "plain"
     },
     {
@@ -2071,7 +2071,7 @@
       "rawTokens": 209,
       "slimoutTokens": 209,
       "reductionPct": 0,
-      "latencyMs": 0.44410000000016225,
+      "latencyMs": 0.3646000000007916,
       "variant": "plain"
     },
     {
@@ -2086,7 +2086,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.161200000000008,
+      "latencyMs": 0.11020000000098662,
       "variant": "plain"
     },
     {
@@ -2101,7 +2101,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.1898999999998523,
+      "latencyMs": 0.12340000000040163,
       "variant": "plain"
     },
     {
@@ -2116,7 +2116,7 @@
       "rawTokens": 214,
       "slimoutTokens": 214,
       "reductionPct": 0,
-      "latencyMs": 0.2874000000001615,
+      "latencyMs": 0.3158000000003085,
       "variant": "crlf"
     },
     {
@@ -2131,7 +2131,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.19749999999976353,
+      "latencyMs": 0.0918999999994412,
       "variant": "plain"
     },
     {
@@ -2146,7 +2146,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.34720000000015716,
+      "latencyMs": 0.3584000000009837,
       "variant": "plain"
     },
     {
@@ -2161,7 +2161,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.14059999999972206,
+      "latencyMs": 0.26450000000113505,
       "variant": "plain"
     },
     {
@@ -2176,7 +2176,7 @@
       "rawTokens": 158,
       "slimoutTokens": 129,
       "reductionPct": 19,
-      "latencyMs": 0.25469999999995707,
+      "latencyMs": 0.3011999999998807,
       "variant": "duplicate"
     },
     {
@@ -2191,7 +2191,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.4290000000000873,
+      "latencyMs": 0.363999999999578,
       "variant": "plain"
     },
     {
@@ -2206,7 +2206,7 @@
       "rawTokens": 173,
       "slimoutTokens": 173,
       "reductionPct": 0,
-      "latencyMs": 0.18589999999994689,
+      "latencyMs": 0.2239000000008673,
       "variant": "crlf"
     },
     {
@@ -2221,7 +2221,7 @@
       "rawTokens": 135,
       "slimoutTokens": 68,
       "reductionPct": 51,
-      "latencyMs": 0.285200000000259,
+      "latencyMs": 0.2849999999998545,
       "variant": "plain"
     },
     {
@@ -2236,7 +2236,7 @@
       "rawTokens": 107,
       "slimoutTokens": 107,
       "reductionPct": 0,
-      "latencyMs": 0.16329999999970823,
+      "latencyMs": 0.15909999999894353,
       "variant": "windows-path"
     },
     {
@@ -2251,7 +2251,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.10280000000011569,
+      "latencyMs": 0.08549999999922875,
       "variant": "plain"
     },
     {
@@ -2266,7 +2266,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.1681999999996151,
+      "latencyMs": 0.1190999999998894,
       "variant": "plain"
     },
     {
@@ -2281,7 +2281,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.11900000000014188,
+      "latencyMs": 0.1021999999993568,
       "variant": "plain"
     },
     {
@@ -2296,7 +2296,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.22620000000006257,
+      "latencyMs": 0.20499999999992724,
       "variant": "windows"
     },
     {
@@ -2311,7 +2311,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.1598999999996522,
+      "latencyMs": 0.12590000000091095,
       "variant": "plain"
     },
     {
@@ -2326,7 +2326,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.09270000000014988,
+      "latencyMs": 0.09089999999923748,
       "variant": "plain"
     },
     {
@@ -2341,7 +2341,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.09110000000009677,
+      "latencyMs": 0.10269999999945867,
       "variant": "plain"
     },
     {
@@ -2356,7 +2356,7 @@
       "rawTokens": 558,
       "slimoutTokens": 100,
       "reductionPct": 81,
-      "latencyMs": 0.23500000000012733,
+      "latencyMs": 0.14090000000032887,
       "variant": "plain"
     },
     {
@@ -2373,7 +2373,7 @@
       "rawTokens": 151,
       "slimoutTokens": 151,
       "reductionPct": 0,
-      "latencyMs": 0.2383999999997286,
+      "latencyMs": 0.19769999999880383,
       "variant": "truncated"
     },
     {
@@ -2388,7 +2388,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.12740000000030705,
+      "latencyMs": 0.17439999999987776,
       "variant": "ansi"
     },
     {
@@ -2403,7 +2403,7 @@
       "rawTokens": 9791,
       "slimoutTokens": 118,
       "reductionPct": 99,
-      "latencyMs": 7.779599999999846,
+      "latencyMs": 13.920599999997648,
       "variant": "ansi"
     },
     {
@@ -2418,7 +2418,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.49350000000004,
+      "latencyMs": 0.31599999999889405,
       "variant": "duplicate"
     },
     {
@@ -2435,7 +2435,7 @@
       "rawTokens": 187,
       "slimoutTokens": 187,
       "reductionPct": 0,
-      "latencyMs": 0.31770000000005894,
+      "latencyMs": 0.2445000000006985,
       "variant": "truncated"
     },
     {
@@ -2450,7 +2450,7 @@
       "rawTokens": 257,
       "slimoutTokens": 257,
       "reductionPct": 0,
-      "latencyMs": 0.49139999999988504,
+      "latencyMs": 0.3095000000030268,
       "variant": "ansi"
     },
     {
@@ -2465,7 +2465,7 @@
       "rawTokens": 22590,
       "slimoutTokens": 226,
       "reductionPct": 99,
-      "latencyMs": 18.62689999999975,
+      "latencyMs": 127.58680000000095,
       "variant": "duplicate"
     },
     {
@@ -2480,7 +2480,7 @@
       "rawTokens": 18318,
       "slimoutTokens": 196,
       "reductionPct": 99,
-      "latencyMs": 15.690399999999954,
+      "latencyMs": 23.684900000000198,
       "variant": "ansi"
     },
     {
@@ -2495,7 +2495,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.2685999999998785,
+      "latencyMs": 0.3307999999997264,
       "variant": "duplicate"
     },
     {
@@ -2510,7 +2510,7 @@
       "rawTokens": 22516,
       "slimoutTokens": 104,
       "reductionPct": 100,
-      "latencyMs": 24.93229999999994,
+      "latencyMs": 78.69850000000224,
       "variant": "duplicate"
     },
     {
@@ -2525,7 +2525,7 @@
       "rawTokens": 60,
       "slimoutTokens": 60,
       "reductionPct": 0,
-      "latencyMs": 0.2533000000003085,
+      "latencyMs": 0.3529000000016822,
       "variant": "plain"
     },
     {
@@ -2540,7 +2540,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.1550000000002001,
+      "latencyMs": 0.1771999999982654,
       "variant": "plain"
     },
     {
@@ -2555,7 +2555,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.10819999999966967,
+      "latencyMs": 0.12139999999999418,
       "variant": "plain"
     },
     {
@@ -2570,7 +2570,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 2.152599999999893,
+      "latencyMs": 0.1327000000019325,
       "variant": "plain"
     },
     {
@@ -2585,7 +2585,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.47319999999990614,
+      "latencyMs": 0.24020000000018626,
       "variant": "duplicate"
     },
     {
@@ -2600,7 +2600,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.19529999999986103,
+      "latencyMs": 0.2227999999995518,
       "variant": "plain"
     },
     {
@@ -2615,7 +2615,7 @@
       "rawTokens": 176,
       "slimoutTokens": 176,
       "reductionPct": 0,
-      "latencyMs": 0.1952000000001135,
+      "latencyMs": 0.20679999999993015,
       "variant": "windows"
     },
     {
@@ -2630,7 +2630,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.10050000000001091,
+      "latencyMs": 0.11599999999816646,
       "variant": "plain"
     },
     {
@@ -2645,7 +2645,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.20080000000007203,
+      "latencyMs": 0.1756999999997788,
       "variant": "plain"
     },
     {
@@ -2660,7 +2660,7 @@
       "rawTokens": 58,
       "slimoutTokens": 58,
       "reductionPct": 0,
-      "latencyMs": 0.10860000000002401,
+      "latencyMs": 0.10809999999764841,
       "variant": "windows-path"
     },
     {
@@ -2675,7 +2675,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.4234000000001288,
+      "latencyMs": 0.36419999999998254,
       "variant": "plain"
     },
     {
@@ -2690,7 +2690,7 @@
       "rawTokens": 15024,
       "slimoutTokens": 194,
       "reductionPct": 99,
-      "latencyMs": 14.649199999999837,
+      "latencyMs": 17.86750000000029,
       "variant": "nested"
     },
     {
@@ -2705,7 +2705,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.19529999999986103,
+      "latencyMs": 0.2886999999973341,
       "variant": "plain"
     },
     {
@@ -2720,7 +2720,7 @@
       "rawTokens": 20111,
       "slimoutTokens": 217,
       "reductionPct": 99,
-      "latencyMs": 20.732899999999972,
+      "latencyMs": 133.13170000000173,
       "variant": "interleaved"
     },
     {
@@ -2735,7 +2735,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.15340000000014697,
+      "latencyMs": 0.11820000000079744,
       "variant": "plain"
     },
     {
@@ -2750,7 +2750,7 @@
       "rawTokens": 558,
       "slimoutTokens": 100,
       "reductionPct": 81,
-      "latencyMs": 0.34169999999994616,
+      "latencyMs": 9.35570000000007,
       "variant": "plain"
     },
     {
@@ -2765,7 +2765,7 @@
       "rawTokens": 49,
       "slimoutTokens": 49,
       "reductionPct": 0,
-      "latencyMs": 0.1979999999998654,
+      "latencyMs": 0.17410000000018044,
       "variant": "plain"
     },
     {
@@ -2780,7 +2780,7 @@
       "rawTokens": 49,
       "slimoutTokens": 49,
       "reductionPct": 0,
-      "latencyMs": 0.18420000000014625,
+      "latencyMs": 0.11290000000008149,
       "variant": "plain"
     },
     {
@@ -2795,7 +2795,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.17380000000002838,
+      "latencyMs": 0.12440000000060536,
       "variant": "plain"
     },
     {
@@ -2810,7 +2810,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.3222000000000662,
+      "latencyMs": 0.29140000000188593,
       "variant": "duplicate"
     },
     {
@@ -2825,7 +2825,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.32529999999997017,
+      "latencyMs": 0.2554000000018277,
       "variant": "duplicate"
     },
     {
@@ -2840,7 +2840,7 @@
       "rawTokens": 21690,
       "slimoutTokens": 118,
       "reductionPct": 99,
-      "latencyMs": 18.67749999999978,
+      "latencyMs": 36.439399999999296,
       "variant": "ansi"
     },
     {
@@ -2855,7 +2855,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 0.15210000000024593,
+      "latencyMs": 0.1393000000025495,
       "variant": "ansi"
     },
     {
@@ -2870,7 +2870,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.3026999999997315,
+      "latencyMs": 0.6296000000002095,
       "variant": "truncated"
     },
     {
@@ -2885,7 +2885,7 @@
       "rawTokens": 11588,
       "slimoutTokens": 168,
       "reductionPct": 99,
-      "latencyMs": 8.91969999999992,
+      "latencyMs": 15.438399999999092,
       "variant": "duplicate"
     },
     {
@@ -2900,7 +2900,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.12809999999990396,
+      "latencyMs": 0.12069999999948777,
       "variant": "plain"
     },
     {
@@ -2915,7 +2915,7 @@
       "rawTokens": 17362,
       "slimoutTokens": 162,
       "reductionPct": 99,
-      "latencyMs": 13.997599999999693,
+      "latencyMs": 74.48159999999916,
       "variant": "interleaved"
     },
     {
@@ -2930,7 +2930,7 @@
       "rawTokens": 88412,
       "slimoutTokens": 162,
       "reductionPct": 100,
-      "latencyMs": 74.52160000000003,
+      "latencyMs": 322.20930000000226,
       "variant": "large"
     },
     {
@@ -2945,7 +2945,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.22820000000001528,
+      "latencyMs": 0.20490000000063446,
       "variant": "plain"
     },
     {
@@ -2960,7 +2960,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.31260000000020227,
+      "latencyMs": 0.4794999999976426,
       "variant": "plain"
     },
     {
@@ -2979,7 +2979,7 @@
       "rawTokens": 6008,
       "slimoutTokens": 45,
       "reductionPct": 99,
-      "latencyMs": 3.6988000000001193,
+      "latencyMs": 5.4408000000003085,
       "variant": "truncated"
     },
     {
@@ -2994,7 +2994,7 @@
       "rawTokens": 22062,
       "slimoutTokens": 196,
       "reductionPct": 99,
-      "latencyMs": 27.82170000000042,
+      "latencyMs": 35.62410000000091,
       "variant": "ansi"
     },
     {
@@ -3009,7 +3009,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.13930000000027576,
+      "latencyMs": 0.13700000000244472,
       "variant": "plain"
     },
     {
@@ -3024,7 +3024,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.23649999999997817,
+      "latencyMs": 0.4673999999977241,
       "variant": "plain"
     },
     {
@@ -3039,7 +3039,7 @@
       "rawTokens": 6621,
       "slimoutTokens": 226,
       "reductionPct": 97,
-      "latencyMs": 6.0353000000000065,
+      "latencyMs": 22.206200000000536,
       "variant": "duplicate"
     },
     {
@@ -3054,7 +3054,7 @@
       "rawTokens": 129,
       "slimoutTokens": 129,
       "reductionPct": 0,
-      "latencyMs": 0.48509999999987485,
+      "latencyMs": 1.1728000000002794,
       "variant": "plain"
     },
     {
@@ -3069,7 +3069,7 @@
       "rawTokens": 21385,
       "slimoutTokens": 101,
       "reductionPct": 100,
-      "latencyMs": 18.61959999999999,
+      "latencyMs": 61.926800000001094,
       "variant": "plain"
     },
     {
@@ -3084,7 +3084,7 @@
       "rawTokens": 8178,
       "slimoutTokens": 217,
       "reductionPct": 97,
-      "latencyMs": 6.936700000000201,
+      "latencyMs": 7.289600000000064,
       "variant": "interleaved"
     },
     {
@@ -3099,7 +3099,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.11860000000024229,
+      "latencyMs": 0.2014000000017404,
       "variant": "plain"
     },
     {
@@ -3114,7 +3114,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.15239999999994325,
+      "latencyMs": 0.12229999999908614,
       "variant": "plain"
     },
     {
@@ -3129,7 +3129,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.20460000000002765,
+      "latencyMs": 0.19820000000254367,
       "variant": "plain"
     },
     {
@@ -3144,7 +3144,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.11659999999983484,
+      "latencyMs": 0.11769999999887659,
       "variant": "plain"
     },
     {
@@ -3159,7 +3159,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.1548000000002503,
+      "latencyMs": 0.1540999999997439,
       "variant": "plain"
     },
     {
@@ -3174,7 +3174,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.08489999999983411,
+      "latencyMs": 0.08740000000034343,
       "variant": "plain"
     },
     {
@@ -3189,7 +3189,7 @@
       "rawTokens": 97,
       "slimoutTokens": 97,
       "reductionPct": 0,
-      "latencyMs": 0.15350000000034925,
+      "latencyMs": 0.14059999999881256,
       "variant": "ansi"
     },
     {
@@ -3204,7 +3204,7 @@
       "rawTokens": 158,
       "slimoutTokens": 129,
       "reductionPct": 19,
-      "latencyMs": 0.12579999999979918,
+      "latencyMs": 0.17459999999846332,
       "variant": "duplicate"
     },
     {
@@ -3219,7 +3219,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.07459999999991851,
+      "latencyMs": 0.09860000000116997,
       "variant": "plain"
     },
     {
@@ -3238,7 +3238,7 @@
       "rawTokens": 11455,
       "slimoutTokens": 52,
       "reductionPct": 100,
-      "latencyMs": 8.251299999999901,
+      "latencyMs": 14.537899999999354,
       "variant": "truncated"
     },
     {
@@ -3253,7 +3253,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.3407000000001972,
+      "latencyMs": 0.627199999998993,
       "variant": "truncated"
     },
     {
@@ -3268,7 +3268,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.22730000000001382,
+      "latencyMs": 0.1283000000003085,
       "variant": "plain"
     },
     {
@@ -3283,7 +3283,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.18499999999994543,
+      "latencyMs": 0.1261000000013155,
       "variant": "plain"
     },
     {
@@ -3298,7 +3298,7 @@
       "rawTokens": 135,
       "slimoutTokens": 68,
       "reductionPct": 51,
-      "latencyMs": 0.26119999999991705,
+      "latencyMs": 0.23909999999887077,
       "variant": "plain"
     },
     {
@@ -3313,7 +3313,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.20839999999998327,
+      "latencyMs": 0.18400000000110595,
       "variant": "plain"
     },
     {
@@ -3328,7 +3328,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.09989999999970678,
+      "latencyMs": 0.14789999999993597,
       "variant": "plain"
     },
     {
@@ -3343,7 +3343,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.0919000000003507,
+      "latencyMs": 0.08130000000164728,
       "variant": "plain"
     },
     {
@@ -3358,7 +3358,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.19090000000005602,
+      "latencyMs": 4.928299999999581,
       "variant": "plain"
     },
     {
@@ -3373,7 +3373,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.3655999999996311,
+      "latencyMs": 0.5619000000006054,
       "variant": "plain"
     },
     {
@@ -3388,7 +3388,7 @@
       "rawTokens": 24,
       "slimoutTokens": 24,
       "reductionPct": 0,
-      "latencyMs": 0.1275999999998021,
+      "latencyMs": 0.1349000000009255,
       "variant": "plain"
     },
     {
@@ -3403,7 +3403,7 @@
       "rawTokens": 303,
       "slimoutTokens": 303,
       "reductionPct": 0,
-      "latencyMs": 0.2256999999999607,
+      "latencyMs": 0.2816000000020722,
       "variant": "windows-path"
     },
     {
@@ -3418,7 +3418,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.13610000000016953,
+      "latencyMs": 0.17989999999917927,
       "variant": "plain"
     },
     {
@@ -3433,7 +3433,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.17219999999997526,
+      "latencyMs": 0.25729999999748543,
       "variant": "plain"
     },
     {
@@ -3448,7 +3448,7 @@
       "rawTokens": 9025,
       "slimoutTokens": 162,
       "reductionPct": 98,
-      "latencyMs": 10.787500000000364,
+      "latencyMs": 15.440999999998894,
       "variant": "plain"
     },
     {
@@ -3463,7 +3463,7 @@
       "rawTokens": 60,
       "slimoutTokens": 60,
       "reductionPct": 0,
-      "latencyMs": 0.1428000000000793,
+      "latencyMs": 0.12710000000151922,
       "variant": "plain"
     },
     {
@@ -3478,7 +3478,7 @@
       "rawTokens": 22444,
       "slimoutTokens": 104,
       "reductionPct": 100,
-      "latencyMs": 25.46820000000025,
+      "latencyMs": 55.013200000001234,
       "variant": "duplicate"
     },
     {
@@ -3493,7 +3493,7 @@
       "rawTokens": 49,
       "slimoutTokens": 49,
       "reductionPct": 0,
-      "latencyMs": 0.14130000000022847,
+      "latencyMs": 0.16189999999915017,
       "variant": "plain"
     },
     {
@@ -3508,7 +3508,7 @@
       "rawTokens": 54,
       "slimoutTokens": 54,
       "reductionPct": 0,
-      "latencyMs": 0.14370000000008076,
+      "latencyMs": 0.13369999999849824,
       "variant": "plain"
     },
     {
@@ -3523,7 +3523,7 @@
       "rawTokens": 143,
       "slimoutTokens": 72,
       "reductionPct": 51,
-      "latencyMs": 0.3961999999996806,
+      "latencyMs": 0.3607000000010885,
       "variant": "ansi"
     },
     {
@@ -3538,7 +3538,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.12129999999979191,
+      "latencyMs": 0.15250000000014552,
       "variant": "plain"
     },
     {
@@ -3553,7 +3553,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.12819999999965148,
+      "latencyMs": 0.13659999999799766,
       "variant": "plain"
     },
     {
@@ -3568,7 +3568,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.3488999999999578,
+      "latencyMs": 0.25579999999899883,
       "variant": "truncated"
     },
     {
@@ -3583,7 +3583,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.20559999999977663,
+      "latencyMs": 0.36040000000139116,
       "variant": "plain"
     },
     {
@@ -3598,7 +3598,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.20139999999992142,
+      "latencyMs": 0.15090000000054715,
       "variant": "plain"
     },
     {
@@ -3613,7 +3613,7 @@
       "rawTokens": 1451,
       "slimoutTokens": 153,
       "reductionPct": 93,
-      "latencyMs": 3.643199999999979,
+      "latencyMs": 3.2028000000027532,
       "variant": "plain"
     },
     {
@@ -3628,7 +3628,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.17970000000013897,
+      "latencyMs": 0.14099999999962165,
       "variant": "plain"
     },
     {
@@ -3643,7 +3643,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.1335999999996602,
+      "latencyMs": 0.11180000000240398,
       "variant": "plain"
     },
     {
@@ -3658,7 +3658,7 @@
       "rawTokens": 10,
       "slimoutTokens": 7,
       "reductionPct": -7,
-      "latencyMs": 0.07709999999997308,
+      "latencyMs": 0.060499999999592546,
       "variant": "plain"
     },
     {
@@ -3673,7 +3673,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.11799999999993815,
+      "latencyMs": 0.09420000000318396,
       "variant": "plain"
     },
     {
@@ -3688,7 +3688,7 @@
       "rawTokens": 57,
       "slimoutTokens": 57,
       "reductionPct": 0,
-      "latencyMs": 0.11310000000003129,
+      "latencyMs": 0.10729999999966822,
       "variant": "ansi"
     },
     {
@@ -3703,7 +3703,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.08770000000004075,
+      "latencyMs": 0.08510000000023865,
       "variant": "plain"
     },
     {
@@ -3718,7 +3718,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.7022000000001754,
+      "latencyMs": 0.3717000000033295,
       "variant": "plain"
     },
     {
@@ -3733,7 +3733,7 @@
       "rawTokens": 88412,
       "slimoutTokens": 162,
       "reductionPct": 100,
-      "latencyMs": 145.39879999999994,
+      "latencyMs": 406.7422000000006,
       "variant": "large"
     },
     {
@@ -3748,7 +3748,7 @@
       "rawTokens": 118,
       "slimoutTokens": 89,
       "reductionPct": 26,
-      "latencyMs": 0.21280000000024302,
+      "latencyMs": 0.202900000000227,
       "variant": "duplicate"
     },
     {
@@ -3763,7 +3763,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.20360000000073342,
+      "latencyMs": 0.12340000000040163,
       "variant": "plain"
     },
     {
@@ -3778,7 +3778,7 @@
       "rawTokens": 10,
       "slimoutTokens": 7,
       "reductionPct": -7,
-      "latencyMs": 0.07569999999941501,
+      "latencyMs": 0.1607000000003609,
       "variant": "plain"
     },
     {
@@ -3793,7 +3793,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.3860999999997148,
+      "latencyMs": 0.5321000000003551,
       "variant": "plain"
     },
     {
@@ -3808,7 +3808,7 @@
       "rawTokens": 23356,
       "slimoutTokens": 194,
       "reductionPct": 99,
-      "latencyMs": 27.95839999999953,
+      "latencyMs": 218.79139999999825,
       "variant": "nested"
     },
     {
@@ -3823,7 +3823,7 @@
       "rawTokens": 163,
       "slimoutTokens": 163,
       "reductionPct": 0,
-      "latencyMs": 0.3874999999998181,
+      "latencyMs": 0.21370000000024447,
       "variant": "plain"
     },
     {
@@ -3838,7 +3838,7 @@
       "rawTokens": 558,
       "slimoutTokens": 100,
       "reductionPct": 81,
-      "latencyMs": 0.38290000000051805,
+      "latencyMs": 0.1602999999995518,
       "variant": "plain"
     },
     {
@@ -3853,7 +3853,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.2175999999999476,
+      "latencyMs": 0.14140000000043074,
       "variant": "plain"
     },
     {
@@ -3868,7 +3868,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.4639999999999418,
+      "latencyMs": 0.4154000000016822,
       "variant": "plain"
     },
     {
@@ -3883,7 +3883,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.29320000000006985,
+      "latencyMs": 0.22260000000096625,
       "variant": "duplicate"
     },
     {
@@ -3898,7 +3898,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.3474999999998545,
+      "latencyMs": 0.3003000000026077,
       "variant": "truncated"
     },
     {
@@ -3913,7 +3913,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.15139999999973952,
+      "latencyMs": 0.1209000000017113,
       "variant": "plain"
     },
     {
@@ -3928,7 +3928,7 @@
       "rawTokens": 41,
       "slimoutTokens": 41,
       "reductionPct": 0,
-      "latencyMs": 0.2098999999998341,
+      "latencyMs": 0.125,
       "variant": "plain"
     },
     {
@@ -3943,7 +3943,7 @@
       "rawTokens": 143,
       "slimoutTokens": 72,
       "reductionPct": 51,
-      "latencyMs": 0.32109999999920547,
+      "latencyMs": 0.30469999999695574,
       "variant": "ansi"
     },
     {
@@ -3958,7 +3958,7 @@
       "rawTokens": 1451,
       "slimoutTokens": 153,
       "reductionPct": 93,
-      "latencyMs": 3.2987999999995736,
+      "latencyMs": 3.005300000000716,
       "variant": "plain"
     },
     {
@@ -3973,7 +3973,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.4643999999998414,
+      "latencyMs": 0.42410000000018044,
       "variant": "plain"
     },
     {
@@ -3988,7 +3988,7 @@
       "rawTokens": 156,
       "slimoutTokens": 156,
       "reductionPct": 0,
-      "latencyMs": 0.34240000000045256,
+      "latencyMs": 0.2047000000020489,
       "variant": "windows-path"
     },
     {
@@ -4003,7 +4003,7 @@
       "rawTokens": 132,
       "slimoutTokens": 132,
       "reductionPct": 0,
-      "latencyMs": 0.22479999999995925,
+      "latencyMs": 0.18040000000110012,
       "variant": "crlf"
     },
     {
@@ -4018,7 +4018,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.10789999999997235,
+      "latencyMs": 0.08400000000256114,
       "variant": "plain"
     },
     {
@@ -4033,7 +4033,7 @@
       "rawTokens": 238,
       "slimoutTokens": 209,
       "reductionPct": 13,
-      "latencyMs": 0.2853999999997541,
+      "latencyMs": 0.2734000000018568,
       "variant": "duplicate"
     },
     {
@@ -4048,7 +4048,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.4717000000000553,
+      "latencyMs": 0.32730000000083237,
       "variant": "plain"
     },
     {
@@ -4063,7 +4063,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.12910000000010768,
+      "latencyMs": 0.11750000000029104,
       "variant": "plain"
     },
     {
@@ -4078,7 +4078,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.10829999999987194,
+      "latencyMs": 0.11279999999896972,
       "variant": "plain"
     },
     {
@@ -4093,7 +4093,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.2588000000005195,
+      "latencyMs": 0.20640000000275904,
       "variant": "duplicate"
     },
     {
@@ -4112,7 +4112,7 @@
       "rawTokens": 5775,
       "slimoutTokens": 50,
       "reductionPct": 99,
-      "latencyMs": 6.212499999999636,
+      "latencyMs": 103.20920000000115,
       "variant": "truncated"
     },
     {
@@ -4127,7 +4127,7 @@
       "rawTokens": 187,
       "slimoutTokens": 166,
       "reductionPct": 13,
-      "latencyMs": 0.809400000000096,
+      "latencyMs": 0.5826999999990221,
       "variant": "duplicate"
     },
     {
@@ -4142,7 +4142,7 @@
       "rawTokens": 26079,
       "slimoutTokens": 8,
       "reductionPct": 100,
-      "latencyMs": 35.93629999999939,
+      "latencyMs": 166.0242999999973,
       "variant": "plain"
     },
     {
@@ -4157,7 +4157,7 @@
       "rawTokens": 10588,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 17.237699999999677,
+      "latencyMs": 16.738799999999173,
       "variant": "nested"
     },
     {
@@ -4172,7 +4172,7 @@
       "rawTokens": 36,
       "slimoutTokens": 36,
       "reductionPct": 0,
-      "latencyMs": 0.2107000000005428,
+      "latencyMs": 0.17989999999917927,
       "variant": "plain"
     },
     {
@@ -4187,7 +4187,7 @@
       "rawTokens": 21,
       "slimoutTokens": 21,
       "reductionPct": 0,
-      "latencyMs": 0.5138999999999214,
+      "latencyMs": 0.09430000000065775,
       "variant": "plain"
     },
     {
@@ -4202,7 +4202,7 @@
       "rawTokens": 44,
       "slimoutTokens": 44,
       "reductionPct": 0,
-      "latencyMs": 1.1435999999994237,
+      "latencyMs": 0.10080000000016298,
       "variant": "ansi"
     },
     {
@@ -4217,7 +4217,7 @@
       "rawTokens": 61,
       "slimoutTokens": 46,
       "reductionPct": 19,
-      "latencyMs": 0.8367000000007465,
+      "latencyMs": 0.19219999999768334,
       "variant": "plain"
     },
     {
@@ -4232,7 +4232,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.16889999999966676,
+      "latencyMs": 0.598599999997532,
       "variant": "plain"
     },
     {
@@ -4247,7 +4247,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.19619999999940774,
+      "latencyMs": 0.10480000000097789,
       "variant": "plain"
     },
     {
@@ -4262,7 +4262,7 @@
       "rawTokens": 15,
       "slimoutTokens": 15,
       "reductionPct": 0,
-      "latencyMs": 0.09709999999995489,
+      "latencyMs": 0.07839999999850988,
       "variant": "plain"
     },
     {
@@ -4277,7 +4277,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.45460000000002765,
+      "latencyMs": 0.3529000000016822,
       "variant": "duplicate"
     },
     {
@@ -4292,7 +4292,7 @@
       "rawTokens": 7715,
       "slimoutTokens": 217,
       "reductionPct": 97,
-      "latencyMs": 7.369999999999891,
+      "latencyMs": 19.47389999999723,
       "variant": "plain"
     },
     {
@@ -4311,7 +4311,7 @@
       "rawTokens": 5690,
       "slimoutTokens": 50,
       "reductionPct": 99,
-      "latencyMs": 6.088999999999942,
+      "latencyMs": 14.525700000001962,
       "variant": "truncated"
     },
     {
@@ -4326,7 +4326,7 @@
       "rawTokens": 12151,
       "slimoutTokens": 194,
       "reductionPct": 98,
-      "latencyMs": 12.52770000000055,
+      "latencyMs": 16.665399999998044,
       "variant": "nested"
     },
     {
@@ -4341,7 +4341,7 @@
       "rawTokens": 33,
       "slimoutTokens": 23,
       "reductionPct": 24,
-      "latencyMs": 0.5318999999999505,
+      "latencyMs": 0.1941999999980908,
       "variant": "plain"
     },
     {
@@ -4356,7 +4356,7 @@
       "rawTokens": 214,
       "slimoutTokens": 214,
       "reductionPct": 0,
-      "latencyMs": 1.1012999999993554,
+      "latencyMs": 0.4959999999991851,
       "variant": "crlf"
     },
     {
@@ -4371,7 +4371,7 @@
       "rawTokens": 254,
       "slimoutTokens": 254,
       "reductionPct": 0,
-      "latencyMs": 0.3370999999997366,
+      "latencyMs": 0.34439999999813153,
       "variant": "windows-path"
     },
     {
@@ -4386,7 +4386,7 @@
       "rawTokens": 254,
       "slimoutTokens": 254,
       "reductionPct": 0,
-      "latencyMs": 0.3312999999998283,
+      "latencyMs": 0.2628999999978987,
       "variant": "windows-path"
     },
     {
@@ -4401,7 +4401,7 @@
       "rawTokens": 257,
       "slimoutTokens": 257,
       "reductionPct": 0,
-      "latencyMs": 0.8428000000003522,
+      "latencyMs": 0.7489000000023225,
       "variant": "ansi"
     },
     {
@@ -4416,7 +4416,7 @@
       "rawTokens": 88412,
       "slimoutTokens": 162,
       "reductionPct": 100,
-      "latencyMs": 108.31460000000061,
+      "latencyMs": 148.24470000000292,
       "variant": "large"
     },
     {
@@ -4431,7 +4431,7 @@
       "rawTokens": 131,
       "slimoutTokens": 64,
       "reductionPct": 53,
-      "latencyMs": 0.2986000000000786,
+      "latencyMs": 0.40759999999863794,
       "variant": "truncated"
     },
     {
@@ -4446,7 +4446,7 @@
       "rawTokens": 1451,
       "slimoutTokens": 153,
       "reductionPct": 93,
-      "latencyMs": 11.248700000000099,
+      "latencyMs": 2.698899999999412,
       "variant": "plain"
     },
     {
@@ -4461,7 +4461,7 @@
       "rawTokens": 183,
       "slimoutTokens": 56,
       "reductionPct": 70,
-      "latencyMs": 0.6069999999999709,
+      "latencyMs": 0.3605999999999767,
       "variant": "plain"
     },
     {
@@ -4476,7 +4476,7 @@
       "rawTokens": 171,
       "slimoutTokens": 171,
       "reductionPct": 0,
-      "latencyMs": 0.2601999999997133,
+      "latencyMs": 0.19090000000142027,
       "variant": "ansi"
     },
     {
@@ -4491,7 +4491,7 @@
       "rawTokens": 26,
       "slimoutTokens": 26,
       "reductionPct": 0,
-      "latencyMs": 0.13619999999991705,
+      "latencyMs": 0.09699999999793363,
       "variant": "plain"
     },
     {
@@ -4506,7 +4506,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.380500000000211,
+      "latencyMs": 0.33469999999942956,
       "variant": "duplicate"
     },
     {
@@ -4521,7 +4521,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.3040000000000873,
+      "latencyMs": 0.0956000000005588,
       "variant": "plain"
     },
     {
@@ -4536,7 +4536,7 @@
       "rawTokens": 33,
       "slimoutTokens": 23,
       "reductionPct": 24,
-      "latencyMs": 0.2888999999995576,
+      "latencyMs": 0.127199999998993,
       "variant": "plain"
     },
     {
@@ -4551,7 +4551,7 @@
       "rawTokens": 254,
       "slimoutTokens": 254,
       "reductionPct": 0,
-      "latencyMs": 0.4132999999992535,
+      "latencyMs": 0.23109999999724096,
       "variant": "windows-path"
     },
     {
@@ -4566,7 +4566,7 @@
       "rawTokens": 30,
       "slimoutTokens": 23,
       "reductionPct": 29,
-      "latencyMs": 0.183100000000195,
+      "latencyMs": 0.11260000000038417,
       "variant": "plain"
     },
     {
@@ -4581,7 +4581,7 @@
       "rawTokens": 143,
       "slimoutTokens": 72,
       "reductionPct": 51,
-      "latencyMs": 0.4293000000006941,
+      "latencyMs": 0.355200000001787,
       "variant": "ansi"
     },
     {
@@ -4596,7 +4596,7 @@
       "rawTokens": 29,
       "slimoutTokens": 29,
       "reductionPct": 0,
-      "latencyMs": 0.13910000000032596,
+      "latencyMs": 0.0911999999989348,
       "variant": "plain"
     },
     {
@@ -4611,7 +4611,7 @@
       "rawTokens": 12509,
       "slimoutTokens": 133,
       "reductionPct": 99,
-      "latencyMs": 18.106000000000677,
+      "latencyMs": 35.06880000000092,
       "variant": "nested"
     },
     {
@@ -4626,7 +4626,7 @@
       "rawTokens": 157,
       "slimoutTokens": 71,
       "reductionPct": 56,
-      "latencyMs": 0.4309000000002925,
+      "latencyMs": 0.323500000002241,
       "variant": "duplicate"
     },
     {
@@ -4641,7 +4641,7 @@
       "rawTokens": 123,
       "slimoutTokens": 64,
       "reductionPct": 47,
-      "latencyMs": 0.1746000000002823,
+      "latencyMs": 0.13360000000102445,
       "variant": "plain"
     },
     {
@@ -4656,7 +4656,7 @@
       "rawTokens": 263,
       "slimoutTokens": 242,
       "reductionPct": 11,
-      "latencyMs": 0.5193000000008396,
+      "latencyMs": 0.38479999999981374,
       "variant": "plain"
     },
     {
@@ -4671,7 +4671,7 @@
       "rawTokens": 10571,
       "slimoutTokens": 268,
       "reductionPct": 98,
-      "latencyMs": 11.160399999999754,
+      "latencyMs": 70.27269999999771,
       "variant": "ansi"
     }
   ]

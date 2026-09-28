@@ -1,10 +1,10 @@
 # SLIMOUT compression levels — conservative vs balanced vs aggressive
 
-Generated: 2026-08-25T06:19:31.712Z
-SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+Generated: 2026-09-28T13:48:43.828Z
+SLIMOUT commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
 Benchmark version: 0.4.0
-Corpus version: corpus-52-f25f6ab5
-Operating system: Windows_NT 10.0.26200 x64
+Corpus version: corpus-1146-4b00ddbc
+Operating system: Windows_NT 10.0.19045 x64
 
 > **Synthetic corpus — regression evidence only.** Same 300 deterministic tasks (seed 12648430) run through each compression level. This measures how much headroom aggressive compression has and where it starts losing fixability; it does not by itself justify enabling aggressive mode as a default.
 
@@ -62,8 +62,8 @@ Until then: default stays "balanced". No config change ships from this file.
 ## Provenance
 
 ```
-slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+slimout commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
 benchmark version: 0.4.0
-corpus version: corpus-52-f25f6ab5
-execution date: 2026-08-25T06:19:31.712Z
+corpus version: corpus-1146-4b00ddbc
+execution date: 2026-09-28T13:48:43.828Z
 ```

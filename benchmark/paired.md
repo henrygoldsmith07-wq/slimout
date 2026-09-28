@@ -1,11 +1,11 @@
 # SLIMOUT paired benchmark — raw vs SLIMOUT (large synthetic corpus)
 
-Generated: 2026-08-25T06:27:45.598Z
-SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+Generated: 2026-09-28T13:47:43.356Z
+SLIMOUT commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
 Benchmark version: 0.4.0
-Corpus version: corpus-52-f25f6ab5
-Operating system: Windows_NT 10.0.26200 x64
-Node: v24.16.0
+Corpus version: corpus-1146-4b00ddbc
+Operating system: Windows_NT 10.0.19045 x64
+Node: v24.19.0
 Tokenizer: o200k_base
 
 > **Synthetic corpus — not real-world evidence.** This benchmark measures needle retention on generated outputs shaped like real tool output. See `benchmark/evidence.md` for the real corpus status. Synthetic retention is a regression guard, never a claim about production.
@@ -28,14 +28,14 @@ Tokenizer: o200k_base
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 3.97ms vs raw 14ms (3.60×); reduction adjusted to 351.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 13ms vs raw 45ms (3.39×); reduction adjusted to 330.8%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope caveat: this harness measures tool-result tokens and filter time — a paired proxy for whole-run input, used as a CI regression gate. End-to-end agent-run numbers (real usage tokens, provider costs, wall clock) come from the external-eval harness.
 
 - Token reduction (diagnostic): **98%** (raw 1,256,853 → SLIMOUT 30,803 tokens, saved 1,226,050 tokens, $3.07 at GPT-4o)
 - Economics (net): Saved 1226.0k tokens with no additional retries. (extra retries: 0, net profitable)
-- Avg latency: raw 14.30ms, SLIMOUT 3.97ms
+- Avg latency: raw 44.88ms, SLIMOUT 13.24ms
 
 > Required sample for ±5 points at 80% power: About 248 paired cases are needed to show equivalence within ±5 points at 80% power, assuming the arms disagree on 10% of cases.
 
@@ -67,13 +67,13 @@ Tokenizer: o200k_base
 ## Provenance
 
 ```
-slimout commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
+slimout commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
 benchmark version: 0.4.0
-corpus version: corpus-52-f25f6ab5
-repository commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
-operating system: Windows_NT 10.0.26200 x64
-node: v24.16.0
-execution date: 2026-08-25T06:27:45.598Z
+corpus version: corpus-1146-4b00ddbc
+repository commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
+operating system: Windows_NT 10.0.19045 x64
+node: v24.19.0
+execution date: 2026-09-28T13:47:43.356Z
 ```
 
 ## Reproducibility

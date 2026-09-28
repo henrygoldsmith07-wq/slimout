@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-08-25T06:19:31.712Z",
+  "generatedAt": "2026-09-28T13:48:43.828Z",
   "provenance": {
-    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
-    "slimoutShortCommit": "860730d",
+    "slimoutCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
+    "slimoutShortCommit": "2511112",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-52-f25f6ab5",
-    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
     "taskId": null,
     "model": null,
     "modelSettings": null,
     "environment": {
-      "node": "v24.16.0",
+      "node": "v24.19.0",
       "platform": "win32",
       "arch": "x64",
-      "osRelease": "10.0.26200",
+      "osRelease": "10.0.19045",
       "osType": "Windows_NT",
-      "cpus": 12,
-      "totalMemMB": 15666,
+      "cpus": 4,
+      "totalMemMB": 16322,
       "shell": "C:\\Windows\\system32\\cmd.exe",
       "ci": false
     },
-    "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T06:19:31.712Z",
-    "nodeVersion": "v24.16.0",
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-09-28T13:48:43.828Z",
+    "nodeVersion": "v24.19.0",
     "benchmarkName": "levels"
   },
   "count": 300,
@@ -52,10 +52,10 @@
         "avgRawTokens": 4190,
         "avgSlimoutTokens": 103,
         "avgReduction": 98,
-        "totalLatencyRaw": 9131.327599999999,
-        "totalLatencySlimout": 1994.8754000000063,
-        "avgLatencyRaw": 30.437758666666664,
-        "avgLatencySlimout": 6.649584666666687
+        "totalLatencyRaw": 7971.546999999996,
+        "totalLatencySlimout": 2049.3358000000144,
+        "avgLatencyRaw": 26.57182333333332,
+        "avgLatencySlimout": 6.8311193333333815
       },
       "equivalence": {
         "n": 300,
@@ -105,10 +105,10 @@
         "avgRawTokens": 4190,
         "avgSlimoutTokens": 103,
         "avgReduction": 98,
-        "totalLatencyRaw": 7501.933600000042,
-        "totalLatencySlimout": 2568.027299999969,
-        "avgLatencyRaw": 25.006445333333474,
-        "avgLatencySlimout": 8.560090999999897
+        "totalLatencyRaw": 4969.57120000002,
+        "totalLatencySlimout": 2396.081500000015,
+        "avgLatencyRaw": 16.5652373333334,
+        "avgLatencySlimout": 7.9869383333333825
       },
       "equivalence": {
         "n": 300,
@@ -158,10 +158,10 @@
         "avgRawTokens": 4190,
         "avgSlimoutTokens": 103,
         "avgReduction": 98,
-        "totalLatencyRaw": 5894.457999999999,
-        "totalLatencySlimout": 2479.4104999999945,
-        "avgLatencyRaw": 19.648193333333328,
-        "avgLatencySlimout": 8.264701666666648
+        "totalLatencyRaw": 6563.71239999996,
+        "totalLatencySlimout": 3423.941600000013,
+        "avgLatencyRaw": 21.879041333333202,
+        "avgLatencySlimout": 11.41313866666671
       },
       "equivalence": {
         "n": 300,
