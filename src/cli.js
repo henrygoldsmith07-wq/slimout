@@ -9,7 +9,6 @@ const { redact } = require('./redact');
 const { writeRaw } = require('./raw');
 const { explainLines, formatExplain } = require('./explain');
 const { loadConfig, VALID_LEVELS, applyLevelPolicy } = require('./config');
-const { applyStructural } = require('./structural');
 const { completionScript } = require('./completion');
 
 const VERSION = require('../package.json').version;
@@ -598,7 +597,10 @@ async function main(argv) {
     } catch {}
     if (flags.contextWindow != null && !isNaN(flags.contextWindow)) config.contextWindow = Math.max(0, Math.min(10, Math.round(flags.contextWindow)));
     const finalLevel = resolveLevel(flags, config);
-    config = applyLevelPolicy(config, finalLevel);
+    // The tier is resolved HERE (a flag concern) but the per-tier
+    // truncate/parser-cap arithmetic is applied INSIDE the pipeline via
+    // resolvePolicy, exactly once for every entry point. Applying it here as
+    // well is what let the CLI and the API disagree about the caps.
     // OTel flag
     if (flags.otel) config.otel = { ...(config.otel || {}), enabled: true };
 
@@ -644,7 +646,6 @@ async function main(argv) {
       exitCode = flags.exitCode != null ? flags.exitCode
         : (/FAIL|Error|error TS\d+|Failed to compile|::error::|BUILD (FAILURE|FAILED)/i.test(output) ? 1 : 0);
       label = 'stdin';
-      if (output.includes('\u0000')) output = output.replace(/\u0000/g, '[NUL]');
     } else {
       if (!rest.length) {
         console.error('slimout err: missing command. Example: slimout err npm test  (or: cat log | slimout err --stdin)');
@@ -655,202 +656,67 @@ async function main(argv) {
       output = res.output;
       exitCode = res.exitCode;
       label = commandLabel(rest);
-      if (output.includes('\u0000')) output = output.replace(/\u0000/g, '[NUL]');
     }
 
-    // ANSI stripping + safe decode before parsing (preserves error lines)
-    try {
-      const { stripAnsi, safeDecode } = require('./ansi');
-      output = safeDecode(output);
-      // Keep original for raw logs; stripped version for parsing
-      var outputStripped = stripAnsi(output);
-    } catch { var outputStripped = output; }
+    // Everything below runs THE canonical pipeline (src/pipeline.js) — the same
+    // compress() the public API and the MCP server execute. The CLI's job from
+    // here is presentation only: the $ command header, the --json payload, the
+    // stats line and the explain trace. Sanitization (safe-decode, ANSI strip,
+    // NUL removal), parser detection, adaptive selection, the preservation
+    // guarantees, the raw fallback and redaction all happen once, in one place.
+    const wantsTokens = flags.json || flags.stats || flags.explain || (config.otel && config.otel.enabled);
+    const wantsDiagnostics = flags.json || flags.explain;
+    const { compressAsync } = require('./pipeline');
+    const result = await compressAsync({
+      output,
+      exitCode,
+      argv: flags.stdin ? [] : rest,
+      cwd,
+      config,
+      level: finalLevel,
+      adaptive: flags.auto ? true : undefined,
+      redactSecrets: flags.redact !== false,
+      includeTokens: !!wantsTokens,
+      includeConfidence: true,
+      includeDiagnostics: wantsDiagnostics,
+    });
 
-    const rawChars = outputStripped.length;
-    // NOTE: level selection is no longer a pre-run guess from output size.
-    // In adaptive mode (the default) the strength is chosen per call, after
-    // parser detection, by walking the confidence ladder in src/adaptive.js.
-    let parser = flags.stdin ? pickParser(['npm', 'test'], outputStripped) : pickParser(rest.length ? rest : ['npm', 'test'], outputStripped);
-    let effectiveParser = parser;
-    if (flags.stdin) {
-      // pickParser already sniffed; keep it
-      effectiveParser = parser;
-    }
-    // Plugin override: if any plugin matches argv, prefer it
-    let pluginParser = null;
-    try {
-      const { loadPlugins } = require('./plugins');
-      const plugins = loadPlugins(cwd, config);
-      for (const p of plugins) {
-        if (typeof p.detect === 'function' && p.detect(flags.stdin ? ['stdin'] : rest, outputStripped)) { pluginParser = p; break; }
-        if (!p.detect && p.name && outputStripped.includes(p.name)) { pluginParser = p; break; }
-      }
-      if (pluginParser) effectiveParser = pluginParser;
-    } catch {}
-
-    // User preservation rules: augment effectiveParser.rules for explain and also ensure filtering keeps them
-    let preservationRules = [];
-    try {
-      const { loadPreservationRules } = require('./plugins');
-      preservationRules = loadPreservationRules(cwd, config);
-    } catch {}
-
-    // Tokenizer module is cheap to require; the ENCODER is not. Loading the
-    // o200k ranks costs well over a second on a cold process, and countTokens
-    // used to run unconditionally here even though the plain-text path never
-    // prints a token count. Counting is now done lazily, only when something
-    // will actually report it.
-    const tokenizerMod = require('./tokens');
-    let rawTokens = null;
-    const getRawTokens = () => (rawTokens == null ? (rawTokens = tokenizerMod.countTokens(outputStripped)) : rawTokens);
-
-    // Filter
-    let adaptiveResult = null;
-    let filtered;
-    try {
-      const maxLines = (config.parsers[effectiveParser.name] && config.parsers[effectiveParser.name].maxLines) || 60;
-      if (flags.auto || finalLevel === 'adaptive') {
-        // Core algorithm: walk aggressive → balanced → conservative, keep the
-        // strongest rung whose measured confidence clears its learned bar,
-        // pass through raw when nothing does. `--auto` is an alias.
-        const { filterAdaptiveAsync } = require('./adaptive');
-        adaptiveResult = await filterAdaptiveAsync({
-          output: outputStripped,
-          exitCode,
-          parser: effectiveParser,
-          contextWindow: config.contextWindow,
-          preservationRules,
-          classifier: config.classifierDev,
-        });
-        filtered = { emitted: adaptiveResult.output, parser: effectiveParser.name };
-      } else {
-        filtered = effectiveParser.filter(outputStripped, exitCode, { maxLines, contextWindow: config.contextWindow, preservationRules });
-      }
-    } catch (e) {
-      filtered = { emitted: outputStripped.split('\n').slice(-30).join('\n'), parser: effectiveParser.name };
-    }
-    let emitted = filtered.emitted;
-    // Structural pass on failure: use original stripped output for document-level transforms
-    if (exitCode !== 0) {
-      const lines = emitted.split('\n').filter(Boolean);
-      const structured = applyStructural(lines, outputStripped, config);
-      if (structured && structured.length) emitted = structured.join('\n');
-    }
-    // Also ensure preservation rules are applied post-structural: if any preservation line was dropped, add it
-    if (preservationRules.length && exitCode !== 0) {
-      const emittedSet = new Set(emitted.split('\n').map(l=>l.trim()));
-      const missing = [];
-      const srcLines = outputStripped.split('\n');
-      for (const r of preservationRules) {
-        for (const line of srcLines) if (r.re.test(line) && !emittedSet.has(line.trim())) missing.push(line);
-      }
-      if (missing.length) emitted = emitted + '\n' + missing.slice(0, 20).join('\n');
-    }
-
-    // Context window expansion via prioritize (causal context)
-    if (config.contextWindow > 0 && exitCode !== 0) {
-      try {
-        const { prioritizeLines } = require('./prioritize');
-        const srcLines = outputStripped.split('\n');
-        // Build keep set from emitted lines
-        const emittedSet = new Set(emitted.split('\n').map(l=>l.trim()).filter(Boolean));
-        const keepIdx = new Set();
-        srcLines.forEach((l, i) => { if (emittedSet.has(l.trim())) keepIdx.add(i); });
-        if (keepIdx.size) {
-          const { withContext } = require('./prioritize');
-          const expanded = withContext(srcLines, keepIdx, config.contextWindow);
-          // Only expand if not already huge
-          if (expanded.length <= (config.parsers[effectiveParser.name]?.maxLines || 60) * 1.2) {
-            emitted = expanded.map(i=>srcLines[i]).join('\n');
-          }
-        }
-      } catch {}
-    }
-
-    // Critical-line guarantee: top-scored raw lines the filter dropped are
-    // appended back (up to 10, original order, no extra header) so root
-    // causes can't be lost. Wired BEFORE redaction/fallback so confidence
-    // reflects this guaranteed state.
-    try {
-      const { applyCriticalGuarantee } = require('./confidence');
-      emitted = applyCriticalGuarantee(outputStripped, emitted).text;
-    } catch {}
-
-    // Compression confidence of the guaranteed (pre-redaction) state.
-    let compressionConfidence = null;
-    let compressionCoverage = null;
-    let compressionFieldRetention = null;
-    try {
-      const { computeConfidence } = require('./confidence');
-      const conf = computeConfidence({ rawText: outputStripped, emittedText: emitted });
-      compressionConfidence = conf.confidence;
-      compressionCoverage = conf.details.criticalCoverage;
-      compressionFieldRetention = conf.details.fieldRetention;
-    } catch {}
-
-    let redactedCore;
-    let redactions = [];
-    try {
-      const r = redact(emitted, { enabled: flags.redact });
-      redactedCore = r.text;
-      redactions = r.redactions;
-    } catch { redactedCore = emitted; }
-
-    // Automatic raw-output fallback: when the filtering pass barely helps
-    // (reduction below minReductionPct OR confidence below minConfidence) and
-    // the raw output fits under maxRawChars, emit the ansi-stripped, redacted
-    // RAW output instead of the filtered text. Plain-mode truncation rules
-    // still apply to the fallback body.
-    let fallbackUsed = false;
-    try {
-      const { resolveRawFallback, shouldFallbackToRaw } = require('./confidence');
-      const rf = resolveRawFallback(config);
-      const filteredReductionPct = rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0;
-      if (rf.enabled && shouldFallbackToRaw({
-        reductionPct: filteredReductionPct,
-        confidence: compressionConfidence == null ? 1 : compressionConfidence,
-        rawChars,
-        rawFallback: rf,
-      })) {
-        fallbackUsed = true;
-        const { text: rawRedactedText } = redact(outputStripped, { enabled: flags.redact });
-        // Fail-open passthrough must not be re-capped by plain-mode limits:
-        // too much output beats silently removed critical information.
-        if (adaptiveResult && adaptiveResult.failOpen) {
-          redactedCore = rawRedactedText;
-        } else {
-          const { emitted: truncatedRaw } = truncate(rawRedactedText, config.truncate);
-          redactedCore = truncatedRaw;
-        }
-      }
-    } catch {}
-
+    const rawChars = result.rawChars;
+    const redactedCore = result.output;
+    const redactions = result.redactions || [];
+    const diagnostics = result.diagnostics || null;
+    const outputStripped = diagnostics ? diagnostics.rawText : output;
+    const allRules = diagnostics
+      ? diagnostics.rules.concat(diagnostics.preservationRules.map((r) => ({ re: r.re, keep: r.keep, reason: r.reason })))
+      : [];
+    // ---- presentation derived from the one canonical result --------------
+    const effectiveParserName = result.parser;
     // The level that actually ran: in adaptive mode this is what the ladder
     // chose, not what the user or config named.
-    const effectiveLevel = adaptiveResult ? adaptiveResult.level : finalLevel;
+    const effectiveLevel = result.adaptiveDetail ? result.adaptiveDetail.level : finalLevel;
+    const round3 = (n) => (n == null ? null : Math.round(n * 1000) / 1000);
 
     const compression = {
-      confidence: compressionConfidence != null ? Math.round(compressionConfidence * 1000) / 1000 : null,
-      criticalCoverage: compressionCoverage != null ? Math.round(compressionCoverage * 1000) / 1000 : null,
-      fieldRetention: compressionFieldRetention != null ? Math.round(compressionFieldRetention * 1000) / 1000 : null,
-      fallbackUsed,
-      level: displayLevel(effectiveLevel),
+      confidence: round3(result.confidence.confidence),
+      criticalCoverage: round3(result.confidence.criticalCoverage),
+      fieldRetention: round3(result.confidence.fieldRetention),
+      fallbackUsed: result.fallbackUsed,
+      level: result.level,
     };
-    if (adaptiveResult) {
+    if (result.adaptiveDetail) {
+      const ad = result.adaptiveDetail;
+      const tu = ad.thresholdsUsed || {};
       compression.adaptive = {
-        thresholdsSource: adaptiveResult.thresholdsUsed.source,
-        accept: adaptiveResult.thresholdsUsed.accept,
-        passthroughBelow: adaptiveResult.thresholdsUsed.passthroughBelow,
-        riskBands: adaptiveResult.thresholdsUsed.riskBands,
-        risk: adaptiveResult.risk || null,
-        ladder: (adaptiveResult.attempts || []).map((a) => ({
-          level: a.level, confidence: a.confidence, threshold: a.threshold, accepted: a.accepted,
-          vetoReason: a.vetoReason || undefined,
-        })),
-        reason: adaptiveResult.reason || null,
-        failOpen: !!adaptiveResult.failOpen,
-        failOpenReason: adaptiveResult.failOpenReason || null,
-        ...(adaptiveResult.classifier ? { classifier: adaptiveResult.classifier } : {}),
+        thresholdsSource: tu.source,
+        accept: tu.accept,
+        passthroughBelow: tu.passthroughBelow,
+        riskBands: tu.riskBands,
+        risk: ad.risk || null,
+        ladder: ad.ladder,
+        reason: ad.reason || null,
+        failOpen: !!ad.failOpen,
+        failOpenReason: ad.failOpenReason || null,
+        ...(result.meta.adaptive && result.meta.adaptive.classifier ? { classifier: result.meta.adaptive.classifier } : {}),
       };
     }
 
@@ -864,31 +730,26 @@ async function main(argv) {
     const emittedLines = redactedCore ? redactedCore.split('\n').length : 0;
     const latencyMs = Date.now() - startMs;
 
-    // Token accounting is computed only when something will actually report it
-    // (--json / --stats / --explain / OTel). The plain-text path below prints
-    // chars and never mentions tokens, so it must not pay to load the encoder.
-    const wantsTokens = flags.json || flags.stats || flags.explain || (config.otel && config.otel.enabled);
-    let emittedTokens = 0;
-    let tokensSaved = 0;
-    let costSaved = 0;
-    let tokenizerName = 'chars/4';
-    if (wantsTokens) {
-      rawTokens = getRawTokens();
-      emittedTokens = tokenizerMod.countTokens(redactedCore);
-      tokensSaved = Math.max(0, rawTokens - emittedTokens);
-      costSaved = tokenizerMod.costForTokens(tokensSaved, 'gpt-4o');
-      tokenizerName = tokenizerMod.encodingName();
-    }
+    // Token accounting rides along on the pipeline result and is only computed
+    // when something will actually report it (--json / --stats / --explain /
+    // OTel). The plain-text path prints chars and never mentions tokens, so it
+    // must not pay to load the o200k encoder.
+    const tokenizerMod = require('./tokens');
+    const rawTokens = result.tokens ? result.tokens.raw : null;
+    const emittedTokens = result.tokens ? result.tokens.emitted : 0;
+    const tokensSaved = result.tokens ? Math.max(0, result.tokens.raw - result.tokens.emitted) : 0;
+    const costSaved = wantsTokens ? tokenizerMod.costForTokens(tokensSaved, 'gpt-4o') : 0;
+    const tokenizerName = wantsTokens ? tokenizerMod.encodingName() : 'chars/4';
 
     // OTel emission
     try {
       const { emitMetrics } = require('./otel');
-      emitMetrics({ cwd, parser: effectiveParser.name, rawChars, emittedChars: redactedCore.length, tokensSaved, durationMs: latencyMs, exitCode, config });
+      emitMetrics({ cwd, parser: effectiveParserName, rawChars, emittedChars: redactedCore.length, tokensSaved, durationMs: latencyMs, exitCode, config });
     } catch {}
 
     if (flags.explain && flags.json) {
       const lines = outputStripped.split('\n').filter((l) => l.length > 0);
-      let explained = explainLines(lines, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))));
+      let explained = explainLines(lines, allRules);
       // Enrich explain with semantic scores when available
       try {
         const { scoreLine } = require('./prioritize');
@@ -896,7 +757,7 @@ async function main(argv) {
       } catch {}
       const rawInfo = flags.raw ? writeRaw(cwd, label, output) : null;
       const payload = {
-        parser: effectiveParser.name,
+        parser: effectiveParserName,
         command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
@@ -910,12 +771,12 @@ async function main(argv) {
         tokenizer: tokenizerName,
         latencyMs,
         latencyFormatted: `${latencyMs}ms`,
-        contextWindow: config.contextWindow,
-        preset: config.preset || null,
+        contextWindow: result.contextWindow,
+        preset: result.preset || null,
         level: displayLevel(effectiveLevel),
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
-        removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
+        removals: removalSummary(outputStripped, allRules, redactedCore),
         redacted: redactions.length > 0,
         redactions,
         rawLog: rawInfo ? rawInfo.path : null,
@@ -931,14 +792,14 @@ async function main(argv) {
 
     if (flags.explain) {
       const lines = outputStripped.split('\n').filter((l) => l.length > 0);
-      let explained = explainLines(lines, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))));
+      let explained = explainLines(lines, allRules);
       try {
         const { scoreLine } = require('./prioritize');
         explained = explained.map(e => ({ ...e, score: scoreLine(e.line) }));
       } catch {}
       const trace = formatExplain(explained);
       console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
-      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${tokenizerMod.formatCost(costSaved)}) level=${finalLevel} preset=${config.preset||'none'} window=${config.contextWindow} tok=${tokenizerName} ${latencyMs}ms`);
+      if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${tokenizerMod.formatCost(costSaved)}) level=${finalLevel} preset=${result.preset||'none'} window=${result.contextWindow} tok=${tokenizerName} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
       process.exitCode = exitCode;
@@ -950,7 +811,7 @@ async function main(argv) {
 
     if (flags.json) {
       const payload = {
-        parser: effectiveParser.name,
+        parser: effectiveParserName,
         command: flags.stdin ? 'stdin' : safeCommandText(rest),
         exitCode,
         rawChars,
@@ -965,9 +826,9 @@ async function main(argv) {
         level: displayLevel(effectiveLevel),
         compression,
         parserBehaviorVersion: require('./parsers').PARSER_BEHAVIOR_VERSION,
-        removals: removalSummary(outputStripped, (effectiveParser.rules || []).concat(preservationRules.map(r=>({re:r.re, keep:r.keep, reason:r.reason}))), redactedCore),
-        contextWindow: config.contextWindow,
-        preset: config.preset || null,
+        removals: removalSummary(outputStripped, allRules, redactedCore),
+        contextWindow: result.contextWindow,
+        preset: result.preset || null,
         redacted: redactions.length > 0,
         redactions,
         rawLog: rawPath,
