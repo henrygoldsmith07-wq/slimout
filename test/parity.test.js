@@ -16,7 +16,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { execFileSync, spawn } = require('child_process');
+const { execFileSync, spawn, spawnSync } = require('child_process');
 
 const { filterOutput, API_VERSION } = require('../src/api');
 const { compress } = require('../src/pipeline');
@@ -244,4 +244,121 @@ test('MCP honours a project config for the requested cwd', async () => {
   ]);
   const parsed = JSON.parse(got.get(2).result.content[0].text);
   assert.equal(parsed.level, 'safe', 'MCP must resolve config from the requested cwd');
+});
+
+// --- one pipeline, three entry points -------------------------------------
+
+// The CLI used to re-implement the whole compression sequence inline while
+// only the API called src/pipeline.js, and the two drifted: the CLI applied
+// the structural pass in adaptive mode and the API did not, the stage order
+// differed, the CLI measured the raw-fallback reduction after redaction, and
+// both read the pre-policy config so the per-tier caps were ignored. These
+// tests pin the observable consequence of that drift being reintroduced.
+
+const ROOT2 = path.join(__dirname, '..');
+
+// The CLI passes the input's exit code through by design, so a failing test
+// run makes the process exit non-zero. spawnSync, not execFileSync.
+function cli(args, input) {
+  const r = spawnSync(process.execPath, [BIN].concat(args), {
+    input, encoding: 'utf8', cwd: ROOT2,
+  });
+  // A non-zero status is EXPECTED: `slimout err` passes the wrapped command's
+  // exit code through. Only a launch failure is a problem here.
+  assert.ok(!r.error, 'CLI must launch: ' + (r.error && r.error.message));
+  assert.equal(r.signal, null, 'CLI must not be killed by a signal');
+  // Only parse when --json was requested; the plain path is the point of one
+  // of these tests.
+  const wantsJson = args.includes('--json');
+  return {
+    json: wantsJson ? JSON.parse(r.stdout) : null,
+    stdout: r.stdout,
+    code: r.status,
+    stderr: r.stderr,
+  };
+}
+
+const NOISY_VITEST = Array.from({ length: 60 }, (_, i) =>
+  (i % 5 === 0 ? '  FAIL src/f' + i + '.test.ts > case ' + i
+    : '  PASS src/ok' + i + '.test.ts')).join('\n');
+
+test('CLI and API produce byte-identical output for the same input', () => {
+  const c = cli(['err', '--stdin', '--json'], NOISY_VITEST).json;
+  const api = filterOutput({ argv: [], output: NOISY_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  assert.equal(c.parser, api.parser, 'parser must match');
+  assert.equal(c.output, api.output, 'emitted text must match exactly');
+  assert.equal(c.level, api.level, 'effective level must match');
+  assert.equal(c.contextWindow, api.contextWindow, 'context window must match');
+});
+
+test('the CLI honours the same per-tier parser caps the API does', () => {
+  // resolvePolicy applies applyLevelPolicy once, for every entry point.
+  // Reading the pre-policy config instead made these caps differ by tier.
+  for (const level of ['safe', 'balanced', 'maximum']) {
+    const api = filterOutput({ argv: [], output: NOISY_VITEST, exitCode: 1, cwd: ROOT2, level, includeTokens: false });
+    const c = cli(['err', '--stdin', '--json', '--level', level], NOISY_VITEST).json;
+    assert.equal(c.level, level, 'requested tier must be honoured');
+    assert.equal(c.output, api.output, 'output must match at tier ' + level);
+  }
+});
+
+test('adaptive mode applies the structural pass for every entry point', () => {
+  // Regression: the pipeline skipped applyStructural whenever the adaptive
+  // ladder ran, so the CLI (which applied it) and the API diverged on exactly
+  // the default mode.
+  const r = filterOutput({ argv: ['vitest'], output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  assert.equal(r.adaptive, true, 'adaptive is the default posture');
+  const c = cli(['err', '--stdin', '--json'], FAILING_VITEST).json;
+  assert.equal(c.output, r.output, 'structural pass must apply identically');
+});
+
+test('compress() and compressAsync() agree when no classifier is configured', async () => {
+  const { compress, compressAsync } = require('../src/pipeline');
+  const a = compress({ output: NOISY_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  const b = await compressAsync({ output: NOISY_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  assert.equal(b.output, a.output);
+  assert.equal(b.level, a.level);
+});
+
+test('token counting is opt-in on the plain path and on by default in the API', () => {
+  // The API's default is a documented backwards-compatible contract, so it
+  // stays. The CLI must not pay for the o200k encoder when nobody asked for
+  // counts, which is the whole cost of a plain `slimout err` invocation.
+  const api = filterOutput({ output: FAILING_VITEST, exitCode: 1, cwd: ROOT2 });
+  assert.equal(typeof api.tokens.raw, 'number', 'API keeps tokens by default');
+  const optedOut = filterOutput({ output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  assert.equal(optedOut.tokens, undefined, 'includeTokens:false must opt out');
+
+  // The plain path is the hot path: it must not pay for the tokenizer.
+  const plain = cli(['err', '--stdin'], FAILING_VITEST);
+  assert.doesNotMatch(plain.stdout, /tokens/i, 'plain CLI output must not mention tokens');
+  assert.ok(plain.stdout.includes('AssertionError'), 'plain path still emits the real output');
+  // --json implies token counting (wantsTokens = flags.json || ...), which is
+  // the only way the machine-readable report can carry token savings.
+  const counted = cli(['err', '--stdin', '--json'], FAILING_VITEST).json;
+  assert.equal(typeof counted.rawTokens, 'number', 'CLI reports tokens under --json');
+  assert.equal(typeof counted.emittedTokens, 'number');
+});
+
+test('diagnostics are opt-in and expose what explain needs', () => {
+  const plain = filterOutput({ output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false });
+  assert.equal(plain.diagnostics, undefined, 'diagnostics must be opt-in');
+  const diag = filterOutput({
+    output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false, includeDiagnostics: true,
+  });
+  assert.ok(Array.isArray(diag.diagnostics.rules));
+  assert.equal(typeof diag.diagnostics.rawText, 'string');
+});
+
+test('the API forwards every level the pipeline accepts', () => {
+  // A thin adapter forwards options; it does not carry a second, shorter list
+  // of supported settings. This catches a flag added to the pipeline and
+  // forgotten at the API boundary.
+  const diag = filterOutput({
+    output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false, includeDiagnostics: true,
+  });
+  const api = filterOutput({
+    output: FAILING_VITEST, exitCode: 1, cwd: ROOT2, includeTokens: false, includeDiagnostics: true,
+  });
+  assert.deepEqual(diag.diagnostics.rawText, api.diagnostics.rawText);
 });

@@ -43,7 +43,12 @@ function parsers() {
  *   maxLines      number — per-parser cap override
  *   contextWindow number — causal-context expansion 0..10
  *   redactSecrets boolean (default true)
- *   includeTokens boolean (default true) — attach { raw, emitted } token counts
+ *   includeTokens boolean (default true) — attach { raw, emitted } token counts.
+ *                   Kept true by default for backwards compatibility; the CLI
+ *                   opts out unless tokens were asked for, because the o200k
+ *                   encoder is the single most expensive thing a cold process does.
+ *   includeDiagnostics boolean (default false) — attach { rules,
+ *                   preservationRules, rawText } for explain/debug tooling
  * @returns {{ output, parser, rawChars, emittedChars, reductionPct, level,
  *             contextWindow, preset, redactions, confidence, fallbackUsed,
  *             tokens?, meta }}
@@ -64,6 +69,9 @@ function filterOutput(opts = {}) {
       redactSecrets: opts.redactSecrets,
       includeTokens: opts.includeTokens !== false,
       includeConfidence: true,
+      // Opt-in, and forwarded so the API stays a thin adapter over the one
+      // pipeline rather than a second implementation with a smaller surface.
+      includeDiagnostics: opts.includeDiagnostics === true,
     });
   } catch (e) {
     // The pipeline is written not to throw; this is the outermost net so a bug
@@ -104,6 +112,10 @@ function filterOutput(opts = {}) {
   };
   if (r.adaptiveDetail) result.adaptiveDetail = r.adaptiveDetail;
   if (r.tokens) result.tokens = r.tokens;
+  // Forwarded rather than recomputed: an adapter that rebuilt the rule list
+  // would be a second implementation, which is what the canonical pipeline
+  // exists to eliminate.
+  if (r.diagnostics) result.diagnostics = r.diagnostics;
   return result;
 }
 
