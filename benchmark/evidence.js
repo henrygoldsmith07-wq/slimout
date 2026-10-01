@@ -377,6 +377,30 @@ function main() {
   // was declared and never referenced, while the gate silently covered fewer.
   const CRITICAL_FIELD_GATE = 95;
   const CRITICAL_FIELDS = ['error_type', 'failed_test_name', 'exit_status'];
+  // The footnote must state the gate truthfully in BOTH directions: satisfied
+  // fields are named as clearing it, failing fields are named as failing it.
+  // A single sentence that always reads ">=95%" is how the document came to
+  // contradict its own table.
+  const criticalGateSentence = () => {
+    const missing = CRITICAL_FIELDS.filter((id) => {
+      const f = retention && retention[id];
+      return !f || typeof f.retentionPct !== 'number';
+    });
+    if (missing.length) {
+      return 'Critical-field retention could not be evaluated (' + missing.join(', ')
+        + ' not measured in this run). No >= ' + CRITICAL_FIELD_GATE + '% claim is made.';
+    }
+    const vals = CRITICAL_FIELDS.map((id) => retention[id].retentionPct);
+    const worst = Math.min.apply(null, vals);
+    const named = CRITICAL_FIELDS.join(', ');
+    if (worst >= CRITICAL_FIELD_GATE) {
+      return 'Failure-relevant field retention: ' + criticalFieldDetail()
+        + '. All of ' + named + ' clear the >= ' + CRITICAL_FIELD_GATE + '% gate.';
+    }
+    return 'Failure-relevant field retention: ' + criticalFieldDetail()
+      + '. This does NOT meet the >= ' + CRITICAL_FIELD_GATE + '% gate on ' + named
+      + ' (lowest ' + worst + '%), so no such claim is made.';
+  };
   const criticalFieldDetail = () => CRITICAL_FIELDS
     .filter((id) => retention && retention[id] && typeof retention[id].retentionPct === 'number')
     .map((id) => `${(retention[id].label || id)} ${retention[id].retentionPct}%`)
@@ -393,7 +417,7 @@ function main() {
     // This note used to be a hardcoded sentence asserting a >=95% gate. It now
     // reports the measured values for exactly the fields it names, so it cannot
     // contradict the table printed immediately above it.
-    lines.push(`> Measured retention for the failure-relevant fields: ${criticalFieldDetail() || 'not measured'}. Gate is >=${CRITICAL_FIELD_GATE}% on ${CRITICAL_FIELDS.join(', ')}. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see ${'`benchmark/retention-fields.md`'} for the per-parser breakdown.`);
+    lines.push('> ' + criticalGateSentence() + ' Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.');
   } else {
     lines.push('> Retention harness unavailable in this run.');
   }
