@@ -16,6 +16,14 @@ const { PARSERS, pickParser } = require('../src/parsers');
 const { scoreRetention, FIELD_DEFS } = require('../src/fields');
 const { collectProvenance } = require('../src/provenance');
 
+// The failure-relevant fields the report names as critical, and the gate they
+// must clear. Declared once so the prose and the check cannot drift apart.
+const STRICT_CRITICAL = ['error_type', 'failed_test_name', 'exit_status'];
+const CRITICAL_RETENTION_PCT = 95;
+// Wider triage set for the 'failing cases' table only. These are intentionally
+// lossy by design, so they inform review without gating the release.
+const CRITICAL_HIGHLIGHT = ['filename', 'line_number', 'error_type', 'failed_test_name', 'stack_frame'];
+
 function loadCorpusCases() {
   const dir=path.join(__dirname,'corpus');
   const manifestPath=path.join(dir,'manifest.json');
@@ -133,8 +141,6 @@ function render(perCase, agg, perParser, prov) {
   }
   lines.push('');
   // Highlight critical fields
-  const critical=['filename','line_number','error_type','failed_test_name','stack_frame'];
-  const strictCritical=['error_type','failed_test_name','exit_status'];
   lines.push(`> Critical fields (error type, failed test, exit status) must be ≥95% retained. Filename/line/stack include passing-noise and internal frames that are intentionally collapsed, so their overall pct is lower by design — per-parser tables show the failure-relevant retention.`);
   lines.push('');
   lines.push('## Per-parser family retention (retention % where applicable)');
@@ -149,7 +155,10 @@ function render(perCase, agg, perParser, prov) {
   lines.push('## Failing cases (any field <100% where critical)');
   lines.push('');
   const failing=perCase.filter(c=>{
-    for(const fid of critical) {
+    // 'any critical field below 100%' for triage. STRICT_CRITICAL is the
+    // gate set; the wider highlight set also covers filename/line/stack, which
+    // are intentionally lossy and so would otherwise never surface here.
+    for(const fid of CRITICAL_HIGHLIGHT) {
       const pf=c.retention.perField[fid];
       if(pf.applicable && pf.retentionPct < 100) return true;
     }
@@ -162,7 +171,7 @@ function render(perCase, agg, perParser, prov) {
     lines.push('| File | Parser | Field | Missing |');
     lines.push('| --- | --- | --- | --- |');
     for(const f of failing.slice(0,20)) {
-      for(const fid of critical) {
+      for(const fid of CRITICAL_HIGHLIGHT) {
         const pf=f.retention.perField[fid];
         if(pf.applicable && pf.retentionPct<100) lines.push(`| ${f.file} | ${f.parser} | ${fid} | ${pf.missing.slice(0,2).join(', ')} |`);
       }
@@ -202,10 +211,22 @@ if(require.main===module){
   // filename/line/stack are noisy: passing-test filenames and internal frames are
   // intentionally dropped, so overall pct is low by design. The parser guarantee
   // is about error-indicating fields.
-  const critical=['error_type','failed_test_name'];
-  const failed=critical.filter(fid=> agg[fid].retentionPct!=null && agg[fid].retentionPct < 95);
-  if(failed.length) { console.error(`[slimout retention-fields] FAIL — critical fields below 95%: ${failed.join(', ')}`); process.exitCode=1; }
-  else console.log(`[slimout retention-fields] PASS — all critical fields ≥95% across ${perCase.length} cases`);
+  //
+  // This list IS the set the report above names as critical. It used to be a
+  // second, shorter array, which meant the document asserted a gate over three
+  // fields while the check covered two — so exit_status could sit at 88% and the
+  // report still printed PASS. One list, used by both.
+  const failed=STRICT_CRITICAL.filter(fid=> agg[fid].retentionPct!=null && agg[fid].retentionPct < CRITICAL_RETENTION_PCT);
+  const measured=STRICT_CRITICAL.filter(fid=> agg[fid].retentionPct!=null);
+  if(measured.length < STRICT_CRITICAL.length) {
+    console.error(`[slimout retention-fields] FAIL — critical fields not measured: ${STRICT_CRITICAL.filter(fid=>!measured.includes(fid)).join(', ')}`);
+    process.exitCode=1;
+  } else if(failed.length) {
+    console.error(`[slimout retention-fields] FAIL — critical fields below ${CRITICAL_RETENTION_PCT}%: ${failed.map(fid=>`${fid} ${agg[fid].retentionPct}%`).join(', ')}`);
+    process.exitCode=1;
+  } else {
+    console.log(`[slimout retention-fields] PASS — all critical fields ≥${CRITICAL_RETENTION_PCT}% across ${perCase.length} cases (${measured.map(fid=>`${fid} ${agg[fid].retentionPct}%`).join(', ')})`);
+  }
 }
 
-module.exports={run, evaluate};
+module.exports={run, evaluate, STRICT_CRITICAL, CRITICAL_RETENTION_PCT};
