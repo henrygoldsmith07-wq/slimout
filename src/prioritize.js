@@ -17,7 +17,36 @@ const SEVERITY = {
   noise: 0,
 };
 
+// scoreLine is pure: the same string always scores the same. It is also the
+// single hottest function in the product - it runs up to 12 regex tests per
+// line, and the pipeline asks the same question about the same lines from
+// several places: computeConfidence ranks every raw line, fieldRetention
+// re-scores every line to find the critical ones, applyCriticalGuarantee ranks
+// them again, and the adaptive ladder repeats the whole measurement for each
+// rung it tries. Measured 103.7ms of a 172ms single-rung pass on a 2000-line
+// log, nearly all of it re-deriving answers already computed.
+//
+// Memoising is exact - not an approximation - and the cache is bounded so a
+// huge log cannot grow it without limit.
+const SCORE_CACHE_LIMIT = 50000;
+const _scoreCache = new Map();
+
 function scoreLine(line) {
+  const key = typeof line === 'string' ? line : String(line == null ? '' : line);
+  const hit = _scoreCache.get(key);
+  if (hit !== undefined) return hit;
+  const score = scoreLineUncached(key);
+  if (_scoreCache.size >= SCORE_CACHE_LIMIT) _scoreCache.clear();
+  _scoreCache.set(key, score);
+  return score;
+}
+
+/** Drop memoised line scores. Exposed for tests and long-lived processes. */
+function clearScoreCache() {
+  _scoreCache.clear();
+}
+
+function scoreLineUncached(line) {
   // Score the *plain* text. Several rules below anchor at line start, and
   // colourized CI output puts an SGR escape there first, so a coloured
   // "FAIL src/a.test.ts > case 20" scored noise (0) instead of fail (90).
@@ -114,4 +143,4 @@ function crossCommandDedup(commandOutputs, opts = {}) {
   return result;
 }
 
-module.exports = { scoreLine, withContext, prioritizeLines, crossCommandDedup, SEVERITY, FILE_REF_RE };
+module.exports = { scoreLine, clearScoreCache, withContext, prioritizeLines, crossCommandDedup, SEVERITY, FILE_REF_RE };

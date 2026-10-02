@@ -26,6 +26,7 @@ const { headlineVerdict, retriesFrom } = require('../src/verdict');
 const { renderMarkdown: renderNetSavings } = require('../src/net-savings');
 const { emptyAgentCorpus, emptyCiCorpus, corpusReport } = require('../src/corpus');
 const { collectProvenance } = require('../src/provenance');
+const { claim, evaluateAll, renderClaimSections, fmt } = require('./claims');
 
 function corpusManifestCounts() {
   try {
@@ -370,6 +371,40 @@ function main() {
   lines.push('> These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.');
   lines.push('');
 
+  // Declared before the retention table so the table's own footnote AND the
+  // claims section below read one shared definition of "critical field". This
+  // is the list the >=95% gate actually applies to - previously a longer list
+  // was declared and never referenced, while the gate silently covered fewer.
+  const CRITICAL_FIELD_GATE = 95;
+  const CRITICAL_FIELDS = ['error_type', 'failed_test_name', 'exit_status'];
+  // The footnote must state the gate truthfully in BOTH directions: satisfied
+  // fields are named as clearing it, failing fields are named as failing it.
+  // A single sentence that always reads ">=95%" is how the document came to
+  // contradict its own table.
+  const criticalGateSentence = () => {
+    const missing = CRITICAL_FIELDS.filter((id) => {
+      const f = retention && retention[id];
+      return !f || typeof f.retentionPct !== 'number';
+    });
+    if (missing.length) {
+      return 'Critical-field retention could not be evaluated (' + missing.join(', ')
+        + ' not measured in this run). No >= ' + CRITICAL_FIELD_GATE + '% claim is made.';
+    }
+    const vals = CRITICAL_FIELDS.map((id) => retention[id].retentionPct);
+    const worst = Math.min.apply(null, vals);
+    const named = CRITICAL_FIELDS.join(', ');
+    if (worst >= CRITICAL_FIELD_GATE) {
+      return 'Failure-relevant field retention: ' + criticalFieldDetail()
+        + '. All of ' + named + ' clear the >= ' + CRITICAL_FIELD_GATE + '% gate.';
+    }
+    return 'Failure-relevant field retention: ' + criticalFieldDetail()
+      + '. This does NOT meet the >= ' + CRITICAL_FIELD_GATE + '% gate on ' + named
+      + ' (lowest ' + worst + '%), so no such claim is made.';
+  };
+  const criticalFieldDetail = () => CRITICAL_FIELDS
+    .filter((id) => retention && retention[id] && typeof retention[id].retentionPct === 'number')
+    .map((id) => `${(retention[id].label || id)} ${retention[id].retentionPct}%`)
+    .join(', ');
   lines.push('## Information retention (per-field accuracy)');
   lines.push('');
   if (retention) {
@@ -379,7 +414,10 @@ function main() {
       lines.push(`| ${r.label} | ${r.retentionPct == null ? '—' : `${r.retentionPct}%`} | ${r.casesApplicable} |`);
     }
     lines.push('');
-    lines.push('> Error type, failed-test name and exit status are ≥95% retained. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed — see `benchmark/retention-fields.md` for the per-parser breakdown showing failure-relevant retention near 100%.');
+    // This note used to be a hardcoded sentence asserting a >=95% gate. It now
+    // reports the measured values for exactly the fields it names, so it cannot
+    // contradict the table printed immediately above it.
+    lines.push('> ' + criticalGateSentence() + ' Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.');
   } else {
     lines.push('> Retention harness unavailable in this run.');
   }
@@ -460,18 +498,35 @@ function main() {
     lines.push('');
     lines.push('| Metric | RAW | SLIMOUT | Δ |');
     lines.push('| --- | ---: | ---: | ---: |');
-    const dr = (a, b, inv = false) => {
+    // Two DIFFERENT quantities, never conflated:
+    //   dAbs - the plain difference (counts, tokens, ms, tool calls)
+    //   dRel - the RELATIVE change in percent, guarded when the baseline is 0
+    //          (a relative change from zero is undefined; printing 0.0% there
+    //           would be a fabricated number)
+    //   dPp  - percentage-POINT difference for rates that are already in percent
+    const dAbs = (a, b) => {
       if (a == null || b == null) return '—';
       const d = b - a;
-      return `${d >= 0 ? '+' : ''}${d.toFixed(1)}${inv ? '%' : ''}`;
+      return `${d >= 0 ? '+' : ''}${d.toFixed(1)}`;
     };
-    lines.push(`| Task success | ${f1(raw.successRate != null ? (raw.successRate * 100).toFixed(1) : null, '%')} (${raw.successes ?? 0}/${raw.n ?? 0}) | ${f1(sl.successRate != null ? (sl.successRate * 100).toFixed(1) : null, '%')} (${sl.successes ?? 0}/${sl.n ?? 0}) | ${dr(raw.successRate != null ? raw.successRate * 100 : null, sl.successRate != null ? sl.successRate * 100 : null)}pp |`);
-    lines.push(`| Input tokens/task | ${f1(raw.meanInputTokens)} | ${f1(sl.meanInputTokens)} | ${raw.meanInputTokens ? dr(raw.meanInputTokens, sl.meanInputTokens, true) : '—'} |`);
-    lines.push(`| Output tokens/task | ${f1(raw.meanOutputTokens)} | ${f1(sl.meanOutputTokens)} | ${dr(raw.meanOutputTokens, sl.meanOutputTokens, true)} |`);
-    lines.push(`| Cost/task | ${usd(raw.costPerTaskUsd)} | ${usd(sl.costPerTaskUsd)} | ${raw.costPerTaskUsd ? dr(raw.costPerTaskUsd * 100, sl.costPerTaskUsd * 100, true) : '—'} |`);
-    lines.push(`| Agent turns (tool calls) | ${f1(raw.meanToolCalls)} | ${f1(sl.meanToolCalls)} | ${dr(raw.meanToolCalls, sl.meanToolCalls, true)} |`);
-    lines.push(`| Retries/task | ${f1(raw.meanRetries)} | ${f1(sl.meanRetries)} | — |`);
-    lines.push(`| Time/task (ms) | ${f1(raw.meanWallClockMs)} | ${f1(sl.meanWallClockMs)} | ${raw.meanWallClockMs ? dr(raw.meanWallClockMs, sl.meanWallClockMs, true) : '—'} |`);
+    const dRel = (a, b) => {
+      if (a == null || b == null) return '—';
+      if (!Number.isFinite(a) || a === 0) return 'n/a';
+      const d = (b - a) / Math.abs(a) * 100;
+      return `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`;
+    };
+    const dPp = (a, b) => {
+      if (a == null || b == null) return '—';
+      const d = b - a;
+      return `${d >= 0 ? '+' : ''}${d.toFixed(1)}pp`;
+    };
+    lines.push(`| Task success | ${f1(raw.successRate != null ? (raw.successRate * 100).toFixed(1) : null, '%')} (${raw.successes ?? 0}/${raw.n ?? 0}) | ${f1(sl.successRate != null ? (sl.successRate * 100).toFixed(1) : null, '%')} (${sl.successes ?? 0}/${sl.n ?? 0}) | ${dPp(raw.successRate != null ? raw.successRate * 100 : null, sl.successRate != null ? sl.successRate * 100 : null)} |`);
+    lines.push(`| Input tokens/task | ${f1(raw.meanInputTokens)} | ${f1(sl.meanInputTokens)} | ${dAbs(raw.meanInputTokens, sl.meanInputTokens)} (${dRel(raw.meanInputTokens, sl.meanInputTokens)}) |`);
+    lines.push(`| Output tokens/task | ${f1(raw.meanOutputTokens)} | ${f1(sl.meanOutputTokens)} | ${dAbs(raw.meanOutputTokens, sl.meanOutputTokens)} (${dRel(raw.meanOutputTokens, sl.meanOutputTokens)}) |`);
+    lines.push(`| Cost/task | ${usd(raw.costPerTaskUsd)} | ${usd(sl.costPerTaskUsd)} | ${raw.costPerTaskUsd != null && sl.costPerTaskUsd != null ? usd(raw.costPerTaskUsd - sl.costPerTaskUsd) : '—'} (${dRel(raw.costPerTaskUsd, sl.costPerTaskUsd)}) |`);
+    lines.push(`| Agent turns (tool calls) | ${f1(raw.meanToolCalls)} | ${f1(sl.meanToolCalls)} | ${dAbs(raw.meanToolCalls, sl.meanToolCalls)} (${dRel(raw.meanToolCalls, sl.meanToolCalls)}) |`);
+    lines.push(`| Retries/task | ${f1(raw.meanRetries)} | ${f1(sl.meanRetries)} | ${dAbs(raw.meanRetries, sl.meanRetries)} |`);
+    lines.push(`| Time/task (ms) | ${f1(raw.meanWallClockMs)} | ${f1(sl.meanWallClockMs)} | ${dAbs(raw.meanWallClockMs, sl.meanWallClockMs)} ms (${dRel(raw.meanWallClockMs, sl.meanWallClockMs)}) |`);
     lines.push(`- Paired verdict at this scale: **${ev.verdict || 'n/a'}** — pilot-scale, not a claim.`);
   }
   lines.push('');
@@ -489,15 +544,71 @@ function main() {
   lines.push(`Required sample: ${need.note}`);
   lines.push('');
 
-  lines.push('## Claims currently supported');
+  // ---- Claims are DERIVED, never hand-written ----------------------------
+  // Every sentence below is rendered from a measured value that cleared a
+  // declared gate in THIS run. A claim whose gate failed, or whose source was
+  // absent, is withheld and reported with the reason instead.
+  const nsPrimary = pairedEval.netSavings && pairedEval.netSavings.primary;
+
+  // Lowest measured retention across the failure-relevant fields. Derived from
+  // the SAME aggregate the retention table above renders, and only when every
+  // named field is actually present - a partial aggregate yields null, which
+  // reports the claim as unmeasured rather than quietly passing on two of
+  // three fields.
+  const worstCritical = () => {
+    if (!retention) return null;
+    const vals = CRITICAL_FIELDS.map((id) => retention[id] && retention[id].retentionPct);
+    if (vals.some((v) => typeof v !== 'number' || !isFinite(v))) return null;
+    return Math.min.apply(null, vals);
+  };
+
+  const registry = [
+    claim({
+      id: 'net-token-reduction',
+      title: 'Net agent token reduction on synthetic corpora (tool-token proxy)',
+      measure: (m) => (m.nsPrimary && m.nsPrimary.ratio != null ? m.nsPrimary.reductionPct * 100 : null),
+      threshold: 50,
+      sample: () => pStats.total,
+      requires: (m) => {
+        if (!(m.nsPrimary && m.nsPrimary.ratio != null)) return 'the net-savings primary ratio was not computed in this run';
+        if (m.extraRetries != null && m.extraRetries > 0) return `SLIMOUT caused ${m.extraRetries} additional task failure(s) this run, so no net-reduction claim is made`;
+        return null;
+      },
+      render: (v, m) => `${fmt(v)}% net agent token reduction across ${pStats.total} paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.`,
+    }),
+    claim({
+      id: 'critical-line-retention',
+      title: 'Critical-line retention on synthetic corpora',
+      measure: () => (pairedEval.criticalCoveragePct != null ? pairedEval.criticalCoveragePct : null),
+      threshold: 100,
+      sample: () => pStats.total,
+      requires: () => (pairedEval.criticalCoveragePct == null ? 'the paired harness reported no critical-coverage measurement in this run' : null),
+      render: (v) => `${fmt(v, 0)}% needle retention on the fixture set, measured on the corpus this run executed.`,
+    }),
+    claim({
+      id: 'critical-field-retention',
+      title: `Failure-relevant field retention (${CRITICAL_FIELDS.join(', ')})`,
+      measure: worstCritical,
+      threshold: CRITICAL_FIELD_GATE,
+      sample: () => (retention && retention[CRITICAL_FIELDS[0]] ? retention[CRITICAL_FIELDS[0]].casesApplicable : null),
+      requires: () => (retention ? null : 'the per-field retention harness produced no aggregate in this run'),
+      render: (v) => `all three failure-relevant fields retain at least ${fmt(v, 0)}% of their occurrences across the labeled corpus (${criticalFieldDetail()}).`,
+    }),
+  ];
+
+  const claimMetrics = { nsPrimary, extraRetries: pairedEval.extraRetries };
+  const evaluatedClaims = evaluateAll(registry, claimMetrics);
+  lines.push(...renderClaimSections(evaluatedClaims));
+
+  // Engineering posture: describes suites that gate CI but are NOT measured by
+  // this generator, so it is labelled rather than dressed up as a measurement.
+  lines.push('## Engineering posture (gated in CI, not measured in this run)');
   lines.push('');
-    const nsPrimary = pairedEval.netSavings && pairedEval.netSavings.primary;
-  lines.push(`1. **Net Agent Token Reduction on synthetic corpora (tool-token proxy)**: ${nsPrimary && nsPrimary.ratio != null ? `${(nsPrimary.reductionPct * 100).toFixed(0)}% net reduction` : 'net reduction computed'} across ${pStats.total} paired synthetic tasks with zero additional retries, tokenizer-measured, reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.`);
-  lines.push('2. **Critical-line retention on synthetic corpora**: 100% needle retention on all fixture cases and zero discordant pairs across 300 paired tasks (CI-gated).');
-  lines.push('3. **Per-field retention**: error type, failed-test name and exit status ≥95% retained across the labeled corpus (CI-gated at 95%).');
-  lines.push('4. **Robustness**: 19 pathological input classes (100k-line logs, 10MB single lines, broken ANSI, invalid UTF-8, Windows/Unix paths, nested causes, interleaved workers, truncated messages) pass without hangs or lost needles — including two real bugs this suite found and fixed (catastrophic regex backtracking; ANSI stripping that ate the first letter after a broken escape).');
-  lines.push('5. **Cross-platform behaviour**: path parsing, line endings, config discovery, shell-wrapper detection and exit-code passthrough verified on Windows/macOS/Linux CI matrix.');
-  lines.push('6. **Statistical machinery**: TOST equivalence testing, exact McNemar, Wilson intervals and sample-size planning are implemented and unit-tested; the paired harness computes them correctly at n=250–500.');
+  lines.push('The following are properties of the test suite and CI matrix rather than numbers produced by this evidence run, so they are stated here instead of being reported as measurements.');
+  lines.push('');
+  lines.push('- **Robustness**: the pathological-input suite (100k-line logs, 10MB single lines, broken ANSI, invalid UTF-8, Windows/Unix paths, nested causes, interleaved workers, truncated messages) asserts no hangs and no lost needles, and previously caught two real bugs (catastrophic regex backtracking; ANSI stripping that ate the first letter after a broken escape).');
+  lines.push('- **Cross-platform**: path parsing, line endings, config discovery, shell-wrapper detection and exit-code passthrough are exercised on the Node 18/22 × Linux/macOS/Windows CI matrix.');
+  lines.push('- **Statistical machinery**: TOST equivalence testing, exact McNemar, Wilson intervals and sample-size planning are unit-tested independently of this run.');
   lines.push('');
 
   lines.push('## Claims NOT yet supported');
@@ -532,6 +643,10 @@ function main() {
         precondition: { equivalence, difference },
         retention,
         failures,
+        // Machine-readable claim ledger. Every claim's status, measured value,
+        // threshold and refusal reason are emitted so a consumer (CI, docs,
+        // release gate) can verify the prose without parsing the markdown.
+        claims: evaluatedClaims,
         verdict: { supported: verdict.supported, blockers: verdict.blockers },
         economics: verdict.economics,
         externalEval: evalStatus,

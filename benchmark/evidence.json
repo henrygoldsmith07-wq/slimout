@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T20:33:44.461Z",
+  "generatedAt": "2026-10-01T15:42:02.598Z",
   "provenance": {
-    "slimoutCommit": "e079e56e68cc2c6b9bbc629be01fcab4150b4d31",
-    "slimoutShortCommit": "e079e56",
+    "slimoutCommit": "50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d",
+    "slimoutShortCommit": "50f9a6e",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "e079e56e68cc2c6b9bbc629be01fcab4150b4d31",
+    "repositoryCommit": "50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T20:33:44.461Z",
+    "executionDate": "2026-10-01T15:42:02.598Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "evidence"
   },
@@ -58,10 +58,10 @@
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 4046.758300000005,
-      "totalLatencySlimout": 1155.5639999999912,
-      "avgLatencyRaw": 13.48919433333335,
-      "avgLatencySlimout": 3.8518799999999707
+      "totalLatencyRaw": 6775.0950000000175,
+      "totalLatencySlimout": 2146.054200000005,
+      "avgLatencyRaw": 22.58365000000006,
+      "avgLatencySlimout": 7.153514000000016
     },
     "equivalence": {
       "n": 300,
@@ -230,6 +230,41 @@
     "total": 0,
     "byCause": {}
   },
+  "claims": [
+    {
+      "id": "net-token-reduction",
+      "title": "Net agent token reduction on synthetic corpora (tool-token proxy)",
+      "threshold": 50,
+      "direction": "gte",
+      "status": "supported",
+      "value": 97.5491962862801,
+      "text": "97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.",
+      "reason": null,
+      "sample": 300
+    },
+    {
+      "id": "critical-line-retention",
+      "title": "Critical-line retention on synthetic corpora",
+      "threshold": 100,
+      "direction": "gte",
+      "status": "not-measured",
+      "value": null,
+      "text": null,
+      "reason": "not measured in this run (source absent)",
+      "sample": null
+    },
+    {
+      "id": "critical-field-retention",
+      "title": "Failure-relevant field retention (error_type, failed_test_name, exit_status)",
+      "threshold": 95,
+      "direction": "gte",
+      "status": "not-supported",
+      "value": 80,
+      "text": null,
+      "reason": "measured 80, below the required >= 95",
+      "sample": 646
+    }
+  ],
   "verdict": {
     "supported": false,
     "blockers": [

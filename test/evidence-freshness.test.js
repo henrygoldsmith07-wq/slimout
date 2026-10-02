@@ -33,6 +33,136 @@ function fixtureRepo(artifacts) {
   return root;
 }
 
+test('the gate CONVERGES: regenerating evidence and committing it turns it green', () => {
+  // The decisive property. Once benchmark/ counts as code, the artifact's own
+  // regeneration commit lands in benchmark/ too - so a naive diff reported the
+  // artifact as stale against itself and the gate could never go green. The
+  // artifact must be excluded from its own invalidation test.
+  //
+  // If this fails, `npm run fresh` is unfixable by regenerating, which means
+  // releases are permanently blocked.
+  const cp = require('child_process');
+  const { clearGitCaches } = require('../src/evidence-freshness');
+  const root = mkTemp('slimout-converge-');
+  const run = (c) => cp.execSync(c, { cwd: root, stdio: 'ignore' });
+  try {
+    run('git init -q');
+    run('git config user.email t@e.st');
+    run('git config user.name Test');
+    fs.mkdirSync(path.join(root, 'benchmark'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'benchmark', 'evidence.js'), 'generator');
+    run('git add -A');
+    run('git commit -qm base');
+
+    fs.writeFileSync(path.join(root, 'src.js'), 'v1');
+    run('git add -A');
+    run('git commit -qm runtime');
+    clearGitCaches();
+    assert.equal(checkEvidenceFreshness({ root, only: 'evidence' }).missing.length, 1,
+      'evidence is absent before it is generated');
+
+    const head = cp.execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
+    fs.writeFileSync(path.join(root, 'benchmark', 'evidence.json'),
+      JSON.stringify({ provenance: { slimoutCommit: head } }));
+    run('git add -A');
+    run('git commit -qm evidence');
+
+    clearGitCaches();
+    const after = checkEvidenceFreshness({ root, only: 'evidence' });
+    assert.equal(after.stale.length, 0, 'regenerated evidence must not be stale against itself');
+    assert.equal(after.fresh.length, 1);
+    assert.equal(after.ok, true, 'the gate must be able to go green');
+  } finally {
+    clearGitCaches();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a runtime change after generation still turns the gate red', () => {
+  // The other half of convergence: the gate must still catch a REAL change.
+  const cp = require('child_process');
+  const { clearGitCaches } = require('../src/evidence-freshness');
+  const root = mkTemp('slimout-converge-');
+  const run = (c) => cp.execSync(c, { cwd: root, stdio: 'ignore' });
+  try {
+    run('git init -q');
+    run('git config user.email t@e.st');
+    run('git config user.name Test');
+    fs.mkdirSync(path.join(root, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'src', 'a.js'), 'v1');
+    run('git add -A');
+    run('git commit -qm base');
+    const head = cp.execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
+    fs.mkdirSync(path.join(root, 'benchmark'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'benchmark', 'evidence.json'),
+      JSON.stringify({ provenance: { slimoutCommit: head } }));
+    run('git add -A');
+    run('git commit -qm evidence');
+
+    fs.writeFileSync(path.join(root, 'src', 'a.js'), 'v2 changes behaviour');
+    run('git add -A');
+    run('git commit -qm behaviour');
+    clearGitCaches();
+    const r = checkEvidenceFreshness({ root, only: 'evidence' });
+    assert.equal(r.stale.length, 1, 'a real runtime change must invalidate evidence');
+    assert.equal(r.ok, false);
+  } finally {
+    clearGitCaches();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the regeneration hint names a command that exists', () => {
+  // This once printed `node benchmark/evidence-doc.js --write`, a file that has
+  // never existed, because the hint was guessed from the artifact name.
+  const fsx = require('fs');
+  const pathx = require('path');
+  const { ARTIFACTS } = require('../src/evidence-freshness');
+  const repo = path.join(__dirname, '..');
+  for (const a of ARTIFACTS) {
+    assert.ok(a.command, a.name + ' must declare how to regenerate itself');
+    const m = a.command.match(/^npm run ([\w:-]+)$/) || a.command.match(/^node ([\w.\/-]+)/);
+    if (!m) continue;
+    const file = m[1].endsWith('.js') || m[1].endsWith('.mjs')
+      ? path.join(repo, m[1])
+      : null;
+    if (file) assert.ok(fsx.existsSync(file), a.command + ' points at a missing file');
+  }
+});
+test('strict mode fails on a missing artifact, default mode only reports it', () => {
+  // A missing artifact used to be reported and then fail nothing, so a release
+  // could ship with no evidence at all and still read as green.
+  const root = fixtureRepo({});
+  const lenient = checkEvidenceFreshness({ root, commit: 'b'.repeat(40), only: 'evidence' });
+  assert.equal(lenient.ok, true, 'default mode stays permissive for local work');
+  assert.equal(lenient.missing.length, 1, 'but it is still reported');
+  const strict = checkEvidenceFreshness({ root, commit: 'b'.repeat(40), only: 'evidence', strict: true });
+  assert.equal(strict.ok, false, 'release mode must fail on missing evidence');
+});
+
+test('strict mode fails on an artifact with no recorded commit', () => {
+  const root = fixtureRepo({ 'benchmark/evidence.json': { generatedAt: 'x' } });
+  const lenient = checkEvidenceFreshness({ root, commit: 'c'.repeat(40), only: 'evidence' });
+  assert.equal(lenient.ok, true);
+  assert.equal(lenient.unattributed.length, 1);
+  const strict = checkEvidenceFreshness({ root, commit: 'c'.repeat(40), only: 'evidence', strict: true });
+  assert.equal(strict.ok, false, 'unstamped evidence cannot be verified');
+});
+
+test('the generated markdown is tracked and stamped like the JSON', () => {
+  // evidence.md carries the same claims as evidence.json and is what the
+  // README splices in. Tracking only the JSON let the prose drift silently.
+  const { ARTIFACTS, artifactCommit } = require('../src/evidence-freshness');
+  const doc = ARTIFACTS.find((a) => a.file === 'benchmark/evidence.md');
+  assert.ok(doc, 'evidence.md must be a tracked artifact');
+  assert.equal(doc.strict, true, 'evidence.md must gate the release');
+  const sha = 'd'.repeat(40);
+  const root = fixtureRepo({
+    'benchmark/evidence.md': 'Generated: now\nslimout commit: ' + sha + '\n',
+  });
+  assert.equal(artifactCommit('benchmark/evidence.md', root), sha,
+    'the markdown stamp must be readable, not reported unattributed forever');
+});
 test('a fresh artifact does not fail the gate', () => {
   const sha = 'a'.repeat(40);
   const root = fixtureRepo({
@@ -95,7 +225,11 @@ test('the report names the stale commit and the regeneration command', () => {
   const text = formatFreshnessReport(checkEvidenceFreshness({ root, commit: 'a'.repeat(40), only: 'evidence' }));
   assert.match(text, /STALE/);
   assert.match(text, /ddddddd/, 'must name the commit the evidence came from');
-  assert.match(text, /benchmark\/evidence\.js --write/, 'must say how to regenerate');
+  // The hint must be the command that actually regenerates the artifact.
+  // It used to be guessed from the artifact name and printed
+  // `node benchmark/evidence.js --write`, which is not this project's command.
+  assert.match(text, /npm run benchmark:evidence/, 'must say how to regenerate');
+  assert.doesNotMatch(text, /evidence-doc\.js/, 'must not invent a generator that does not exist');
   assert.match(text, /Never hand-edit/, 'must forbid faking numbers');
 });
 
@@ -105,22 +239,75 @@ test('artifactCommit reads the provenance commit and tolerates junk', () => {
   assert.equal(artifactCommit('benchmark/does-not-exist.json', root), null);
 });
 
-test('a commit that touches only docs does not invalidate evidence', () => {
-  // The gate must be satisfiable: committing the regenerated evidence itself
-  // moves HEAD, so a bare SHA comparison could never go green. Only runtime
-  // changes (src/, mcp/, bin/) actually change a measured number.
-  const { runtimeChanged } = require('../src/evidence-freshness');
-  const head = require('../src/evidence-freshness').currentCommit();
-  const prev = require('child_process')
-    .execSync('git rev-parse HEAD~1', { encoding: 'utf8' }).trim();
-  const paths = require('../src/evidence-freshness').changedPaths(prev, head);
-  const docsOnly = Array.isArray(paths) && paths.every((p) => !/^(src|mcp|bin)\//.test(p));
-  if (docsOnly) {
-    assert.equal(runtimeChanged(prev, head), false);
-  } else {
-    // This commit did change runtime code, so the gate must say so.
-    assert.notEqual(runtimeChanged(prev, head), false);
+// The gate must be satisfiable: committing the regenerated evidence itself
+// moves HEAD, so a bare SHA comparison could never go green. Only runtime
+// changes invalidate a measured number.
+//
+// These assert the RULE against synthetic paths. The previous version
+// branched on whatever the repository's last commit happened to contain, so
+// it asserted the current state and could not fail when the rule was wrong -
+// it did exactly that when benchmark/ was added to the rule.
+test('docs and CI changes do not count as runtime changes', () => {
+  const { isRuntimePath } = require('../src/evidence-freshness');
+  for (const p of ['README.md', 'docs/validation.md', 'CHANGELOG.md',
+    '.github/workflows/ci.yml', 'LICENSE', 'test/foo.test.js']) {
+    assert.equal(isRuntimePath(p), false, p + ' must not invalidate evidence');
   }
+});
+
+test('runtime and benchmark changes DO invalidate evidence', () => {
+  const { isRuntimePath } = require('../src/evidence-freshness');
+  for (const p of ['src/pipeline.js', 'src/lib/x.json', 'mcp/server.js',
+    'bin/slimout.js', 'benchmark/evidence.js', 'benchmark/retention-fields.js']) {
+    assert.equal(isRuntimePath(p), true, p + ' must invalidate evidence');
+  }
+});
+
+test('a docs-only commit is reported as not changing the runtime', () => {
+  // Deterministic: a scratch repo with a known commit, not this repository's
+  // own HEAD, which says nothing about the rule.
+  const fs2 = require('fs');
+  const os = require('os');
+  const cp = require('child_process');
+  const { runtimeChanged } = require('../src/evidence-freshness');
+  const dir = fs2.mkdtempSync(path.join(os.tmpdir(), 'fresh-'));
+  const run = (c) => cp.execSync(c, { cwd: dir, stdio: 'ignore' });
+  try {
+    run('git init -q');
+    run('git config user.email t@e.st');
+    run('git config user.name Test');
+    fs2.writeFileSync(path.join(dir, 'README.md'), 'a');
+    run('git add -A');
+    run('git commit -qm one');
+    const c1 = cp.execSync('git rev-parse HEAD', { cwd: dir, encoding: 'utf8' }).trim();
+    fs2.writeFileSync(path.join(dir, 'README.md'), 'b');
+    run('git add -A');
+    run('git commit -qm two');
+    const c2 = cp.execSync('git rev-parse HEAD', { cwd: dir, encoding: 'utf8' }).trim();
+    assert.equal(runtimeChanged(c1, c2, dir), false, 'docs-only must be false');
+    fs2.mkdirSync(path.join(dir, 'src'));
+    fs2.writeFileSync(path.join(dir, 'src', 'a.js'), 'x');
+    run('git add -A');
+    run('git commit -qm three');
+    const c3 = cp.execSync('git rev-parse HEAD', { cwd: dir, encoding: 'utf8' }).trim();
+    assert.equal(runtimeChanged(c2, c3, dir), true, 'src change must be true');
+  } finally {
+    fs2.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an unresolvable commit is reported as unknown, never as no-change', () => {
+  // Returning [] here used to fold to "fresh", which is the one answer the
+  // release gate must never give when it cannot actually verify anything.
+  const { runtimeChanged, changedPaths } = require('../src/evidence-freshness');
+  assert.equal(changedPaths(null, 'abc'), null);
+  assert.equal(changedPaths('abc', null), null);
+  assert.equal(runtimeChanged(null, 'abc'), null);
+});
+
+test('an identical commit is a real no-change, not an unknown', () => {
+  const { changedPaths } = require('../src/evidence-freshness');
+  assert.deepEqual(changedPaths('abc', 'abc'), []);
 });
 
 test('every declared benchmark artifact generator stamps commit provenance', () => {

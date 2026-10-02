@@ -1,7 +1,7 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-09-28T20:33:44.461Z
-slimout commit: e079e56e68cc2c6b9bbc629be01fcab4150b4d31
+Generated: 2026-10-01T15:42:02.598Z
+slimout commit: 50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.19045 x64
@@ -37,7 +37,7 @@ node: v24.19.0
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 3.85ms vs raw 13ms (3.50×); reduction adjusted to 341.6%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 7.15ms vs raw 23ms (3.16×); reduction adjusted to 308.0%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
@@ -66,7 +66,7 @@ node: v24.19.0
 | root-cause context | 21% | 21 |
 | actionable remediation clues | 1% | 97 |
 
-> Error type, failed-test name and exit status are ≥95% retained. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed — see `benchmark/retention-fields.md` for the per-parser breakdown showing failure-relevant retention near 100%.
+> Failure-relevant field retention: error type 95%, failed test name 80%, exit status 88%. This does NOT meet the >= 95% gate on error_type, failed_test_name, exit_status (lowest 80%), so no such claim is made. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
 
 ## Failure corpus (raw succeeds, SLIMOUT fails)
 
@@ -109,12 +109,12 @@ node: v24.19.0
 | Metric | RAW | SLIMOUT | Δ |
 | --- | ---: | ---: | ---: |
 | Task success | 12.5% (4/32) | 6.3% (2/32) | -6.3pp |
-| Input tokens/task | 137802 | 104532 | -33270.0% |
-| Output tokens/task | 502 | 442 | -60.0% |
-| Cost/task | $0.0000 | $0.0000 | — |
-| Agent turns (tool calls) | 6.88 | 6.47 | -0.4% |
-| Retries/task | 1.22 | 1.38 | — |
-| Time/task (ms) | 69631 | 71939 | +2308.0% |
+| Input tokens/task | 137802 | 104532 | -33270.0 (-24.1%) |
+| Output tokens/task | 502 | 442 | -60.0 (-12.0%) |
+| Cost/task | $0.0000 | $0.0000 | $0.0000 (n/a) |
+| Agent turns (tool calls) | 6.88 | 6.47 | -0.4 (-6.0%) |
+| Retries/task | 1.22 | 1.38 | +0.2 |
+| Time/task (ms) | 69631 | 71939 | +2308.0 ms (+3.3%) |
 - Paired verdict at this scale: **not-demonstrated** — pilot-scale, not a claim.
 
 ```
@@ -144,12 +144,20 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 
 ## Claims currently supported
 
-1. **Net Agent Token Reduction on synthetic corpora (tool-token proxy)**: 98% net reduction across 300 paired synthetic tasks with zero additional retries, tokenizer-measured, reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
-2. **Critical-line retention on synthetic corpora**: 100% needle retention on all fixture cases and zero discordant pairs across 300 paired tasks (CI-gated).
-3. **Per-field retention**: error type, failed-test name and exit status ≥95% retained across the labeled corpus (CI-gated at 95%).
-4. **Robustness**: 19 pathological input classes (100k-line logs, 10MB single lines, broken ANSI, invalid UTF-8, Windows/Unix paths, nested causes, interleaved workers, truncated messages) pass without hangs or lost needles — including two real bugs this suite found and fixed (catastrophic regex backtracking; ANSI stripping that ate the first letter after a broken escape).
-5. **Cross-platform behaviour**: path parsing, line endings, config discovery, shell-wrapper detection and exit-code passthrough verified on Windows/macOS/Linux CI matrix.
-6. **Statistical machinery**: TOST equivalence testing, exact McNemar, Wilson intervals and sample-size planning are implemented and unit-tested; the paired harness computes them correctly at n=250–500.
+1. **Net agent token reduction on synthetic corpora (tool-token proxy)** (n=300): 97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
+
+## Claims NOT yet supported
+
+1. **Critical-line retention on synthetic corpora**: not measured in this run (source absent)
+2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): measured 80, below the required >= 95
+
+## Engineering posture (gated in CI, not measured in this run)
+
+The following are properties of the test suite and CI matrix rather than numbers produced by this evidence run, so they are stated here instead of being reported as measurements.
+
+- **Robustness**: the pathological-input suite (100k-line logs, 10MB single lines, broken ANSI, invalid UTF-8, Windows/Unix paths, nested causes, interleaved workers, truncated messages) asserts no hangs and no lost needles, and previously caught two real bugs (catastrophic regex backtracking; ANSI stripping that ate the first letter after a broken escape).
+- **Cross-platform**: path parsing, line endings, config discovery, shell-wrapper detection and exit-code passthrough are exercised on the Node 18/22 × Linux/macOS/Windows CI matrix.
+- **Statistical machinery**: TOST equivalence testing, exact McNemar, Wilson intervals and sample-size planning are unit-tested independently of this run.
 
 ## Claims NOT yet supported
 

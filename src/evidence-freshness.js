@@ -28,17 +28,21 @@ const REPO_ROOT = path.join(__dirname, '..');
 // when the commit moves. `strict` artifacts fail the gate; the rest are
 // reported as warnings because some are refreshed on their own schedule.
 const ARTIFACTS = [
-  { file: 'benchmark/evidence.json', strict: true, name: 'evidence' },
-  { file: 'benchmark/results.json', strict: false, name: 'results' },
-  { file: 'benchmark/paired.json', strict: false, name: 'paired' },
-  { file: 'benchmark/levels.json', strict: false, name: 'levels' },
-  { file: 'benchmark/retention.json', strict: false, name: 'retention' },
-  { file: 'benchmark/retention-fields.json', strict: false, name: 'retention-fields' },
-  { file: 'benchmark/detection.json', strict: false, name: 'detection' },
-  { file: 'benchmark/dashboard.json', strict: false, name: 'dashboard' },
-  { file: 'benchmark/competitor.json', strict: false, name: 'competitor' },
-  { file: 'benchmark/agent-live.json', strict: false, name: 'agent-live' },
-  { file: 'benchmark/agent-solve.json', strict: false, name: 'agent-solve' },
+  { file: 'benchmark/evidence.json', strict: true, name: 'evidence', command: 'npm run benchmark:evidence' },
+  // evidence.md is the document humans and the README actually read, and it
+  // carries the same claims. Tracking only the JSON let the prose drift while
+  // the gate stayed green. Both are written by the same generator.
+  { file: 'benchmark/evidence.md', strict: true, name: 'evidence-doc', command: 'npm run benchmark:evidence' },
+  { file: 'benchmark/results.json', strict: false, name: 'results', command: 'node benchmark/run.js --write' },
+  { file: 'benchmark/paired.json', strict: false, name: 'paired', command: 'npm run benchmark:paired' },
+  { file: 'benchmark/levels.json', strict: false, name: 'levels', command: 'node benchmark/levels.js --count=300 --write' },
+  { file: 'benchmark/retention.json', strict: false, name: 'retention', command: 'node benchmark/retention.js --write' },
+  { file: 'benchmark/retention-fields.json', strict: false, name: 'retention-fields', command: 'npm run benchmark:retention-fields' },
+  { file: 'benchmark/detection.json', strict: false, name: 'detection', command: 'node benchmark/detection.js --write' },
+  { file: 'benchmark/dashboard.json', strict: false, name: 'dashboard', command: 'node benchmark/dashboard.js' },
+  { file: 'benchmark/competitor.json', strict: false, name: 'competitor', command: 'node benchmark/competitor.js --write' },
+  { file: 'benchmark/agent-live.json', strict: false, name: 'agent-live', command: 'node benchmark/agent-live.js --write' },
+  { file: 'benchmark/agent-solve.json', strict: false, name: 'agent-solve', command: 'node benchmark/agent-solve.js --write' },
 ];
 
 function currentCommit(root = REPO_ROOT) {
@@ -53,10 +57,44 @@ function short(sha) {
   return typeof sha === 'string' && sha.length > 7 ? sha.slice(0, 7) : sha;
 }
 
+// Every git subprocess is a real fork+exec, and in a constrained CI sandbox or
+// on a cold filesystem a single `git rev-parse HEAD` can take seconds (measured
+// at 8.9s here). Eleven artifacts each issuing their own rev-parse/diff made
+// this gate take over a minute. These caches collapse repeated work to one git
+// call per distinct query. Results are immutable within a check run, so the
+// answers are identical - only the wall clock changes.
+const _currentCache = new Map();
+const _diffCache = new Map();
+
+function cachedCurrentCommit(root) {
+  if (!_currentCache.has(root)) _currentCache.set(root, currentCommit(root));
+  return _currentCache.get(root);
+}
+
+function cachedChangedPaths(from, to, root) {
+  if (from === to) return [];
+  const key = root + '\u0000' + from + '\u0000' + to;
+  if (!_diffCache.has(key)) _diffCache.set(key, changedPaths(from, to, root));
+  return _diffCache.get(key);
+}
+
+/** Drop memoised git answers. Exposed for tests, not for production use. */
+function clearGitCaches() {
+  _currentCache.clear();
+  _diffCache.clear();
+}
+
 /** Read the provenance commit an artifact was generated from, or null. */
 function artifactCommit(file, root = REPO_ROOT) {
   try {
     const raw = fs.readFileSync(path.join(root, file), 'utf8');
+    if (file.endsWith('.md')) {
+      // The generated markdown carries the same stamp on a `slimout commit:`
+      // line; JSON.parse cannot read it, so parse the line instead of giving
+      // up and reporting the document as unattributed forever.
+      const m = raw.match(/^slimout commit:\s*([0-9a-f]{7,40})\s*$/im);
+      return m ? m[1] : null;
+    }
     const parsed = JSON.parse(raw);
     return (parsed && parsed.provenance && parsed.provenance.slimoutCommit) || null;
   } catch {
@@ -71,11 +109,19 @@ function artifactCommit(file, root = REPO_ROOT) {
  * changes invalidate it. A commit that touches only docs, CI config or the
  * benchmark artifacts themselves cannot change a measured reduction.
  */
-const CODE_PREFIXES = ['src/', 'mcp/', 'bin/'];
+// benchmark/ counts as code here, not just src/mcp/bin. The claim generator,
+// the retention gate and the verdict logic all live in benchmark/, and a change
+// to any of them can change what the evidence is entitled to say without
+// touching a single runtime file.
+const CODE_PREFIXES = ['src/', 'mcp/', 'bin/', 'benchmark/'];
 
 /** List the paths that differ between `from` and `to`. Never throws. */
 function changedPaths(from, to, root = REPO_ROOT) {
-  if (!from || !to || from === to) return [];
+  // An unresolvable endpoint is NOT an empty diff. Returning [] here used to
+  // fold to "no runtime changed", which reported every artifact fresh when
+  // the commit could not be read at all - the most dangerous way to be wrong.
+  if (!from || !to) return null;
+  if (from === to) return [];
   try {
     const out = execSync(`git diff --name-only ${from} ${to}`, {
       encoding: 'utf8', cwd: root, stdio: ['ignore', 'pipe', 'ignore'],
@@ -87,11 +133,33 @@ function changedPaths(from, to, root = REPO_ROOT) {
   }
 }
 
-/** True when any runtime file changed between the two commits. */
-function runtimeChanged(from, to, root = REPO_ROOT) {
-  const paths = changedPaths(from, to, root);
+/**
+ * True when a changed path can alter a measured number.
+ *
+ * Exported so this rule can be tested against synthetic paths instead of
+ * against whatever the repository's last commit happened to touch. The old
+ * test branched on real HEAD, which meant it asserted whatever the current
+ * commit was and could not fail when the rule itself was wrong.
+ */
+function isRuntimePath(p, exclude) {
+  if (typeof p !== 'string') return false;
+  if (exclude && exclude.has(p)) return false;
+  return CODE_PREFIXES.some((prefix) => p.startsWith(prefix));
+}
+
+/**
+ * True when any runtime file changed between the two commits.
+ *
+ * `exclude` holds the artifact being judged. Without it the gate is
+ * UNSATISFIABLE: the artifact's own regeneration commit lands in benchmark/,
+ * which counts as code, so the diff from the artifact's commit to HEAD always
+ * contains the artifact and it is always stale. Regenerating would never make
+ * it green. An artifact is not invalidated by its own new version.
+ */
+function runtimeChanged(from, to, root = REPO_ROOT, exclude) {
+  const paths = cachedChangedPaths(from, to, root);
   if (paths === null) return null; // could not determine
-  return paths.some((p) => CODE_PREFIXES.some((prefix) => p.startsWith(prefix)));
+  return paths.some((p) => isRuntimePath(p, exclude));
 }
 
 /**
@@ -107,8 +175,9 @@ function runtimeChanged(from, to, root = REPO_ROOT) {
  * @returns {{ current, stale, missing, unattributed, fresh, ok }}
  */
 function checkEvidenceFreshness(opts = {}) {
+  const strictMode = opts.strict === true;
   const root = opts.root || REPO_ROOT;
-  const current = opts.commit || currentCommit(root);
+  const current = opts.commit || cachedCurrentCommit(root);
   const only = opts.only || null;
   const list = only ? ARTIFACTS.filter((a) => a.name === only || a.file === only) : ARTIFACTS;
   const stale = [];
@@ -128,14 +197,17 @@ function checkEvidenceFreshness(opts = {}) {
       fresh.push({ name: a.name, file: a.file, strict: a.strict, evidenceCommit: commit, currentCommit: current, fresh: true, codeChanged: false });
       continue;
     }
-    // Commits differ: decide by whether the runtime actually changed.
-    const codeChanged = runtimeChanged(commit, current, root);
+    // Commits differ: decide by whether the runtime actually changed. The
+    // artifact itself is excluded - see runtimeChanged().
+    const codeChanged = runtimeChanged(commit, current, root, new Set([a.file]));
     const entry = {
       name: a.name,
       file: a.file,
       strict: a.strict,
       evidenceCommit: commit,
       currentCommit: current,
+      // null (cannot determine) is treated as NOT fresh. Failing open here
+      // means shipping a release whose evidence nobody could verify.
       fresh: codeChanged === false,
       codeChanged,
     };
@@ -148,10 +220,24 @@ function checkEvidenceFreshness(opts = {}) {
     missing,
     unattributed,
     fresh,
-    // Only strict staleness fails the gate; everything else is reported so a
-    // release author can decide explicitly rather than being surprised.
-    ok: stale.filter((s) => s.strict).length === 0,
+    // The gate fails on strict staleness, and - in strict (release) mode - also
+    // on anything that could not be checked at all. A missing or unstamped
+    // artifact was previously reported but never failed anything, so a release
+    // could ship with no evidence at all and still read as green.
+    //
+    // Non-strict mode keeps the permissive behaviour for local iteration, where
+    // several optional artifacts are routinely absent.
+    ok: strictMode
+      ? stale.filter((s) => s.strict).length === 0
+        && missing.length === 0
+        && unattributed.length === 0
+      : stale.filter((s) => s.strict).length === 0,
+    strictMode,
   };
+}
+
+function artifactByName(name) {
+  return ARTIFACTS.find((a) => a.name === name) || null;
 }
 
 /** Human-readable report for CLI/CI use. */
@@ -180,9 +266,13 @@ function formatFreshnessReport(result) {
     lines.push('  OK: no release-critical evidence is out of date.');
   } else {
     lines.push('  FAIL: release-critical evidence describes a different commit.');
-    lines.push('  Regenerate with the benchmark that owns each artifact, e.g.:');
+    lines.push('  Regenerate with the command that owns each artifact:');
     for (const s of result.stale.filter((x) => x.strict)) {
-      lines.push(`    node benchmark/${s.name}.js --write`);
+      // Use the declared command rather than guessing from the artifact name:
+      // this once printed `node benchmark/evidence-doc.js --write` for
+      // evidence.md, a file that does not exist.
+      const cmd = artifactByName(s.name);
+      lines.push(cmd && cmd.command ? `    ${cmd.command}   # ${s.file}` : `    (no generator declared) ${s.file}`);
     }
     lines.push('  Never hand-edit generated numbers.');
   }
@@ -191,5 +281,6 @@ function formatFreshnessReport(result) {
 
 module.exports = {
   ARTIFACTS, CODE_PREFIXES, currentCommit, artifactCommit, changedPaths, runtimeChanged,
+  isRuntimePath, clearGitCaches,
   checkEvidenceFreshness, formatFreshnessReport, short,
 };
