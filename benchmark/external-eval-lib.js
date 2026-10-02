@@ -20,7 +20,44 @@ let COST_TABLE = {};
 try { ({ COST_TABLE } = require('../src/tokens')); } catch { /* pricing optional */ }
 
 const ARMS = ['raw', 'slimout'];
-const FAILURE_TAXONOMY = ['timeout', 'crash', 'wrong-fix', 'no-fix', 'infinite-loop', 'tool-misuse', 'context-overflow', 'other'];
+const FAILURE_TAXONOMY = ['timeout', 'crash', 'wrong-fix', 'no-fix', 'infinite-loop', 'tool-misuse', 'context-overflow', 'infrastructure', 'other'];
+
+/**
+ * Failures that are about the RUNNER, not about the arm under test.
+ *
+ * A run that died because the provider returned 429, 500, 502, 503 or 529,
+ * or because the network dropped, tells us nothing about whether Slimout
+ * preserved the context an agent needed. Counting those as task failures
+ * penalises both arms with a number the experiment did not measure - and the
+ * pilot recorded 37 HTTP 429s, which is what put `crash` at 20 for raw and 19
+ * for slimout.
+ *
+ * These runs are EXCLUDED from the success denominator and reported under
+ * `excluded.infrastructure` so the exclusion is visible rather than silent.
+ * Excluded runs stay in the raw record; nothing is deleted.
+ */
+const INFRA_STATUSES = [408, 425, 429, 500, 502, 503, 504, 529];
+
+/**
+ * True when a run failed for infrastructure reasons rather than task reasons.
+ *
+ * Only applies to runs that actually FAILED. A run that succeeded is scored
+ * regardless of any leftover error text on it - dropping successes would bias
+ * the success rate upward, which is the exact failure mode this is meant to
+ * remove.
+ */
+function isInfrastructureFailure(run) {
+  if (!run) return false;
+  if (metricOf(run, 'success') === true) return false;
+  if (metricOf(run, 'infrastructureFailure') === true) return true;
+  const status = Number(metricOf(run, 'httpStatus') || (run.error && run.error.status) || 0);
+  if (status && INFRA_STATUSES.includes(status)) return true;
+  const err = metricOf(run, 'error') || run.errorText || run.errorMessage || '';
+  const text = typeof err === 'string' ? err : JSON.stringify(err || '');
+  if (!text) return false;
+  return /\b(429|500|502|503|504|529)\b/.test(text)
+    || /rate[ _-]?limit|too many requests|service unavailable|bad gateway|gateway time-?out|overloaded|econnreset|etimedout|enotfound|socket hang up|network|fetch failed/i.test(text);
+}
 
 // Non-product failure kinds (P4). These are reported SEPARATELY from the
 // product failure taxonomy above — an infrastructure outage must never be
@@ -207,6 +244,13 @@ function metricOf(run, key) {
 function aggregateMetrics(runs) {
   const n = runs.length;
   const failureModes = Object.fromEntries(FAILURE_TAXONOMY.map((f) => [f, 0]));
+  // Runs killed by the provider or the network say nothing about the arm.
+  // They are removed from the denominator instead of being scored as task
+  // failures, and counted here so the exclusion is auditable.
+  const infraRuns = runs.filter(isInfrastructureFailure);
+  const infraIds = infraRuns.map((r) => (r && (r.id || r.taskId)) || '(unknown)');
+  const scored = runs.filter((r) => !isInfrastructureFailure(r));
+  const scoredN = scored.length;
   let successes = 0;
   let testPasses = 0;
   let retries = 0;
@@ -219,7 +263,7 @@ function aggregateMetrics(runs) {
   let regSum = 0;
   let regCount = 0;
   let regEstimated = false;
-  for (const run of runs) {
+  for (const run of scored) {
     const success = !!metricOf(run, 'success');
     if (success) successes += 1;
     if (!!metricOf(run, 'testPass')) testPasses += 1;
@@ -236,13 +280,18 @@ function aggregateMetrics(runs) {
     const mode = metricOf(run, 'failureMode');
     if (!success) failureModes[FAILURE_TAXONOMY.includes(mode) ? mode : 'other'] += 1;
   }
-  const mean = (x) => (n ? x / n : 0);
+  const mean = (x) => (scoredN ? x / scoredN : 0);
   return {
-    n,
+    n: scoredN,
+    // recorded = every run that exists; n = runs that could be scored.
+    // Reporting both stops a high rate-limit count from quietly shrinking the
+    // denominator without anyone seeing why.
+    recorded: n,
+    excluded: { infrastructure: infraRuns.length, ids: infraIds },
     successes,
     testPasses,
-    successRate: n ? successes / n : 0,
-    testPassRate: n ? testPasses / n : 0,
+    successRate: scoredN ? successes / scoredN : 0,
+    testPassRate: scoredN ? testPasses / scoredN : 0,
     meanRetries: mean(retries),
     meanToolCalls: mean(toolCalls),
     meanWallClockMs: mean(wallClockMs),

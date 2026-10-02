@@ -966,3 +966,74 @@ test('live run end-to-end: margin payload, preregistration, spot checks, records
   const noQueue = spawnCli(['--merge-reviews', decisionsPath, '--out', noQueueDir]);
   assert.equal(noQueue.status, 1);
 });
+
+// --- Infrastructure failures are not task failures --------------------------
+
+// The pilot scored 20 raw and 19 slimout "crash" failures. Inspecting the
+// transcripts, those were HTTP 429 rate limits and a 503 - the provider, not
+// the arm. They were in the success denominator as if they measured something
+// about Slimout.
+
+test('provider rate limits are excluded from the success denominator', () => {
+  const runs = [
+    { id: 'a', metrics: { success: true } },
+    { id: 'b', metrics: { success: false, failureMode: 'no-fix' } },
+    { id: 'c', metrics: { success: false, error: 'HTTP 429 Too Many Requests' } },
+    { id: 'd', metrics: { success: false, httpStatus: 503 } },
+  ];
+  const agg = lib.aggregateMetrics(runs);
+  assert.equal(agg.recorded, 4, 'every run is still recorded');
+  assert.equal(agg.n, 2, 'only the two scoreable runs count toward success');
+  assert.equal(agg.excluded.infrastructure, 2);
+  assert.deepEqual(agg.excluded.ids, ['c', 'd'], 'the exclusion names what it dropped');
+  assert.equal(agg.successRate, 0.5, '1 success of 2 scoreable runs');
+  assert.equal(agg.failureModes['no-fix'], 1);
+  assert.equal(agg.failureModes.crash, 0, 'a rate limit is not a crash');
+});
+
+test('a SUCCESSFUL run is never excluded, even with error text on it', () => {
+  // The bug this catches: classifying on the error text alone would drop
+  // successes whose record carries a stale error field, which biases the
+  // success rate upward - the exact distortion being removed.
+  const runs = [
+    { id: 'a', metrics: { success: true, error: 'rate_limit exceeded earlier' } },
+    { id: 'b', metrics: { success: false, failureMode: 'wrong-fix' } },
+  ];
+  const agg = lib.aggregateMetrics(runs);
+  assert.equal(agg.n, 2, 'both runs are scoreable');
+  assert.equal(agg.excluded.infrastructure, 0);
+  assert.equal(agg.successRate, 0.5);
+});
+
+test('genuine task failures are kept and not mistaken for infrastructure', () => {
+  const runs = [
+    { id: 'a', metrics: { success: false, failureMode: 'wrong-fix' } },
+    { id: 'b', metrics: { success: false, failureMode: 'no-fix' } },
+    { id: 'c', metrics: { success: false, failureMode: 'timeout' } },
+  ];
+  const agg = lib.aggregateMetrics(runs);
+  assert.equal(agg.n, 3);
+  assert.equal(agg.excluded.infrastructure, 0);
+  assert.equal(agg.failureModes['wrong-fix'], 1);
+  assert.equal(agg.failureModes['no-fix'], 1);
+  assert.equal(agg.failureModes.timeout, 1);
+});
+
+test('an explicit infrastructureFailure flag is honoured', () => {
+  const runs = [
+    { id: 'a', metrics: { success: false, infrastructureFailure: true } },
+    { id: 'b', metrics: { success: false, failureMode: 'no-fix' } },
+  ];
+  const agg = lib.aggregateMetrics(runs);
+  assert.equal(agg.n, 1);
+  assert.equal(agg.excluded.infrastructure, 1);
+});
+
+test('the excluded count never exceeds the recorded count', () => {
+  const agg = lib.aggregateMetrics([
+    { id: 'a', metrics: { success: false, httpStatus: 500 } },
+  ]);
+  assert.ok(agg.excluded.infrastructure <= agg.recorded);
+  assert.equal(agg.n + agg.excluded.infrastructure, agg.recorded,
+    'scored + excluded must account for every recorded run');
+});
