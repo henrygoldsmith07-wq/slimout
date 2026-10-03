@@ -31,8 +31,14 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run type-check
-      # Full unit + integration suite (includes everything under test/)
-      - run: npm test
+      # Correctness suite and perf/complexity suite run as separate steps so a
+      # load-sensitive timing gate cannot mask (or be masked by) a correctness
+      # failure. Both must pass; perf thresholds are growth properties, not
+      # absolute wall-clock numbers.
+      - name: correctness
+        run: node --test $(ls test/*.test.js | grep -v 'perf\.test\.js')
+      - name: performance and complexity
+        run: node --test test/perf.test.js
       # Corpus smoke: grow-corpus + capture suites in isolation
       - run: node --test test/grow-corpus.test.js test/capture.test.js
       # Offline external-eval smoke: --plan prints the planned matrix and
@@ -94,22 +100,6 @@ jobs:
         if: always()
         run: node scripts/evidence-freshness.js --strict --json || true
 
-  release:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release)')
-    needs: [verify, compat, evidence-freshness]
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, registry-url: 'https://registry.npmjs.org' }
-      - run: npm ci
-      # Re-checked at publish time so a release cannot ship from a commit whose
-      # release-critical evidence was generated against different runtime code.
-      - name: re-check evidence freshness before publishing
-        run: node scripts/evidence-freshness.js
-      - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  # No publish job here on purpose: .github/workflows/release.yml is the
+  # single authoritative release path (tag-driven). This workflow only
+  # verifies; nothing in it can publish a package.
