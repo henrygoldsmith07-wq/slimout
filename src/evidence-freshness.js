@@ -45,6 +45,14 @@ const ARTIFACTS = [
   { file: 'benchmark/agent-solve.json', strict: false, name: 'agent-solve', command: 'node benchmark/agent-solve.js --write' },
 ];
 
+// Every generated artifact file. A regenerated artifact commit moves several
+// files under benchmark/ at once; if each artifact saw its siblings' new
+// versions as "runtime changes" the gate could never converge (this repo's
+// strict gate stayed red for exactly that reason). Generated DATA cannot
+// change what a measurement says — only the generator code can, and code is
+// not in this set.
+const GENERATED_ARTIFACT_FILES = new Set(ARTIFACTS.map((a) => a.file));
+
 function currentCommit(root = REPO_ROOT) {
   try {
     return execSync('git rev-parse HEAD', { encoding: 'utf8', cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -199,7 +207,7 @@ function checkEvidenceFreshness(opts = {}) {
     }
     // Commits differ: decide by whether the runtime actually changed. The
     // artifact itself is excluded - see runtimeChanged().
-    const codeChanged = runtimeChanged(commit, current, root, new Set([a.file]));
+    const codeChanged = runtimeChanged(commit, current, root, GENERATED_ARTIFACT_FILES);
     const entry = {
       name: a.name,
       file: a.file,
