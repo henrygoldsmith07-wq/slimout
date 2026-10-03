@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-03T15:09:42.086Z",
+  "generatedAt": "2026-10-03T20:45:57.884Z",
   "provenance": {
-    "slimoutCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
-    "slimoutShortCommit": "dbde870",
+    "slimoutCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
+    "slimoutShortCommit": "950e18a",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
+    "repositoryCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-10-03T15:09:52.602Z",
+    "executionDate": "2026-10-03T20:45:58.953Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "run"
   },
@@ -46,7 +46,7 @@
         "Duration"
       ],
       "missing": [],
-      "latencyMs": 0.9085000000000036
+      "latencyMs": 0.9468999999999994
     },
     {
       "label": "Vitest failure (2 fails)",
@@ -70,7 +70,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 2.8104000000000724
+      "latencyMs": 1.6040000000000134
     },
     {
       "label": "tsc pass (clean)",
@@ -88,7 +88,7 @@
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.1893000000000029
+      "latencyMs": 0.24220000000002528
     },
     {
       "label": "tsc failure (4 errors)",
@@ -109,7 +109,7 @@
         "Found 4 errors"
       ],
       "missing": [],
-      "latencyMs": 0.46050000000013824
+      "latencyMs": 0.46760000000000446
     },
     {
       "label": "Next build failure",
@@ -130,7 +130,7 @@
         "Type error"
       ],
       "missing": [],
-      "latencyMs": 0.47250000000008185
+      "latencyMs": 0.4481000000000108
     },
     {
       "label": "Next build pass",
@@ -151,7 +151,7 @@
         "Build completed"
       ],
       "missing": [],
-      "latencyMs": 0.15370000000007167
+      "latencyMs": 0.14109999999999445
     },
     {
       "label": "Generic failure",
@@ -172,7 +172,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.802199999999857
+      "latencyMs": 4.211000000000013
     },
     {
       "label": "ESLint errors",
@@ -193,7 +193,7 @@
         "E501"
       ],
       "missing": [],
-      "latencyMs": 0.4597000000001117
+      "latencyMs": 0.45019999999999527
     },
     {
       "label": "Pytest failure",
@@ -214,7 +214,7 @@
         "assert 1 == 2"
       ],
       "missing": [],
-      "latencyMs": 0.30719999999996617
+      "latencyMs": 0.30030000000004975
     },
     {
       "label": "Ruff",
@@ -235,7 +235,7 @@
         "Found 2 errors"
       ],
       "missing": [],
-      "latencyMs": 0.34910000000013497
+      "latencyMs": 0.3188000000000102
     },
     {
       "label": "mypy",
@@ -256,7 +256,7 @@
         "Found 1 error"
       ],
       "missing": [],
-      "latencyMs": 0.2300999999999931
+      "latencyMs": 0.2891999999999939
     },
     {
       "label": "Cargo error",
@@ -277,7 +277,7 @@
         "src/main.rs:10:5"
       ],
       "missing": [],
-      "latencyMs": 0.3243999999999687
+      "latencyMs": 0.32499999999998863
     },
     {
       "label": "Go test FAIL",
@@ -298,7 +298,7 @@
         "foo_test.go:10"
       ],
       "missing": [],
-      "latencyMs": 0.25
+      "latencyMs": 0.2557000000000471
     },
     {
       "label": "Maven BUILD FAILURE",
@@ -320,7 +320,7 @@
         "Failures: 1"
       ],
       "missing": [],
-      "latencyMs": 0.23249999999984539
+      "latencyMs": 0.22469999999998436
     },
     {
       "label": "Gradle BUILD FAILED",
@@ -341,7 +341,7 @@
         "BUILD FAILED"
       ],
       "missing": [],
-      "latencyMs": 0.2300000000000182
+      "latencyMs": 0.22860000000002856
     },
     {
       "label": "Docker ERROR",
@@ -361,7 +361,7 @@
         "ERROR: failed to solve"
       ],
       "missing": [],
-      "latencyMs": 0.18419999999991887
+      "latencyMs": 0.18010000000003856
     },
     {
       "label": "K8s CrashLoop",
@@ -381,7 +381,7 @@
         "CrashLoopBackOff"
       ],
       "missing": [],
-      "latencyMs": 0.26060000000006767
+      "latencyMs": 0.252900000000011
     },
     {
       "label": "Terraform Error",
@@ -402,7 +402,7 @@
         "main.tf line 10"
       ],
       "missing": [],
-      "latencyMs": 0.18810000000007676
+      "latencyMs": 0.189200000000028
     },
     {
       "label": "npm ERR!",
@@ -422,7 +422,7 @@
         "npm ERR!"
       ],
       "missing": [],
-      "latencyMs": 0.20109999999999673
+      "latencyMs": 0.18950000000000955
     },
     {
       "label": "Git CONFLICT",
@@ -443,7 +443,7 @@
         "Merge conflict"
       ],
       "missing": [],
-      "latencyMs": 0.2962999999999738
+      "latencyMs": 0.2884999999999991
     },
     {
       "label": "GHA annotation",
@@ -464,7 +464,7 @@
         "exit code 1"
       ],
       "missing": [],
-      "latencyMs": 0.4437000000000353
+      "latencyMs": 0.4293999999999869
     },
     {
       "label": "Truncate (2k-line verbose log)",
@@ -482,7 +482,7 @@
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.6907000000001062
+      "latencyMs": 0.7011999999999716
     },
     {
       "label": "GitHub Actions log (failure)",
@@ -503,7 +503,7 @@
         "action.js:42:10"
       ],
       "missing": [],
-      "latencyMs": 0.255500000000211
+      "latencyMs": 0.2552000000000021
     },
     {
       "label": "Search results JSON (120 hits)",
@@ -521,7 +521,7 @@
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.44299999999998363
+      "latencyMs": 0.511099999999999
     },
     {
       "label": "CLI verbose (2k lines)",
@@ -539,7 +539,7 @@
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.3970999999999094
+      "latencyMs": 0.3780999999999608
     },
     {
       "label": "Diff (4 files)",
@@ -560,7 +560,7 @@
         "const x"
       ],
       "missing": [],
-      "latencyMs": 0.10610000000019681
+      "latencyMs": 0.09710000000001173
     },
     {
       "label": "Stack trace",
@@ -581,7 +581,7 @@
         "app.ts:42:10"
       ],
       "missing": [],
-      "latencyMs": 0.15789999999992688
+      "latencyMs": 0.157100000000014
     },
     {
       "label": "NDJSON logs",
@@ -601,7 +601,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.029400000000123327
+      "latencyMs": 0.029899999999997817
     },
     {
       "label": "JUnit XML",
@@ -622,7 +622,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.006899999999859574
+      "latencyMs": 0.0066999999999666215
     },
     {
       "label": "SARIF",
@@ -642,7 +642,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.005300000000033833
+      "latencyMs": 0.005400000000008731
     },
     {
       "label": "ANSI escapes",
@@ -663,7 +663,7 @@
         "AssertionError"
       ],
       "missing": [],
-      "latencyMs": 0.010299999999915599
+      "latencyMs": 0.00909999999998945
     },
     {
       "label": "Unicode + emoji",
@@ -684,7 +684,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.010200000000168075
+      "latencyMs": 0.010199999999997544
     },
     {
       "label": "Nested JSON",
@@ -704,7 +704,7 @@
         "deep error"
       ],
       "missing": [],
-      "latencyMs": 0.016900000000077853
+      "latencyMs": 0.11859999999995807
     },
     {
       "label": "CRLF vitest failure",
@@ -726,7 +726,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.006399999999985084
+      "latencyMs": 0.009900000000016007
     },
     {
       "label": "Truncated mid-error (no trailing newline)",
@@ -747,7 +747,7 @@
         "AssertionError"
       ],
       "missing": [],
-      "latencyMs": 0.006200000000035288
+      "latencyMs": 0.007399999999961437
     }
   ]
 }

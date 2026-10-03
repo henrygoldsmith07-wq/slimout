@@ -1,7 +1,7 @@
 # SLIMOUT compression levels — conservative vs balanced vs aggressive
 
-Generated: 2026-10-03T15:01:59.270Z
-SLIMOUT commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+Generated: 2026-10-03T20:44:17.899Z
+SLIMOUT commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 Benchmark version: 0.4.0
 Corpus version: corpus-1146-4b00ddbc
 Operating system: Windows_NT 10.0.19045 x64
@@ -62,8 +62,8 @@ Until then: default stays "balanced". No config change ships from this file.
 ## Provenance
 
 ```
-slimout commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+slimout commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-execution date: 2026-10-03T15:01:59.270Z
+execution date: 2026-10-03T20:44:17.899Z
 ```

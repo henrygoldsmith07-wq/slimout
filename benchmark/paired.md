@@ -1,7 +1,7 @@
 # SLIMOUT paired benchmark — raw vs SLIMOUT (large synthetic corpus)
 
-Generated: 2026-10-03T15:01:18.602Z
-SLIMOUT commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+Generated: 2026-10-03T20:44:08.407Z
+SLIMOUT commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 Benchmark version: 0.4.0
 Corpus version: corpus-1146-4b00ddbc
 Operating system: Windows_NT 10.0.19045 x64
@@ -28,14 +28,14 @@ Tokenizer: chars/4
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 893.0k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $2.2947 vs SLIMOUT $0.0622 — saved $2.2325 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 19ms vs raw 0.01ms (0.00×); reduction adjusted to 0.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 11ms vs raw 0.01ms (0.00×); reduction adjusted to 0.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 851.9k of 893.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope caveat: this harness measures tool-result tokens and filter time — a paired proxy for whole-run input, used as a CI regression gate. End-to-end agent-run numbers (real usage tokens, provider costs, wall clock) come from the external-eval harness.
 
 - Token reduction (diagnostic): **97%** (raw 917,874 → SLIMOUT 24,881 tokens, saved 892,993 tokens, $2.23 at GPT-4o)
 - Economics (net): Saved 893.0k tokens with no additional retries. (extra retries: 0, net profitable)
-- Avg latency: raw 0.01ms, SLIMOUT 18.62ms
+- Avg latency: raw 0.01ms, SLIMOUT 10.54ms
 
 > Required sample for ±5 points at 80% power: About 248 paired cases are needed to show equivalence within ±5 points at 80% power, assuming the arms disagree on 10% of cases.
 
@@ -67,13 +67,13 @@ Tokenizer: chars/4
 ## Provenance
 
 ```
-slimout commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+slimout commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-repository commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+repository commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 operating system: Windows_NT 10.0.19045 x64
 node: v24.19.0
-execution date: 2026-10-03T15:01:18.602Z
+execution date: 2026-10-03T20:44:08.407Z
 ```
 
 ## Reproducibility

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-03T15:01:59.270Z",
+  "generatedAt": "2026-10-03T20:44:17.899Z",
   "provenance": {
-    "slimoutCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
-    "slimoutShortCommit": "dbde870",
+    "slimoutCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
+    "slimoutShortCommit": "950e18a",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
+    "repositoryCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-10-03T15:01:59.270Z",
+    "executionDate": "2026-10-03T20:44:17.899Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "levels"
   },
@@ -52,10 +52,10 @@
         "avgRawTokens": 3060,
         "avgSlimoutTokens": 83,
         "avgReduction": 97,
-        "totalLatencyRaw": 4.526400000027934,
-        "totalLatencySlimout": 6125.640199999983,
-        "avgLatencyRaw": 0.015088000000093112,
-        "avgLatencySlimout": 20.418800666666613
+        "totalLatencyRaw": 15.294300000005478,
+        "totalLatencySlimout": 3703.9677999999944,
+        "avgLatencyRaw": 0.05098100000001826,
+        "avgLatencySlimout": 12.346559333333316
       },
       "equivalence": {
         "n": 300,
@@ -105,10 +105,10 @@
         "avgRawTokens": 3060,
         "avgSlimoutTokens": 83,
         "avgReduction": 97,
-        "totalLatencyRaw": 2.7083999999886146,
-        "totalLatencySlimout": 8144.340000000018,
-        "avgLatencyRaw": 0.009027999999962049,
-        "avgLatencySlimout": 27.14780000000006
+        "totalLatencyRaw": 2.9714999999878273,
+        "totalLatencySlimout": 4203.0436999999865,
+        "avgLatencyRaw": 0.009904999999959424,
+        "avgLatencySlimout": 14.010145666666622
       },
       "equivalence": {
         "n": 300,
@@ -158,10 +158,10 @@
         "avgRawTokens": 3060,
         "avgSlimoutTokens": 83,
         "avgReduction": 97,
-        "totalLatencyRaw": 2.804500000020198,
-        "totalLatencySlimout": 7082.561900000066,
-        "avgLatencyRaw": 0.00934833333340066,
-        "avgLatencySlimout": 23.608539666666886
+        "totalLatencyRaw": 4.272700000008626,
+        "totalLatencySlimout": 4306.154300000011,
+        "avgLatencyRaw": 0.014242333333362087,
+        "avgLatencySlimout": 14.353847666666704
       },
       "equivalence": {
         "n": 300,

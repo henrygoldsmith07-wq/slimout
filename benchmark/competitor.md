@@ -6,7 +6,7 @@ Measured entries: 795 of 805 (captured: 752, adversarial: 14, synthetic: 29) | i
 | --- | --- | ---: | ---: | ---: |
 | Median token reduction | — | 0.0% | 0.0% | — |
 | Total tokens (795 entries) | 2,144,959 | 1,233,122 | 1,290,624 | unsupported |
-| Median latency/op | — | 6.0ms | 3296.2ms | — |
+| Median latency/op | — | 5.9ms | 741.4ms | — |
 | failureIdentity retention | 100% (by definition) | 100.0% (Wilson 97–100%) | 100.0% (Wilson 97–100%) | n/a |
 | filePaths retention | 100% (by definition) | 93.6% (Wilson 93–94%) | 90.6% (Wilson 90–92%) | n/a |
 | stackFrames retention | 100% (by definition) | 89.3% (Wilson 88–91%) | 51.3% (Wilson 49–54%) | n/a |

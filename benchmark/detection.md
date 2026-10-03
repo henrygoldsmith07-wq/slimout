@@ -1,6 +1,6 @@
 # SLIMOUT benchmark — parser-detection accuracy
 
-Generated: 2026-10-03T15:10:06.120Z
+Generated: 2026-10-03T20:46:00.687Z
 
 **Accuracy: 32/32 (100%)** — every labeled (argv, output) pair must pick the right parser.
 

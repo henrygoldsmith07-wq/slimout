@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-10-03T15:12:37.820Z",
+  "generatedAt": "2026-10-03T20:46:26.270Z",
   "provenance": {
-    "slimoutCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
+    "slimoutCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "sourceDocCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8"
+    "sourceDocCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63"
   },
   "headline": {
     "overallReductionPct": 99,
@@ -17,7 +17,7 @@
   },
   "reduction": {
     "tokenizer": "chars/4",
-    "generatedAt": "2026-10-03T15:09:42.086Z",
+    "generatedAt": "2026-10-03T20:45:57.884Z",
     "cases": 35,
     "totals": {
       "rawTokens": 104740,
@@ -510,7 +510,7 @@
         {
           "kind": "latencyAdjusted",
           "available": true,
-          "note": "SLIMOUT averaged 19ms vs raw 0.01ms (0.00×); reduction adjusted to 0.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock."
+          "note": "SLIMOUT averaged 11ms vs raw 0.01ms (0.00×); reduction adjusted to 0.1%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock."
         },
         {
           "kind": "successAdjusted",
