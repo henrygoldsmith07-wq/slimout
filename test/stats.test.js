@@ -81,16 +81,22 @@ test('record recovers a stale stats lock left by a crashed process', () => {
   assert.equal(fs.existsSync(lock), false);
 });
 
-test('formatGain reports totals and per-command savings', () => {
+test('formatGain reports totals, per-command savings and recovery traffic', () => {
   const cwd = tempDir();
 
   record(cwd, 'npm test', 10000, 100);
+  record(cwd, 'npm test', 10000, 100, { expandedChars: 40, expansionRequests: 1 });
 
   const report = formatGain(load(cwd));
 
-  assert.match(report, /efficiency/);
+  assert.match(report, /net reduction/);
   assert.match(report, /npm test/);
-  assert.match(report, /99%/);
+  assert.match(report, /recovered later/);
+  assert.match(report, /expansion requests 1/);
+  // Initial-only reduction is 99% here ((20000-200)/20000); the net figure
+  // subtracts the recovery traffic and must be lower but still large.
+  assert.match(report, /initial 99%/);
+  assert.match(report, /effective chars/);
 });
 
 test('formatGain handles no recorded commands', () => {

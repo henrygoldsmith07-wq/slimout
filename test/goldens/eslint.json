@@ -1,12 +1,12 @@
 {
-  "parserBehaviorVersion": "1.3.0",
+  "parserBehaviorVersion": "2.0.0",
   "results": [
     {
       "exitCode": 0,
       "parser": "eslint",
       "rawChars": 182,
-      "emittedChars": 66,
-      "output": "3:10  error  'x' is defined but never used          no-unused-vars"
+      "emittedChars": 109,
+      "output": "3:10  error  'x' is defined but never used          no-unused-vars\n… 3 lines omitted [slimout:645b5e86:L3-L5]"
     },
     {
       "exitCode": 1,

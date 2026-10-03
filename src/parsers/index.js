@@ -86,7 +86,11 @@ function pickParser(argv, output) {
 // Semver for PARSER OUTPUT BEHAVIOR (not npm version): bump MAJOR when any
 // parser's emitted output changes shape/content, MINOR for new parsers,
 // PATCH for detection-only fixes. Consumers pin this in frozen benchmarks.
-const PARSER_BEHAVIOR_VERSION = '1.3.0';
+//
+// 2.0.0 — the recoverability + failure-guarantee stages changed emitted
+// output shape: omitted blocks now carry `[slimout:id:Lx-Ly]` references and
+// failing runs may append verbatim critical-field lines the filter dropped.
+const PARSER_BEHAVIOR_VERSION = '2.0.0';
 
 function listParsers() {
   return Object.keys(PARSERS).filter(k => k !== 'generic').concat(['generic']);
