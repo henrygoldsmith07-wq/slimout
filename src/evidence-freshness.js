@@ -39,7 +39,7 @@ const ARTIFACTS = [
   { file: 'benchmark/retention.json', strict: false, name: 'retention', command: 'node benchmark/retention.js --write' },
   { file: 'benchmark/retention-fields.json', strict: false, name: 'retention-fields', command: 'npm run benchmark:retention-fields' },
   { file: 'benchmark/detection.json', strict: false, name: 'detection', command: 'node benchmark/detection.js --write' },
-  { file: 'benchmark/dashboard.json', strict: false, name: 'dashboard', command: 'node benchmark/dashboard.js' },
+  { file: 'benchmark/dashboard.json', strict: false, name: 'dashboard', command: 'node benchmark/dashboard.js --write' },
   { file: 'benchmark/competitor.json', strict: false, name: 'competitor', command: 'node benchmark/competitor.js --write' },
   { file: 'benchmark/agent-live.json', strict: false, name: 'agent-live', command: 'node benchmark/agent-live.js --write' },
   { file: 'benchmark/agent-solve.json', strict: false, name: 'agent-solve', command: 'node benchmark/agent-solve.js --write' },
