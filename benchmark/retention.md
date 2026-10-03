@@ -1,6 +1,6 @@
 # SLIMOUT retention on real-world failure logs
 
-Generated: 2026-09-28T13:35:59.013Z
+Generated: 2026-10-03T15:11:53.040Z
 
 | Case | Parser | Raw | Emitted | Reduction | Critical retained |
 | --- | --- | ---: | ---: | ---: | --- |

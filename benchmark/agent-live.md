@@ -1,9 +1,9 @@
 # SLIMOUT live agent benchmark — raw vs SLIMOUT task success
 
-Generated: 2026-08-25T06:20:13.155Z
-SLIMOUT commit: 860730d14ba6c1128ad788eead1b1da7daaf8e51
-Corpus version: corpus-52-f25f6ab5
-Tokenizer: o200k_base
+Generated: 2026-10-03T15:03:00.438Z
+SLIMOUT commit: dbde8707283a568af88dd52ac01bf9a26f5d94d8
+Corpus version: corpus-1146-4b00ddbc
+Tokenizer: chars/4
 Providers: all
 Tier: all
 Live keys present: no (precondition only)

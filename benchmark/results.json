@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:36:34.002Z",
+  "generatedAt": "2026-10-03T15:09:42.086Z",
   "provenance": {
-    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
-    "slimoutShortCommit": "22a59dd",
+    "slimoutCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
+    "slimoutShortCommit": "dbde870",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "repositoryCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -17,15 +17,15 @@
       "osType": "Windows_NT",
       "cpus": 4,
       "totalMemMB": 16322,
-      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:36:35.983Z",
+    "executionDate": "2026-10-03T15:09:52.602Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "run"
   },
-  "tokenizer": "o200k_base",
+  "tokenizer": "chars/4",
   "rows": [
     {
       "label": "Vitest pass (200 tests)",
@@ -33,11 +33,11 @@
       "rawChars": 61210,
       "emittedChars": 76,
       "reductionPct": 100,
-      "rawTokens": 22966,
-      "emittedTokens": 26,
+      "rawTokens": 15303,
+      "emittedTokens": 19,
       "tokenReductionPct": 100,
-      "tokensSaved": 22940,
-      "costSaved": 0.057350000000000005,
+      "tokensSaved": 15284,
+      "costSaved": 0.03821,
       "rawLines": 1200,
       "emittedLines": 3,
       "criticalRetained": true,
@@ -46,7 +46,7 @@
         "Duration"
       ],
       "missing": [],
-      "latencyMs": 1.1003999999999223
+      "latencyMs": 0.9085000000000036
     },
     {
       "label": "Vitest failure (2 fails)",
@@ -54,11 +54,11 @@
       "rawChars": 57281,
       "emittedChars": 491,
       "reductionPct": 99,
-      "rawTokens": 20012,
-      "emittedTokens": 168,
+      "rawTokens": 14320,
+      "emittedTokens": 123,
       "tokenReductionPct": 99,
-      "tokensSaved": 19844,
-      "costSaved": 0.04961,
+      "tokensSaved": 14197,
+      "costSaved": 0.0354925,
       "rawLines": 1173,
       "emittedLines": 15,
       "criticalRetained": true,
@@ -70,7 +70,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 27.81730000000016
+      "latencyMs": 2.8104000000000724
     },
     {
       "label": "tsc pass (clean)",
@@ -78,9 +78,9 @@
       "rawChars": 13,
       "emittedChars": 38,
       "reductionPct": -192,
-      "rawTokens": 6,
-      "emittedTokens": 11,
-      "tokenReductionPct": -83,
+      "rawTokens": 3,
+      "emittedTokens": 10,
+      "tokenReductionPct": -233,
       "tokensSaved": 0,
       "costSaved": 0,
       "rawLines": 2,
@@ -88,7 +88,7 @@
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.2175999999999476
+      "latencyMs": 0.1893000000000029
     },
     {
       "label": "tsc failure (4 errors)",
@@ -96,8 +96,8 @@
       "rawChars": 522,
       "emittedChars": 522,
       "reductionPct": 0,
-      "rawTokens": 169,
-      "emittedTokens": 169,
+      "rawTokens": 131,
+      "emittedTokens": 131,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -109,7 +109,7 @@
         "Found 4 errors"
       ],
       "missing": [],
-      "latencyMs": 0.5345999999999549
+      "latencyMs": 0.46050000000013824
     },
     {
       "label": "Next build failure",
@@ -117,11 +117,11 @@
       "rawChars": 236,
       "emittedChars": 191,
       "reductionPct": 19,
-      "rawTokens": 61,
-      "emittedTokens": 46,
-      "tokenReductionPct": 25,
-      "tokensSaved": 15,
-      "costSaved": 0.000037500000000000003,
+      "rawTokens": 59,
+      "emittedTokens": 48,
+      "tokenReductionPct": 19,
+      "tokensSaved": 11,
+      "costSaved": 0.0000275,
       "rawLines": 8,
       "emittedLines": 6,
       "criticalRetained": true,
@@ -130,7 +130,7 @@
         "Type error"
       ],
       "missing": [],
-      "latencyMs": 20.797499999999673
+      "latencyMs": 0.47250000000008185
     },
     {
       "label": "Next build pass",
@@ -138,11 +138,11 @@
       "rawChars": 371,
       "emittedChars": 288,
       "reductionPct": 22,
-      "rawTokens": 81,
-      "emittedTokens": 59,
-      "tokenReductionPct": 27,
-      "tokensSaved": 22,
-      "costSaved": 0.000055,
+      "rawTokens": 93,
+      "emittedTokens": 72,
+      "tokenReductionPct": 23,
+      "tokensSaved": 21,
+      "costSaved": 0.0000525,
       "rawLines": 10,
       "emittedLines": 8,
       "criticalRetained": true,
@@ -151,7 +151,7 @@
         "Build completed"
       ],
       "missing": [],
-      "latencyMs": 0.20160000000032596
+      "latencyMs": 0.15370000000007167
     },
     {
       "label": "Generic failure",
@@ -159,11 +159,11 @@
       "rawChars": 85,
       "emittedChars": 65,
       "reductionPct": 24,
-      "rawTokens": 33,
-      "emittedTokens": 23,
-      "tokenReductionPct": 30,
-      "tokensSaved": 10,
-      "costSaved": 0.000025,
+      "rawTokens": 21,
+      "emittedTokens": 16,
+      "tokenReductionPct": 24,
+      "tokensSaved": 5,
+      "costSaved": 0.0000125,
       "rawLines": 5,
       "emittedLines": 3,
       "criticalRetained": true,
@@ -172,7 +172,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.588799999999992
+      "latencyMs": 0.802199999999857
     },
     {
       "label": "ESLint errors",
@@ -180,8 +180,8 @@
       "rawChars": 143,
       "emittedChars": 143,
       "reductionPct": 0,
-      "rawTokens": 51,
-      "emittedTokens": 51,
+      "rawTokens": 36,
+      "emittedTokens": 36,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -193,7 +193,7 @@
         "E501"
       ],
       "missing": [],
-      "latencyMs": 0.43209999999999127
+      "latencyMs": 0.4597000000001117
     },
     {
       "label": "Pytest failure",
@@ -201,8 +201,8 @@
       "rawChars": 160,
       "emittedChars": 160,
       "reductionPct": 0,
-      "rawTokens": 57,
-      "emittedTokens": 57,
+      "rawTokens": 40,
+      "emittedTokens": 40,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -214,7 +214,7 @@
         "assert 1 == 2"
       ],
       "missing": [],
-      "latencyMs": 0.3730000000000473
+      "latencyMs": 0.30719999999996617
     },
     {
       "label": "Ruff",
@@ -222,8 +222,8 @@
       "rawChars": 98,
       "emittedChars": 98,
       "reductionPct": 0,
-      "rawTokens": 36,
-      "emittedTokens": 36,
+      "rawTokens": 25,
+      "emittedTokens": 25,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -235,7 +235,7 @@
         "Found 2 errors"
       ],
       "missing": [],
-      "latencyMs": 0.3257999999996173
+      "latencyMs": 0.34910000000013497
     },
     {
       "label": "mypy",
@@ -243,11 +243,11 @@
       "rawChars": 89,
       "emittedChars": 64,
       "reductionPct": 28,
-      "rawTokens": 28,
-      "emittedTokens": 20,
-      "tokenReductionPct": 29,
-      "tokensSaved": 8,
-      "costSaved": 0.00002,
+      "rawTokens": 22,
+      "emittedTokens": 16,
+      "tokenReductionPct": 27,
+      "tokensSaved": 6,
+      "costSaved": 0.000015000000000000002,
       "rawLines": 3,
       "emittedLines": 2,
       "criticalRetained": true,
@@ -256,7 +256,7 @@
         "Found 1 error"
       ],
       "missing": [],
-      "latencyMs": 0.19639999999981228
+      "latencyMs": 0.2300999999999931
     },
     {
       "label": "Cargo error",
@@ -264,11 +264,11 @@
       "rawChars": 149,
       "emittedChars": 77,
       "reductionPct": 48,
-      "rawTokens": 45,
-      "emittedTokens": 22,
-      "tokenReductionPct": 51,
-      "tokensSaved": 23,
-      "costSaved": 0.0000575,
+      "rawTokens": 37,
+      "emittedTokens": 19,
+      "tokenReductionPct": 49,
+      "tokensSaved": 18,
+      "costSaved": 0.000045,
       "rawLines": 5,
       "emittedLines": 3,
       "criticalRetained": true,
@@ -277,7 +277,7 @@
         "src/main.rs:10:5"
       ],
       "missing": [],
-      "latencyMs": 0.3170000000000073
+      "latencyMs": 0.3243999999999687
     },
     {
       "label": "Go test FAIL",
@@ -285,8 +285,8 @@
       "rawChars": 93,
       "emittedChars": 93,
       "reductionPct": 0,
-      "rawTokens": 36,
-      "emittedTokens": 36,
+      "rawTokens": 23,
+      "emittedTokens": 23,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -298,7 +298,7 @@
         "foo_test.go:10"
       ],
       "missing": [],
-      "latencyMs": 0.25440000000025975
+      "latencyMs": 0.25
     },
     {
       "label": "Maven BUILD FAILURE",
@@ -306,8 +306,8 @@
       "rawChars": 120,
       "emittedChars": 120,
       "reductionPct": 0,
-      "rawTokens": 41,
-      "emittedTokens": 41,
+      "rawTokens": 30,
+      "emittedTokens": 30,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -320,7 +320,7 @@
         "Failures: 1"
       ],
       "missing": [],
-      "latencyMs": 0.701799999999821
+      "latencyMs": 0.23249999999984539
     },
     {
       "label": "Gradle BUILD FAILED",
@@ -328,8 +328,8 @@
       "rawChars": 124,
       "emittedChars": 124,
       "reductionPct": 0,
-      "rawTokens": 36,
-      "emittedTokens": 36,
+      "rawTokens": 31,
+      "emittedTokens": 31,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -341,7 +341,7 @@
         "BUILD FAILED"
       ],
       "missing": [],
-      "latencyMs": 0.44250000000010914
+      "latencyMs": 0.2300000000000182
     },
     {
       "label": "Docker ERROR",
@@ -349,8 +349,8 @@
       "rawChars": 103,
       "emittedChars": 103,
       "reductionPct": 0,
-      "rawTokens": 29,
-      "emittedTokens": 29,
+      "rawTokens": 26,
+      "emittedTokens": 26,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -361,7 +361,7 @@
         "ERROR: failed to solve"
       ],
       "missing": [],
-      "latencyMs": 0.315900000000056
+      "latencyMs": 0.18419999999991887
     },
     {
       "label": "K8s CrashLoop",
@@ -369,9 +369,9 @@
       "rawChars": 92,
       "emittedChars": 65,
       "reductionPct": 29,
-      "rawTokens": 30,
-      "emittedTokens": 23,
-      "tokenReductionPct": 23,
+      "rawTokens": 23,
+      "emittedTokens": 16,
+      "tokenReductionPct": 30,
       "tokensSaved": 7,
       "costSaved": 0.000017500000000000002,
       "rawLines": 4,
@@ -381,7 +381,7 @@
         "CrashLoopBackOff"
       ],
       "missing": [],
-      "latencyMs": 0.4517000000000735
+      "latencyMs": 0.26060000000006767
     },
     {
       "label": "Terraform Error",
@@ -389,8 +389,8 @@
       "rawChars": 74,
       "emittedChars": 74,
       "reductionPct": 0,
-      "rawTokens": 21,
-      "emittedTokens": 21,
+      "rawTokens": 19,
+      "emittedTokens": 19,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -402,7 +402,7 @@
         "main.tf line 10"
       ],
       "missing": [],
-      "latencyMs": 0.2343999999998232
+      "latencyMs": 0.18810000000007676
     },
     {
       "label": "npm ERR!",
@@ -410,8 +410,8 @@
       "rawChars": 76,
       "emittedChars": 76,
       "reductionPct": 0,
-      "rawTokens": 20,
-      "emittedTokens": 20,
+      "rawTokens": 19,
+      "emittedTokens": 19,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -422,7 +422,7 @@
         "npm ERR!"
       ],
       "missing": [],
-      "latencyMs": 0.21900000000005093
+      "latencyMs": 0.20109999999999673
     },
     {
       "label": "Git CONFLICT",
@@ -443,7 +443,7 @@
         "Merge conflict"
       ],
       "missing": [],
-      "latencyMs": 0.3105000000000473
+      "latencyMs": 0.2962999999999738
     },
     {
       "label": "GHA annotation",
@@ -451,11 +451,11 @@
       "rawChars": 109,
       "emittedChars": 96,
       "reductionPct": 12,
-      "rawTokens": 32,
-      "emittedTokens": 28,
-      "tokenReductionPct": 13,
-      "tokensSaved": 4,
-      "costSaved": 0.00001,
+      "rawTokens": 27,
+      "emittedTokens": 24,
+      "tokenReductionPct": 11,
+      "tokensSaved": 3,
+      "costSaved": 0.000007500000000000001,
       "rawLines": 4,
       "emittedLines": 3,
       "criticalRetained": true,
@@ -464,7 +464,7 @@
         "exit code 1"
       ],
       "missing": [],
-      "latencyMs": 0.4564999999997781
+      "latencyMs": 0.4437000000000353
     },
     {
       "label": "Truncate (2k-line verbose log)",
@@ -472,17 +472,17 @@
       "rawChars": 112889,
       "emittedChars": 32,
       "reductionPct": 100,
-      "rawTokens": 26999,
+      "rawTokens": 28222,
       "emittedTokens": 8,
       "tokenReductionPct": 100,
-      "tokensSaved": 26991,
-      "costSaved": 0.06747750000000001,
+      "tokensSaved": 28214,
+      "costSaved": 0.070535,
       "rawLines": 2000,
       "emittedLines": 1,
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.7390999999997803
+      "latencyMs": 0.6907000000001062
     },
     {
       "label": "GitHub Actions log (failure)",
@@ -490,11 +490,11 @@
       "rawChars": 1968,
       "emittedChars": 89,
       "reductionPct": 95,
-      "rawTokens": 699,
-      "emittedTokens": 30,
+      "rawTokens": 492,
+      "emittedTokens": 22,
       "tokenReductionPct": 96,
-      "tokensSaved": 669,
-      "costSaved": 0.0016725000000000002,
+      "tokensSaved": 470,
+      "costSaved": 0.001175,
       "rawLines": 35,
       "emittedLines": 3,
       "criticalRetained": true,
@@ -503,7 +503,7 @@
         "action.js:42:10"
       ],
       "missing": [],
-      "latencyMs": 0.3420000000000982
+      "latencyMs": 0.255500000000211
     },
     {
       "label": "Search results JSON (120 hits)",
@@ -511,17 +511,17 @@
       "rawChars": 68217,
       "emittedChars": 32,
       "reductionPct": 100,
-      "rawTokens": 17077,
+      "rawTokens": 17054,
       "emittedTokens": 8,
       "tokenReductionPct": 100,
-      "tokensSaved": 17069,
-      "costSaved": 0.0426725,
+      "tokensSaved": 17046,
+      "costSaved": 0.042615,
       "rawLines": 1928,
       "emittedLines": 1,
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.6594999999997526
+      "latencyMs": 0.44299999999998363
     },
     {
       "label": "CLI verbose (2k lines)",
@@ -529,17 +529,17 @@
       "rawChars": 106419,
       "emittedChars": 32,
       "reductionPct": 100,
-      "rawTokens": 26079,
+      "rawTokens": 26605,
       "emittedTokens": 8,
       "tokenReductionPct": 100,
-      "tokensSaved": 26071,
-      "costSaved": 0.0651775,
+      "tokensSaved": 26597,
+      "costSaved": 0.06649250000000001,
       "rawLines": 2000,
       "emittedLines": 1,
       "criticalRetained": true,
       "criticalNeedles": [],
       "missing": [],
-      "latencyMs": 0.40599999999994907
+      "latencyMs": 0.3970999999999094
     },
     {
       "label": "Diff (4 files)",
@@ -547,11 +547,11 @@
       "rawChars": 5575,
       "emittedChars": 599,
       "reductionPct": 89,
-      "rawTokens": 1451,
-      "emittedTokens": 236,
-      "tokenReductionPct": 84,
-      "tokensSaved": 1215,
-      "costSaved": 0.0030375000000000003,
+      "rawTokens": 1394,
+      "emittedTokens": 150,
+      "tokenReductionPct": 89,
+      "tokensSaved": 1244,
+      "costSaved": 0.0031100000000000004,
       "rawLines": 176,
       "emittedLines": 24,
       "criticalRetained": true,
@@ -560,7 +560,7 @@
         "const x"
       ],
       "missing": [],
-      "latencyMs": 0.12629999999990105
+      "latencyMs": 0.10610000000019681
     },
     {
       "label": "Stack trace",
@@ -568,8 +568,8 @@
       "rawChars": 182,
       "emittedChars": 182,
       "reductionPct": 0,
-      "rawTokens": 67,
-      "emittedTokens": 67,
+      "rawTokens": 46,
+      "emittedTokens": 46,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -581,7 +581,7 @@
         "app.ts:42:10"
       ],
       "missing": [],
-      "latencyMs": 0.22890000000006694
+      "latencyMs": 0.15789999999992688
     },
     {
       "label": "NDJSON logs",
@@ -589,11 +589,11 @@
       "rawChars": 1564,
       "emittedChars": 55,
       "reductionPct": 96,
-      "rawTokens": 558,
-      "emittedTokens": 19,
-      "tokenReductionPct": 97,
-      "tokensSaved": 539,
-      "costSaved": 0.0013475000000000002,
+      "rawTokens": 391,
+      "emittedTokens": 14,
+      "tokenReductionPct": 96,
+      "tokensSaved": 377,
+      "costSaved": 0.0009425000000000001,
       "rawLines": 50,
       "emittedLines": 1,
       "criticalRetained": true,
@@ -601,7 +601,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.03620000000046275
+      "latencyMs": 0.029400000000123327
     },
     {
       "label": "JUnit XML",
@@ -609,8 +609,8 @@
       "rawChars": 187,
       "emittedChars": 187,
       "reductionPct": 0,
-      "rawTokens": 60,
-      "emittedTokens": 60,
+      "rawTokens": 47,
+      "emittedTokens": 47,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -622,7 +622,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.014299999999821011
+      "latencyMs": 0.006899999999859574
     },
     {
       "label": "SARIF",
@@ -630,8 +630,8 @@
       "rawChars": 199,
       "emittedChars": 199,
       "reductionPct": 0,
-      "rawTokens": 54,
-      "emittedTokens": 54,
+      "rawTokens": 50,
+      "emittedTokens": 50,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -642,7 +642,7 @@
         "boom"
       ],
       "missing": [],
-      "latencyMs": 0.010199999999713327
+      "latencyMs": 0.005300000000033833
     },
     {
       "label": "ANSI escapes",
@@ -650,8 +650,8 @@
       "rawChars": 113,
       "emittedChars": 113,
       "reductionPct": 0,
-      "rawTokens": 53,
-      "emittedTokens": 53,
+      "rawTokens": 28,
+      "emittedTokens": 28,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -663,7 +663,7 @@
         "AssertionError"
       ],
       "missing": [],
-      "latencyMs": 0.04550000000017462
+      "latencyMs": 0.010299999999915599
     },
     {
       "label": "Unicode + emoji",
@@ -671,8 +671,8 @@
       "rawChars": 73,
       "emittedChars": 73,
       "reductionPct": 0,
-      "rawTokens": 26,
-      "emittedTokens": 26,
+      "rawTokens": 18,
+      "emittedTokens": 18,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -684,7 +684,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.037400000000161526
+      "latencyMs": 0.010200000000168075
     },
     {
       "label": "Nested JSON",
@@ -692,8 +692,8 @@
       "rawChars": 180,
       "emittedChars": 180,
       "reductionPct": 0,
-      "rawTokens": 107,
-      "emittedTokens": 107,
+      "rawTokens": 45,
+      "emittedTokens": 45,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -704,7 +704,7 @@
         "deep error"
       ],
       "missing": [],
-      "latencyMs": 0.6784999999999854
+      "latencyMs": 0.016900000000077853
     },
     {
       "label": "CRLF vitest failure",
@@ -712,8 +712,8 @@
       "rawChars": 78,
       "emittedChars": 78,
       "reductionPct": 0,
-      "rawTokens": 24,
-      "emittedTokens": 24,
+      "rawTokens": 20,
+      "emittedTokens": 20,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -726,7 +726,7 @@
         "1 failed"
       ],
       "missing": [],
-      "latencyMs": 0.027100000000245927
+      "latencyMs": 0.006399999999985084
     },
     {
       "label": "Truncated mid-error (no trailing newline)",
@@ -734,8 +734,8 @@
       "rawChars": 55,
       "emittedChars": 55,
       "reductionPct": 0,
-      "rawTokens": 16,
-      "emittedTokens": 16,
+      "rawTokens": 14,
+      "emittedTokens": 14,
       "tokenReductionPct": 0,
       "tokensSaved": 0,
       "costSaved": 0,
@@ -747,7 +747,7 @@
         "AssertionError"
       ],
       "missing": [],
-      "latencyMs": 0.017700000000331784
+      "latencyMs": 0.006200000000035288
     }
   ]
 }

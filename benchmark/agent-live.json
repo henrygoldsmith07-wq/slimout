@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-08-25T06:20:13.155Z",
+  "generatedAt": "2026-10-03T15:03:00.438Z",
   "provenance": {
-    "slimoutCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
-    "slimoutShortCommit": "860730d",
+    "slimoutCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
+    "slimoutShortCommit": "dbde870",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-52-f25f6ab5",
-    "repositoryCommit": "860730d14ba6c1128ad788eead1b1da7daaf8e51",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "dbde8707283a568af88dd52ac01bf9a26f5d94d8",
     "taskId": null,
     "model": "mock",
     "modelSettings": {
@@ -15,19 +15,19 @@
       "corpus": 5
     },
     "environment": {
-      "node": "v24.16.0",
+      "node": "v24.19.0",
       "platform": "win32",
       "arch": "x64",
-      "osRelease": "10.0.26200",
+      "osRelease": "10.0.19045",
       "osType": "Windows_NT",
-      "cpus": 12,
-      "totalMemMB": 15666,
-      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "cpus": 4,
+      "totalMemMB": 16322,
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
       "ci": false
     },
-    "operatingSystem": "Windows_NT 10.0.26200 x64",
-    "executionDate": "2026-08-25T06:20:13.155Z",
-    "nodeVersion": "v24.16.0",
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-10-03T15:03:00.438Z",
+    "nodeVersion": "v24.19.0",
     "benchmarkName": "agent-live"
   },
   "meta": {
@@ -35,7 +35,7 @@
     "models": null,
     "tier": null,
     "hasKeys": false,
-    "tokenizer": "o200k_base"
+    "tokenizer": "chars/4"
   },
   "results": [
     {
