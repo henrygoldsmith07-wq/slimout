@@ -36,11 +36,11 @@ jobs:
       # failure. Both must pass; perf thresholds are growth properties, not
       # absolute wall-clock numbers.
       - name: correctness
-        run: node --test $(ls test/*.test.js | grep -v 'perf\.test\.js')
+        run: node scripts/run-tests.cjs --skip-perf
       - name: performance and complexity
-        run: node --test test/perf.test.js
+        run: node scripts/run-tests.cjs --only perf
       # Corpus smoke: grow-corpus + capture suites in isolation
-      - run: node --test test/grow-corpus.test.js test/capture.test.js
+      - run: node scripts/run-tests.cjs --only grow-corpus,capture
       # Offline external-eval smoke: --plan prints the planned matrix and
       # executes nothing (no API calls). Uses the committed 4-task pilot
       # bundle; the study runner itself is NEVER run in CI (too expensive).

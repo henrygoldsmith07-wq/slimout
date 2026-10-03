@@ -41,7 +41,7 @@
     "mcp/"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node scripts/run-tests.cjs",
     "mcp": "node bin/slimout.js mcp",
     "release-notes": "node scripts/release-notes.mjs",
     "bench:mem": "node benchmark/mem.js",

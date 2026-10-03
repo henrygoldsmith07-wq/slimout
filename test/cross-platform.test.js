@@ -14,6 +14,9 @@ const { execFileSync } = require('child_process');
 const { PARSERS, pickParser } = require('../src/parsers');
 const { loadConfig } = require('../src/config');
 const { runCommand, hasUnsafeCmdMeta } = require('../src/run');
+// macOS resolves /var -> /private/var in child-process output: normalize both
+// sides through realpath before comparing paths.
+const real = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 
@@ -174,7 +177,7 @@ test('cross-platform: runCommand cwd is explicit and never mutates the caller pr
   const result = runCommand([process.execPath, '-e', 'console.log(process.cwd())'], { cwd: nested });
 
   assert.equal(result.exitCode, 0);
-  assert.equal(result.output.trim(), nested);
+  assert.equal(real(result.output.trim()), real(nested));
   assert.equal(process.cwd(), before);
   fs.rmSync(root, { recursive: true, force: true });
 });

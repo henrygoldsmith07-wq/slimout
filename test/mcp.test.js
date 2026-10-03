@@ -6,6 +6,9 @@ const { spawn } = require('node:child_process');
 const fs = require('fs');
 const path = require('path');
 const { tempDir: mkTemp } = require('./helpers/tempdir');
+// macOS resolves /var -> /private/var in child-process output: normalize both
+// sides through realpath before comparing paths.
+const real = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
@@ -250,7 +253,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const firstPayload = JSON.parse(first.result.content[0].text);
-    assert.equal(firstPayload.output.trim(), nested);
+    assert.equal(real(firstPayload.output.trim()), real(nested));
 
     const second = await s.request('tools/call', {
       name: 'slimout_run',
@@ -338,7 +341,7 @@ test('mcp server: gain can read stats from the same explicit project cwd used by
       arguments: { cwd: 'project' },
     });
     const payload = JSON.parse(gain.result.content[0].text);
-    assert.equal(payload.cwd, project);
+    assert.equal(real(payload.cwd), real(project));
     assert.match(payload.text, /node -e|efficiency|saved/i);
   } finally {
     await s.stop();
@@ -375,7 +378,7 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
     // relative cwd must govern the call. (Line count is deliberately not
     // asserted: a dozen identical "Error:" lines are all critical, so the
     // critical-line guarantee plus raw-output fallback correctly keep them all.)
-    assert.equal(path.resolve(payload.configPath || ''), path.join(project, '.slimout', 'config.json'));
+    assert.equal(real(path.resolve(payload.configPath || '')), real(path.join(project, '.slimout', 'config.json')));
 
     const run = await s.request('tools/call', {
       name: 'slimout_run',

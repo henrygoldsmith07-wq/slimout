@@ -117,11 +117,16 @@ function artifactCommit(file, root = REPO_ROOT) {
  * changes invalidate it. A commit that touches only docs, CI config or the
  * benchmark artifacts themselves cannot change a measured reduction.
  */
-// benchmark/ counts as code here, not just src/mcp/bin. The claim generator,
-// the retention gate and the verdict logic all live in benchmark/, and a change
-// to any of them can change what the evidence is entitled to say without
-// touching a single runtime file.
-const CODE_PREFIXES = ['src/', 'mcp/', 'bin/', 'benchmark/'];
+// benchmark/ counts as CODE, but only its executable files. The claim
+// generator, the retention gate and the verdict logic all live there, and a
+// change to any of them can change what the evidence is entitled to say
+// without touching a single runtime file. Generated DATA under benchmark/
+// (results, row logs, markdown/html renders) is deliberately NOT code: the
+// artifact commits land there too, so counting data would make committing one
+// regenerated artifact invalidate its siblings and the gate could never
+// converge — this repo's strict gate went red on exactly that.
+const CODE_PREFIXES = ['src/', 'mcp/', 'bin/'];
+const BENCHMARK_CODE_RE = /^benchmark\/.+\.(?:js|cjs|mjs)$/;
 
 /** List the paths that differ between `from` and `to`. Never throws. */
 function changedPaths(from, to, root = REPO_ROOT) {
@@ -152,7 +157,7 @@ function changedPaths(from, to, root = REPO_ROOT) {
 function isRuntimePath(p, exclude) {
   if (typeof p !== 'string') return false;
   if (exclude && exclude.has(p)) return false;
-  return CODE_PREFIXES.some((prefix) => p.startsWith(prefix));
+  return CODE_PREFIXES.some((prefix) => p.startsWith(prefix)) || BENCHMARK_CODE_RE.test(p);
 }
 
 /**

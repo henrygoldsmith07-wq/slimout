@@ -52,9 +52,9 @@ jobs:
         with: { node-version: 20, cache: 'npm' }
       - run: npm ci
       - name: correctness suite
-        run: node --test $(ls test/*.test.js | grep -v 'perf.test.js')
+        run: node scripts/run-tests.cjs --skip-perf
       - name: performance/complexity suite (load-sensitive, separate step)
-        run: node --test test/perf.test.js
+        run: node scripts/run-tests.cjs --only perf
 
   platform-matrix:
     name: "gate 3: node-${{ matrix.node }}-${{ matrix.os }}"
@@ -73,7 +73,7 @@ jobs:
         with: { node-version: '${{ matrix.node }}', cache: 'npm' }
       - run: npm ci
       - run: npm run type-check
-      - run: node --test $(ls test/*.test.js | grep -v 'perf.test.js')
+      - run: node scripts/run-tests.cjs --skip-perf
 
   evidence-freshness:
     name: "gate 4: evidence freshness"
