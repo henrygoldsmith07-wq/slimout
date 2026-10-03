@@ -37,4 +37,5 @@ jobs:
       - run: node benchmark/agent-solve.js
       - run: node benchmark/agent-live.js
       - run: node benchmark/perf.js
+      - run: node benchmark/sizing.js --write
       - run: node benchmark/corpus-builder.js

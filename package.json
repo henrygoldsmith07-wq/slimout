@@ -52,6 +52,7 @@
     "benchmark:retention": "node benchmark/retention.js",
     "benchmark:retention-fields": "node benchmark/retention-fields.js --write",
     "benchmark:perf": "node benchmark/perf.js",
+    "benchmark:sizing": "node benchmark/sizing.js --write",
     "benchmark:corpus": "node benchmark/corpus-builder.js",
     "benchmark:families": "node benchmark/families.js",
     "benchmark:detection": "node benchmark/detection.js",
