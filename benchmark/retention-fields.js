@@ -71,16 +71,28 @@ function evaluate() {
   const syn = syntheticCases();
   const all = [...corpus, ...syn];
 
+  // Measure what the product ACTUALLY emits: the canonical pipeline (the same
+  // `compress()` the CLI, API and MCP all run), not a bare parser.filter()
+  // call. The old shape invoked the parser directly and then re-ran only the
+  // structural pass — so none of the preservation guarantees ran and the
+  // benchmark graded text no entry point ever emitted. `recoveryRegister`
+  // disables raw-store writes so the measurement stays pure compression
+  // semantics; confidence and tokens are skipped because this benchmark has
+  // its own scorer.
+  const { compress } = require('../src/pipeline');
   const perCase = all.map(c=>{
-    let filtered;
-    try { filtered=c.parser.filter(c.output, c.exitCode); } catch { filtered={emitted:c.output.split('\n').slice(-30).join('\n')}; }
-    let emitted=filtered.emitted;
+    let emitted;
     try {
-      const {applyStructural}=require('../src/structural');
-      const lines=emitted.split('\n').filter(Boolean);
-      const structured=applyStructural(lines, c.output, {structural:{json:true,diff:true,stack:true,dedup:true,ndjson:true,xml:true,sarif:true,annotations:true}});
-      if (structured && structured.length) emitted=structured.join('\n');
-    } catch {}
+      emitted = compress({
+        output: c.output,
+        exitCode: c.exitCode,
+        argv: [],
+        parserName: c.parser.name,
+        includeTokens: false,
+        includeConfidence: false,
+        recoveryRegister: () => null,
+      }).output;
+    } catch { emitted = c.output.split('\n').slice(-30).join('\n'); }
     const retention=scoreRetention(c.output, emitted);
     return { file:c.file, provenance:c.provenance, tool:c.tool, category:c.category, parser:c.parser.name, exitCode:c.exitCode, rawChars:c.output.length, emittedChars:emitted.length, retention, emitted };
   });

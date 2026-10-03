@@ -136,7 +136,10 @@ test('mcp server: advertises the 2026 modern era through server/discover', async
     const list = await s.request('tools/list', {
       _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
     });
-    assert.equal(list.result.tools.length, 4);
+    // The agent-native surface (run_compressed, compress_output,
+    // expand_reference, search_reference, get_gain_stats, get_diagnostics)
+    // plus the four original tools.
+    assert.equal(list.result.tools.length, 10);
     assert.equal(
       list.result._meta['io.modelcontextprotocol/serverInfo'].name,
       'slimout'
@@ -166,14 +169,18 @@ test('mcp server: negotiates supported handshake versions and falls back to late
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
+test('mcp server: tools/list exposes the full slimout tool surface', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
     s.notify('notifications/initialized');
     const res = await s.request('tools/list', {});
     const names = res.result.tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
+    assert.deepEqual(names, [
+      'compress_output', 'expand_reference', 'get_diagnostics', 'get_gain_stats',
+      'run_compressed', 'search_reference',
+      'slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version',
+    ]);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
     const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
     const gainTool = res.result.tools.find((t) => t.name === 'slimout_gain');

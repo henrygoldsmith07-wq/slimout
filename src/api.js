@@ -112,6 +112,10 @@ function filterOutput(opts = {}) {
   };
   if (r.adaptiveDetail) result.adaptiveDetail = r.adaptiveDetail;
   if (r.tokens) result.tokens = r.tokens;
+  // Recovery metadata: every omitted block is a resolvable reference, and the
+  // recorded raw source makes it recoverable after the fact.
+  result.omissions = r.omissions || [];
+  result.recovery = r.recovery || null;
   // Forwarded rather than recomputed: an adapter that rebuilt the rule list
   // would be a second implementation, which is what the canonical pipeline
   // exists to eliminate.
@@ -119,9 +123,42 @@ function filterOutput(opts = {}) {
   return result;
 }
 
+/**
+ * Recoverability: the reversible half of compression. Same behaviour as the
+ * `slimout expand|search|inspect` CLI commands and the MCP tools — one
+ * implementation in src/recover.js, presented here for embedders.
+ *
+ * Every call returns a plain object with `ok: true` on success or
+ * `ok: false` + `{ code, message }` on failure; none of them throw.
+ */
+function expandReference(ref, opts = {}) {
+  const cwd = opts.cwd || process.cwd();
+  return require('./recover').expand(cwd, ref, opts);
+}
+
+function searchReference(ref, needle, opts = {}) {
+  const cwd = opts.cwd || process.cwd();
+  return require('./recover').search(cwd, ref, needle, opts);
+}
+
+function inspectReference(ref, opts = {}) {
+  const cwd = opts.cwd || process.cwd();
+  return require('./recover').inspect(cwd, ref, opts);
+}
+
+function listRecoverySources(opts = {}) {
+  const cwd = opts.cwd || process.cwd();
+  return require('./recover').listSources(cwd);
+}
+
 module.exports = {
   API_VERSION,
   filterOutput,
+  // Recoverability surface (expand/search/inspect), parity with CLI + MCP.
+  expandReference,
+  searchReference,
+  inspectReference,
+  listRecoverySources,
   // The canonical pipeline, exported so other entry points and embedders can
   // reach the full result surface without re-deriving it.
   compress,
