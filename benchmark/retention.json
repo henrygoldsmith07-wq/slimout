@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:35:59.018Z",
+  "generatedAt": "2026-10-03T20:46:21.748Z",
   "provenance": {
-    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
-    "slimoutShortCommit": "22a59dd",
+    "slimoutCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
+    "slimoutShortCommit": "950e18a",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "repositoryCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -17,11 +17,11 @@
       "osType": "Windows_NT",
       "cpus": 4,
       "totalMemMB": 16322,
-      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:36:00.424Z",
+    "executionDate": "2026-10-03T20:46:22.576Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "retention"
   },

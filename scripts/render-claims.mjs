@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Claims renderer — the ONLY way a benchmark claim reaches the README or the
+// website. Reads the claims registry in benchmark/evidence.json and writes the
+// generated block between marker comments:
+//
+//   <!-- claims:generated:start -->
+//   ... rendered from the registry; never hand-edited ...
+//   <!-- claims:generated:end -->
+//
+// Refuses (exit non-zero) when:
+//   - benchmark/evidence.json is missing or unparseable
+//   - its provenance commit is not the current git HEAD (stale evidence —
+//     the same semantics as scripts/evidence-freshness.js)
+//   - a claim's stored status contradicts its own threshold arithmetic
+//
+// A claim that is "supported" renders its generated sentence — the registry's
+// own wording, derived from the measured value. A claim that is
+// "not-supported" or "not-measured" renders as explicitly qualified or is
+// omitted; it is NEVER asserted. The product rule this encodes: the website
+// cannot say "100% critical retained" unless the evidence says exactly that.
+//
+// Usage: node scripts/render-claims.mjs [--check]
+//   --check  verify the committed blocks are current without writing (CI).
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const EVIDENCE = path.join(ROOT, 'benchmark', 'evidence.json');
+
+const TARGETS = [
+  path.join(ROOT, 'README.md'),
+  path.join(ROOT, 'site', 'index.html'),
+];
+
+const START = '<!-- claims:generated:start -->';
+const END = '<!-- claims:generated:end -->';
+
+function fail(message) {
+  process.stderr.write(`[render-claims] REFUSED: ${message}\n`);
+  process.exit(1);
+}
+
+function currentCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function loadEvidence() {
+  if (!fs.existsSync(EVIDENCE)) fail('benchmark/evidence.json is missing — regenerate with `npm run benchmark:evidence`');
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(EVIDENCE, 'utf8'));
+  } catch (e) {
+    fail(`benchmark/evidence.json is unparseable: ${e.message}`);
+  }
+  // Claim arithmetic is validated FIRST: a registry that lies about its own
+  // gates is the more dangerous failure, and the refusal must name it even
+  // when staleness would also apply.
+  if (!Array.isArray(doc.claims)) fail('benchmark/evidence.json has no claims[] registry');
+  validateClaims(doc.claims);
+  // Same freshness semantics as scripts/evidence-freshness.js — a bare SHA
+  // equality would be unsatisfiable in practice (rendering then committing the
+  // rendered block moves HEAD). The gate is "was the runtime code changed
+  // since this evidence was generated", and one module owns that judgment.
+  try {
+    const freshness = require('../src/evidence-freshness');
+    const result = freshness.checkEvidenceFreshness({ strict: true });
+    if (!result.ok) {
+      fail(
+        'stale evidence: the runtime code changed since benchmark/evidence.json was generated.\n' +
+        '  Regenerate with `npm run benchmark:evidence` (never hand-edit generated numbers).\n' +
+        freshness.formatFreshnessReport(result)
+      );
+    }
+  } catch (e) {
+    if (e && e.message && /REFUSED|stale evidence|unsupported/.test(String(e.message))) throw e;
+    fail(`evidence freshness check failed to run: ${e.message}`);
+  }
+  return doc;
+}
+
+// The status/threshold arithmetic must agree. A claim marked "supported" whose
+// value fails its own gate is a lie in the registry and must block the render
+// rather than reach the page.
+function validateClaims(claims) {
+  for (const c of claims) {
+    if (!c || typeof c.id !== 'string') fail('a claim has no id');
+    if (c.status === 'supported') {
+      const v = c.value;
+      const t = c.threshold;
+      if (typeof v !== 'number' || typeof t !== 'number') {
+        fail(`claim ${c.id} is supported but has no measured value/threshold`);
+      }
+      const passes = c.direction === 'lte' ? v <= t : v >= t;
+      if (!passes) {
+        fail(`claim ${c.id} is marked supported but its measured value ${v} fails the threshold (${c.direction === 'lte' ? '<=' : '>='} ${t})`);
+      }
+      if (!c.text) fail(`claim ${c.id} is supported but has no generated text`);
+    } else if (c.text) {
+      // Only supported claims carry generated text. A withheld claim with text
+      // attached is the exact drift this registry exists to prevent.
+      fail(`claim ${c.id} is ${c.status} but carries generated text — withdraw the text or fix the status`);
+    }
+  }
+}
+
+function renderBlock(doc) {
+  const lines = [];
+  lines.push(START);
+  lines.push('<!-- Generated by scripts/render-claims.mjs from benchmark/evidence.json. Do not edit by hand; a claim renders only when its own gate passed on the measurements in that file. -->');
+  const supported = doc.claims.filter((c) => c.status === 'supported');
+  const withheld = doc.claims.filter((c) => c.status !== 'supported');
+  if (supported.length) {
+    lines.push('');
+    for (const c of supported) {
+      lines.push(`- **${c.title}.** ${c.text} *(measured ${formatValue(c)}; gate ${c.direction === 'lte' ? '<=' : '>='} ${c.threshold}; n=${c.sample ?? 'n/a'}; evidence commit ${(doc.provenance.slimoutCommit || '').slice(0, 7)})*`);
+    }
+  }
+  if (withheld.length) {
+    lines.push('');
+    for (const c of withheld) {
+      if (c.status === 'not-measured') {
+        lines.push(`- ${c.title}: **not currently measured** — no claim is made.`);
+      } else {
+        lines.push(`- ${c.title}: **not currently supported by evidence** — the gate (${c.direction === 'lte' ? '<=' : '>='} ${c.threshold}) is not met${c.reason ? ` (${c.reason})` : ''}.`);
+      }
+    }
+  }
+  lines.push(END);
+  return lines.join('\n');
+}
+
+function formatValue(c) {
+  if (typeof c.value !== 'number') return 'n/a';
+  return Number.isInteger(c.value) ? String(c.value) : c.value.toFixed(1);
+}
+
+function applyToTarget(target, block) {
+  const text = fs.readFileSync(target, 'utf8');
+  const start = text.indexOf(START);
+  const end = text.indexOf(END);
+  if (start === -1 || end === -1 || end < start) {
+    fail(`${path.relative(ROOT, target)} has no ${START} ... ${END} markers`);
+  }
+  const updated = text.slice(0, start) + block + text.slice(end + END.length);
+  return { updated, changed: updated !== text };
+}
+
+function main() {
+  const checkOnly = process.argv.includes('--check');
+  const doc = loadEvidence();
+  validateClaims(doc.claims);
+  const block = renderBlock(doc);
+
+  let dirty = 0;
+  for (const target of TARGETS) {
+    if (!fs.existsSync(target)) fail(`${path.relative(ROOT, target)} is missing`);
+    const { updated, changed } = applyToTarget(target, block);
+    if (changed) {
+      dirty++;
+      if (checkOnly) {
+        process.stderr.write(`[render-claims] ${path.relative(ROOT, target)} block is stale — run \`node scripts/render-claims.mjs\`\n`);
+      } else {
+        fs.writeFileSync(target, updated);
+        process.stdout.write(`[render-claims] updated ${path.relative(ROOT, target)}\n`);
+      }
+    }
+  }
+  if (checkOnly && dirty) process.exit(1);
+  process.stdout.write(`[render-claims] ${dirty ? dirty + ' file(s) updated' : 'all claim blocks current'} (${doc.claims.length} claims, ${doc.claims.filter((c) => c.status === 'supported').length} supported)\n`);
+}
+
+main();

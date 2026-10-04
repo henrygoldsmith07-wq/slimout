@@ -119,13 +119,18 @@ function printHelp() {
   console.log(`slimout v${VERSION} — cut tool-call tokens, keep the signal
 
 Usage:
-  slimout init [--agents=...] [--project] [--yes] [--show] [--uninstall] [--legacy]
-                                    invisible setup: detect agents, one prompt, done (legacy = CLAUDE.md block)
+  slimout init [--agents=...] [--project] [--yes] [--dry-run] [--show] [--uninstall] [--legacy]
+                                    invisible setup: detect agents, one prompt, done (--dry-run reports without changing; legacy = CLAUDE.md block)
   slimout hook <claude|opencode>    internal: PreToolUse/plugin adapter (JSON on stdin)
   slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
                                     run <command>; one-line summary on success, only failing details on failure
   slimout gain [--json]                 show cumulative token savings (tokenizer-accurate + cost)
   slimout doctor [--json]               environment/config health checks; exit 1 if any check FAILs
+  slimout expand <ref> [--lines 120:160] [--json]
+                                    recover the exact raw text an omission reference replaced
+  slimout search <ref> "needle" [--regex] [--ignore-case] [--limit=N] [--json]
+                                    find lines inside a reference's block; returns source line numbers
+  slimout inspect <ref> [--json]        metadata for a reference: range, source, recoverability
   slimout preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
                                     dry compression report for a file or stdin — no stats recorded, no .slimout writes
   slimout completion <bash|zsh|fish>    print shell completion script
@@ -217,6 +222,8 @@ Tips:
   • Prefer \`slimout err\` for test/build commands so pass noise disappears.
   • Failed non-JSON runs prepend \`$ <command>\` as the first line so agents know what produced the log.
   • Top-scored critical lines missing after filtering are appended back automatically (critical-line guarantee).
+  • Omitted blocks become recoverable references: \`… 214 lines omitted [slimout:7f2a:L41-L254]\` —
+    retrieve exactly that text later with \`slimout expand <ref>\` (see expand/search/inspect above).
   • Stats live in .slimout/stats.json (nearest ancestor or current dir); raw logs in .slimout/raw/.
   • Token counts use js-tiktoken o200k_base (≈ GPT-4o) when installed, else chars/4 fallback.
 `);
@@ -347,10 +354,11 @@ async function main(argv) {
     // this machine actually has and installs the integrations after a single
     // confirmation. The legacy CLAUDE.md-injection flow remains available via
     // `--legacy` for setups that want instructions in-repo instead of hooks.
-    const { detectAgents, planInit } = require('./integrations');
+    const { detectAgents, planInit, inspectAgents } = require('./integrations');
     const legacy = restRaw.includes('--legacy') || !!globalFlags.legacy;
     const yesFlag = restRaw.includes('--yes') || restRaw.includes('-y') || !!globalFlags.yes;
     const projectScope = restRaw.includes('--project') || !!globalFlags.project;
+    const dryRun = restRaw.includes('--dry-run') || !!globalFlags.dryRun;
     const detections = detectAgents({});
     const plan = planInit({
       detections,
@@ -366,6 +374,26 @@ async function main(argv) {
       console.log(`${d.detected ? '\u2713' : '\u2717'} ${d.label}${d.detected ? '' : ' (not found)'}`);
     }
     console.log('');
+
+    // Dry run: report exactly what WOULD change and touch nothing. Uses the
+    // same inspection surface as `init --show`, so what it predicts is what
+    // `--uninstall` can revert.
+    if (dryRun) {
+      if (plan.action === 'none-detected') {
+        console.log('No supported coding agents found — nothing would be installed.');
+        console.log('slimout still works standalone: slimout err <command>');
+        return;
+      }
+      console.log(`[dry-run] would install integrations for: ${plan.agents.join(', ')} (scope: ${plan.scope})`);
+      for (const r of inspectAgents(plan.agents, { scope: plan.scope, cwd: process.cwd() })) {
+        const target = r.path || '(agent config)';
+        const state = r.installed ? (r.healthy ? 'already installed and healthy' : `installed but ${r.detail || 'stale'} — would update`) : 'not installed — would create';
+        console.log(`  ${r.agent}: ${state}`);
+        console.log(`    -> ${target}`);
+      }
+      console.log('[dry-run] no files were changed. Run `slimout init` to install, `slimout init --uninstall` to revert.');
+      return;
+    }
 
     if (plan.action === 'none-detected') {
       console.log('No supported coding agents found.');
@@ -440,6 +468,137 @@ async function main(argv) {
     if (globalFlags.json || restRaw.includes('--json')) console.log(JSON.stringify(doctorJson(report), null, 2));
     else console.log(formatDoctorReport(report));
     process.exitCode = report.anyFail ? 1 : 0;
+    return;
+  }
+
+  if (sub === 'expand' || sub === 'search' || sub === 'inspect') {
+    // Recovery commands: resolve an omission reference back to its exact raw
+    // source. Presentation only — every decision lives in src/recover.js and
+    // the same behaviour is reachable through slimout/api and the MCP server.
+    const recover = require('./recover');
+    // These commands run before `cwd` is bound further down main(), so resolve
+    // the project root here. References live under the nearest ancestor
+    // .slimout/, which findSlimoutDir handles from this root.
+    const recoverCwd = process.cwd();
+    const wantJson = globalFlags.json || restRaw.includes('--json');
+    const fail = (res) => {
+      const payload = { ok: false, code: res.code || 'error', message: res.message || 'recovery failed' };
+      if (wantJson) console.log(JSON.stringify(payload, null, 2));
+      else console.error(`[slimout] ${payload.code}: ${payload.message}`);
+      process.exitCode = 1;
+    };
+
+    if (sub === 'expand') {
+      let ref = null;
+      const linesIdx = restRaw.findIndex((a) => a === '--lines');
+      const linesEq = restRaw.find((a) => a.startsWith('--lines='));
+      let lineRange = null;
+      if (linesIdx >= 0 && restRaw[linesIdx + 1] && !restRaw[linesIdx + 1].startsWith('--')) {
+        lineRange = restRaw[linesIdx + 1];
+      } else if (linesEq) {
+        lineRange = linesEq.split('=').slice(1).join('=');
+      }
+      for (const a of restRaw) {
+        if (a === '--json' || a.startsWith('--lines')) continue;
+        if (linesIdx >= 0 && a === restRaw[linesIdx + 1]) continue;
+        if (!ref) ref = a;
+      }
+      if (!ref) {
+        console.error('Usage: slimout expand <ref> [--lines 120:160] [--json]   (ref = [slimout:id:Lx-Ly] or bare id)');
+        process.exitCode = 2;
+        return;
+      }
+      let opts = {};
+      if (lineRange) {
+        const parts = String(lineRange).split(':');
+        if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) {
+          console.error('[slimout] --lines must be start:end with 1-based line numbers (e.g. --lines 120:160)');
+          process.exitCode = 2;
+          return;
+        }
+        opts.lines = [parseInt(parts[0], 10), parseInt(parts[1], 10)];
+      }
+      const res = recover.expand(recoverCwd, ref, opts);
+      if (!res.ok) return fail(res);
+      // Recovery accounting: the retrieval cost is charged back to the command
+      // that produced the reference, so `slimout gain` can report effective
+      // savings after recoveries rather than only initial compression.
+      try {
+        const { record } = require('./stats');
+        record(recoverCwd, res.label || 'recovery', 0, 0, { expandedChars: res.text.length, expansionRequests: 1 });
+      } catch { /* telemetry must never break recovery */ }
+      if (wantJson) {
+        console.log(JSON.stringify({
+          ok: true,
+          ref: recover.formatRef(res.id, res.startLine, res.endLine),
+          id: res.id,
+          sha256: res.sha256,
+          startLine: res.startLine,
+          endLine: res.endLine,
+          lineCount: res.lineCount,
+          label: res.label || undefined,
+          sourcePath: res.sourcePath,
+          truncated: res.truncated,
+          text: res.text,
+        }, null, 2));
+      } else {
+        process.stdout.write(res.text.endsWith('\n') ? res.text : res.text + '\n');
+      }
+      return;
+    }
+
+    if (sub === 'search') {
+      const ref = restRaw.find((a) => !a.startsWith('--'));
+      const needleIdx = restRaw.indexOf(ref);
+      const needle = restRaw[needleIdx + 1] !== undefined && !restRaw[needleIdx + 1].startsWith('--') ? restRaw[needleIdx + 1] : null;
+      if (!ref || needle == null) {
+        console.error('Usage: slimout search <ref> "needle" [--regex] [--ignore-case] [--limit=N] [--json]');
+        process.exitCode = 2;
+        return;
+      }
+      const res = recover.search(recoverCwd, ref, needle, {
+        regex: restRaw.includes('--regex'),
+        ignoreCase: restRaw.includes('--ignore-case') || restRaw.includes('-i'),
+        limit: (() => {
+          const l = restRaw.find((a) => a.startsWith('--limit='));
+          return l ? parseInt(l.split('=')[1], 10) : undefined;
+        })(),
+      });
+      if (!res.ok) return fail(res);
+      if (wantJson) {
+        console.log(JSON.stringify(res, null, 2));
+      } else {
+        if (!res.matchCount) {
+          console.log(`no matches for ${JSON.stringify(res.needle)} in ${recover.formatRef(res.id, res.startLine, res.endLine)}`);
+          return;
+        }
+        for (const m of res.matches) console.log(`L${m.line}: ${m.text}`);
+        console.log(`— ${res.matchCount}${res.truncatedByLimit ? '+' : ''} match(es); retrieve with: slimout expand ${recover.formatRef(res.id, res.startLine, res.endLine)}`);
+      }
+      return;
+    }
+
+    // inspect
+    const ref = restRaw.find((a) => !a.startsWith('--'));
+    if (!ref) {
+      console.error('Usage: slimout inspect <ref> [--json]   (ref = [slimout:id:Lx-Ly] or bare id)');
+      process.exitCode = 2;
+      return;
+    }
+    const res = recover.inspect(recoverCwd, ref);
+    if (!res.ok) return fail(res);
+    if (wantJson) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`ref        ${recover.formatRef(res.id, res.startLine, res.endLine)}`);
+      console.log(`id         ${res.id}  (sha256 ${res.sha256.slice(0, 16)}…)`);
+      if (res.label) console.log(`command    ${res.label}`);
+      console.log(`block      L${res.startLine}-L${res.endLine} (${res.lineCount} lines)`);
+      console.log(`source     ${res.sourcePath}`);
+      console.log(`source size ${res.linesStored} lines stored${res.truncated ? ` (truncated from ${res.linesTotal}; tail beyond line ${res.linesStored} not recoverable)` : ''}`);
+      console.log(`created    ${res.createdAt || 'unknown'}`);
+      console.log(`status     ${res.recoverable ? 'fully recoverable' : 'partially recoverable (raw log truncated)'}`);
+    }
     return;
   }
 

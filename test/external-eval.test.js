@@ -378,7 +378,7 @@ test('plan CLI subprocess prints 12-row matrix offline with zero CLIs assumed', 
     '--framework', 'claude-code,codex',
     '--framework-cmd', 'noop {model} {task} {outdir}',
     '--plan',
-  ], { encoding: 'utf8', timeout: 30000 });
+  ], { encoding: 'utf8', timeout: 120000 });
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /12 runs \(3 tasks x 2 arms x 1 models x 2 frameworks\)/);
   assert.equal(res.stdout.split('\n').filter((l) => /^p\d\t/.test(l)).length, 12);
@@ -458,7 +458,13 @@ function tmpdir(label) {
 
 function spawnCli(args) {
   return cp.spawnSync(process.execPath, [path.join(__dirname, '..', 'benchmark', 'external-eval.js'), ...args], {
-    encoding: 'utf8', timeout: 60000,
+    encoding: 'utf8',
+    // Generous bound, deliberately: this spawns REAL runs (4 of them in the
+    // end-to-end test) and each pays Node startup + tokenizer load. A tight
+    // timeout measured machine load, not correctness — the child used to die
+    // mid-run at 60s on a loaded runner and the assertion blamed the code.
+    // The timeout stays only as a hang guard, far above any healthy run.
+    timeout: 300000,
   });
 }
 

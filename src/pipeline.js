@@ -145,6 +145,8 @@ function prepare(input) {
         redactions: [],
         confidence: { confidence: 1, criticalCoverage: 1, fieldRetention: 1 },
         fallbackUsed: false,
+        omissions: [],
+        recovery: null,
         latencyMs: Date.now() - started,
         meta,
       },
@@ -326,6 +328,21 @@ function execute(st, adaptiveResult) {
     emitted = applyCriticalGuarantee(output, emitted).text;
   } catch {}
 
+  // Failure-information guarantee: every critical field value the filter
+  // dropped (failed test names, error types, exit-status evidence,
+  // expected/actual) is appended back as its exact raw line. This is the
+  // structured half of retention — line scoring alone provably loses these
+  // (vitest `× name` manifest lines, `Tests N passed` summaries), and the
+  // benchmark gates them at >=95%. Failure-grade only: a passing run's
+  // dropped lines are passing noise and the one-line summary is the promise.
+  if (exitCode !== 0) {
+    try {
+      const { applyFailureGuarantee } = require('./failures');
+      const fg = applyFailureGuarantee(output, emitted, { config });
+      emitted = fg.text;
+    } catch {}
+  }
+
   // Confidence is measured on the guaranteed, pre-redaction state.
   let confidence = { confidence: null, criticalCoverage: null, fieldRetention: null };
   if (input.includeConfidence !== false) {
@@ -377,6 +394,27 @@ function finalize(st, state) {
     }
   } catch {}
 
+  // ---- 5b. recoverability references ------------------------------------
+  // Runs after every preservation guarantee (so nothing a guarantee re-added
+  // can be marked omitted) and before redaction (so the reference arithmetic
+  // sees the exact text it maps to). Compression becomes a reversible view:
+  // every significant dropped block is replaced or accompanied by a compact,
+  // resolvable reference into the recorded raw source.
+  let omissions = [];
+  let recoverySource = null;
+  try {
+    const { applyOmissions } = require('./omissions');
+    const applied = applyOmissions(output, emitted, {
+      cwd: st.cwd,
+      label: (input.argv && input.argv.slice(0, 2).join(' ')) || 'output',
+      config,
+      register: input.recoveryRegister,
+    });
+    emitted = applied.text;
+    omissions = applied.omissions;
+    recoverySource = applied.source;
+  } catch { /* recoverability is an enhancement; never lose output to it */ }
+
   // ---- 6. redaction ------------------------------------------------------
   let text = emitted;
   let redactions = [];
@@ -389,6 +427,14 @@ function finalize(st, state) {
   }
 
   // ---- 7. result ---------------------------------------------------------
+  // Structured failure information: the explicit objects the guarantees
+  // protect. Computed from the raw text (not the compressed one) so a consumer
+  // sees what the tool actually produced, and cheap enough to always attach.
+  let failureInfo = null;
+  try {
+    failureInfo = require('./failures').extractFailureInfo(output, exitCode, effectiveParser.name);
+  } catch { /* structured extraction never breaks a result */ }
+
   const result = {
     output: text,
     parser: effectiveParser.name,
@@ -403,6 +449,9 @@ function finalize(st, state) {
     redactions,
     confidence,
     fallbackUsed,
+    omissions,
+    recovery: recoverySource,
+    failureInfo,
     latencyMs: Date.now() - started,
     meta,
   };

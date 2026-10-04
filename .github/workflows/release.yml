@@ -1,29 +1,142 @@
 name: Release
 
+# THE release path. Exactly one workflow publishes to npm and creates the
+# GitHub release, and it runs every gate before the publish step is reachable:
+#
+#   1. type-check                    6. benchmark integrity
+#   2. unit/integration tests        7. npm pack verification
+#   3. supported-platform matrix     8. version/tag consistency
+#   4. evidence freshness            9. npm publish (provenance)
+#   5. retention gates              10. GitHub release creation
+#
+# A package MUST NOT publish when evidence is stale or release-critical tests
+# are red: the publish job `needs:` every gate job and every gate job must
+# succeed. No other workflow in this repository publishes (slimout.yml's
+# commit-message release path was removed on purpose — one release model).
+
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run every gate without publishing'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
   id-token: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  typecheck:
+    name: "gate 1: type-check"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+      - run: npm run type-check
+
+  tests:
+    name: "gate 2: unit + integration tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+      - name: correctness suite
+        run: node scripts/run-tests.cjs --skip-perf
+      - name: performance/complexity suite (load-sensitive, separate step)
+        run: node scripts/run-tests.cjs --only perf
+
+  platform-matrix:
+    name: "gate 3: node-${{ matrix.node }}-${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 22]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ matrix.node }}', cache: 'npm' }
+      - run: npm ci
+      - run: npm run type-check
+      - run: node scripts/run-tests.cjs --skip-perf
+
+  evidence-freshness:
+    name: "gate 4: evidence freshness"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+      - name: release-critical evidence was generated from this runtime code
+        run: node scripts/evidence-freshness.js --strict
+
+  retention:
+    name: "gate 5: retention (>=95% critical fields)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+      # Re-runs the benchmark and enforces STRICT_CRITICAL at
+      # CRITICAL_RETENTION_PCT exactly as declared — never weakened.
+      - run: node benchmark/retention-fields.js
+
+  release-gates:
+    name: "gates 6-8: integrity, pack, version"
+    needs: [typecheck, tests, platform-matrix, evidence-freshness, retention]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+      - name: benchmark integrity + claims consistency + npm pack + tag/version
+        run: node scripts/release-gates.cjs --tag "${GITHUB_REF_NAME}" --json | tee gates.json
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+      - name: enforce every gate
+        run: node -e "const r=require('./gates.json'); if(!r.ok){console.error('release gates red'); process.exit(1)}"
+
+  publish:
+    name: "gates 9-10: npm publish + GitHub release"
+    needs: [release-gates]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - run: npm run type-check
-      - run: npm test
-      - run: node benchmark/run.js && node benchmark/detection.js
+      # Last check immediately before the irreversible step: nothing between
+      # the gates and the publish can have invalidated them.
+      - name: re-check release gates before publishing
+        run: node scripts/release-gates.cjs --tag "${GITHUB_REF_NAME}" --skip-pack
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
       - run: npm publish --access public --provenance
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - run: node scripts/release-notes.mjs > notes.md
       - uses: softprops/action-gh-release@v2

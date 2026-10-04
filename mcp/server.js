@@ -39,7 +39,7 @@ function toolDefinitions() {
           argv: { type: 'array', items: { type: 'string' }, description: 'Command argv used for tool detection' },
           output: { type: 'string', description: 'Raw command output to filter (required)' },
           exitCode: { type: 'number', description: 'Process exit code (default 1)' },
-          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default balanced)' },
+          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default: the project config, else adaptive — identical to CLI and slimout/api)' },
           parserName: { type: 'string', description: 'Force a parser, skipping detection' },
           redactSecrets: { type: 'boolean', description: 'Redact secrets in output (default true)' },
           cwd: { type: 'string', description: 'Project directory for config lookup (defaults to server cwd)' },
@@ -75,11 +75,161 @@ function toolDefinitions() {
       description: 'Return the slimout version served over MCP.',
       inputSchema: { type: 'object', properties: {} },
     },
+    {
+      name: 'run_compressed',
+      description: 'Run a command and return structured compressed output: { exitCode, parser, summary, failures, output, omissions, rawTokenCount, effectiveTokenCount }. Alias of slimout_run with the machine-first response shape.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          command: { type: 'string', description: 'Argv-style command line, e.g. "npm test".' },
+          argv: { type: 'array', items: { type: 'string' }, description: 'Exact argv array. Preferred for complex quoting.' },
+          cwd: { type: 'string', description: 'Working directory (defaults to server cwd)' },
+        },
+        anyOf: [{ required: ['command'] }, { required: ['argv'] }],
+      },
+    },
+    {
+      name: 'compress_output',
+      description: 'Compress an existing raw output buffer and return the machine-first shape: { exitCode, parser, summary, failures, output, omissions, rawTokenCount, effectiveTokenCount }.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          output: { type: 'string', description: 'Raw command output (required)' },
+          argv: { type: 'array', items: { type: 'string' }, description: 'Command argv used for tool detection' },
+          exitCode: { type: 'number', description: 'Process exit code (default 1)' },
+          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier' },
+          parserName: { type: 'string', description: 'Force a parser, skipping detection' },
+          cwd: { type: 'string', description: 'Project directory for config lookup' },
+        },
+        required: ['output'],
+      },
+    },
+    {
+      name: 'expand_reference',
+      description: 'Recover the exact raw text an omission reference replaced, e.g. [slimout:7f2a:L41-L254]. Returns { text, startLine, endLine, lineCount, sourcePath }.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          ref: { type: 'string', description: 'Reference: [slimout:id:Lx-Ly], id:Lx-Ly, or bare id' },
+          lines: { type: 'string', description: 'Optional absolute source line range "120:160", must fall inside the referenced block' },
+          cwd: { type: 'string', description: 'Project directory whose .slimout/raw store holds the source' },
+        },
+        required: ['ref'],
+      },
+    },
+    {
+      name: 'search_reference',
+      description: 'Search inside a reference block. Returns matching lines with absolute source line numbers for precise re-retrieval.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          ref: { type: 'string', description: 'Reference to search within' },
+          needle: { type: 'string', description: 'Text or regex to find (required)' },
+          regex: { type: 'boolean', description: 'Treat needle as a regular expression' },
+          ignoreCase: { type: 'boolean', description: 'Case-insensitive match' },
+          limit: { type: 'number', description: 'Max matches returned (default 50)' },
+          cwd: { type: 'string', description: 'Project directory whose .slimout/raw store holds the source' },
+        },
+        required: ['ref', 'needle'],
+      },
+    },
+    {
+      name: 'get_gain_stats',
+      description: 'Cumulative savings including recovery traffic: commands processed, raw/emitted/effective chars, expansions, fallbacks.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: { type: 'string', description: 'Project directory whose recorded savings to report' },
+        },
+      },
+    },
+    {
+      name: 'get_diagnostics',
+      description: 'Diagnostics for one compress_output/run_compressed result: parser selection, confidence, tier reason, omissions list, recovery store state.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          output: { type: 'string', description: 'The raw output to diagnose (runs compression read-only)' },
+          argv: { type: 'array', items: { type: 'string' }, description: 'Command argv used for tool detection' },
+          exitCode: { type: 'number', description: 'Process exit code (default 1)' },
+          cwd: { type: 'string', description: 'Project directory for config lookup' },
+        },
+        required: ['output'],
+      },
+    },
   ];
 }
 
 function ok(id, result) {
   write({ jsonrpc: '2.0', id, result });
+}
+
+/**
+ * Machine-first response shape for run_compressed / compress_output.
+ * Structured fields, not decorated terminal output: an agent consumes
+ * failures[] and omissions[] directly and never parses prose. Token counts
+ * ride on chars/4 unless the caller's pipeline already measured them, because
+ * loading the tokenizer for every call is the single most expensive thing a
+ * cold server can do.
+ */
+function machineResult({ argv, exitCode, rawOutput, filtered }) {
+  const out = filtered.output || '';
+  const rawChars = filtered.rawChars || rawOutput.length;
+  const emittedChars = filtered.emittedChars != null ? filtered.emittedChars : out.length;
+  const approx = (n) => Math.round(n / 4);
+  const rawTokenCount = filtered.tokens ? filtered.tokens.raw : approx(rawChars);
+  const effectiveTokenCount = filtered.tokens ? filtered.tokens.emitted : approx(emittedChars);
+
+  const failures = [];
+  const omissions = (filtered.omissions || []).map((o) => ({
+    ref: o.ref,
+    startLine: o.startLine,
+    endLine: o.endLine,
+    count: o.count,
+    recoverable: !!o.ref,
+  }));
+
+  // Failure objects from the structured signal the emitted text carries. This
+  // is presentation extraction over the pipeline's own output, not a second
+  // compressor.
+  const lines = out.split('\n');
+  for (const line of lines) {
+    const t = line.trim();
+    if (/^(?:FAIL|✕|×|✖|--- FAIL:)/.test(t)) {
+      failures.push({ testName: t.replace(/^(?:FAIL|✕|×|✖)\s*/, '').replace(/^--- FAIL:\s*/, '') });
+    }
+  }
+  for (const line of lines) {
+    const m = /^(AssertionError|TypeError|ReferenceError|Error|error TS\d+|error\[E\d+\]|error CS\d{4})\b:?\s*(.*)$/.exec(line.trim());
+    if (m) {
+      const existing = failures.find((f) => !f.errorType);
+      const target = existing || failures[0];
+      if (target) {
+        target.errorType = m[1];
+        target.message = m[2] || undefined;
+      }
+    }
+  }
+
+  const summary = exitCode === 0
+    ? (failures.length ? `${failures.length} failure(s) recorded despite exit 0` : 'passed')
+    : (failures.length ? `${failures.length} test${failures.length > 1 ? 's' : ''} failed` : `command failed (exit ${exitCode})`);
+
+  return {
+    exitCode,
+    parser: filtered.parser,
+    level: filtered.level,
+    summary,
+    failures,
+    output: out,
+    omissions,
+    rawChars,
+    emittedChars,
+    rawTokenCount,
+    effectiveTokenCount,
+    reductionPct: rawChars ? Math.round((1 - emittedChars / rawChars) * 100) : 0,
+    recovery: filtered.recovery || null,
+  };
 }
 
 function fail(id, code, message) {
@@ -312,6 +462,169 @@ function dispatch(id, method, params) {
         case 'slimout_version':
           result = { name: 'slimout', version: pkg.version };
           break;
+        case 'run_compressed':
+        case 'compress_output': {
+          // Machine-first shapes over the same canonical pipeline. These two
+          // share one body; only the input source differs (run a command vs
+          // filter a buffer). Adapters never re-derive compression.
+          const api = require('../src/api');
+          const { runCommand } = require('../src/run');
+          const serverCwd = process.cwd();
+          const outCwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(serverCwd, args.cwd)
+            : serverCwd;
+          try {
+            const stat = require('fs').statSync(outCwd);
+            if (!stat.isDirectory()) throw new Error('not a directory');
+          } catch (e) {
+            fail(id, -32602, `Invalid cwd: ${e.message}`);
+            return;
+          }
+
+          let rawOutput;
+          let exitCode;
+          let argv;
+          if (params.name === 'run_compressed') {
+            const exactArgv = Array.isArray(args.argv)
+              && args.argv.length > 0
+              && args.argv.every((v) => typeof v === 'string');
+            const hasCommand = typeof args.command === 'string' && args.command.trim();
+            if (!exactArgv && !hasCommand) {
+              fail(id, -32602, "Invalid params: run_compressed requires non-empty 'argv' or string 'command'");
+              return;
+            }
+            try {
+              argv = exactArgv ? args.argv.slice() : splitCommandLine(args.command);
+            } catch (e) {
+              fail(id, -32602, `Invalid command: ${e.message}`);
+              return;
+            }
+            if (!argv.length || !argv[0]) {
+              fail(id, -32602, 'Invalid params: command resolves to an empty argv');
+              return;
+            }
+            const r = runCommand(argv, { cwd: outCwd });
+            rawOutput = r.output;
+            exitCode = r.exitCode;
+          } else {
+            if (typeof args.output !== 'string') {
+              fail(id, -32602, "Invalid params: compress_output requires string 'output'");
+              return;
+            }
+            rawOutput = args.output;
+            exitCode = typeof args.exitCode === 'number' ? args.exitCode : 1;
+            argv = Array.isArray(args.argv) ? args.argv : [];
+          }
+
+          let projectLevel = args.level;
+          if (!projectLevel) {
+            try { projectLevel = require('../src/config').loadConfig(outCwd, { applyLevel: false }).config.aggressiveness; } catch {}
+          }
+          const filtered = api.filterOutput({
+            argv,
+            output: rawOutput,
+            exitCode,
+            cwd: outCwd,
+            ...(projectLevel ? { level: projectLevel } : {}),
+          });
+          if (params.name === 'run_compressed') {
+            try {
+              let statLabel = argv.slice(0, 2).join(' ');
+              try { statLabel = require('../src/redact').redact(statLabel, { enabled: true }).text; } catch {}
+              require('../src/stats').record(outCwd, statLabel, rawOutput.length, filtered.output.length);
+            } catch {}
+          }
+          result = machineResult({ argv, exitCode, rawOutput, filtered });
+          break;
+        }
+        case 'expand_reference': {
+          if (typeof args.ref !== 'string' || !args.ref) {
+            fail(id, -32602, "Invalid params: expand_reference requires string 'ref'");
+            return;
+          }
+          const recover = require('../src/recover');
+          const refCwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(process.cwd(), args.cwd)
+            : process.cwd();
+          let opts = {};
+          if (typeof args.lines === 'string' && args.lines) {
+            const parts = args.lines.split(':');
+            if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) {
+              fail(id, -32602, 'Invalid lines: expected "120:160" (1-based, inside the referenced block)');
+              return;
+            }
+            opts.lines = [parseInt(parts[0], 10), parseInt(parts[1], 10)];
+          }
+          result = recover.expand(refCwd, args.ref, opts);
+          break;
+        }
+        case 'search_reference': {
+          if (typeof args.ref !== 'string' || !args.ref || typeof args.needle !== 'string') {
+            fail(id, -32602, "Invalid params: search_reference requires strings 'ref' and 'needle'");
+            return;
+          }
+          const recover = require('../src/recover');
+          const refCwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(process.cwd(), args.cwd)
+            : process.cwd();
+          result = recover.search(refCwd, args.ref, args.needle, {
+            regex: args.regex === true,
+            ignoreCase: args.ignoreCase === true,
+            limit: typeof args.limit === 'number' ? args.limit : undefined,
+          });
+          break;
+        }
+        case 'get_gain_stats': {
+          const stats = require('../src/stats');
+          let gainCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            gainCwd = path.resolve(process.cwd(), args.cwd);
+            try {
+              const stat = require('fs').statSync(gainCwd);
+              if (!stat.isDirectory()) throw new Error('not a directory');
+            } catch (e) {
+              fail(id, -32602, `Invalid cwd: ${e.message}`);
+              return;
+            }
+          }
+          const data = stats.load(gainCwd);
+          result = {
+            cwd: gainCwd,
+            text: stats.formatGain(data),
+            commands: data.commands || {},
+          };
+          break;
+        }
+        case 'get_diagnostics': {
+          if (typeof args.output !== 'string') {
+            fail(id, -32602, "Invalid params: get_diagnostics requires string 'output'");
+            return;
+          }
+          const api = require('../src/api');
+          const diagCwd = typeof args.cwd === 'string' && args.cwd
+            ? path.resolve(process.cwd(), args.cwd)
+            : process.cwd();
+          const filtered = api.filterOutput({
+            argv: Array.isArray(args.argv) ? args.argv : [],
+            output: args.output,
+            exitCode: typeof args.exitCode === 'number' ? args.exitCode : 1,
+            cwd: diagCwd,
+            includeTokens: false,
+          });
+          const recover = require('../src/recover');
+          result = {
+            parser: filtered.parser,
+            level: filtered.level,
+            confidence: filtered.confidence,
+            fallbackUsed: filtered.fallbackUsed,
+            meta: filtered.meta,
+            redactions: filtered.redactions,
+            omissions: filtered.omissions || [],
+            recovery: filtered.recovery || null,
+            recoveryStore: recover.listSources(diagCwd).slice(0, 20),
+          };
+          break;
+        }
         default:
           fail(id, -32602, `Unknown tool: ${params.name}`);
           return;

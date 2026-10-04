@@ -263,6 +263,21 @@ test('runtime and benchmark changes DO invalidate evidence', () => {
   }
 });
 
+test('generated benchmark DATA does not invalidate evidence', () => {
+  // The convergence property, at file granularity: an artifact commit lands
+  // several generated files under benchmark/ at once (results, row logs,
+  // markdown/html renders, corpus logs). If any of those counted as a runtime
+  // change, committing one regenerated artifact would invalidate its siblings
+  // and the strict gate could never go green from a committed state — which is
+  // exactly what happened until this rule was fixed.
+  const { isRuntimePath } = require('../src/evidence-freshness');
+  for (const p of ['benchmark/results.json', 'benchmark/evidence.md',
+    'benchmark/competitor-rows.ndjson', 'benchmark/dashboard.html',
+    'benchmark/sizing.md', 'benchmark/corpus/ansi.log', 'benchmark/manifests/x.json']) {
+    assert.equal(isRuntimePath(p), false, p + ' is generated data, not runtime code');
+  }
+});
+
 test('a docs-only commit is reported as not changing the runtime', () => {
   // Deterministic: a scratch repo with a known commit, not this repository's
   // own HEAD, which says nothing about the rule.

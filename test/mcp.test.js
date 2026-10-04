@@ -6,6 +6,9 @@ const { spawn } = require('node:child_process');
 const fs = require('fs');
 const path = require('path');
 const { tempDir: mkTemp } = require('./helpers/tempdir');
+// macOS resolves /var -> /private/var in child-process output: normalize both
+// sides through realpath before comparing paths.
+const real = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
 const BIN = path.join(__dirname, '..', 'bin', 'slimout.js');
 const PKG_VERSION = require('../package.json').version;
@@ -136,7 +139,10 @@ test('mcp server: advertises the 2026 modern era through server/discover', async
     const list = await s.request('tools/list', {
       _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
     });
-    assert.equal(list.result.tools.length, 4);
+    // The agent-native surface (run_compressed, compress_output,
+    // expand_reference, search_reference, get_gain_stats, get_diagnostics)
+    // plus the four original tools.
+    assert.equal(list.result.tools.length, 10);
     assert.equal(
       list.result._meta['io.modelcontextprotocol/serverInfo'].name,
       'slimout'
@@ -166,14 +172,18 @@ test('mcp server: negotiates supported handshake versions and falls back to late
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
+test('mcp server: tools/list exposes the full slimout tool surface', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
     s.notify('notifications/initialized');
     const res = await s.request('tools/list', {});
     const names = res.result.tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
+    assert.deepEqual(names, [
+      'compress_output', 'expand_reference', 'get_diagnostics', 'get_gain_stats',
+      'run_compressed', 'search_reference',
+      'slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version',
+    ]);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
     const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
     const gainTool = res.result.tools.find((t) => t.name === 'slimout_gain');
@@ -243,7 +253,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const firstPayload = JSON.parse(first.result.content[0].text);
-    assert.equal(firstPayload.output.trim(), nested);
+    assert.equal(real(firstPayload.output.trim()), real(nested));
 
     const second = await s.request('tools/call', {
       name: 'slimout_run',
@@ -252,7 +262,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const secondPayload = JSON.parse(second.result.content[0].text);
-    assert.equal(secondPayload.output.trim(), root);
+    assert.equal(real(secondPayload.output.trim()), real(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });
@@ -331,7 +341,7 @@ test('mcp server: gain can read stats from the same explicit project cwd used by
       arguments: { cwd: 'project' },
     });
     const payload = JSON.parse(gain.result.content[0].text);
-    assert.equal(payload.cwd, project);
+    assert.equal(real(payload.cwd), real(project));
     assert.match(payload.text, /node -e|efficiency|saved/i);
   } finally {
     await s.stop();
@@ -368,13 +378,13 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
     // relative cwd must govern the call. (Line count is deliberately not
     // asserted: a dozen identical "Error:" lines are all critical, so the
     // critical-line guarantee plus raw-output fallback correctly keep them all.)
-    assert.equal(path.resolve(payload.configPath || ''), path.join(project, '.slimout', 'config.json'));
+    assert.equal(real(path.resolve(payload.configPath || '')), real(path.join(project, '.slimout', 'config.json')));
 
     const run = await s.request('tools/call', {
       name: 'slimout_run',
       arguments: { argv: [process.execPath, '-e', 'console.log(process.cwd())'] },
     });
-    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), root);
+    assert.equal(real(JSON.parse(run.result.content[0].text).output.trim()), real(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });

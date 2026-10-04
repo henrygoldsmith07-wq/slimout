@@ -149,6 +149,62 @@ function checkCorpusManifest(repoRoot) {
   return { name: 'corpus-manifest', status: 'warn', detail: `${manifestPath} not found (only meaningful inside an slimout repo checkout)` };
 }
 
+
+function checkRawDir(cwd) {
+  // Recovery stores raw sources under .slimout/raw/sources/; doctor reports
+  // where they live and whether the directory is usable. Read-only: never
+  // creates the directory.
+  const dir = path.join(findSlimoutDir(cwd), 'raw');
+  if (!fs.existsSync(dir)) {
+    return { name: 'raw-dir', status: 'warn', detail: dir + ' not created yet (written on --raw or first omission reference)' };
+  }
+  try {
+    fs.accessSync(dir, fs.constants.R_OK | fs.constants.W_OK);
+    let sources = 0;
+    try { sources = fs.readdirSync(path.join(dir, 'sources')).filter((f) => f.endsWith('.log')).length; } catch {}
+    return { name: 'raw-dir', status: 'ok', detail: dir + ' readable+writable, ' + sources + ' recovery source(s)' };
+  } catch (e) {
+    return { name: 'raw-dir', status: 'fail', detail: dir + ' not usable: ' + e.message };
+  }
+}
+
+function checkEvidence(repoRoot) {
+  // Evidence/build version: which runtime the committed measurements describe.
+  let prov = null;
+  try { prov = JSON.parse(fs.readFileSync(path.join(repoRoot, 'benchmark', 'evidence.json'), 'utf8')).provenance; } catch {}
+  const pkg = require('../package.json');
+  if (!prov) {
+    return { name: 'evidence', status: 'warn', detail: 'no committed benchmark evidence (slimout ' + pkg.version + ')' };
+  }
+  let head = null;
+  try { head = require('child_process').execSync('git rev-parse HEAD', { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}
+  const stamp = (prov.slimoutCommit || 'unknown').slice(0, 7);
+  const fresh = head && prov.slimoutCommit === head;
+  return {
+    name: 'evidence',
+    status: fresh ? 'ok' : 'warn',
+    detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + (fresh ? ' (current)' : (head ? ' (runtime may have changed since)' : '')),
+  };
+}
+
+function checkShellIntegration() {
+  // Is slimout reachable the way a shell would invoke it? Reports the
+  // completion-script availability and the binary path agents register.
+  const { BIN_PATH } = require('./integrations');
+  const shells = [];
+  if (process.env.BASH_VERSION) shells.push('bash');
+  if (process.env.ZSH_VERSION) shells.push('zsh');
+  if (process.env.FISH_VERSION) shells.push('fish');
+  if (process.env.ComSpec || process.env.OS === 'Windows_NT') shells.push(process.env.ComSpec ? 'cmd/powershell' : 'windows');
+  const shellNote = shells.length ? shells.join('+') : 'unknown';
+  const binOk = fs.existsSync(BIN_PATH);
+  return {
+    name: 'shell',
+    status: binOk ? 'ok' : 'warn',
+    detail: 'shell: ' + shellNote + '; binary: ' + BIN_PATH + (binOk ? '' : ' (missing)') + '; completion: slimout completion <bash|zsh|fish>',
+  };
+}
+
 function checkRedactionPatterns() {
   return {
     name: 'redaction',
@@ -214,11 +270,14 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkTokenizer);
   attempt(() => checkConfig(workdir));
   attempt(() => checkStatsDir(workdir));
+  attempt(() => checkRawDir(workdir));
   attempt(() => checkPlugins(config, workdir));
   attempt(checkParsers);
   attempt(() => checkCorpusManifest(root));
   attempt(checkRedactionPatterns);
   attempt(() => checkIntegrations(workdir));
+  attempt(() => checkEvidence(root));
+  attempt(checkShellIntegration);
 
   const anyFail = rows.some((r) => r.status === 'fail');
   return { cwd: workdir, rows, anyFail };

@@ -44,7 +44,28 @@ function slimoutFilter(output, argvHint) {
   // ships — per-call strength from learned thresholds, passthrough when the
   // evidence says filtering is unsafe.
   const r = api.filterOutput({ output, exitCode: 1, argv: argvHint, level: 'adaptive' });
-  return r.output;
+  return { output: r.output, omissions: r.omissions || [], recovery: r.recovery || null };
+}
+
+// Token accounting for the Effective Context Reduction metric
+// (benchmark/study-metrics.js). chars/4 unless the tokenizer is loaded.
+let _countTokens = null;
+function tokCount(s) {
+  if (_countTokens === null) {
+    try { _countTokens = require('../src/tokens').countTokens; }
+    catch { _countTokens = (x) => Math.round(String(x).length / 4); }
+  }
+  return _countTokens(s);
+}
+
+// A recovery request: {"expand": "ref"} or {"command": "slimout expand <ref> ..."}
+function extractExpand(action) {
+  if (!action || typeof action !== 'object') return null;
+  if (typeof action.expand === 'string' && action.expand.trim()) return { ref: action.expand.trim(), lines: null };
+  const cmd = typeof action.command === 'string' ? action.command.trim() : '';
+  const m = /^slimout\s+expand\s+(\S+)(?:\s+--lines\s+(\d+:\d+))?/.exec(cmd);
+  if (m) return { ref: m[1], lines: m[2] || null };
+  return null;
 }
 
 const os = require('os');
@@ -116,6 +137,13 @@ async function runMiniAgent(opts) {
   // the agent thrashing — unparseable replies, repeated commands, empty
   // actions. The first retrying turn itself is NOT counted; its successors are.
   let recoveryTokens = 0;
+  // Effective Context Reduction terms (benchmark/study-metrics.js): tokens
+  // retrieved through `slimout expand`, and full rerun cost.
+  let expandedTokens = 0;
+  let expandedChars = 0;
+  let expansionRequests = 0;
+  let rerunTokens = 0;
+  let reruns = 0;
   let sawRetry = false;
   let costUsd = 0;
   let toolCalls = 0;
@@ -156,6 +184,32 @@ async function runMiniAgent(opts) {
       break;
     }
     const command = String(action.command || '').slice(0, 500);
+    // ── recovery request: an agent asking for omitted raw text ──
+    const expandReq = extractExpand(action);
+    if (expandReq) {
+      toolCalls++;
+      let recovered;
+      try {
+        recovered = require('../src/recover').expand(workspace, expandReq.ref,
+          expandReq.lines ? { lines: expandReq.lines.split(':').map(Number) } : {});
+      } catch (e) {
+        recovered = { ok: false, code: 'error', message: String(e.message || e) };
+      }
+      const text = recovered.ok ? recovered.text : `[slimout] recovery failed: ${recovered.code}: ${recovered.message}`;
+      const tokenCost = tokCount(text);
+      // The cost of retrieval is charged to the arm that asked for it. In the
+      // slimout arm this is the "expanded output retrieved later" term of
+      // Effective Context Reduction.
+      if (arm === 'slimout') {
+        expandedTokens += tokenCost;
+        expandedChars += text.length;
+        expansionRequests++;
+      } else {
+        recoveryTokens += tokenCost;
+      }
+      history.push({ command: `slimout expand ${expandReq.ref}${expandReq.lines ? ' --lines ' + expandReq.lines : ''}`, code: recovered.ok ? 0 : 1, output: text });
+      continue;
+    }
     if (!command) { retries++; sawRetry = true; continue; }
     if (seenCommands.has(command)) { retries++; sawRetry = true; }
     seenCommands.set(command, (seenCommands.get(command) || 0) + 1);
@@ -164,7 +218,10 @@ async function runMiniAgent(opts) {
     const r = sh(command, workspace);
     let output = `[${Math.round((Date.now() - t0) / 100) / 10}s] exit ${r.code}\n${r.output}`;
     // ── THE TREATMENT ──
-    if (arm === 'slimout') output = slimoutFilter(output, [...argvHint, ...command.split(/\s+/)]);
+    if (arm === 'slimout') {
+      const filtered = slimoutFilter(output, [...argvHint, ...command.split(/\s+/)]);
+      output = filtered.output;
+    }
     history.push({ command, code: r.code, output });
   }
 
@@ -180,6 +237,13 @@ async function runMiniAgent(opts) {
       outputTokens,
       recoveryTokens,
       recoveryTokensEstimated: true,
+      // Effective Context Reduction terms (benchmark/study-metrics.js):
+      // effectiveTokens = initial + expanded + rerun.
+      expandedTokens,
+      expandedChars,
+      expansionRequests,
+      rerunTokens,
+      reruns,
       costUsd,
       wallClockMs: Date.now() - started,
       model,

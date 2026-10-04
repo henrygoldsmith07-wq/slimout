@@ -279,14 +279,18 @@ function computeProvenance(docs, override) {
       corpusVersion: override.corpusVersion != null ? String(override.corpusVersion) : 'unknown',
     };
   }
+  // The artifact's OWN provenance is the runtime it was generated from — that
+  // is what the freshness gate attributes it to. Embedding a source document's
+  // older commit here made dashboard.json permanently unattributable to its
+  // own generation (it kept reporting a weeks-old commit no matter when it
+  // was regenerated), which blocked the strict release gate forever. Source
+  // documents' commits are preserved separately for transparency.
   const embedded = (docs.paired && docs.paired.provenance) || (docs.evidence && docs.evidence.provenance) || {};
   return {
-    slimoutCommit: embedded.slimoutCommit != null ? String(embedded.slimoutCommit)
-      : safeGetter(getSlimoutCommit, 'unknown'),
-    benchmarkVersion: embedded.benchmarkVersion != null ? String(embedded.benchmarkVersion)
-      : safeGetter(getBenchmarkVersion, 'unknown'),
-    corpusVersion: embedded.corpusVersion != null ? String(embedded.corpusVersion)
-      : safeGetter(getCorpusVersion, 'unknown'),
+    slimoutCommit: safeGetter(getSlimoutCommit, 'unknown'),
+    benchmarkVersion: safeGetter(getBenchmarkVersion, 'unknown'),
+    corpusVersion: safeGetter(getCorpusVersion, 'unknown'),
+    sourceDocCommit: embedded.slimoutCommit != null ? String(embedded.slimoutCommit) : null,
   };
 }
 

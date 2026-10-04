@@ -1,12 +1,12 @@
 {
-  "parserBehaviorVersion": "1.3.0",
+  "parserBehaviorVersion": "2.0.0",
   "results": [
     {
       "exitCode": 0,
       "parser": "pm",
       "rawChars": 202,
-      "emittedChars": 30,
-      "output": "✓ pm — ok (5 lines suppressed)"
+      "emittedChars": 73,
+      "output": "✓ pm — ok (5 lines suppressed)\n… 5 lines omitted [slimout:9c65d248:L1-L5]"
     },
     {
       "exitCode": 1,

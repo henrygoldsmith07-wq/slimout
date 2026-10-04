@@ -44,3 +44,50 @@ Discordant pairs get taxonomy classification + deep review at checkpoints,
 but findings design the NEXT study version — they never touch the locked
 treatment midstream. Confirmed compression-caused failures become regression
 fixtures under `test/fixtures/compression-failures/`.
+
+## Effective Context Reduction (primary efficiency metric)
+
+Compression % is a vanity number: a compressor that drops the line the agent
+needs looks excellent until the agent re-runs the command or asks for the
+dropped text. The efficiency metric that matters counts both.
+
+```
+effectiveTokens(arm) =
+    initial output tokens the agent received
+  + tokens retrieved later through `slimout expand` / expand_reference
+  + tokens of any Slimout-attributable rerun (a rerun's FULL output counts)
+
+effectiveReduction% = 1 - effectiveTokens(slimout) / tokens(raw)
+```
+
+Both arms are accounted identically: a raw-arm rerun costs its full output too.
+A rerun is **Slimout-attributable** when it follows a recovery request or an
+expansion-unavailable fallback (recorded as `expandUnavailable`, charged as a
+rerun-equivalent so the cost is never silently dropped); a plain task retry is
+charged to whichever arm ran it under the same rule in both arms.
+
+Implementation: `benchmark/study-metrics.js` (`effectiveTokens`,
+`aggregateArm`, `compareArms`). It reads the `.slimout/stats.json` rows the
+CLI records (`commands` entries with `rawChars`, `emittedChars`,
+`expandedChars`, `expansionRequests`, `reruns`, `effectiveChars`) through one
+reader (`readStatsRows`) and nothing else.
+
+Secondary metrics recorded per task and aggregated: total agent input tokens,
+total output tokens, tool calls, retries, wall-clock time, cost (via
+`benchmark/cost.js`), raw-output recovery requests, % of tasks requiring
+expansion, and the amount of expanded content retrieved.
+
+## Infrastructure-failure exclusions
+
+Provider rate limits, provider outages, malformed provider responses and
+harness crashes (`benchmark/study-metrics.js` `EXCLUSION_CODES`) are **excluded
+with a recorded reason, never classified as task failures**. They say nothing
+about whether compression preserved task-solvable information. Rules:
+
+- both arms apply identical exclusion rules;
+- a task excluded in either arm leaves the **paired** comparison, so the
+  denominator stays honest in both directions;
+- every aggregate reports exclusion counts and reasons;
+- `classifyInfraFailure` is conservative: anything it does not recognise runs
+  as a real task outcome, and a task that simply failed to solve is never
+  excluded.

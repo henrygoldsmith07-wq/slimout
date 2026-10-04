@@ -1,7 +1,7 @@
 {
   "name": "slimout",
   "version": "0.4.0",
-  "description": "AI-agent tool-output compression — filters noisy command output to what an LLM agent needs: per-tool parsers (20+ tool families), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, preservation guarantees",
+  "description": "Evidence-driven tool-output compression for AI coding agents — compress first, retrieve only if needed. Per-tool parsers, failure-field retention guarantees, and recoverable omission references (slimout expand/search/inspect) across CLI, API and MCP.",
   "license": "MIT",
   "author": "henrygoldsmith07-wq",
   "repository": {
@@ -41,7 +41,7 @@
     "mcp/"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node scripts/run-tests.cjs",
     "mcp": "node bin/slimout.js mcp",
     "release-notes": "node scripts/release-notes.mjs",
     "bench:mem": "node benchmark/mem.js",
@@ -52,6 +52,7 @@
     "benchmark:retention": "node benchmark/retention.js",
     "benchmark:retention-fields": "node benchmark/retention-fields.js --write",
     "benchmark:perf": "node benchmark/perf.js",
+    "benchmark:sizing": "node benchmark/sizing.js --write",
     "benchmark:corpus": "node benchmark/corpus-builder.js",
     "benchmark:families": "node benchmark/families.js",
     "benchmark:detection": "node benchmark/detection.js",
@@ -59,7 +60,7 @@
     "benchmark:levels": "node benchmark/levels.js --count=300 --write",
     "benchmark:evidence": "node benchmark/evidence.js --write",
     "benchmark:thresholds": "node benchmark/thresholds.js --write",
-    "prepublishOnly": "npm run type-check && npm test && node benchmark/run.js && node benchmark/detection.js",
+    "prepublishOnly": "npm run type-check && npm test && node scripts/release-gates.cjs && node benchmark/run.js && node benchmark/detection.js",
     "type-check": "tsc --noEmit",
     "fresh": "node scripts/evidence-freshness.js --strict",
     "verify": "npm run type-check && npm test && npm run fresh && node benchmark/run.js && node benchmark/families.js && node benchmark/detection.js && node benchmark/agent-solve.js && node benchmark/retention.js && node benchmark/retention-fields.js && node benchmark/paired.js --count=250 && node benchmark/levels.js --count=250 && node benchmark/thresholds.js && node benchmark/agent-live.js && node benchmark/evidence.js && npm pack --dry-run"

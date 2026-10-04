@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:48:43.828Z",
+  "generatedAt": "2026-10-03T20:44:17.899Z",
   "provenance": {
-    "slimoutCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
-    "slimoutShortCommit": "2511112",
+    "slimoutCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
+    "slimoutShortCommit": "950e18a",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
+    "repositoryCommit": "950e18ab3f5bd95c774985bd19d2a4f901172d63",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -17,11 +17,11 @@
       "osType": "Windows_NT",
       "cpus": 4,
       "totalMemMB": 16322,
-      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:48:43.828Z",
+    "executionDate": "2026-10-03T20:44:17.899Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "levels"
   },
@@ -47,15 +47,15 @@
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
-        "avgReduction": 98,
-        "totalLatencyRaw": 7971.546999999996,
-        "totalLatencySlimout": 2049.3358000000144,
-        "avgLatencyRaw": 26.57182333333332,
-        "avgLatencySlimout": 6.8311193333333815
+        "rawToolTokens": 917874,
+        "slimoutToolTokens": 24881,
+        "avgRawTokens": 3060,
+        "avgSlimoutTokens": 83,
+        "avgReduction": 97,
+        "totalLatencyRaw": 15.294300000005478,
+        "totalLatencySlimout": 3703.9677999999944,
+        "avgLatencyRaw": 0.05098100000001826,
+        "avgLatencySlimout": 12.346559333333316
       },
       "equivalence": {
         "n": 300,
@@ -75,9 +75,9 @@
         "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 892993,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 892993
       },
       "losses": []
     },
@@ -100,15 +100,15 @@
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
-        "avgReduction": 98,
-        "totalLatencyRaw": 4969.57120000002,
-        "totalLatencySlimout": 2396.081500000015,
-        "avgLatencyRaw": 16.5652373333334,
-        "avgLatencySlimout": 7.9869383333333825
+        "rawToolTokens": 917874,
+        "slimoutToolTokens": 24881,
+        "avgRawTokens": 3060,
+        "avgSlimoutTokens": 83,
+        "avgReduction": 97,
+        "totalLatencyRaw": 2.9714999999878273,
+        "totalLatencySlimout": 4203.0436999999865,
+        "avgLatencyRaw": 0.009904999999959424,
+        "avgLatencySlimout": 14.010145666666622
       },
       "equivalence": {
         "n": 300,
@@ -128,9 +128,9 @@
         "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 892993,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 892993
       },
       "losses": []
     },
@@ -153,15 +153,15 @@
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
-        "avgReduction": 98,
-        "totalLatencyRaw": 6563.71239999996,
-        "totalLatencySlimout": 3423.941600000013,
-        "avgLatencyRaw": 21.879041333333202,
-        "avgLatencySlimout": 11.41313866666671
+        "rawToolTokens": 917874,
+        "slimoutToolTokens": 24881,
+        "avgRawTokens": 3060,
+        "avgSlimoutTokens": 83,
+        "avgReduction": 97,
+        "totalLatencyRaw": 4.272700000008626,
+        "totalLatencySlimout": 4306.154300000011,
+        "avgLatencyRaw": 0.014242333333362087,
+        "avgLatencySlimout": 14.353847666666704
       },
       "equivalence": {
         "n": 300,
@@ -181,9 +181,9 @@
         "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 892993,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 892993
       },
       "losses": []
     }

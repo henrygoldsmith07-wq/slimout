@@ -1,7 +1,7 @@
 # SLIMOUT compression levels — conservative vs balanced vs aggressive
 
-Generated: 2026-09-28T13:48:43.828Z
-SLIMOUT commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
+Generated: 2026-10-03T20:44:17.899Z
+SLIMOUT commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 Benchmark version: 0.4.0
 Corpus version: corpus-1146-4b00ddbc
 Operating system: Windows_NT 10.0.19045 x64
@@ -12,9 +12,9 @@ Operating system: Windows_NT 10.0.19045 x64
 
 | Level | Raw success | SLIMOUT success | Difference (SLIMOUT−raw) | 90% CI | Discordant (raw-only) | Token reduction | Net tokens |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| conservative | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
-| balanced | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
-| aggressive | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 98% | +1,226,050 |
+| conservative | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +892,993 |
+| balanced | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +892,993 |
+| aggressive | 97.0% | 97.0% | 0.00 pts | -1.00 to 1.00 | 0 | 97% | +892,993 |
 
 ## Equivalence per level (TOST ±5 points)
 
@@ -28,19 +28,19 @@ Operating system: Windows_NT 10.0.19045 x64
 
 | Tool | n | Conservative red. | Balanced red. | Aggressive red. | Aggressive losses (raw-only) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| cargo | 15 | 69% | 69% | 69% | 0 |
+| cargo | 15 | 70% | 70% | 70% | 0 |
 | docker | 12 | 0% | 0% | 0% | 0 |
-| eslint | 24 | 3% | 3% | 3% | 0 |
+| eslint | 24 | 4% | 4% | 4% | 0 |
 | generic | 24 | 95% | 95% | 95% | 0 |
-| gha | 12 | 48% | 48% | 48% | 0 |
+| gha | 12 | 46% | 46% | 46% | 0 |
 | git | 12 | 0% | 0% | 0% | 0 |
 | go | 15 | 0% | 0% | 0% | 0 |
 | gradle | 12 | 0% | 0% | 0% | 0 |
-| k8s | 12 | 23% | 23% | 23% | 0 |
+| k8s | 12 | 30% | 30% | 30% | 0 |
 | maven | 12 | 0% | 0% | 0% | 0 |
-| next | 6 | 25% | 25% | 25% | 0 |
-| pm | 18 | 8% | 8% | 8% | 0 |
-| pytest | 24 | 52% | 52% | 52% | 0 |
+| next | 6 | 19% | 19% | 19% | 0 |
+| pm | 18 | 10% | 10% | 10% | 0 |
+| pytest | 24 | 53% | 53% | 53% | 0 |
 | terraform | 12 | 0% | 0% | 0% | 0 |
 | tsc | 36 | 3% | 3% | 3% | 0 |
 | vitest | 54 | 99% | 99% | 99% | 0 |
@@ -62,8 +62,8 @@ Until then: default stays "balanced". No config change ships from this file.
 ## Provenance
 
 ```
-slimout commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
+slimout commit: 950e18ab3f5bd95c774985bd19d2a4f901172d63
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-execution date: 2026-09-28T13:48:43.828Z
+execution date: 2026-10-03T20:44:17.899Z
 ```

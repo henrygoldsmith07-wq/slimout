@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-10-03T09:15:40.554Z",
+  "provenance": {
+    "slimoutCommit": "ad1c129082dae1d98fb1bc7869d9cd97f114ddfd",
+    "slimoutShortCommit": "ad1c129",
+    "benchmarkVersion": "0.4.0",
+    "corpusVersion": "corpus-1146-4b00ddbc",
+    "repositoryCommit": "ad1c129082dae1d98fb1bc7869d9cd97f114ddfd",
+    "taskId": null,
+    "model": null,
+    "modelSettings": null,
+    "environment": {
+      "node": "v24.19.0",
+      "platform": "win32",
+      "arch": "x64",
+      "osRelease": "10.0.19045",
+      "osType": "Windows_NT",
+      "cpus": 4,
+      "totalMemMB": 16322,
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
+      "ci": false
+    },
+    "operatingSystem": "Windows_NT 10.0.19045 x64",
+    "executionDate": "2026-10-03T09:15:58.070Z",
+    "nodeVersion": "v24.19.0",
+    "benchmarkName": "sizing"
+  },
+  "rows": [
+    {
+      "size": "1 KB",
+      "rawKB": 1,
+      "wallMs": 175.8422,
+      "cpuMs": 63,
+      "heapDeltaMB": 2.2641448974609375,
+      "rawChars": 1084,
+      "emittedChars": 1084,
+      "emittedTokens": 271,
+      "omissions": 0,
+      "refsChars": 0
+    },
+    {
+      "size": "10 KB",
+      "rawKB": 10,
+      "wallMs": 10.4205,
+      "cpuMs": 16,
+      "heapDeltaMB": 0.74725341796875,
+      "rawChars": 10270,
+      "emittedChars": 10270,
+      "emittedTokens": 2568,
+      "omissions": 0,
+      "refsChars": 0
+    },
+    {
+      "size": "100 KB",
+      "rawKB": 100,
+      "wallMs": 372.5754,
+      "cpuMs": 140,
+      "heapDeltaMB": 2.086151123046875,
+      "rawChars": 102406,
+      "emittedChars": 34844,
+      "emittedTokens": 8711,
+      "omissions": 159,
+      "refsChars": 0
+    },
+    {
+      "size": "1 MB",
+      "rawKB": 1024,
+      "wallMs": 5866.5206,
+      "cpuMs": 1548,
+      "heapDeltaMB": 27.783447265625,
+      "rawChars": 1048636,
+      "emittedChars": 297329,
+      "emittedTokens": 74332,
+      "omissions": 1494,
+      "refsChars": 0
+    },
+    {
+      "size": "10 MB",
+      "rawKB": 10240,
+      "wallMs": 64030.9702,
+      "cpuMs": 17734,
+      "heapDeltaMB": 25.451004028320312,
+      "rawChars": 10485774,
+      "emittedChars": 2893447,
+      "emittedTokens": 723362,
+      "omissions": 14532,
+      "refsChars": 0
+    }
+  ],
+  "problems": []
+}

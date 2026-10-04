@@ -156,27 +156,37 @@ test('field retention is not quadratic in input size', () => {
   // field across every critical line - ~10^6 searches on a 2000-line log, and
   // 1654ms of a 172ms pass. It must scale with the input, not with its square.
   //
-  // Measured directly on fieldRetention, without the surrounding pipeline, so
-  // the number is attributable.
+  // Measured as a GROWTH property, not a wall-clock number: single-shot
+  // timings on a loaded runner swing 80x on 4x input (allocator/GC noise) and
+  // flapped this gate red on healthy code. Best-of-N strips the noise layer —
+  // the minimum is the measurement the code actually costs, everything above
+  // it is scheduling. The ratio budget stays strict: quadratic code cannot
+  // pass it no matter how quiet the machine.
   const conf = require('../src/confidence');
   if (typeof conf.fieldRetention !== 'function') return; // not exported
   const small = noisyLog(1000, true);
   const large = noisyLog(4000, true);
   conf.fieldRetention(small, small); // warm
-  const t0 = process.hrtime.bigint();
-  conf.fieldRetention(small, small.slice(0, 2000));
-  const a = Number(process.hrtime.bigint() - t0) / 1e6;
-  const t1 = process.hrtime.bigint();
-  conf.fieldRetention(large, large.slice(0, 2000));
-  const b = Number(process.hrtime.bigint() - t1) / 1e6;
+  conf.fieldRetention(large, large); // warm both shapes before measuring
+  const best = (fn, n) => {
+    let min = Infinity;
+    for (let i = 0; i < n; i++) {
+      const t0 = process.hrtime.bigint();
+      fn();
+      const dt = Number(process.hrtime.bigint() - t0) / 1e6;
+      if (dt < min) min = dt;
+    }
+    return min;
+  };
+  const a = best(() => conf.fieldRetention(small, small.slice(0, 2000)), 7);
+  const b = best(() => conf.fieldRetention(large, large.slice(0, 2000)), 7);
   const ratio = b / Math.max(a, 0.05);
-  // Budget is 25x, not a tight number, and that is deliberate: the absolute
-  // cost fell from 205.7ms to 37.1ms for 4x input, but the RATIO is dominated
-  // by allocator and GC behaviour under a loaded runner. 25x still fails hard
-  // if the scan ever goes back to per-field-per-line.
+  // Budget is 25x for 4x the input — still fails hard if the scan ever goes
+  // back to per-field-per-line, while tolerating no scheduler noise at all
+  // thanks to best-of-N.
   assert.ok(ratio < 25,
     '4x the input took ' + ratio.toFixed(1) + 'x the time in fieldRetention'
-    + ' (budget 25x; ' + a.toFixed(1) + 'ms -> ' + b.toFixed(1) + 'ms)');
+    + ' (budget 25x; best-of-7 ' + a.toFixed(1) + 'ms -> ' + b.toFixed(1) + 'ms)');
 });
 
 test('compression is linear enough not to blow up on large output', () => {

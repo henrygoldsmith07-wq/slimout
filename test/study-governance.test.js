@@ -1,11 +1,16 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { tempDir as mkTemp } from './helpers/tempdir.js';
-import { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } from '../benchmark/paired-stats.js';
-import { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } from '../benchmark/freeze-study.js';
+'use strict';
+
+// CommonJS like every other test in this package: an ESM test file cannot
+// load at all on Node 18-22 (no automatic module detection there), which made
+// every supported matrix leg except Node 24 red.
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { tempDir: mkTemp } = require('./helpers/tempdir.js');
+const { outcomeTable, mcnemarExact, pairedNonInferiority, bootstrapTokenReduction } = require('../benchmark/paired-stats.js');
+const { collectFreeze, writeArtifactsManifest, verifyArtifactsManifest } = require('../benchmark/freeze-study.js');
 
 describe('paired statistics (frozen study)', () => {
   it('outcome table buckets all four cells', () => {
@@ -49,7 +54,7 @@ describe('paired statistics (frozen study)', () => {
 });
 
 describe('treatment freeze + artifact manifest', () => {
-  const ROOT = path.join(import.meta.dirname, '..');
+  const ROOT = path.join(__dirname, '..');
 
   it('collectFreeze captures identity fields from the real repo', () => {
     const f = collectFreeze({
