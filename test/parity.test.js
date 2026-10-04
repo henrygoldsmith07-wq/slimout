@@ -442,3 +442,47 @@ test('search parity: CLI and API return the same matches with source line number
   assert.equal(payload.matchCount, viaApi.matchCount);
   assert.deepEqual(payload.matches, viaApi.matches);
 });
+
+test('documented default policy surfaces agree across CLI, API and MCP', () => {
+  // The known drift: the MCP schema described slimout_filter.level as
+  // "default balanced" while the pipeline's documented default is adaptive
+  // (project config wins). A description is a product contract — if it can
+  // contradict the behaviour, users configure against a fiction. This test
+  // reads the surfaces and fails when they disagree.
+  const fs2 = require('fs');
+  const path2 = require('path');
+  const mcp = fs2.readFileSync(path2.join(__dirname, '..', 'mcp', 'server.js'), 'utf8');
+  const apiDoc = fs2.readFileSync(path2.join(__dirname, '..', 'src', 'api.js'), 'utf8');
+  const cliHelp = fs2.readFileSync(path2.join(__dirname, '..', 'src', 'cli.js'), 'utf8');
+  const readme = fs2.readFileSync(path2.join(__dirname, '..', 'README.md'), 'utf8');
+
+  // MCP must not advertise a fixed default tier; the truth is adaptive/config.
+  assert.equal(/default balanced/.test(mcp), false,
+    'MCP schema claims a balanced default; the pipeline default is adaptive/config');
+  assert.match(mcp, /default: the project config, else adaptive/);
+  // The API contract documents the same rule.
+  assert.match(apiDoc, /level.*no longer silently defaults to 'balanced'/);
+  // README and CLI help document adaptive as the default posture.
+  // README marks literals in backticks; strip them before substring matching
+  // so the assertion cannot depend on markdown formatting.
+  assert.ok(readme.split('`').join('').includes('adaptive (default'), 'README must document adaptive as the default posture');
+  assert.match(cliHelp, /adaptive/);
+});
+
+test('raw-fallback and redaction defaults agree between docs and code', () => {
+  const { RAW_FALLBACK_DEFAULTS } = require('../src/confidence');
+  const fs2 = require('fs');
+  const path2 = require('path');
+  // The help text lives inside a template literal, so quotes are backslash-
+  // escaped in the source. Normalize before matching.
+  const cliHelp = fs2.readFileSync(path2.join(__dirname, '..', 'src', 'cli.js'), 'utf8').replace(/\\"/g, '"');
+  // The help text prints the defaults; they must match the code's constants.
+  assert.ok(cliHelp.includes('"enabled": ' + String(RAW_FALLBACK_DEFAULTS.enabled)), 'help must document rawFallback.enabled');
+  assert.ok(cliHelp.includes('"maxRawChars": ' + String(RAW_FALLBACK_DEFAULTS.maxRawChars)), 'help must document rawFallback.maxRawChars');
+  assert.ok(cliHelp.includes('"minConfidence": ' + String(RAW_FALLBACK_DEFAULTS.minConfidence)), 'help must document rawFallback.minConfidence');
+  assert.ok(cliHelp.includes('"minReductionPct": ' + String(RAW_FALLBACK_DEFAULTS.minReductionPct)), 'help must document rawFallback.minReductionPct');
+  // Redaction is on by default and the API forwards that contract.
+  const api = require('../src/api');
+  const r = api.filterOutput({ output: 'token=ghp_abcdefghijklmnopqrstuvwxyz0123456789', exitCode: 0, includeTokens: false, cwd: require('path').join(__dirname, '..') });
+  assert.ok(r.output.includes('[REDACTED]') || !r.output.includes('ghp_abcdefghijklmnopqrstuvwxyz0123456789'), 'redaction must be on by default');
+});

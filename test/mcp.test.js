@@ -262,7 +262,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const secondPayload = JSON.parse(second.result.content[0].text);
-    assert.equal(secondPayload.output.trim(), root);
+    assert.equal(real(secondPayload.output.trim()), real(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });
@@ -384,7 +384,7 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
       name: 'slimout_run',
       arguments: { argv: [process.execPath, '-e', 'console.log(process.cwd())'] },
     });
-    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), root);
+    assert.equal(real(JSON.parse(run.result.content[0].text).output.trim()), real(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });

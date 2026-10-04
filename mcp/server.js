@@ -39,7 +39,7 @@ function toolDefinitions() {
           argv: { type: 'array', items: { type: 'string' }, description: 'Command argv used for tool detection' },
           output: { type: 'string', description: 'Raw command output to filter (required)' },
           exitCode: { type: 'number', description: 'Process exit code (default 1)' },
-          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default balanced)' },
+          level: { type: 'string', enum: ['safe', 'conservative', 'balanced', 'maximum', 'aggressive', 'adaptive'], description: 'Risk/compression tier (default: the project config, else adaptive — identical to CLI and slimout/api)' },
           parserName: { type: 'string', description: 'Force a parser, skipping detection' },
           redactSecrets: { type: 'boolean', description: 'Redact secrets in output (default true)' },
           cwd: { type: 'string', description: 'Project directory for config lookup (defaults to server cwd)' },
