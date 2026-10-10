@@ -638,7 +638,16 @@ function finalize(st, state) {
     try {
       const ctxmod = require('./context');
       const removedBytes = Math.max(0, rawChars - text.length);
-      const command = Array.isArray(input.argv) && input.argv.length ? input.argv.join(' ') : null;
+      // Command identity: argv when there is one, else the detected parser plus
+      // exit code. This is what makes stdin mode work — a piped run has no
+      // argv, so without this fallback `npm test | slimout err --stdin` (the
+      // single most common agent integration) could never be deduplicated
+      // against its own previous run. Parser+exit is deliberately coarse: two
+      // runs of the same test suite share both, which is exactly the repetition
+      // worth detecting, and the reference makes any mismatch recoverable.
+      const command = Array.isArray(input.argv) && input.argv.length
+        ? input.argv.join(' ')
+        : (input.parserName || effectiveParser.name) && `stdin:${effectiveParser.name}:${st.exitCode}`;
       let storedId = null;
       if (removedBytes > 0) {
         const ref = ctxmod.createRecoveryReference(output, {
@@ -671,7 +680,12 @@ function finalize(st, state) {
         const novelty = ctxmod.dedupeAgainstHistory(output, {
           cwd: input.cwd || process.cwd(),
           command,
-          excludeId: storedId,
+          // `excludeId` alone cannot work in a content-addressed store: an
+          // identical re-run lands on the same address, so excluding it would
+          // hide exactly the repetition worth reporting. `notAfter` is the
+          // discriminator: this run started at `st.started`, so any entry first
+          // seen at-or-after that moment is this run's own write, not history.
+          notAfter: st.started ? new Date(st.started).toISOString() : null,
           // `dedupAcrossCommands` was a documented config key that nothing read.
           // It now selects the wider search: instead of only the last run of
           // this exact command, consider any stored output that explains most of

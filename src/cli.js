@@ -1064,6 +1064,11 @@ if (sub === 'profile') {
         redacted: redactions.length > 0,
         redactions,
         rawLog: rawPath,
+        // Same recovery/novelty surface the plain-text path prints: a JSON
+        // consumer must not have to know an internal field name to find out
+        // that removed output is recoverable.
+        ...(result.recovery ? { recovery: { ref: result.recovery.ref, lines: result.recovery.lines, bytes: result.recovery.bytes } } : {}),
+        ...(result.novelty ? { novelty: result.novelty } : {}),
         output: redactedCore,
       };
       if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer: tokenizerName, latencyMs, level: effectiveLevel });
@@ -1076,6 +1081,11 @@ if (sub === 'profile') {
         const { failOpenNotice } = require('./notice');
         const notice = failOpenNotice(result, rawPath);
         if (notice) console.log(notice);
+        // Make recovery and novelty discoverable: without this the store holds
+        // the removed bytes but nothing ever tells the agent they exist.
+        const { recoveryNotice } = require('./notice');
+        const rec = recoveryNotice(result);
+        if (rec) console.log(rec);
       }
       if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizerName}, ${tokenizerMod.formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
       if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);

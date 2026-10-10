@@ -293,6 +293,14 @@ function dispatch(id, method, params) {
             redactSecrets: args.redactSecrets !== false,
             cwd: filterCwd,
           });
+          // Surface recovery on the text itself. The handle lives on the result
+          // object, but a model reads `content[0].text` — a handle it cannot
+          // see is a feature that does not exist.
+          if (result && result.recovery) {
+            const { recoveryNotice } = require('../src/notice');
+            const notice = recoveryNotice(result);
+            if (notice) result.output = `${result.output}\n\n${notice}`;
+          }
           break;
         }
         case 'slimout_run': {
@@ -369,6 +377,13 @@ function dispatch(id, method, params) {
             parser: filtered.parser,
             output: filtered.output || '(no output)',
           };
+          // Same discoverability fix as slimout_filter: the recovery handle and
+          // novelty report ride on `filtered`, but the model reads `output`.
+          {
+            const { recoveryNotice } = require('../src/notice');
+            const notice = recoveryNotice(filtered);
+            if (notice) result.output = `${result.output}\n\n${notice}`;
+          }
           break;
         }
         case 'slimout_gain': {

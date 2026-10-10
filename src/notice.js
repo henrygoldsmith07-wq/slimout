@@ -72,4 +72,82 @@ function describeRefusal(reason) {
   return 'compression would have dropped information';
 }
 
-module.exports = { failOpenNotice, describeRefusal, MIN_REDUCTION_TO_STAY_QUIET };
+/**
+ * The notice that makes recovery discoverable.
+ *
+ * WHY THIS EXISTS
+ *
+ * The store, the references and the novelty engine are worthless if the agent
+ * never learns they exist. Until this notice, the pipeline attached a
+ * `§slimout:ref:…§` handle to its result object and then dropped it on the
+ * floor: the MCP tools returned `output` without it, the CLI printed the
+ * compressed text without it, and the JSON payload omitted it. An agent using
+ * slimout had no way to know that anything had been removed, let alone that the
+ * removed bytes were one command away. The feature existed; its last mile did
+ * not.
+ *
+ * The block is bounded and appends AFTER the output, in the same style as the
+ * fail-open notice: one line for recovery, and — only when this output is
+ * mostly a repeat of something the agent has already seen — a short delta
+ * header plus the genuinely new lines. It never echoes removed content beyond
+ * those new lines, and it disappears entirely when there is nothing to report,
+ * so a healthy passthrough stays clean.
+ *
+ * @param {object} result  pipeline result (needs `recovery` / `novelty`)
+ * @param {object} [opts]
+ *   maxNewLines  cap on new lines echoed in the novelty block (default 10)
+ *   chars        include the raw→emitted char counts (default true)
+ * @returns {string} '' when there is nothing worth saying
+ */
+const DEFAULT_MAX_NEW_LINES = 10;
+
+function recoveryNotice(result, opts = {}) {
+  if (!result) return '';
+  const maxNewLines = typeof opts.maxNewLines === 'number' && opts.maxNewLines > 0
+    ? opts.maxNewLines
+    : DEFAULT_MAX_NEW_LINES;
+  const showChars = opts.chars !== false;
+
+  const parts = [];
+
+  const rec = result.recovery;
+  if (rec && rec.ref) {
+    const size = showChars && typeof result.rawChars === 'number' && typeof result.emittedChars === 'number'
+      ? ` (${result.rawChars.toLocaleString()} → ${result.emittedChars.toLocaleString()} chars) `
+      : ' ';
+    parts.push(`[slimout] ${Number(result.reductionPct) || 0}% removed${size}— full output: \`slimout expand ${rec.ref}\``);
+  }
+
+  const nov = result.novelty;
+  if (nov && (nov.status === 'near' || nov.status === 'duplicate')) {
+    const seen = typeof nov.unchangedLines === 'number' ? nov.unchangedLines : null;
+    // A byte-identical rerun has nothing new to say beyond "you have seen this",
+    // so the delta arithmetic is omitted entirely: "0 new, 0 removed of 0"
+    // would read as a bug rather than as the claim it is.
+    const identical = nov.status === 'duplicate' && !(nov.addedLines || nov.removedLines);
+    const header = `[slimout] ${typeof nov.similarity === 'number' ? Math.round(nov.similarity * 100) : '?'}% of this was already seen`
+      + (nov.previousRef ? ` (previous run: ${nov.previousRef})` : '')
+      + (!identical && seen != null
+        ? ` — ${nov.addedLines || 0} new, ${nov.removedLines || 0} removed of ${seen + (nov.addedLines || 0)}`
+        : (identical ? ' — identical to the previous run' : ''));
+    parts.push(header);
+    // New lines are the only thing the agent cannot reconstruct from what it
+    // has already seen, so they are the part worth echoing. Bounded: a run
+    // that added 400 lines must not turn the notice into a second full output.
+    const delta = typeof nov.delta === 'string' ? nov.delta.split('\n') : [];
+    const start = delta.indexOf('New lines:');
+    if (start !== -1) {
+      const newLines = delta.slice(start + 1).filter((l) => l.trim());
+      if (newLines.length) {
+        parts.push(...newLines.slice(0, maxNewLines).map((l) => `${l}`));
+        if (newLines.length > maxNewLines) {
+          parts.push(`  … ${newLines.length - maxNewLines} more new line(s) — slimout expand ${nov.previousRef || ''} for everything`);
+        }
+      }
+    }
+  }
+
+  return parts.join('\n');
+}
+
+module.exports = { failOpenNotice, describeRefusal, recoveryNotice, MIN_REDUCTION_TO_STAY_QUIET, DEFAULT_MAX_NEW_LINES };

@@ -137,12 +137,18 @@ function dedupeAgainstHistory(rawText, options = {}) {
     // catches the same information arriving through a different tool (a `cat`
     // of a file the agent already read with `rg`, a `git show` of a commit
     // already seen in `git log -p`).
-    let previous = store.findPrevious(command, options.excludeId);
+    //
+    // `notAfter` excludes this run's own just-written entry: a content-addressed
+    // store collapses identical content onto one address, so the only reliable
+    // line between "history" and "this run" is the time the run started.
+    let previous = store.findPrevious(command, options.notAfter);
     let basis = previous ? 'same-command' : null;
 
     if (!previous && options.crossCommand) {
+      const cutoff = options.notAfter ? Date.parse(options.notAfter) : null;
       for (const meta of store.list({ limit: 50 })) {
-        if (meta.id === options.excludeId || meta.present === false) continue;
+        if (meta.present === false) continue;
+        if (cutoff != null && Date.parse(meta.createdAt) >= cutoff) continue;
         const candidate = store.get(meta.id);
         if (candidate == null) continue;
         const probe = assessNovelty(candidate, text, { threshold: options.threshold });
