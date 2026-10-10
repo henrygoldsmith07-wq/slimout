@@ -157,6 +157,49 @@ function checkRedactionPatterns() {
   };
 }
 
+/**
+ * Recovery store health.
+ *
+ * Recovery is opt-in (storage only happens when .slimout/ exists), so 'warn'
+ * rather than 'fail' when it is off: an uninitialized project is a valid
+ * configuration, not a broken one. But a store that EXISTS and is unhealthy —
+ * blobs whose content no longer matches their address, or references whose
+ * content was evicted — is worth surfacing, because the agent has been given
+ * handles it cannot resolve.
+ */
+function checkRecoveryStore(cwd) {
+  const slimoutDir = findSlimoutDir(cwd);
+  if (!fs.existsSync(slimoutDir)) {
+    return { name: 'recovery', status: 'warn', detail: 'storage not opted in — run `slimout init` to make removed output recoverable' };
+  }
+  let store;
+  try {
+    store = new (require('./context/store').ContextStore)({ cwd });
+  } catch (e) {
+    return { name: 'recovery', status: 'fail', detail: `store unavailable: ${e.message}` };
+  }
+  const entries = store.list({ limit: 200 });
+  if (!entries.length) {
+    return { name: 'recovery', status: 'ok', detail: 'enabled, empty (nothing removed yet)' };
+  }
+  const evicted = entries.filter((e) => e.present === false).length;
+  let corrupt = 0;
+  for (const e of entries) {
+    if (e.present === false) continue;
+    try {
+      const blob = require('fs').readFileSync(require('path').join(store.dir, `${e.id}.txt`), 'utf8');
+      if (require('./context/store').shortId(blob) !== e.id) corrupt++;
+    } catch { corrupt++; }
+  }
+  if (corrupt > 0) {
+    return { name: 'recovery', status: 'fail', detail: `${corrupt} of ${entries.length} reference(s) failed integrity check — those handles will not resolve` };
+  }
+  if (evicted > 0) {
+    return { name: 'recovery', status: 'warn', detail: `${entries.length} reference(s), ${evicted} evicted to stay within the store budget` };
+  }
+  return { name: 'recovery', status: 'ok', detail: `${entries.length} reference(s) verified` };
+}
+
 function checkIntegrations(cwd) {
   const { detectAgents, inspectAgents } = require('./integrations');
   const detected = detectAgents({ cwd }).filter((d) => d.detected).map((d) => d.id);
@@ -218,6 +261,7 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkParsers);
   attempt(() => checkCorpusManifest(root));
   attempt(checkRedactionPatterns);
+  attempt(() => checkRecoveryStore(workdir));
   attempt(() => checkIntegrations(workdir));
 
   const anyFail = rows.some((r) => r.status === 'fail');

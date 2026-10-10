@@ -204,19 +204,40 @@ class ContextStore {
       if (!fs.existsSync(blobPath)) {
         atomicWrite(blobPath, content, 0o600);
       }
-      const metaPath2 = metaPath;
-      atomicWrite(metaPath2, JSON.stringify({
+      // FIRST-SEEN timestamps, deliberately not overwritten.
+      //
+      // The address is content-derived, so a byte-identical re-run of the same
+      // command lands on the same id. Overwriting the meta file would renew
+      // `createdAt` and erase the one signal that distinguishes "the agent saw
+      // this before" from "this run just wrote it" — which is exactly what the
+      // novelty check needs to know. So an existing meta file is left untouched
+      // (a repeated put of identical content is a no-op by definition), and
+      // only `timesSeen` advances, best-effort.
+      let existingMeta = null;
+      try { existingMeta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch { existingMeta = null; }
+      const record = {
         id,
         bytes: Buffer.byteLength(content, 'utf8'),
         lines: content.split('\n').length,
-        createdAt: new Date().toISOString(),
+        createdAt: existingMeta && existingMeta.createdAt
+          ? existingMeta.createdAt
+          : (meta.seenAt || new Date().toISOString()),
         project: projectKey(this.cwd),
         kind: meta.kind || 'output',
-        command: meta.command || null,
+        command: meta.command || existingMeta && existingMeta.command || null,
         parser: meta.parser || null,
         exitCode: typeof meta.exitCode === 'number' ? meta.exitCode : null,
         note: meta.note || null,
-      }, null, 2) + '\n', 0o600);
+      };
+      if (existingMeta) {
+        // Same address, possibly a new observation: keep the original createdAt
+        // and any richer fields the earlier write carried. `timesSeen` is the
+        // only counter allowed to move, and it moves only when the command
+        // matches (a different command landing on the same content is a
+        // cross-tool hit, not a repeat of this one).
+        record.timesSeen = (existingMeta.timesSeen || 1) + (existingMeta.command && meta.command && existingMeta.command === meta.command ? 1 : 0);
+      }
+      atomicWrite(metaPath, JSON.stringify(record, null, 2) + '\n', 0o600);
       this.evictIfNeeded();
       return formatRef(id);
     } catch {
@@ -288,19 +309,30 @@ class ContextStore {
   }
 
   /**
-   * The most recent stored output for the same command, other than `excludeId`.
+   * The most recent stored output for the same command, strictly BEFORE
+   * `notAfter` when given.
    *
    * This is what makes deduplication possible without a second index: the meta
    * files already record `command` and `createdAt`, so the history IS the store.
    * One source of truth means the two can never disagree about what the agent
    * has already been shown.
+   *
+   * `notAfter` is the discriminator between history and this run's own write.
+   * A content-addressed store collapses byte-identical output onto one address,
+   * so an id-based exclusion cannot tell "the agent saw this before" from "this
+   * run just stored it" — but a timestamp can: the caller passes the moment it
+   * started, and anything first-seen at or after that moment is its own write,
+   * not prior context. Byte-identical re-runs therefore DO find their previous
+   * self (the entry predates this run), which is the repetition worth reporting.
    */
-  findPrevious(command, excludeId) {
+  findPrevious(command, notAfter) {
     if (!command) return null;
     const wanted = String(command);
+    const cutoff = notAfter ? Date.parse(notAfter) : null;
     for (const meta of this.list({ limit: 200 })) {
-      if (meta.id === excludeId) continue;
-      if (meta.command === wanted && meta.present !== false) return meta;
+      if (meta.command !== wanted || meta.present === false) continue;
+      if (cutoff != null && Date.parse(meta.createdAt) >= cutoff) continue;
+      return meta;
     }
     return null;
   }
