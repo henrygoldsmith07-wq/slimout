@@ -66,14 +66,42 @@ test('fields confined to passing-noise lines are vacuous, not lost', () => {
   assert.equal(fieldRetention(noiseOnly, ''), 1);
 });
 
-test('empty or signal-free raw is vacuously confident', () => {
-  assert.deepEqual(computeConfidence({ rawText: '', emittedText: '' }), {
-    confidence: 1,
-    details: { criticalCoverage: 1, fieldRetention: 1 },
-  });
+test('empty or signal-free raw is vacuously confident, and says so', () => {
+  const empty = computeConfidence({ rawText: '', emittedText: '' });
+  assert.equal(empty.confidence, 1);
+  assert.deepEqual(empty.details, { criticalCoverage: 1, fieldRetention: 1 });
+  // The score is unchanged — `src/thresholds.json` was learned by sweeping this
+  // value alone, so altering its meaning would silently invalidate the artifact
+  // every adaptive decision depends on. What is new is that the empty case is
+  // now DETECTABLE instead of indistinguishable from a perfect result.
+  assert.equal(empty.measurable, false, 'no scored lines exist, so 1.00 is not evidence');
+  assert.equal(empty.criticalLinesFound, 0);
+
   const noisy = Array.from({ length: 30 }, (_, i) => `compiling module-${i} done`).join('\n');
   const c = computeConfidence({ rawText: noisy, emittedText: '' });
   assert.equal(c.details.criticalCoverage, 1); // no scored lines exist to lose
+  assert.equal(c.measurable, false);
+
+  // The regression this flag exists for: a `git diff` has no error-shaped lines,
+  // so it was reported at confidence 1.00 while being reduced to
+  // `✓ passed (N lines suppressed)` — total loss at full certainty.
+  const diff = [
+    'diff --git a/src/a.ts b/src/a.ts',
+    '--- a/src/a.ts',
+    '+++ b/src/a.ts',
+    '@@ -10,7 +10,7 @@',
+    '-  const x: number = "oops";',
+    '+  const x: number = 1;',
+  ].join('\n');
+  const destroyed = computeConfidence({ rawText: diff, emittedText: '✓ passed (5 lines suppressed)' });
+  assert.equal(destroyed.confidence, 1, 'score is deliberately unchanged');
+  assert.equal(destroyed.measurable, false, 'but the caller can now tell this 1.00 means nothing');
+
+  // A real failure, by contrast, is measurable.
+  const failing = 'FAIL src/a.test.ts > boom\nAssertionError: expected 1 to equal 2';
+  const real = computeConfidence({ rawText: failing, emittedText: failing });
+  assert.equal(real.measurable, true);
+  assert.ok(real.criticalLinesFound > 0);
 });
 
 test('coverage considers exactly the top-K scored lines', () => {

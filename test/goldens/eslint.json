@@ -1,12 +1,12 @@
 {
-  "parserBehaviorVersion": "1.3.0",
+  "parserBehaviorVersion": "1.4.0",
   "results": [
     {
       "exitCode": 0,
       "parser": "eslint",
       "rawChars": 182,
-      "emittedChars": 66,
-      "output": "3:10  error  'x' is defined but never used          no-unused-vars"
+      "emittedChars": 182,
+      "output": "C:\\repo\\src\\a.js\n  3:10  error  'x' is defined but never used          no-unused-vars\n  7:1   error  Missing semicolon                       semi\n\n✖ 2 problems (2 errors, 0 warnings)"
     },
     {
       "exitCode": 1,

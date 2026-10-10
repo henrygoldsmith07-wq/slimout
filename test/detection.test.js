@@ -23,9 +23,38 @@ test('detection: bun test routes to vitest', () => {
   assert.equal(pickParser(['bun', 'test'], out), PARSERS.vitest);
 });
 
-test('detection: git diff output stays generic (git parser is for conflicts)', () => {
+// This test previously asserted that `git diff` stays on the generic parser,
+// "because the git parser is for conflicts". That was true of the code and false
+// of the product: `git diff` exits 0, carried no error-shaped lines, and was
+// therefore reduced by the generic success branch to
+// `✓ passed (6 lines suppressed)` — every changed line destroyed at a reported
+// reduction, with the confidence metric reporting 1.00 because there was
+// nothing in a diff for it to recognise.
+//
+// Diffs now have their own parser and their own sniffing rule. The `git` parser
+// is still reached for conflicts (see below), which is what this test was
+// originally guarding.
+test('detection: git diff routes to the diff parser, not generic or the conflict parser', () => {
   const out = 'diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -10,7 +10,7 @@\n-  const x: number = "oops";\n+  const x: number = 1;';
-  assert.equal(pickParser(['git', 'diff'], out), PARSERS.generic);
+  assert.equal(pickParser(['git', 'diff'], out), PARSERS.diff);
+  // Sniffed from the document when argv says nothing useful.
+  assert.equal(pickParser(['some-wrapper'], out), PARSERS.diff);
+});
+
+test('detection: merge conflicts still route to the git conflict parser', () => {
+  const out = 'Auto-merging index.js\nCONFLICT (content): Merge conflict in index.js';
+  assert.equal(pickParser(['git', 'merge', 'feature/x'], out), PARSERS.git);
+});
+
+test('detection: search results route to the search parser', () => {
+  const out = 'src/a.ts:12:  const x = f();\nsrc/b.ts:3:  return f(y);';
+  assert.equal(pickParser(['rg', '-n', 'f('], out), PARSERS.search);
+  assert.equal(pickParser(['some-wrapper'], out), PARSERS.search);
+});
+
+test('detection: git status routes to the status parser', () => {
+  const out = 'On branch main\nChanges not staged for commit:\n        modified:   src/a.ts';
+  assert.equal(pickParser(['git', 'status'], out), PARSERS.status);
 });
 
 test('detection: npm ci routes to pm even with npm error output', () => {

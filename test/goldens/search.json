@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.4.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "search",
+      "rawChars": 178,
+      "emittedChars": 178,
+      "output": "src/api/handler.ts:12:  const user = await getUserById(id);\nsrc/api/handler.ts:48:  return getUserById(payload.userId);\nsrc/lib/repo.ts:7:  getUserById: (id) => db.users.get(id),"
+    },
+    {
+      "exitCode": 1,
+      "parser": "search",
+      "rawChars": 178,
+      "emittedChars": 178,
+      "output": "src/api/handler.ts:12:  const user = await getUserById(id);\nsrc/api/handler.ts:48:  return getUserById(payload.userId);\nsrc/lib/repo.ts:7:  getUserById: (id) => db.users.get(id),"
+    }
+  ]
+}

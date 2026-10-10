@@ -136,7 +136,7 @@ test('mcp server: advertises the 2026 modern era through server/discover', async
     const list = await s.request('tools/list', {
       _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
     });
-    assert.equal(list.result.tools.length, 4);
+    assert.equal(list.result.tools.length, 9);
     assert.equal(
       list.result._meta['io.modelcontextprotocol/serverInfo'].name,
       'slimout'
@@ -166,19 +166,31 @@ test('mcp server: negotiates supported handshake versions and falls back to late
   } finally { await s.stop(); }
 });
 
-test('mcp server: tools/list exposes exactly the four slimout tools', async () => {
+test('mcp server: tools/list exposes the slimout tools incl. context intelligence', async () => {
   const s = startServer();
   try {
     await s.request('initialize', {});
     s.notify('notifications/initialized');
     const res = await s.request('tools/list', {});
     const names = res.result.tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ['slimout_filter', 'slimout_gain', 'slimout_run', 'slimout_version']);
+    assert.deepEqual(names, [
+      'slimout_context',
+      'slimout_expand',
+      'slimout_filter',
+      'slimout_gain',
+      'slimout_importance',
+      'slimout_profile',
+      'slimout_run',
+      'slimout_search',
+      'slimout_version',
+    ]);
     for (const t of res.result.tools) assert.equal(t.inputSchema.type, 'object');
     const filterTool = res.result.tools.find((t) => t.name === 'slimout_filter');
     const gainTool = res.result.tools.find((t) => t.name === 'slimout_gain');
+    const expandTool = res.result.tools.find((t) => t.name === 'slimout_expand');
     assert.ok(filterTool.inputSchema.properties.cwd);
     assert.ok(gainTool.inputSchema.properties.cwd);
+    assert.ok(expandTool.inputSchema.properties.ref);
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('safe'));
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('maximum'));
     assert.ok(filterTool.inputSchema.properties.level.enum.includes('adaptive'));

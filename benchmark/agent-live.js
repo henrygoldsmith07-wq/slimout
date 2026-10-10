@@ -31,12 +31,45 @@ Needles to find (exact substrings): ${needles.join(' | ')}
 Reply with one line per needle: the needle text if present, else "MISSING: <needle>". No other text.`;
 }
 
+/**
+ * Score a model's needle report.
+ *
+ * The previous implementation could not fail. Its shape was:
+ *
+ *   if (contains(needle) && !contains('missing: ' + needle)) found++
+ *   else if (contains(needle)) found++
+ *
+ * The `else if` re-admitted exactly the case the first branch excluded: the
+ * string `MISSING: FAIL` does contain `FAIL`, so a model that reported every
+ * needle as missing scored a perfect 3/3. Every arm of every run therefore
+ * looked successful, and a comparison built on this number could only ever
+ * conclude "no degradation" — the one conclusion the harness exists to test.
+ *
+ * Correct logic: a needle reported as MISSING is missing, and only otherwise
+ * does its presence count. Parsed per line so a single MISSING line does not
+ * suppress a needle that another line legitimately reports.
+ */
 function scoreLiveResponse(text, needles) {
-  const lower = String(text).toLowerCase();
+  const raw = String(text == null ? '' : text);
+  const lines = raw.split('\n');
+
+  // Normalised "missing: <needle>" probes, computed once per needle.
+  const isMissing = (needle) => {
+    const n = String(needle).toLowerCase();
+    return lines.some((line) => {
+      const l = line.toLowerCase();
+      const idx = l.indexOf('missing');
+      if (idx === -1) return false;
+      // Only the text after the MISSING marker matters, so a line that merely
+      // quotes the word "missing" elsewhere cannot mark a needle absent.
+      return l.slice(idx).includes(n);
+    });
+  };
+
   let found = 0;
-  for (const n of needles) {
-    if (lower.includes(String(n).toLowerCase()) && !lower.includes(`missing: ${String(n).toLowerCase()}`)) found++;
-    else if (String(text).includes(String(n))) found++;
+  for (const needle of needles) {
+    if (isMissing(needle)) continue;
+    if (raw.toLowerCase().includes(String(needle).toLowerCase())) found++;
   }
   return found;
 }
@@ -129,6 +162,14 @@ function renderMarkdown(results, meta) {
   } else {
     lines.push('> Each case sends the same prompt to each model with raw vs SLIMOUT output; success = model listed all fixNeedles. Latency and usage are from the provider response. Multi-tier comparison shows whether compression safety differs by model capability.');
     lines.push('');
+    // Stated in the artifact itself, because a reader who takes these numbers as
+    // task-success evidence would be over-reading them. The prompt names the
+    // needles, so this measures whether the model can FIND given substrings in
+    // the output — a retrieval precondition. It is a real signal (a needle that
+    // was compressed away cannot be found) but it is not "the agent solved the
+    // task", and the two must not be conflated.
+    lines.push('> **What this measures**: needle retrieval under compression, not task completion. The prompt lists the needles to find, so a high score means the information survived and was locatable. It does NOT establish that an agent would have solved the task, because the model is told what to look for and is never asked to act on it. Treat this as a necessary precondition; `agent-solve.js` covers the deterministic case, and a true task-success study needs a harness that withholds the needles and grades the fix.');
+    lines.push('');
   }
   lines.push('| Case | Kind | Model/Provider | Tier | Success | Latency | Needles |');
   lines.push('| --- | --- | --- | --- | --- | --- | --- |');
@@ -160,7 +201,41 @@ function renderMarkdown(results, meta) {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Prove the scorer can distinguish a good arm from a bad one before trusting it.
+ *
+ * This runs at the start of every live benchmark. It exists because the scorer
+ * once returned a perfect score for a model that reported every needle as
+ * MISSING, which made every result look successful. Unit tests cover that now,
+ * but a harness that produces evidence should verify its own measuring
+ * instrument at run time rather than assuming a passing test suite means the
+ * numbers it is about to emit are meaningful.
+ */
+function selfTestScorer() {
+  const needles = ['FAIL', 'AssertionError'];
+  const good = scoreLiveResponse('FAIL\nAssertionError', needles);
+  const bad = scoreLiveResponse('MISSING: FAIL\nMISSING: AssertionError', needles);
+  const partial = scoreLiveResponse('FAIL\nMISSING: AssertionError', needles);
+  const problems = [];
+  if (good !== needles.length) problems.push(`a fully-present reply scored ${good}/${needles.length}`);
+  if (bad !== 0) problems.push(`a fully-missing reply scored ${bad} instead of 0`);
+  if (partial !== 1) problems.push(`a partially-present reply scored ${partial} instead of 1`);
+  if (good <= bad) problems.push('the scorer cannot separate a good arm from a bad one');
+  return { ok: problems.length === 0, problems };
+}
+
 async function main() {
+  // Refuse to emit numbers from an instrument that cannot measure. A benchmark
+  // that always reports success is worse than no benchmark.
+  const st = selfTestScorer();
+  if (!st.ok) {
+    console.error('[slimout agent-live] REFUSING TO RUN — the scorer failed its self-check:');
+    for (const p of st.problems) console.error(`  - ${p}`);
+    console.error('[slimout agent-live] Any numbers produced now would be meaningless. Fix scoreLiveResponse first.');
+    process.exitCode = 1;
+    return;
+  }
+
   const args = process.argv.slice(2);
   const write = args.includes('--write');
   const providersArg = args.find(a => a.startsWith('--providers='))?.split('=')[1] || args.find(a => a.startsWith('--provider='))?.split('=')[1] || null;
@@ -196,4 +271,4 @@ async function main() {
 
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });
 
-module.exports = { runLive, hasAnyKeys };
+module.exports = { runLive, hasAnyKeys, scoreLiveResponse, buildPrompt, selfTestScorer };

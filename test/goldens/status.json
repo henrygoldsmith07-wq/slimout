@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.4.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "status",
+      "rawChars": 278,
+      "emittedChars": 232,
+      "output": "2 paths changed (1 advice line omitted)\nChanges not staged for commit\nmodified (2):\n  src/a.ts\n  src/b.ts\nOn branch main\nYour branch is up to date with 'origin/main'.\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+    },
+    {
+      "exitCode": 1,
+      "parser": "status",
+      "rawChars": 278,
+      "emittedChars": 188,
+      "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n        modified:   src/b.ts\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+    }
+  ]
+}

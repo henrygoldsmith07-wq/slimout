@@ -6,11 +6,60 @@
  */
 
 const PATTERNS = [
-  // Generic key=value / key: value with long secret-looking value
+  // Generic key=value / key: value with long secret-looking value.
+  //
+  // The optional quote after the KEY matters more than it looks: JSON log output
+  // writes `"token":"eyJ..."`, and without it the closing quote broke the match
+  // and every credential in a JSON body went out in the clear.
+  //
+  // `guard` exists because a keyword alone does not make a secret. `const apiKey
+  // = getConfig("apiKey")` and `password: process.env.PASSWORD` are CODE — the
+  // agent is reading its own source and needs it intact to debug anything — but
+  // both are indistinguishable from a real credential by shape. Redacting them
+  // corrupts working source and teaches the agent that the tool mangles its
+  // input, which is worse than the leak it prevents: neither contains a secret.
   {
-    re: /((?:api[_-]?key|secret|token|password|passwd|pwd|auth[_-]?token|access[_-]?token|github[_-]?token|gh[_-]?token|npm[_-]?token|bearer)\s*[:=]\s*)(["']?)([A-Za-z0-9_\-./+]{8,})\2/gi,
+    re: /((?:api[_-]?key|secret|token|password|passwd|pwd|auth[_-]?token|access[_-]?token|github[_-]?token|gh[_-]?token|npm[_-]?token|bearer)\s*["']?\s*[:=]\s*)(["']?)([A-Za-z0-9_\-./+]{8,})\2/gi,
     replace: '$1$2[REDACTED]$2',
     reason: 'key-value secret',
+    guard: (args) => {
+      const keyPrefix = args[1] || '';
+      const value = args[3] || '';
+      const quote = args[2] || '';
+      // args = [match, g1, g2, g3, offset, string]; the tail is whatever follows
+      // the match, which is what distinguishes a call from a literal.
+      const string = args[args.length - 1];
+      const offset = args[args.length - 2];
+      const tail = typeof string === 'string' && typeof offset === 'number'
+        ? string.slice(offset + args[0].length)
+        : '';
+      // An environment or config LOOKUP names where a secret lives; the value is
+      // not in this output and redacting it only destroys the pointer.
+      if (/^(?:process\.env|System\.getenv|os\.environ|os\.Getenv|ENV|config|getenv|\$)/i.test(value)) return false;
+      if (/\b(?:getenv|getEnv|require|fetch|readFile|lookup|resolve)\b/i.test(value)) return false;
+      // A value immediately followed by `(` is a function call, not a literal:
+      // `apiKey = getConfig(...)`. Never contains the secret itself.
+      if (/^\s*\(/.test(tail)) return false;
+      // A bare identifier-like value with no digit and no separator is a
+      // constant name, not a credential.
+      if (!quote && /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) && !/secret|token|key|password/i.test(keyPrefix)) return false;
+      return true;
+    },
+  },
+  // Database and broker connection strings. The password is userinfo between
+  // `://` and `@`, and it is one of the most common things an agent prints when
+  // something fails to connect — DATABASE_URL appears in stack traces, migration
+  // output and CI logs alike.
+  {
+    re: /(\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|rediss|amqp|amqps|ftp|smtp|clickhouse|cockroachdb):\/\/[^\s:/@]+:)([^\s/@]{3,})(@)/gi,
+    replace: '$1[REDACTED]$3',
+    reason: 'connection-string password',
+  },
+  // Slack incoming webhooks — the whole URL is the credential.
+  {
+    re: /https:\/\/hooks\.slack\.com\/services\/\S+/gi,
+    replace: '[REDACTED-SLACK-WEBHOOK]',
+    reason: 'slack-webhook',
   },
   // CLI flag style: --token value / --password value / --api-key value
   {
@@ -91,6 +140,10 @@ function redact(text, { enabled = true } = {}) {
     // replace-then-recount double scan over the whole buffer.
     let count = 0;
     out = out.replace(p.re, (...args) => {
+      // A rule may veto an individual match. Regex alone cannot express "this
+      // looks like a secret but is actually code", and that distinction is the
+      // whole point of the guard below.
+      if (p.guard && p.guard(args) === false) return args[0];
       count++;
       // args = [match, g1..gN, (namedGroups?), offset, string]
       let groups = args.slice(1);

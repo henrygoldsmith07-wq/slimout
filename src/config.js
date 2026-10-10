@@ -144,6 +144,21 @@ function sanitizeConfigObject(value) {
   if (out.dedupAcrossCommands != null && !bool(out.dedupAcrossCommands)) delete out.dedupAcrossCommands;
   if (out.preset != null && !validNullableString(out.preset)) delete out.preset;
 
+  // Context policies: an array of { match, action, reason? }. Malformed entries
+  // are dropped here rather than at evaluation time, so a typo in one rule
+  // cannot disable the others.
+  if (out.policies != null) {
+    if (!Array.isArray(out.policies)) delete out.policies;
+    else {
+      const { normalizePolicies } = require('./context/policy');
+      const clean = normalizePolicies(out.policies).map((p) => (
+        p.reason ? { match: p.match, action: p.action, reason: p.reason } : { match: p.match, action: p.action }
+      ));
+      if (clean.length) out.policies = clean;
+      else delete out.policies;
+    }
+  }
+
   if (out.truncate != null) {
     if (!isPlainObject(out.truncate)) delete out.truncate;
     else {
@@ -288,6 +303,9 @@ const DEFAULTS = {
   classifierDev: { enabled: false, endpoint: null, apiKey: null, timeoutMs: 2000 },
   contextWindow: 2,
   dedupAcrossCommands: false,
+  // Declarative per-artifact rules. Empty by default: a policy is opt-in, and
+  // an empty list must behave exactly as if the feature did not exist.
+  policies: [],
   otel: { enabled: false, file: null },
   preset: null,
   plugins: [],

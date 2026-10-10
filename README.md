@@ -1,6 +1,52 @@
-# slimout — AI-agent tool-output compression
+# slimout — context intelligence for AI coding agents
 
-**slimout** (formerly `rtk` — renamed to avoid the well-known `rtk` binary-name collision) filters noisy command output down to what an LLM agent actually needs: one line on success, only failure-critical detail on failure. Per-tool parsers, structural compression (JSON/diff/stack/JUnit/SARIF), adaptive per-call aggressiveness learned from benchmark evidence, and pipe composability — with preservation guarantees.
+**slimout** decides what information an AI coding agent actually needs to
+receive — and keeps everything else recoverable.
+
+It filters noisy command output down to what an agent needs (one line on
+success, only failure-critical detail on failure), understands what the agent has
+**already seen**, and attaches a reference to anything it removed so the agent
+can get it back. Per-tool parsers, structural compression
+(JSON/diff/stack/JUnit/SARIF), adaptive aggressiveness learned from benchmark
+evidence, and preservation guarantees.
+
+Two things distinguish it from a plain output compressor:
+
+- **Reversible.** Anything removed is stored content-addressed and reachable via
+  a `§slimout:ref:<id>§` handle (`slimout expand`). Compression is a bet that the
+  agent will not need something; a bet is only honest if it can be called.
+- **Context-aware.** The same command run twice produces a delta report instead
+  of the same wall of text: *"previously seen 400 lines; 2 new, 2 removed."*
+
+```bash
+npx slimout init          # detect agents, configure, done
+slimout profile           # what this project actually runs
+slimout context           # what was removed and kept recoverable
+slimout expand §slimout:ref:1ebf4754cfdb1f5f§   # get the original back
+```
+
+## Context intelligence
+
+Slimout records what it removed and what the agent has already been shown. That
+turns compression from a one-way decision into a reviewable one.
+
+| Capability | Command | What it answers |
+| --- | --- | --- |
+| Recoverable references | `slimout context`, `slimout expand <ref>`, `slimout inspect <ref>` | What did you remove, and can I get it back? |
+| Novelty / deduplication | reported as `novelty` on each call | Have I already seen this? What changed? |
+| Explainable importance | `slimout importance` | Which lines matter most, and why? |
+| Project profile | `slimout profile` | What does this project actually run? |
+| Context policies | `config.policies` | Never compress this; never persist that |
+
+The same surface is available over MCP (`slimout_context`, `slimout_expand`,
+`slimout_search`, `slimout_importance`, `slimout_profile`), so an agent can
+recover dropped information without a human in the loop.
+
+**Recovery is opt-in and never a dependency.** Nothing is written unless
+`.slimout/` exists, secrets are redacted *before* anything reaches disk, blobs
+are integrity-checked on read, and every failure path degrades to the behaviour
+slimout had before the feature existed. See
+[`src/context/README.md`](src/context/README.md) for the invariants.
 
 ## Renamed from rtk — migration
 

@@ -7,11 +7,37 @@ const { init } = require('./init');
 const { pickParser } = require('./parsers');
 const { redact } = require('./redact');
 const { writeRaw } = require('./raw');
-const { explainLines, formatExplain } = require('./explain');
+const { explainLines, formatExplain, annotateActualRetention, formatDecisionSummary } = require('./explain');
 const { loadConfig, VALID_LEVELS, applyLevelPolicy } = require('./config');
 const { completionScript } = require('./completion');
 
 const VERSION = require('../package.json').version;
+
+/**
+ * Extract the safety facts from a pipeline result for `stats.record`.
+ *
+ * These were computed per call and then discarded, which is why the project
+ * profile could not report them. Reading them off the result keeps one source of
+ * truth: the pipeline decides, stats only stores.
+ *
+ * `contentRemoved` is what makes the recoverable counters meaningful — without
+ * it, a passthrough (nothing removed) would be counted as "not recoverable".
+ */
+function safetyOutcomes(result) {
+  if (!result) return null;
+  const ad = result.adaptiveDetail || {};
+  const removed = typeof result.rawChars === 'number' && typeof result.emittedChars === 'number'
+    ? result.rawChars > result.emittedChars
+    : null;
+  return {
+    failOpen: ad.failOpen === true,
+    failOpenKind: ad.failOpenKind || null,
+    redactions: Array.isArray(result.redactions) ? result.redactions.length : 0,
+    contentRemoved: removed,
+    recoverable: removed === true ? !!result.recovery : null,
+    policyMatched: !!(result.policies && result.policies.matched && result.policies.matched.length),
+  };
+}
 
 // SLIMOUT_* preferred; RTK_* kept as a deprecated alias across the rename.
 function envFirst(newName, oldName) {
@@ -98,12 +124,23 @@ function parseFlags(argv) {
         flags.exitCode = isNaN(n) ? null : n;
       }
       else if (a.startsWith('--agents=')) flags.agents = a.split('=')[1];
+      else if (a.startsWith('--top=')) {
+        const n = parseInt(a.split('=')[1], 10);
+        flags.top = isNaN(n) || n < 1 ? null : n;
+      }
+      else if (a === '--top' && argv[i + 1] && !argv[i + 1].startsWith('--')) {
+        const n = parseInt(argv[i + 1], 10);
+        flags.top = isNaN(n) || n < 1 ? null : n;
+        i++;
+      }
       else if (a === '--global') flags.global = true;
       else if (a === '--uninstall') flags.uninstall = true;
       else if (a === '--show') flags.show = true;
       else if (a === '--yes' || a === '-y') flags.yes = true;
       else if (a === '--project') flags.project = true;
       else if (a === '--legacy') flags.legacy = true;
+      else if (a === '--importance') flags.importance = true;
+      else if (a === '--all') flags.all = true;
       else flags.unknown.push(a);
       i++;
       continue;
@@ -125,6 +162,13 @@ Usage:
   slimout err [--json] [--explain] [--raw] [--no-redact] [--stats] [--level=...] [--preset=...] [--dry-run] [--stdin] <command>
                                     run <command>; one-line summary on success, only failing details on failure
   slimout gain [--json]                 show cumulative token savings (tokenizer-accurate + cost)
+  slimout context [--all] [--importance] [--json]
+                                    what slimout removed and kept recoverable; --importance ranks it
+  slimout expand <ref> [--json]         recover the original text behind a §slimout:ref:<id>§ handle
+  slimout inspect <ref> [--json]        metadata + integrity check for one reference
+  slimout importance [--file=<path>] [--top=N] [--json]
+                                    rank which lines matter most, with the signals behind each rank
+  slimout profile [--json]              what this project actually runs: hot commands, worst reduction, repeats
   slimout doctor [--json]               environment/config health checks; exit 1 if any check FAILs
   slimout preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
                                     dry compression report for a file or stdin — no stats recorded, no .slimout writes
@@ -430,6 +474,184 @@ async function main(argv) {
       } catch {}
       console.log(JSON.stringify(data, null, 2));
     } else console.log(formatGain(data));
+    return;
+  }
+
+  // ---------------------------------------------------------------------------
+// Context store: what was removed, and how to get it back.
+// ---------------------------------------------------------------------------
+if (sub === 'context' || sub === 'inspect' || sub === 'expand') {
+  if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+  const { ContextStore, normalizeRef, describeRecovery } = require('./context');
+  const wantJson = globalFlags.json || restRaw.includes('--json');
+  const store = new ContextStore({ cwd: process.cwd() });
+
+  if (sub === 'context') {
+    // `--importance` ranks what in the stored output matters most, so a user can
+    // see WHY something was worth keeping rather than trusting the compressor.
+    if (globalFlags.importance || restRaw.includes('--importance')) {
+      const { importance } = require('./context');
+      const entries = store.list({ limit: 20 });
+      if (wantJson) {
+        console.log(JSON.stringify(entries.map((e) => {
+          const text = store.get(e.id);
+          return { id: e.id, command: e.command, importance: text ? importance.scoreDocument(text) : null };
+        }), null, 2));
+        return;
+      }
+      if (!entries.length) { console.log('No stored context yet.'); return; }
+      for (const e of entries) {
+        const text = store.get(e.id);
+        if (!text) continue;
+        const doc = importance.scoreDocument(text);
+        console.log(`§slimout:ref:${e.id}§  ${e.command || e.kind}`);
+        console.log(`  Importance: ${doc.band.toUpperCase()}`);
+        console.log(`  Reason: ${doc.summary}`);
+        if (doc.signals.length) {
+          for (const s of doc.signals.slice(0, 5)) {
+            console.log(`    - ${s.reason} (${s.count}×)`);
+          }
+        }
+        console.log('');
+      }
+      return;
+    }
+    const entries = store.list({ limit: (globalFlags.all || restRaw.includes('--all')) ? 500 : 50 });
+    if (wantJson) {
+      console.log(JSON.stringify({ entries, dir: store.dir, totalBytes: store.totalBytes() }, null, 2));
+      return;
+    }
+    if (!entries.length) {
+      console.log('No stored context yet.');
+      console.log('When a command is compressed, anything removed stays recoverable here.');
+      console.log(`Store: ${store.dir}`);
+      return;
+    }
+    console.log(`Stored context — ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}, ${Math.round(store.totalBytes() / 1024)} KB\n`);
+    for (const e of entries) {
+      const when = e.createdAt ? e.createdAt.replace('T', ' ').slice(0, 19) : 'unknown time';
+      const what = e.command || e.kind || 'output';
+      console.log(`  §slimout:ref:${e.id}§  ${String(e.lines).padStart(6)} lines  ${when}`);
+      console.log(`      ${what}${e.parser ? `  (${e.parser})` : ''}${e.present === false ? '  [content evicted]' : ''}`);
+    }
+    console.log(`\nRecover one:  slimout expand §slimout:ref:<id>§`);
+    console.log(`Store: ${store.dir}`);
+    return;
+  }
+
+  const token = restRaw.find((a) => !a.startsWith('-'));
+  const id = normalizeRef(token || '');
+  if (!id) {
+    console.error(sub === 'expand'
+      ? 'Usage: slimout expand §slimout:ref:<id>§'
+      : 'Usage: slimout inspect §slimout:ref:<id>§');
+    process.exitCode = 1;
+    return;
+  }
+
+  if (sub === 'inspect') {
+    const meta = store.stat(id);
+    if (!meta) {
+      console.error(`No context stored for ${id} in this project.`);
+      console.error('References are project-scoped: a reference from another project will not resolve here.');
+      process.exitCode = 1;
+      return;
+    }
+    if (wantJson) { console.log(JSON.stringify(meta, null, 2)); return; }
+    console.log(`Reference   §slimout:ref:${meta.id}§`);
+    console.log(`Stored      ${meta.createdAt}`);
+    console.log(`Kind        ${meta.kind || 'output'}`);
+    if (meta.command) console.log(`Command     ${meta.command}`);
+    if (meta.parser) console.log(`Parser      ${meta.parser}`);
+    console.log(`Size        ${meta.lines} lines, ${meta.bytes} bytes`);
+    console.log(`Integrity   ${meta.present === false ? 'content evicted' : meta.verified ? 'verified' : 'FAILED — content does not match its address'}`);
+    if (meta.note) console.log(`Note        ${meta.note}`);
+    console.log(`\nRecover:    slimout expand §slimout:ref:${meta.id}§`);
+    return;
+  }
+
+  // expand
+  const content = store.get(id);
+  if (content == null) {
+    const meta = store.stat(id);
+    console.error(`Cannot recover §slimout:ref:${id}§.`);
+    if (meta && meta.present === false) console.error('The content was evicted to stay within the store budget.');
+    else if (meta && meta.verified === false) console.error('The stored content does not match its address and was not returned.');
+    else console.error('No such reference in this project.');
+    process.exitCode = 1;
+    return;
+  }
+  if (wantJson) {
+    console.log(JSON.stringify({ ref: id, bytes: Buffer.byteLength(content, 'utf8'), lines: content.split('\n').length, content }, null, 2));
+    return;
+  }
+  process.stdout.write(content.endsWith('\n') ? content : content + '\n');
+  return;
+}
+
+if (sub === 'profile') {
+    if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+    const { profile: prof } = require('./context');
+    const data = prof.buildProfile(process.cwd(), { top: 10 });
+    if (globalFlags.json || restRaw.includes('--json')) console.log(JSON.stringify(data, null, 2));
+    else console.log(prof.formatProfile(data));
+    return;
+  }
+
+  if (sub === 'importance') {
+    if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+    const { flags: imf } = parseFlags(restRaw);
+    const fsMod = require('fs');
+    const inFile = imf.file || globalFlags.file || null;
+    let input = '';
+    try {
+      if (inFile) input = fsMod.readFileSync(inFile, 'utf8');
+      else if (!process.stdin.isTTY) input = fsMod.readFileSync(0, 'utf8');
+      else {
+        console.error('slimout importance: provide --file=<path> or pipe input via stdin');
+        process.exitCode = 2;
+        return;
+      }
+    } catch (e) {
+      console.error(`[slimout] cannot read input: ${e.message}`);
+      process.exitCode = 2;
+      return;
+    }
+    const { importance } = require('./context');
+    const wantJson = globalFlags.json || restRaw.includes('--json');
+    const topN = imf.top != null ? imf.top : 10;
+    const doc = importance.scoreDocument(input);
+    if (wantJson) {
+      console.log(JSON.stringify({
+        band: doc.band,
+        score: doc.score,
+        lines: doc.lines,
+        summary: doc.summary,
+        signals: doc.signals,
+        top: importance.rankLines(input, { limit: topN }),
+      }, null, 2));
+      return;
+    }
+    // The wording matters: this is a ranking of named signals, not a
+    // probability. Printing "importance: high" without the reasons would invite
+    // exactly the misreading this model is built to avoid.
+    console.log(`Importance: ${doc.band.toUpperCase()}`);
+    console.log(`Reason: ${doc.summary}`);
+    console.log('');
+    if (doc.signals.length) {
+      console.log('Signals present:');
+      for (const s of doc.signals) {
+        console.log(`  ${s.weight > 0 ? '+' : ''}${s.weight}  ${s.reason}  (${s.count}×)`);
+      }
+      console.log('');
+    }
+    const top = importance.rankLines(input, { limit: topN });
+    if (top.length) {
+      console.log(`Most important lines (of ${doc.lines}):`);
+      for (const t of top) {
+        console.log(`  ${String(t.score).padStart(3)}  L${String(t.line).padStart(5)}  ${String(t.text).slice(0, 100)}`);
+      }
+    }
     return;
   }
 
@@ -744,7 +966,7 @@ async function main(argv) {
     // OTel emission
     try {
       const { emitMetrics } = require('./otel');
-      emitMetrics({ cwd, parser: effectiveParserName, rawChars, emittedChars: redactedCore.length, tokensSaved, durationMs: latencyMs, exitCode, config });
+      emitMetrics({ cwd, parser: effectiveParserName, rawChars, emittedChars: redactedCore.length, tokensSaved, durationMs: latencyMs, exitCode, config, result });
     } catch {}
 
     if (flags.explain && flags.json) {
@@ -797,8 +1019,18 @@ async function main(argv) {
         const { scoreLine } = require('./prioritize');
         explained = explained.map(e => ({ ...e, score: scoreLine(e.line) }));
       } catch {}
-      const trace = formatExplain(explained);
-      console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' + trace);
+      // The trace's own `kept` column is rule-derived, so state the measured
+      // count beside it rather than letting the rules speak for the result.
+      const annotated = annotateActualRetention(explained, redactedCore);
+      const decision = formatDecisionSummary(result);
+      const trace = formatExplain(annotated.rows);
+      const verdict = `verbatim retained: ${annotated.survived}/${explained.length} raw lines` +
+        (annotated.reformatted ? ` (${annotated.reformatted} further lines matched a keep-rule but were reformatted or merged, not lost)` : '');
+      console.log(
+        (commandHeader ? commandHeader + '\n' : '') + redactedCore + '\n\n' +
+        (decision ? decision + '\n' : '') +
+        verdict + '\n\n' + trace
+      );
       if (flags.stats) console.error(`[slimout] stats: raw ${rawChars} chars / ${rawLines} lines → emitted ${redactedCore.length} chars / ${emittedLines} lines (~${tokensSaved} tokens saved, ${tokenizerMod.formatCost(costSaved)}) level=${finalLevel} preset=${result.preset||'none'} window=${result.contextWindow} tok=${tokenizerName} ${latencyMs}ms`);
       if (flags.raw) writeRaw(cwd, label, output);
       record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
@@ -838,10 +1070,19 @@ async function main(argv) {
       console.log(JSON.stringify(payload));
     } else {
       if (redactedCore) console.log((commandHeader ? commandHeader + '\n' : '') + redactedCore);
+      // A safety refusal is the one case where the agent benefits from knowing
+      // the output is deliberately uncompressed — see src/notice.js.
+      if (!flags.json) {
+        const { failOpenNotice } = require('./notice');
+        const notice = failOpenNotice(result, rawPath);
+        if (notice) console.log(notice);
+      }
       if (flags.stats) console.error(`[slimout] stats: ${rawChars}→${redactedCore.length} chars (${rawChars ? Math.round((1 - redactedCore.length / rawChars) * 100) : 0}% saved, ~${tokensSaved} tokens ${tokenizerName}, ${tokenizerMod.formatCost(costSaved)} saved, ${rawLines}→${emittedLines} lines, ${latencyMs}ms) level=${finalLevel}`);
       if (rawPath) console.error(`[slimout] raw log: ${rawPath}`);
     }
-    record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length);
+    record(cwd, flags.stdin ? 'stdin' : label, rawChars, redactedCore.length, {
+      outcomes: safetyOutcomes(result),
+    });
     process.exitCode = exitCode;
     return;
   }

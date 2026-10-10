@@ -1,7 +1,7 @@
 {
   "name": "slimout",
   "version": "0.4.0",
-  "description": "AI-agent tool-output compression — filters noisy command output to what an LLM agent needs: per-tool parsers (20+ tool families), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, preservation guarantees",
+  "description": "Context intelligence for AI coding agents — compresses noisy command output to what an agent needs, understands what the agent has already seen, and keeps everything removed recoverable via content-addressed references. Per-tool parsers (20+ families), structural compression (JSON/NDJSON/diff/stack/JUnit/SARIF/GHA), adaptive per-call aggressiveness with learned thresholds, tokenizer-accurate accounting, declarative context policies, preservation guarantees",
   "license": "MIT",
   "author": "henrygoldsmith07-wq",
   "repository": {
@@ -59,10 +59,11 @@
     "benchmark:levels": "node benchmark/levels.js --count=300 --write",
     "benchmark:evidence": "node benchmark/evidence.js --write",
     "benchmark:thresholds": "node benchmark/thresholds.js --write",
-    "prepublishOnly": "npm run type-check && npm test && node benchmark/run.js && node benchmark/detection.js",
+    "prepublishOnly": "npm run type-check && npm test && node benchmark/run.js && node benchmark/detection.js && node benchmark/importance.js",
     "type-check": "tsc --noEmit",
     "fresh": "node scripts/evidence-freshness.js --strict",
-    "verify": "npm run type-check && npm test && npm run fresh && node benchmark/run.js && node benchmark/families.js && node benchmark/detection.js && node benchmark/agent-solve.js && node benchmark/retention.js && node benchmark/retention-fields.js && node benchmark/paired.js --count=250 && node benchmark/levels.js --count=250 && node benchmark/thresholds.js && node benchmark/agent-live.js && node benchmark/evidence.js && npm pack --dry-run"
+    "benchmark:importance": "node benchmark/importance.js",
+    "verify": "npm run type-check && npm test && npm run fresh && node benchmark/run.js && node benchmark/families.js && node benchmark/detection.js && node benchmark/agent-solve.js && node benchmark/retention.js && node benchmark/retention-fields.js && node benchmark/paired.js --count=250 && node benchmark/levels.js --count=250 && node benchmark/thresholds.js && node benchmark/importance.js && node benchmark/agent-live.js && node benchmark/evidence.js && npm pack --dry-run"
   },
   "engines": {
     "node": ">=18"

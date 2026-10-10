@@ -18,6 +18,51 @@ const { loadConfig, findConfig } = require('../src/config');
 const { filterOutput } = require('../src/api');
 const { redact } = require('../src/redact');
 
+// ---------------------------------------------------------------------------
+// Leaks that reached a transcript, and code that was mangled while fixing them
+// ---------------------------------------------------------------------------
+
+test('credentials that previously reached the transcript are redacted', () => {
+  const leaks = [
+    ['database URL password', 'psql postgres://admin:hunter2@db.internal:5432/prod', 'hunter2'],
+    ['mongodb URL password', 'mongodb+srv://u:p4ssw0rd123@cluster0.example.net/db', 'p4ssw0rd123'],
+    ['slack webhook', 'POST https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX', 'XXXXXXXXXXXXXXXXXXXXXXXX'],
+    ['quoted JSON key', 'GET /api 401 {"token":"eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MTB9.c2lnbmF0dXJl"}', 'c2lnbmF0dXJl'],
+  ];
+  for (const [label, input, mustNotSurvive] of leaks) {
+    const out = redact(input).text;
+    assert.ok(!out.includes(mustNotSurvive), `${label}: ${mustNotSurvive} survived redaction`);
+  }
+});
+
+test('code is not mangled just because a keyword appears in it', () => {
+  // None of these contain a secret. All of them are the agent reading its own
+  // source while debugging config — corrupting them is pure damage.
+  const intact = [
+    'const apiKey = getConfig("apiKey");',
+    'password: process.env.PASSWORD ?? "changeme"',
+    'const token = require("./token.json");',
+    '  "password": { "type": "string" }',
+  ];
+  for (const line of intact) {
+    assert.equal(redact(line).text, line, `must not be altered: ${line}`);
+  }
+});
+
+test('a real credential is still redacted after the code guard was added', () => {
+  // The guard must not become a bypass: these have the same keywords as the code
+  // above and genuinely contain secrets.
+  const mustHide = [
+    'api_key = 8f3a2b1c9d0e7f6a',
+    'password = "correct-horse-battery"',
+    'API_KEY=abcd1234efgh5678',
+  ];
+  for (const line of mustHide) {
+    const out = redact(line).text;
+    assert.ok(/REDACTED/.test(out), `must be redacted: ${line}`);
+  }
+});
+
 const ENV_KEY = 'SLIMOUT_ALLOW_PLUGINS';
 
 const { tempDir: mkTemp } = require('./helpers/tempdir');

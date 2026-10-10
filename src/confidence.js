@@ -114,23 +114,85 @@ function fieldRetention(rawText, emittedText) {
 function computeConfidence({ rawText, emittedText, topK } = {}) {
   const cov = criticalCoverage(rawText, emittedText, topK || TOP_K);
   const ret = fieldRetention(rawText, emittedText);
+  // A confidence number is only evidence if it had something to measure.
+  //
+  // `criticalCoverage` scores the top-K highest-priority raw lines, and
+  // `fieldRetention` scores critical fields found on those lines. When the raw
+  // output contains no error-shaped lines there IS no top-K and there are no
+  // fields, so both return their empty-input value of 1 and the average reports
+  // a perfect score.
+  //
+  // That is not a rounding artefact, it is the whole failure this module had:
+  // `git diff` and `ls -R` exit 0, contain nothing that looks like an error, and
+  // were reported at confidence 1.00 while being reduced to
+  // `✓ passed (27 lines suppressed)` — every changed line destroyed, at a
+  // confidence of certainty. A caller that reads 1.00 as "safe" is reading a
+  // number with no denominator behind it.
+  //
+  // `measurable` says whether there was a denominator. It does NOT change the
+  // score: `src/thresholds.json` was learned by sweeping this value alone, so
+  // altering its meaning would silently invalidate the artifact every adaptive
+  // decision rests on. The flag is reported alongside so a reader can tell a
+  // measured 1.00 from an empty one.
+  const ranked = rankedLines(rawText);
   return {
     confidence: (cov + ret) / 2,
+    measurable: ranked.length > 0,
+    criticalLinesFound: ranked.length,
     details: { criticalCoverage: cov, fieldRetention: ret },
   };
 }
 
 // Top-K scored raw lines missing from emitted, capped at `k`, returned in
 // original document order so appended context reads naturally.
+//
+// Membership is SUBSTRING containment, not whole-line equality.
+//
+// The question this answers is "does the output still carry this line's
+// information?", and whole-line equality answers a stricter, wrong question.
+// A parser that legitimately reformats — the vitest parser merging a per-test
+// row into the FAIL header that names the same test — produces output lines that
+// do not exist in the input. Exact matching sees every constituent as missing and
+// appends it back, which both undoes the reformatting and makes the output
+// LARGER than the raw text it was compressing: a 30-failure run came out at
+// -12% reduction for that reason alone.
+//
+// Containment is the correct semantics here rather than a loosening of them: if
+// a raw line is a substring of something emitted, its information is present.
+//
+// It does need a token boundary, or a shorter identifier swallows a longer one:
+// `FAIL unique-case-1` is a prefix of `FAIL unique-case-15`, and treating that as
+// "already retained" silently drops a real failure from the guarantee. So a
+// containment hit only counts when the surrounding characters cannot continue the
+// same token.
+const TOKEN_CHAR = /[\w-]/;
+function carriesLine(haystack, key) {
+  let from = 0;
+  for (;;) {
+    const at = haystack.indexOf(key, from);
+    if (at < 0) return false;
+    const after = haystack[at + key.length];
+    const before = haystack[at - 1];
+    if ((after === undefined || !TOKEN_CHAR.test(after))
+      && (before === undefined || !TOKEN_CHAR.test(before))) return true;
+    from = at + 1;
+  }
+}
+
 function guaranteeCriticalLines(rawText, emittedText, k = GUARANTEE_K) {
-  const have = emittedSet(emittedText);
+  const haystack = String(emittedText == null ? '' : emittedText);
+  const have = emittedSet(haystack);
   const seen = new Set();
   const picked = [];
   for (const c of rankedLines(rawText)) {
     if (picked.length >= k) break;
     const key = c.line.trim();
+    if (!key) continue;
     if (have.has(key) || seen.has(key)) continue;
     seen.add(key);
+    // Reformatting can carry the line inside a longer one, so fall back to
+    // containment before declaring it lost. Bounded by k plus the scan.
+    if (haystack.includes(key) && carriesLine(haystack, key)) continue;
     picked.push(c);
   }
   picked.sort((a, b) => a.i - b.i);

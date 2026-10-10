@@ -602,6 +602,45 @@ function main() {
 
   // Engineering posture: describes suites that gate CI but are NOT measured by
   // this generator, so it is labelled rather than dressed up as a measurement.
+  lines.push('## Risk-model calibration');
+  lines.push('');
+  // Reported because AUC alone cannot support a probability claim. The artifact
+  // in src/lib/generated carries both; quoting the ranking metric on its own is
+  // exactly the reading this section exists to prevent.
+  try {
+    const model = require('../src/lib/generated/riskModel.json');
+    const cal = model.calibration;
+    lines.push(`Shipped model: trained ${model.trainedAt || 'unknown'}, ${model.nPositive} positive / ${model.nNegative} negative rows.`);
+    lines.push('');
+    lines.push('| Metric | Value | Meaning |');
+    lines.push('| --- | ---: | --- |');
+    lines.push(`| Holdout AUC | ${model.auc == null ? 'n/a' : model.auc.toFixed(3)} | ranking only — not a probability |`);
+    if (cal) {
+      const ci = cal.aucInterval && cal.aucInterval.low != null
+        ? `${cal.aucInterval.low.toFixed(3)}–${cal.aucInterval.high.toFixed(3)}${cal.aucInterval.degenerate ? ' (COLLAPSED — see below)' : ''}`
+        : 'n/a';
+      lines.push(`| AUC 95% bootstrap CI | ${ci} | resampling uncertainty |`);
+      lines.push(`| Brier score | ${cal.brier == null ? 'n/a' : cal.brier.toFixed(4)} | mean squared probability error; 0.25 = coin flip |`);
+      lines.push(`| Brier skill vs base rate | ${cal.brierSkill == null ? 'n/a' : cal.brierSkill.toFixed(4)} | 1 = perfect, 0 = no better than the base rate |`);
+      lines.push(`| Expected calibration error | ${cal.ece == null ? 'n/a' : cal.ece.toFixed(4)} | gap between predicted and observed, ${cal.eceBins} bins |`);
+      lines.push(`| Holdout composition | ${cal.positives} pos / ${cal.negatives} neg | the denominator behind every rate above |`);
+      lines.push('');
+      if (cal.limitations && cal.limitations.length) {
+        lines.push('Limitations carried by the artifact:');
+        lines.push('');
+        for (const l of cal.limitations) lines.push(`- ${l}`);
+        lines.push('');
+      }
+    } else {
+      lines.push('');
+      lines.push('> This artifact predates calibration reporting. Re-run `node benchmark/train-risk-model.mjs --force` to attach Brier, ECE and a bootstrap interval; until then the AUC above cannot be interpreted as a probability.');
+      lines.push('');
+    }
+  } catch (e) {
+    lines.push(`Risk model artifact unavailable (${e.message}); no calibration claim is made.`);
+    lines.push('');
+  }
+
   lines.push('## Engineering posture (gated in CI, not measured in this run)');
   lines.push('');
   lines.push('The following are properties of the test suite and CI matrix rather than numbers produced by this evidence run, so they are stated here instead of being reported as measurements.');
@@ -626,6 +665,7 @@ function main() {
   lines.push('- Fixtures were written by the same people as the parsers; adversarial corpus entries narrow but do not close that gap.');
   lines.push('- Retry detection is lexical and under-counts silent re-runs.');
   lines.push('- Latency figures measure filter time only, not end-to-end agent turns.');
+  lines.push('- The risk model is trained on a few dozen positive events. A perfect AUC at that sample size cannot be distinguished from a lucky split, so the ranking metrics are reported with a bootstrap interval and calibration metrics rather than alone.');
 
   const text = lines.join('\n');
   console.log(text);

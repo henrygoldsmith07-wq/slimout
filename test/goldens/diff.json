@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.4.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "diff",
+      "rawChars": 189,
+      "emittedChars": 189,
+      "output": "diff --git a/src/a.ts b/src/a.ts\nindex 1111111..2222222 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1,6 +1,6 @@ export function a() {\n   const x = 1;\n-  return oldValue;\n+  return newValue;\n }"
+    },
+    {
+      "exitCode": 1,
+      "parser": "diff",
+      "rawChars": 189,
+      "emittedChars": 189,
+      "output": "diff --git a/src/a.ts b/src/a.ts\nindex 1111111..2222222 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1,6 +1,6 @@ export function a() {\n   const x = 1;\n-  return oldValue;\n+  return newValue;\n }"
+    }
+  ]
+}

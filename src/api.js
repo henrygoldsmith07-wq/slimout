@@ -49,9 +49,13 @@ function parsers() {
  *                   encoder is the single most expensive thing a cold process does.
  *   includeDiagnostics boolean (default false) — attach { rules,
  *                   preservationRules, rawText } for explain/debug tooling
+ *   recoverable        boolean (default true) — set false to prevent the removed
+ *                   output being written to the project's recovery store. When
+ *                   content is actually removed, `result.recovery` carries a
+ *                   `§slimout:ref:…§` handle that `slimout expand` resolves.
  * @returns {{ output, parser, rawChars, emittedChars, reductionPct, level,
  *             contextWindow, preset, redactions, confidence, fallbackUsed,
- *             tokens?, meta }}
+ *             recovery?, tokens?, meta }}
  */
 function filterOutput(opts = {}) {
   let r;
@@ -112,6 +116,14 @@ function filterOutput(opts = {}) {
   };
   if (r.adaptiveDetail) result.adaptiveDetail = r.adaptiveDetail;
   if (r.tokens) result.tokens = r.tokens;
+  // Recovery reference for the information this call removed. Forwarded, not
+  // reconstructed: the pipeline owns the decision, so only it can name what was
+  // dropped and where it went.
+  if (r.recovery) result.recovery = r.recovery;
+  // What the agent has already seen of this command, when it has run before.
+  if (r.novelty) result.novelty = r.novelty;
+  // Declarative policy rules that matched this call.
+  if (r.policies) result.policies = r.policies;
   // Forwarded rather than recomputed: an adapter that rebuilt the rule list
   // would be a second implementation, which is what the canonical pipeline
   // exists to eliminate.

@@ -75,6 +75,72 @@ function toolDefinitions() {
       description: 'Return the slimout version served over MCP.',
       inputSchema: { type: 'object', properties: {} },
     },
+    // ------------------------------------------------------------------
+    // Context Intelligence tools (§3 reversible compression).
+    //
+    // slimout_filter now also returns a `recovery` handle whenever it removed
+    // information, and these tools resolve those handles back to the dropped
+    // text. They are best-effort: a missing reference degrades to a clear error
+    // rather than hanging or returning partial data.
+    // ------------------------------------------------------------------
+    {
+      name: 'slimout_context',
+      description: 'List recovery references stored for the current project: what was removed, when, and how large. Use this to see what information slimout has kept reachable.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: { type: 'string', description: 'Project directory (defaults to server cwd)' },
+          limit: { type: 'integer', minimum: 1, maximum: 500, description: 'Max entries to return (default 50)' },
+        },
+      },
+    },
+    {
+      name: 'slimout_expand',
+      description: 'Recover the original text a reference points to. Returns the bytes slimout compressed away, so the agent can see anything that was removed. Reference id is the 16-hex token inside a §slimout:ref:<id>§ handle.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          ref: { type: 'string', description: 'A §slimout:ref:<id>§ handle, or just the 16-hex id' },
+          cwd: { type: 'string', description: 'Project directory (defaults to server cwd)' },
+        },
+        required: ['ref'],
+      },
+    },
+    {
+      name: 'slimout_search',
+      description: 'Search the text of every stored recovery reference for a query. Returns matching lines (substring, case-insensitive) with their reference id, so an agent can find where a fact was dropped without re-running the original command.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Substring to search for (required)' },
+          cwd: { type: 'string', description: 'Project directory (defaults to server cwd)' },
+          limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Max matches to return (default 50)' },
+        },
+        required: ['query'],
+      },
+    },
+    {
+      name: 'slimout_importance',
+      description: 'Rank which lines of a buffer matter most, with the named signals behind each rank (failures, assertions, diagnostics, security, diffs). Returns a band plus reasons — an explainable ranking, NOT a probability. Use it to decide what to read closely in a large output.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          output: { type: 'string', description: 'Text to rank (required)' },
+          limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Max lines to return (default 10)' },
+        },
+        required: ['output'],
+      },
+    },
+    {
+      name: 'slimout_profile',
+      description: 'Report what this project has actually run through slimout: command frequency, largest outputs, lowest-reduction commands (parser candidates), repeated commands (deduplication opportunity) and unknown formats. Read-only; changes no behaviour.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: { type: 'string', description: 'Project directory (defaults to server cwd)' },
+        },
+      },
+    },
   ];
 }
 
@@ -155,7 +221,7 @@ function dispatch(id, method, params) {
     ok(id, {
       supportedVersions: [MODERN_PROTOCOL_VERSION, ...SUPPORTED_HANDSHAKE_VERSIONS],
       capabilities: { tools: {} },
-      instructions: 'Use slimout_run for noisy commands, slimout_filter for existing output, and slimout_gain for cumulative savings.',
+      instructions: 'Use slimout_run for noisy commands, slimout_filter for existing output, slimout_gain for cumulative savings, and slimout_context/slimout_expand/slimout_search to recover information slimout removed.',
       _meta: serverInfoMeta(),
     });
     return;
@@ -281,7 +347,19 @@ function dispatch(id, method, params) {
           try {
             let statLabel = argv.slice(0, 2).join(' ');
             try { statLabel = require('../src/redact').redact(statLabel, { enabled: true }).text; } catch {}
-            stats.record(cwd, statLabel, r.output.length, filtered.output.length);
+            // Same safety roll-up the CLI records, so a project driven through
+            // MCP reports the same profile numbers as one driven through the CLI.
+            const removed = r.output.length > filtered.output.length;
+            stats.record(cwd, statLabel, r.output.length, filtered.output.length, {
+              outcomes: {
+                failOpen: !!(filtered.adaptiveDetail && filtered.adaptiveDetail.failOpen),
+                failOpenKind: (filtered.adaptiveDetail && filtered.adaptiveDetail.failOpenKind) || null,
+                redactions: Array.isArray(filtered.redactions) ? filtered.redactions.length : 0,
+                contentRemoved: removed,
+                recoverable: removed ? !!filtered.recovery : null,
+                policyMatched: !!(filtered.policies && filtered.policies.matched && filtered.policies.matched.length),
+              },
+            });
           } catch {}
           result = {
             exitCode: r.exitCode,
@@ -312,6 +390,97 @@ function dispatch(id, method, params) {
         case 'slimout_version':
           result = { name: 'slimout', version: pkg.version };
           break;
+
+        case 'slimout_importance': {
+          if (typeof args.output !== 'string') {
+            fail(id, -32602, "Invalid params: slimout_importance requires string 'output'");
+            return;
+          }
+          const { importance } = require('../src/context');
+          const doc = importance.scoreDocument(args.output);
+          result = {
+            band: doc.band,
+            score: doc.score,
+            lines: doc.lines,
+            summary: doc.summary,
+            signals: doc.signals,
+            top: importance.rankLines(args.output, {
+              limit: typeof args.limit === 'number' ? args.limit : 10,
+            }),
+          };
+          break;
+        }
+
+        case 'slimout_profile': {
+          let profCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            profCwd = path.resolve(process.cwd(), args.cwd);
+            try { require('fs').statSync(profCwd).isDirectory(); }
+            catch (e) { fail(id, -32602, `Invalid cwd: ${e.message}`); return; }
+          }
+          const { profile: prof } = require('../src/context');
+          const data = prof.buildProfile(profCwd, { top: 10 });
+          result = { profile: data, text: prof.formatProfile(data) };
+          break;
+        }
+
+        case 'slimout_context':
+        case 'slimout_expand':
+        case 'slimout_search': {
+          const { ContextStore, normalizeRef, extractRefs } = require('../src/context');
+          let storeCwd = process.cwd();
+          if (typeof args.cwd === 'string' && args.cwd) {
+            storeCwd = path.resolve(process.cwd(), args.cwd);
+            try { require('fs').statSync(storeCwd).isDirectory(); }
+            catch (e) { fail(id, -32602, `Invalid cwd: ${e.message}`); return; }
+          }
+          const store = new ContextStore({ cwd: storeCwd });
+
+          if (params.name === 'slimout_context') {
+            result = store.list({ limit: typeof args.limit === 'number' ? args.limit : 50 });
+            break;
+          }
+
+          if (params.name === 'slimout_expand') {
+            const refId = normalizeRef(args.ref);
+            if (!refId) { fail(id, -32602, "Invalid params: 'ref' must be a §slimout:ref:<id>§ handle or a 16-hex id"); return; }
+            const content = store.get(refId);
+            if (content == null) {
+              const meta = store.stat(refId);
+              const detail = meta && meta.present === false ? 'content evicted'
+                : meta && meta.verified === false ? 'content does not match its address'
+                : 'no such reference in this project';
+              fail(id, -32000, `Cannot recover reference ${refId}: ${detail}`);
+              return;
+            }
+            result = { ref: refId, content };
+            break;
+          }
+
+          // slimout_search
+          if (typeof args.query !== 'string' || !args.query) {
+            fail(id, -32602, "Invalid params: 'query' must be a non-empty string");
+            return;
+          }
+          const needle = args.query.toLowerCase();
+          const limit = typeof args.limit === 'number' ? args.limit : 50;
+          const matches = [];
+          for (const meta of store.list({ limit: 1000 })) {
+            const content = store.get(meta.id);
+            if (content == null) continue;
+            const lines = content.split('\n');
+            for (let li = 0; li < lines.length; li++) {
+              if (lines[li].toLowerCase().includes(needle)) {
+                matches.push({ ref: `§slimout:ref:${meta.id}§`, line: li + 1, text: lines[li] });
+                if (matches.length >= limit) break;
+              }
+            }
+            if (matches.length >= limit) break;
+          }
+          result = { query: args.query, matches };
+          break;
+        }
+
         default:
           fail(id, -32602, `Unknown tool: ${params.name}`);
           return;

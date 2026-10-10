@@ -1,12 +1,12 @@
 {
-  "parserBehaviorVersion": "1.3.0",
+  "parserBehaviorVersion": "1.4.0",
   "results": [
     {
       "exitCode": 0,
       "parser": "k8s",
       "rawChars": 167,
-      "emittedChars": 53,
-      "output": "NAME        READY   STATUS             RESTARTS   AGE"
+      "emittedChars": 167,
+      "output": "Error from server (CrashLoopBackOff): pod \"web-7d9f\" crashed\nNAME        READY   STATUS             RESTARTS   AGE\nweb-7d9f    0/1     CrashLoopBackOff   5          3m"
     },
     {
       "exitCode": 1,

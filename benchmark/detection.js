@@ -47,10 +47,23 @@ function buildCases() {
     { label: 'pnpm install failure', argv: ['pnpm', 'install'], output: 'ERR_PNPM_OUTDATED_LOCKFILE Cannot install with frozen-lockfile', expected: 'pm' },
     { label: 'GHA annotations via sniff', argv: ['bash', './scripts/build.sh'], output: '::group::Build\n::error file=src/app.ts,line=10:: boom\nError: Process completed with exit code 1.\n::endgroup::', expected: 'gha' },
     { label: 'git merge conflict', argv: ['git', 'merge', 'feature'], output: 'CONFLICT (content): Merge conflict in src/app.ts\nAuto-merging src/app.ts\nerror: could not apply abc123', expected: 'git' },
-    { label: 'git diff stays generic', argv: ['git', 'diff'], output: 'diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -10,7 +10,7 @@\n-  const x: number = "oops";\n+  const x: number = 1;', expected: 'generic' },
+    // Was 'git diff stays generic', because the `git` parser is for merge
+    // conflicts and generic had no diff handling. Both reasons are now
+    // historical: a diff exiting 0 carried no error-shaped lines and was
+    // reduced by the generic success branch to `✓ passed (6 lines suppressed)`,
+    // destroying every changed line at a reported reduction. Diffs now have a
+    // parser that keeps every +/- line and collapses only context. Conflicts
+    // still route to `git` (row above).
+    { label: 'git diff routes to diff parser', argv: ['git', 'diff'], output: 'diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -10,7 +10,7 @@\n-  const x: number = "oops";\n+  const x: number = 1;', expected: 'diff' },
     { label: 'next build via argv', argv: ['npx', 'next', 'build'], output: 'Compiled successfully\nBuild completed in 12s', expected: 'nextBuild' },
     { label: 'next build via sniff', argv: ['npm', 'run', 'build'], output: 'Creating an optimized production build...\nFailed to compile.\n./src/app/page.tsx:42:10\nType error: boom', expected: 'nextBuild' },
-    { label: 'generic command', argv: ['ls', '-la'], output: 'total 32\ndrwxr-xr-x  build  package.json  src  test', expected: 'generic' },
+    // `ls` now routes to the listing parser. On THIS shape (flat, space-separated,
+    // no per-directory header) the listing parser detects that it is not a
+    // recursive listing and returns the text untouched — verified, not assumed,
+    // see the `looksLikeListing` bail-out. What it buys is recursive listings,
+    // where the generic parser used to summarise `ls -R` into
+    // `✓ passed (540 lines suppressed)`.
+    { label: 'ls routes to listing parser', argv: ['ls', '-la'], output: 'total 32\ndrwxr-xr-x  build  package.json  src  test', expected: 'listing' },
     { label: 'cat build log (no marker)', argv: ['cat', 'build.log'], output: 'building...\nEverything up-to-date.\nBuild complete', expected: 'generic' },
     { label: 'Windows npm test (cmd)', argv: ['cmd', '/c', 'npm', 'test'], output: vFail, expected: 'vitest' },
     { label: 'yarn build with next output', argv: ['yarn', 'build'], output: 'Failed to compile.\n./src/app/page.tsx:42:10', expected: 'nextBuild' },
