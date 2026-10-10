@@ -32,6 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { computeConfidence } = require('./confidence');
+const { subjectRetention, subjectVetoed, DEFAULT_SUBJECT_FLOOR } = require('./subject');
 
 // ---------------------------------------------------------------------------
 // Empirical risk policy (additive layer on top of the confidence ladder).
@@ -113,7 +114,35 @@ function riskCeilings(thresholds) {
  */
 const UNKNOWN_CONTENT_PCT = 0.5;
 
+/**
+ * Parsers the learned risk model has NO training history for.
+ *
+ * `src/lib/generated/riskModel.json` was fitted on a corpus of build, test,
+ * lint and log failures. The navigation parsers added here (search, listing,
+ * diff, status) postdate it, so every one of them falls through the feature
+ * encoder into the `generic` bucket — a bucket whose training examples were
+ * unknown-tool FAILURE logs. The model then rates a correctly grouped `rg`
+ * result as 7.3% loss risk and refuses every rung, and the agent gets 28,000
+ * characters of unfiltered output.
+ *
+ * That is not a safety signal, it is an extrapolation across disjoint data. The
+ * model already documents its own fallback for this situation ("if the artifact
+ * is missing or malformed the risk gate is silently inert"); an input profile
+ * the artifact has never seen belongs to the same category. So these parsers are
+ * reported as unmeasurable, the gate goes inert for them, and the ladder falls
+ * back to the confidence and subject-retention evidence it does have.
+ *
+ * This deliberately does NOT weaken the gate for parsers the model HAS trained
+ * on. `vitest` with 800 passing lines must still be routed cautiously because
+ * the model's history says so — see test/adaptive.test.js, "risk layer refuses
+ * profiles with measured loss history but never loses needles".
+ */
+const PARSERS_WITHOUT_RISK_HISTORY = new Set(['search', 'listing', 'diff', 'status']);
+
 function predictLossRisk(riskModel, rawText, parserName, exitCode, thresholds) {
+  if (PARSERS_WITHOUT_RISK_HISTORY.has(parserName)) {
+    return { p: 1, band: 'minimal', unmeasurable: true, noHistory: true };
+  }
   try {
     const { extractionFeatures, toVector } = require('./features');
     const { predictRisk, riskBand } = require('./risk-model');
@@ -132,6 +161,10 @@ function predictLossRisk(riskModel, rawText, parserName, exitCode, thresholds) {
 // compress harder first, and let measured evidence — not optimism — decide
 // when to stop.
 const LADDER = ['aggressive', 'balanced', 'conservative'];
+
+// A refusal that says something was at risk of being lost, as opposed to one
+// that says only "not understood" or "nothing cleared its bar".
+const SAFETY_REFUSAL_RE = /loss risk|subject-fact retention|unaccounted|unmeasurable|silent loss|fail-open|emptied|filter threw/i;
 
 // Per-level filter budgets. Same numbers the levels harness (benchmark/
 // levels.js) and the paired benchmark test against, so what ships is what
@@ -259,7 +292,7 @@ function priorSignals({ parserName, argvMatched, rawText }) {
 // lives, so "probably fine" is not fine enough there.
 const UNFAMILIAR_FORMAT_UPLIFT = 0.05;
 
-function attemptAtLevel({ output, exitCode, parser, level, structural, contextWindow, preservationRules, maxLines }) {
+function attemptAtLevel({ output, exitCode, parser, level, structural, contextWindow, preservationRules, maxLines, subjectFloor }) {
   const preset = LEVEL_PRESETS[level];
   let emitted;
   let filterError = null;
@@ -281,7 +314,11 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
     filterError = String((e && e.message) || e);
     emitted = output.split('\n').slice(-30).join('\n');
   }
-  if (exitCode !== 0 && structural) {
+  // Structural compression runs on success as well as failure — see the note in
+  // src/pipeline.js. `git diff`, `git show -p`, JSON/NDJSON dumps and CI
+  // annotations all exit 0, and the document-level compressors here are the only
+  // thing that reduces them without losing a fact.
+  if (structural) {
     try {
       const lines = emitted.split('\n').filter(Boolean);
       const structured = structural(lines, output);
@@ -290,12 +327,29 @@ function attemptAtLevel({ output, exitCode, parser, level, structural, contextWi
   }
   const conf = computeConfidence({ rawText: output, emittedText: emitted });
   const reductionPct = output.length ? 1 - emitted.length / output.length : 0;
+  // Subject-fact retention is measured PER RUNG, against that rung's own output.
+  //
+  // It cannot live in the confidence score: `src/thresholds.json` was learned by
+  // sweeping confidence alone, so folding a new term into it would silently
+  // invalidate the artifact every adaptive decision rests on. So this is an
+  // independent guard, evaluated over hard subject facts, whose only job is to
+  // make wholesale collapse unrepresentable no matter how the ladder voted.
+  //
+  // The case it exists for: `git diff` and `ls -R` have no error-shaped lines,
+  // so criticalCoverage and fieldRetention both return their empty-input value
+  // and the confidence score is a perfect 1.00 — while the generic parser's
+  // success branch had reduced the whole output to `✓ passed (N lines
+  // suppressed)`. Here that scores 0.00 and the rung is refused.
+  let subject = null;
+  try { subject = subjectRetention(output, emitted); } catch { subject = null; }
   return {
     level,
     emitted,
     confidence: conf.confidence,
     criticalCoverage: conf.details.criticalCoverage,
     fieldRetention: conf.details.fieldRetention,
+    subject,
+    subjectVeto: subject ? subjectVetoed(subject, subjectFloor) : null,
     reductionPct,
     chars: emitted.length,
     filterError,
@@ -341,7 +395,7 @@ function filterAdaptive(opts = {}) {
   const empty = { output: '', level: 'passthrough', confidence: 1, reductionPct: 0, attempts: [], thresholdsUsed: thresholds };
   if (!output || !parser) return empty;
 
-  const structural = opts.structural === undefined ? defaultStructural() : opts.structural;
+  const structural = opts.structural === undefined ? defaultStructural(parser) : opts.structural;
   // Risk gate is active only when a valid model is available. Callers can
   // inject one (opts.riskModel) or disable it explicitly (riskModel: null).
   const riskModel = 'riskModel' in opts ? opts.riskModel : loadRiskModel();
@@ -353,6 +407,12 @@ function filterAdaptive(opts = {}) {
   // know; 'generic' means we do not.
   const unfamiliar = parser.name === 'generic';
   const ladder = unfamiliar ? LADDER.filter((l) => l !== 'aggressive') : LADDER;
+  // Independent of the learned confidence thresholds: an attempt that destroys
+  // the output's subject cannot be accepted at ANY rung, however confident the
+  // confidence score claims to be.
+  const subjectFloor = Number.isFinite(opts.subjectFloor)
+    ? opts.subjectFloor
+    : DEFAULT_SUBJECT_FLOOR;
   for (const level of ladder) {
     const attempt = attemptAtLevel({
       output, exitCode, parser, level, structural,
@@ -361,6 +421,7 @@ function filterAdaptive(opts = {}) {
       // Per-parser cap from config, so `parsers.<name>.maxLines` is honoured in
       // adaptive mode too rather than being replaced by the ladder preset.
       maxLines: opts.maxLines,
+      subjectFloor,
     });
     // Fail-open uplift for unfamiliar formats (clamped only when applied).
     const floor = unfamiliar
@@ -379,8 +440,39 @@ function filterAdaptive(opts = {}) {
       // whatever the confidence metrics say about unscored content.
       attempt.accepted = false;
       attempt.vetoReason = 'filter emptied non-empty output → fail-open';
+    } else if (attempt.subjectVeto) {
+      // Fail-open rule 4 (new): the rung threw away the output's subject.
+      //
+      // Placed BEFORE the confidence comparison on purpose. The confidence score
+      // is exactly what goes wrong here — output with no error-shaped lines
+      // scores a vacuous 1.00 — so gating on it first is how `git diff` reached
+      // the agent as `✓ passed (27 lines suppressed)` at 96% reduction.
+      attempt.accepted = false;
+      attempt.vetoReason = `${attempt.subjectVeto} → ${level} refused`;
     } else {
-      attempt.accepted = attempt.confidence >= floor;
+      // Acceptance has TWO sufficient paths, and this is what makes the ladder
+      // able to use parsers that reformulate rather than merely delete.
+      //
+      // The legacy path — confidence ≥ floor — measures whether specific raw
+      // LINES survived. It cannot see a parser that rewrites a document into a
+      // better shape: 400 `rg` hits grouped as "40 files, 10 matches each, lines
+      // a-b" keeps every file and every line number while failing to reproduce
+      // 400 verbatim lines, so it scored near zero and the correct 89%-reduction
+      // compression was refused in favour of emitting all 28k characters.
+      //
+      // The subject path measures the thing an agent actually consumes: which
+      // files matched, what changed, where the error is, which paths are dirty.
+      //
+      // Both paths clear the SAME bar. Subject retention is an alternative
+      // measure of the same quantity, not an exemption from the threshold: an
+      // operator who pins `aggressive: 1.01` to force conservatism still gets
+      // passthrough, because nothing clears a bar above 1.
+      const subjectComplete = attempt.subject && attempt.subject.measurable &&
+        attempt.subject.hardCoverage >= floor;
+      attempt.accepted = attempt.confidence >= floor || subjectComplete;
+      if (attempt.accepted && subjectComplete && attempt.confidence < floor) {
+        attempt.acceptedVia = 'subject-retention';
+      }
     }
     if (attempt.accepted && riskModel) {
       const risk = predictLossRisk(riskModel, output, parser.name, exitCode, thresholds);
@@ -389,10 +481,29 @@ function filterAdaptive(opts = {}) {
         lastRisk = { p: round6(risk.p), band: risk.band };
         attempt.risk = { ...lastRisk, ceiling, unmeasurable: !!risk.unmeasurable || undefined };
         if (risk.p > ceiling) {
-          attempt.accepted = false;
-          attempt.vetoReason = risk.unmeasurable
-            ? `content unrecognized (no measurable loss history) → ${level} refused`
-            : `predicted loss risk ${(risk.p * 100).toFixed(3)}% exceeds ${level} ceiling ${(ceiling * 100).toFixed(2)}%`;
+          // Override scope is deliberately narrow: ONLY when the model had no
+          // evidence for this profile at all (`unmeasurable` — unrecognized
+          // content, or a parser postdating the artifact). There is no prior to
+          // defer to, so the direct subject measurement stands in.
+          //
+          // A model prediction WITH training evidence still wins. Overriding it
+          // on the strength of "subject retention looked fine" would discard the
+          // entire empirical risk layer for exactly the profiles it was built to
+          // police — a large test log whose failure needles have been lost
+          // before is refused at the top rungs by measurement, not by taste, and
+          // that refusal must survive.
+          const measured = attempt.subject && attempt.subject.measurable && !attempt.subjectVeto;
+          if (risk.unmeasurable && measured) {
+            attempt.riskOverridden =
+              `${risk.noHistory ? 'no risk-model history for this parser' : 'unrecognized content'}` +
+              ` → gate inert; accepted on measured subject retention ` +
+              `${(attempt.subject.hardCoverage * 100).toFixed(0)}% (${attempt.subject.hardRetained}/${attempt.subject.hardTotal} hard facts)`;
+          } else {
+            attempt.accepted = false;
+            attempt.vetoReason = risk.unmeasurable
+              ? `content unrecognized (no measurable loss history) → ${level} refused`
+              : `predicted loss risk ${(risk.p * 100).toFixed(3)}% exceeds ${level} ceiling ${(ceiling * 100).toFixed(2)}%`;
+          }
         }
       }
     }
@@ -400,13 +511,21 @@ function filterAdaptive(opts = {}) {
     if (attempt.accepted) {
       // Safety net for exotic learned configs: an acceptance that still sits
       // below the passthrough floor is not an acceptance.
-      if (attempt.confidence < thresholds.passthroughBelow) break;
+      //
+      // This guards against a threshold set so low that a rung with almost no
+      // measurable retention clears it. It must not fire on a rung accepted
+      // through the subject path, where the line-survival score is low BY
+      // DESIGN (the parser reformats rather than copies) while every hard fact
+      // was measured present — treating that as a contradiction discarded the
+      // whole search parser and sent 28k characters to the agent unfiltered.
+      if (attempt.acceptedVia !== 'subject-retention' && attempt.confidence < thresholds.passthroughBelow) break;
       return {
         output: attempt.emitted,
         level,
         confidence: attempt.confidence,
         criticalCoverage: attempt.criticalCoverage,
         fieldRetention: attempt.fieldRetention,
+        subject: attempt.subject,
         reductionPct: attempt.reductionPct,
         attempts,
         thresholdsUsed: thresholds,
@@ -422,6 +541,17 @@ function filterAdaptive(opts = {}) {
   // silently removed critical information.
   const riskVetoed = attempts.some((a) => a.vetoReason);
   const failOpenReasons = attempts.filter((a) => a.vetoReason && /fail-open/.test(a.vetoReason)).map((a) => a.vetoReason);
+  // A subject veto is a distinct, and much more informative, reason to pass
+  // through than "confidence below bar": it says the rung was refused because it
+  // discarded what the output was ABOUT. Reporting it matters because the
+  // confidence number in that situation is misleadingly high.
+  const subjectVetoes = attempts
+    .filter((a) => a.vetoReason && /subject-fact retention/.test(a.vetoReason))
+    .map((a) => a.vetoReason);
+  const bestSubject = attempts.reduce(
+    (acc, a) => (!a.subject || !a.subject.measurable ? acc : Math.max(acc, a.subject.hardCoverage)),
+    0
+  );
 
   return {
     output,
@@ -429,15 +559,43 @@ function filterAdaptive(opts = {}) {
     confidence: null,
     criticalCoverage: null,
     fieldRetention: null,
+    // Best subject retention any rung achieved. On a passthrough this is 1.0 by
+    // construction (raw text is emitted), but reporting the best ATTEMPT's score
+    // is what tells an operator why compression was refused.
+    subject: attempts.length && attempts[0].subject ? attempts[0].subject : null,
+    bestSubjectHardCoverage: bestSubject,
     reductionPct: 0,
     attempts,
     thresholdsUsed: thresholds,
     failOpen: true,
+    // WHY we passed the raw text through, in two grades.
+    //
+    // `safety` means a rung was refused because compressing it was judged to
+    // LOSE something: a filter threw, the output was emptied, the subject facts
+    // were not retained, or the learned risk model predicted loss above its
+    // ceiling. That is worth telling the agent: the size of the text in front of
+    // it is a safety decision, and it is the only case where the agent should
+    // read a large output as "this was protected", not "this tool was sloppy".
+    //
+    // `budget` means nothing was at risk — either no rung cleared its learned
+    // bar, or the format is simply not recognized. `git log --oneline` lands
+    // here: 50 commit lines, no facts to lose, no gate objecting to anything,
+    // just a parser that has no rule for commit lists. Announcing that to an
+    // agent every time it reads a git log would be noise, and noise teaches a
+    // model to ignore the message when it matters.
+    //
+    // The distinction is therefore "was anything at risk", not "was anything
+    // refused" — both grades involve a refusal.
+    failOpenKind: attempts.some((a) => a.vetoReason && SAFETY_REFUSAL_RE.test(a.vetoReason))
+      ? 'safety'
+      : 'budget',
     failOpenReason: failOpenReasons.length
       ? failOpenReasons.join('; ')
-      : unfamiliar
-        ? `unfamiliar format (generic parser) with confidence below uplifted bars → pass through full output`
-        : null,
+      : subjectVetoes.length
+        ? `${subjectVetoes[0]}${subjectVetoes.length > 1 ? ` (+${subjectVetoes.length - 1} more rung(s))` : ''} → pass through full output`
+        : unfamiliar
+          ? `unfamiliar format (generic parser) with confidence below uplifted bars → pass through full output`
+          : null,
     risk: lastRisk ? { p: lastRisk.p, band: lastRisk.band } : undefined,
     reason: riskVetoed
       ? `${attempts.filter((a) => a.vetoReason).map((a) => a.vetoReason).join('; ')} → minimal/passthrough.`
@@ -513,18 +671,32 @@ async function filterAdaptiveAsync(opts = {}) {
   }
 }
 
+// Curated parsers emit their own final form; the generic line-level structural
+// passes are skipped for them (see the note in src/structural.js).
+const CURATED_PARSERS = new Set(['search', 'listing', 'diff', 'status']);
+
 let _structural = undefined;
-function defaultStructural() {
-  if (_structural !== undefined) return _structural;
+function defaultStructural(parser) {
+  if (!parser || !CURATED_PARSERS.has(parser.name)) {
+    if (_structural !== undefined) return _structural;
+    try {
+      const { applyStructural } = require('./structural');
+      _structural = (lines, original) => applyStructural(lines, original, {
+        structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true },
+      });
+    } catch {
+      _structural = null;
+    }
+    return _structural;
+  }
   try {
     const { applyStructural } = require('./structural');
-    _structural = (lines, original) => applyStructural(lines, original, {
-      structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true },
+    return (lines, original) => applyStructural(lines, original, {
+      structural: { json: true, diff: true, stack: true, dedup: true, ndjson: true, xml: true, sarif: true, annotations: true, skipLinePasses: true },
     });
   } catch {
-    _structural = null;
+    return null;
   }
-  return _structural;
 }
 
 function round3(x) {
@@ -559,6 +731,7 @@ module.exports = {
   LEVEL_PRESETS,
   DEFAULT_THRESHOLDS,
   DEFAULT_RISK_BANDS,
+  DEFAULT_SUBJECT_FLOOR,
   UNFAMILIAR_FORMAT_UPLIFT,
   loadThresholds,
   validateThresholds,

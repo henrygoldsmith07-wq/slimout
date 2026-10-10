@@ -1,0 +1,201 @@
+'use strict';
+
+// Subject-fact retention: the signal that makes "did we keep what this output
+// was ABOUT?" answerable, independently of whether any lines survived verbatim.
+//
+// This exists because `computeConfidence` cannot see the failure it was supposed
+// to catch. `criticalCoverage` and `fieldRetention` both return their
+// empty-input value of 1 when the raw output has no error-shaped lines, so a
+// `git diff` — which is entirely `+`/`-` lines and no errors — was reduced to
+// `✓ passed (27 lines suppressed)` and reported at confidence 1.00: every change
+// destroyed, with full certainty.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  collectSubjectFacts,
+  subjectRetention,
+  subjectVetoed,
+  DEFAULT_SUBJECT_FLOOR,
+} = require('../src/subject.js');
+
+test('a diff is measured as change facts, not as noise', () => {
+  const facts = collectSubjectFacts([
+    'diff --git a/src/a.ts b/src/a.ts',
+    '@@ -10,7 +10,7 @@',
+    '-  const x: number = "oops";',
+    '+  const x: number = 1;',
+  ].join('\n'));
+  const cats = new Set([...facts.values()]);
+  assert.ok(cats.has('change+'), 'added line must be a subject fact');
+  assert.ok(cats.has('change-'), 'removed line must be a subject fact');
+});
+
+test('collapsing a diff to a summary line measures near-total loss', () => {
+  const raw = [
+    'diff --git a/src/a.ts b/src/a.ts',
+    '@@ -10,7 +10,7 @@',
+    '-  const x: number = "oops";',
+    '+  const x: number = 1;',
+    '-  return old;',
+    '+  return next;',
+  ].join('\n');
+  const destroyed = subjectRetention(raw, '✓ passed (6 lines suppressed)');
+  assert.ok(destroyed.measurable, 'the input has facts, so retention is measurable');
+  assert.ok(
+    destroyed.hardCoverage < 0.2,
+    `expected near-total loss, got ${destroyed.hardCoverage}`
+  );
+  assert.ok(subjectVetoed(destroyed), 'a destroyed diff must be vetoed');
+});
+
+test('keeping the whole diff measures perfect retention and is not vetoed', () => {
+  const raw = [
+    'diff --git a/src/a.ts b/src/a.ts',
+    '@@ -10,7 +10,7 @@',
+    '-  const x: number = "oops";',
+    '+  const x: number = 1;',
+  ].join('\n');
+  const kept = subjectRetention(raw, raw);
+  assert.equal(kept.hardCoverage, 1);
+  assert.equal(subjectVetoed(kept), null);
+});
+
+test('reformatting that keeps every fact still measures perfect retention', () => {
+  // The search parser rewrites 400 hit lines into 40 file entries. Not one line
+  // survives verbatim; every fact does. Line survival would score this ~0.
+  const hits = [];
+  for (let i = 0; i < 40; i++) {
+    for (let j = 0; j < 10; j++) {
+      hits.push(`src/mod${i}/svc.ts:${i * 10 + j + 1}: const user = get(${i});`);
+    }
+  }
+  const raw = hits.join('\n');
+  const grouped = [
+    '400 matches in 40 files',
+    ...Array.from({ length: 40 }, (_, i) => `src/mod${i}/svc.ts  (10 matches, lines ${i * 10 + 1}-${i * 10 + 10})`),
+  ].join('\n');
+  const r = subjectRetention(raw, grouped);
+  assert.equal(r.hardCoverage, 1, 'every file is still named');
+  assert.equal(subjectVetoed(r), null);
+});
+
+test('passing test rows are not subject facts', () => {
+  // Without severity awareness, 800 passing vitest rows read as 800 facts and a
+  // perfectly good compression measured as 16.7% retention.
+  const clean = [
+    ...Array.from({ length: 50 }, (_, i) => ` ✓ src/lib/mod${i}.test.ts > suite > case ${i} (2ms)`),
+    ' Test Files  10 passed (10)',
+    '      Tests  500 passed (500)',
+  ].join('\n');
+  const r = subjectRetention(clean, '✓ Test Files  10 passed (10)');
+  assert.equal(r.hardCoverage, 1, 'nothing of consequence was lost');
+  assert.equal(subjectVetoed(r), null);
+});
+
+test('assertion expected/actual values are facts', () => {
+  const raw = 'AssertionError: expected 9000 to equal 8000';
+  const facts = collectSubjectFacts(raw);
+  const cats = new Set([...facts.values()]);
+  assert.ok(cats.has('assert'), `expected an assert fact, got ${[...cats]}`);
+});
+
+test('output with no facts is unmeasurable, not a perfect score', () => {
+  const r = subjectRetention('just some prose\nnothing structured here', 'something else');
+  assert.equal(r.measurable, false);
+  // Unmeasurable must not veto: there was nothing to lose.
+  assert.equal(subjectVetoed(r), null);
+});
+
+test('the floor is a catastrophe guard, not a near-perfect requirement', () => {
+  // At 0.9 the floor would forbid legitimately summarising a listing into
+  // directory headers. At 0.5 it stops the catastrophes while permitting real
+  // structural compression.
+  assert.equal(DEFAULT_SUBJECT_FLOOR, 0.5);
+  const justAbove = { measurable: true, hardCoverage: 0.51, hardRetained: 51, hardTotal: 100 };
+  const justBelow = { measurable: true, hardCoverage: 0.49, hardRetained: 49, hardTotal: 100 };
+  assert.equal(subjectVetoed(justAbove), null);
+  assert.ok(subjectVetoed(justBelow));
+});
+
+test('retention reports which categories were lost', () => {
+  const raw = [
+    ' FAIL  src/a.test.ts > boom',
+    'AssertionError: expected 1 to equal 2',
+    ' ❯ src/a.ts:10:5',
+  ].join('\n');
+  const r = subjectRetention(raw, 'AssertionError: expected 1 to equal 2');
+  assert.ok(r.measurable);
+  assert.ok(r.hardCoverage < 1);
+  assert.ok(Array.isArray(r.missing));
+  assert.ok(r.missing.length > 0, 'a category must be named so the loss is explainable');
+});
+
+// ---------------------------------------------------------------------------
+// Structured output: the shape the guard could not see at all
+// ---------------------------------------------------------------------------
+
+test('pretty-printed JSON records are measurable, not blind', () => {
+  // In pretty-printed JSON a record's identity is a bare scalar on its own line
+  // — `"name": "app-17"` — with no extension, keyword or runner shape near it.
+  // Every pre-existing rule missed it, so `kubectl get pods -o json` over 200
+  // pods measured ZERO facts and the veto reported the document as having
+  // nothing to lose.
+  const raw = JSON.stringify(
+    Array.from({ length: 5 }, (_, i) => ({ apiVersion: 'v1', kind: 'Pod', metadata: { name: `app-${i}`, namespace: 'prod' } })),
+    null, 2
+  );
+  const facts = collectSubjectFacts(raw);
+  assert.ok(facts.size >= 5, `expected record identities, found ${facts.size}`);
+  assert.ok([...facts.values()].includes('entry'));
+  assert.ok([...facts.keys()].some((k) => k.endsWith('app-3')));
+});
+
+test('prose and quantity keys are not treated as record identities', () => {
+  // If `message` or `count` counted, every log line becomes a hard fact and the
+  // veto fires on correct compression. Only identity keys name a thing.
+  const raw = JSON.stringify({ message: 'something went wrong in a long sentence', count: 42, bytes: 1024 }, null, 2);
+  assert.equal(collectSubjectFacts(raw).size, 0);
+});
+
+test('silent loss is loss; disclosed omission is not', () => {
+  const pods = (n) => JSON.stringify(
+    Array.from({ length: n }, (_, i) => ({ kind: 'Pod', metadata: { name: `app-${i}` } })), null, 2
+  );
+  const raw = pods(60);
+
+  // Cutting 60 records to 3 with no marker is the failure this module exists
+  // for: the agent is left reasoning from a list it believes is complete.
+  const silent = subjectRetention(raw, pods(3));
+  assert.equal(silent.measurable, true);
+  assert.equal(silent.silentLoss, true);
+  assert.ok(silent.silentMissing > 0);
+  assert.ok(subjectVetoed(silent), 'a silent 60->3 cut must be vetoed');
+
+  // The same reduction that DECLARES what it dropped is a bounded, honest cap.
+  const disclosed = subjectRetention(raw, `${pods(3)}\n… 57 items omitted …`);
+  assert.equal(disclosed.silentLoss, false);
+  assert.equal(disclosed.disclosed, 57);
+  assert.equal(subjectVetoed(disclosed), null, 'a disclosed cap is not a safety failure');
+});
+
+test('an unrelated number near the word "omitted" cannot mask real loss', () => {
+  const raw = JSON.stringify(
+    Array.from({ length: 40 }, (_, i) => ({ kind: 'Pod', metadata: { name: `app-${i}` } })), null, 2
+  );
+  const kept = JSON.stringify(
+    Array.from({ length: 4 }, (_, i) => ({ kind: 'Pod', metadata: { name: `app-${i}` } })), null, 2
+  );
+  // Declares 1, drops 36: still unaccounted loss.
+  const s = subjectRetention(raw, `${kept}\n… 1 item omitted …`);
+  assert.equal(s.silentLoss, true);
+  assert.ok(subjectVetoed(s));
+});
+
+test('a document with no measurable facts still reports itself unmeasurable', () => {
+  const s = subjectRetention('just some prose with no structure', 'prose');
+  assert.equal(s.measurable, false);
+  assert.equal(s.silentLoss, false);
+  assert.equal(subjectVetoed(s), null);
+});

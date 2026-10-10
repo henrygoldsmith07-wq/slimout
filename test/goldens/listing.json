@@ -1,0 +1,19 @@
+{
+  "parserBehaviorVersion": "1.4.0",
+  "results": [
+    {
+      "exitCode": 0,
+      "parser": "listing",
+      "rawChars": 49,
+      "emittedChars": 49,
+      "output": "src:\n  index.ts\n  lib:\n    util.ts\n    helpers.ts"
+    },
+    {
+      "exitCode": 1,
+      "parser": "listing",
+      "rawChars": 49,
+      "emittedChars": 49,
+      "output": "src:\n  index.ts\n  lib:\n    util.ts\n    helpers.ts"
+    }
+  ]
+}

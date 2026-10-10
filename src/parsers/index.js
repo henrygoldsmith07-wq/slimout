@@ -21,15 +21,47 @@ const terraform = require('./terraform');
 const pm = require('./pm');
 const ghActions = require('./ghActions');
 const git = require('./git');
+const listing = require('./listing');
+const search = require('./search');
+const diff = require('./diff');
+const status = require('./status');
 
 const PARSERS = {
-  vitest, jest, tsc, nextBuild, eslint, pytest, ruff, mypy, cargo, gotest, gradle, maven, dotnet, javac, docker, k8s, terraform, pm, gha: ghActions, git, generic,
+  vitest, jest, tsc, nextBuild, eslint, pytest, ruff, mypy, cargo, gotest, gradle, maven, dotnet, javac, docker, k8s, terraform, pm, gha: ghActions, git, listing, search, diff, status, generic,
 };
 
 // Heuristic parser selection from argv + output shape sniffing.
 // Cheap argv pass first; callers that have `output` can pass it for sniffing.
 function pickParser(argv, output) {
   const joined = (argv || []).join(' ').toLowerCase();
+  const tokens = (argv || []).map((a) => String(a).toLowerCase());
+  const first = tokens[0] || '';
+  const second = tokens[1] || '';
+
+  // --- Read/navigation commands an agent runs constantly ------------------------
+  // These carry no "failure" signal but enormous volume, and they were the
+  // commands that suffered most from the generic parser (git diff → one line,
+  // rg 400 hits → raw passthrough). Detected on argv, which is exact.
+  const isGit = first === 'git' || joined.startsWith('git ');
+  if (isGit) {
+    // `git diff` / `git show -p` / `git log -p` produce a unified diff.
+    if (/(^|\s)(diff|show)(\s|$)/.test(joined) && !/(^|\s)(diff\s+--\w|diff\s+--(stat|name|numstat))/i.test(joined)) {
+      if (/(\s-p\b|--patch|(\s|^)diff(\s|$))/i.test(joined)) return PARSERS.diff;
+    }
+    if (/(^|\s)(log|whatchlog)(\s|$)/.test(joined) && /\s-p\b|--patch/i.test(joined)) return PARSERS.diff;
+    // `git status` / `git status --short`.
+    if (/(^|\s)status(\s|$)/.test(joined)) return PARSERS.status;
+    if (/(^|\s)(diff|show)(\s|$)/.test(joined)) return PARSERS.diff;
+  }
+  // Search: ripgrep / grep / ag / ack / git-grep.
+  if (/^rg$|^ripgrep$|^grep$|^ag$|^ack$|^ugrep$/.test(first) ||
+      /(^|\s)git-grep(\s|$)/.test(joined) ||
+      /(^|\s)(rg|grep)(\s|$)/.test(joined) && /(-n|--line-number|-r|--recursive|-F|-i|-e)\b/.test(joined)) {
+    return PARSERS.search;
+  }
+  // Listings: ls / tree / find / fd.
+  if (/^ls$|^dir$|^tree$|^find$|^fd$|^fdfind$/.test(first)) return PARSERS.listing;
+
   // argv-based (fast path, no output needed)
   if (/(^|\s)tsc(\s|$)/.test(joined) || (joined.includes('typescript') && joined.includes('tsc'))) return PARSERS.tsc;
   if (joined.includes('next build')) return PARSERS.nextBuild;
@@ -79,6 +111,23 @@ function pickParser(argv, output) {
     if (/ERR!|Cannot resolve dependency/i.test(out)) return PARSERS.pm;
     if (/CrashLoopBackOff|ImagePullBackOff|Error from server/i.test(out)) return PARSERS.k8s;
     if (/CONFLICT|Auto-merging|diff --git/i.test(out) && /merge|rebase|cherry/i.test(joined)) return PARSERS.git;
+
+    // --- Shape sniffing for the navigation commands -------------------------
+    // Ordered so a document that is unambiguously one kind is not claimed by a
+    // looser matcher above.
+    // A unified diff: a `diff --git`/`index` header AND an `@@` hunk marker, or
+    // a bare `@@` hunk. Requires both halves so prose mentioning `diff --git`
+    // is not misread.
+    if (/^(?:diff --git |index [0-9a-f]{7,}\.\.)/m.test(out) && /^@@ /m.test(out)) return PARSERS.diff;
+    // Search results: many `path:line: text` rows. Require at least 2 to avoid
+    // a lone stack frame claiming the document.
+    const hitRows = out.match(/^[^\s:]+\.[A-Za-z0-9]{1,6}:\d+[:\t]/gm);
+    if (hitRows && hitRows.length >= 2 && hitRows.length >= out.split('\n').length * 0.5) return PARSERS.search;
+    // Working-tree status: git's section headers or porcelain codes.
+    if (/^(?:Changes (?:to be committed|not staged)|Untracked files):/m.test(out) ||
+        /^([ MADRCU?]{2}\s+\S+\.(?:ts|js|py|go|rs|md)\b)/m.test(out)) return PARSERS.status;
+    // Directory listing: several `name:` headers with indented entries.
+    if ((out.match(/^\S[^\n:]*:\s*$/gm) || []).length >= 3) return PARSERS.listing;
   }
   return PARSERS.generic;
 }
@@ -86,7 +135,11 @@ function pickParser(argv, output) {
 // Semver for PARSER OUTPUT BEHAVIOR (not npm version): bump MAJOR when any
 // parser's emitted output changes shape/content, MINOR for new parsers,
 // PATCH for detection-only fixes. Consumers pin this in frozen benchmarks.
-const PARSER_BEHAVIOR_VERSION = '1.3.0';
+//
+// 1.4.0 — added the listing/search/diff/status parsers (MINOR), and the generic
+// parser's success path no longer reduces unknown output to `✓ passed (N lines
+// suppressed)`, which changes emitted output for exit-0 calls routed to it.
+const PARSER_BEHAVIOR_VERSION = '1.4.0';
 
 function listParsers() {
   return Object.keys(PARSERS).filter(k => k !== 'generic').concat(['generic']);

@@ -96,7 +96,22 @@ function save(cwd, data) {
   }
 }
 
-function record(cwd, label, rawChars, emittedChars, { lockTimeoutMs = STATS_LOCK_TIMEOUT_MS } = {}) {
+/**
+ * Record one invocation.
+ *
+ * `outcomes` is optional and additive. It carries the per-call safety facts that
+ * were previously computed and then thrown away: whether the ladder failed open,
+ * how many secrets were redacted, and whether the removed text was made
+ * recoverable. Without persisting these, `slimout profile` could only report
+ * `null` for its safety panel — and reporting `0` would have been a claim the
+ * data could not support ("nothing unsafe was ever prevented").
+ *
+ * The signature stays backward compatible: existing callers pass four arguments
+ * and get exactly the behaviour they had. Counters are only written when the
+ * caller actually knows the answer, so an unknown is never recorded as a zero.
+ */
+function record(cwd, label, rawChars, emittedChars, options = {}) {
+  const { lockTimeoutMs = STATS_LOCK_TIMEOUT_MS, outcomes = null } = options;
   const lock = acquireStatsLock(cwd, lockTimeoutMs);
   // Telemetry is best-effort. If another process owns the lock for too long,
   // skipping one sample is safer than performing an unlocked read-modify-write
@@ -110,11 +125,52 @@ function record(cwd, label, rawChars, emittedChars, { lockTimeoutMs = STATS_LOCK
     entry.rawChars += rawChars;
     entry.emittedChars += emittedChars;
     data.commands[label] = entry;
+
+    if (outcomes && typeof outcomes === 'object') {
+      // `safety` is a project-level roll-up, not per-command, because these are
+      // properties of the run rather than of the command.
+      const s = data.safety || {
+        invocations: 0,
+        failOpen: 0,
+        failOpenSafety: 0,
+        failOpenBudget: 0,
+        redactedRuns: 0,
+        redactions: 0,
+        recoverable: 0,
+        notRecoverable: 0,
+        policyMatched: 0,
+      };
+      s.invocations += 1;
+      if (outcomes.failOpen === true) {
+        s.failOpen += 1;
+        if (outcomes.failOpenKind === 'safety') s.failOpenSafety += 1;
+        else if (outcomes.failOpenKind === 'budget') s.failOpenBudget += 1;
+      }
+      if (typeof outcomes.redactions === 'number' && outcomes.redactions > 0) {
+        s.redactedRuns += 1;
+        s.redactions += outcomes.redactions;
+      }
+      // Only counted when the caller knows whether content was removed at all;
+      // otherwise "recoverable: 0" would silently include passthroughs.
+      if (outcomes.contentRemoved === true) {
+        if (outcomes.recoverable === true) s.recoverable += 1;
+        else s.notRecoverable += 1;
+      }
+      if (outcomes.policyMatched === true) s.policyMatched += 1;
+      data.safety = s;
+    }
+
     save(cwd, data);
     return data;
   } finally {
     lock.release();
   }
+}
+
+/** The safety roll-up, or null when nothing has been recorded with outcomes. */
+function safetyStats(cwd) {
+  const data = load(cwd);
+  return data.safety && data.safety.invocations > 0 ? data.safety : null;
 }
 
 function approxTokens(chars) {
@@ -180,4 +236,4 @@ function formatGain(data) {
   return lines.join('\n');
 }
 
-module.exports = { findSlimoutDir, ensureSlimoutDir, statsPath, load, save, record, formatGain, acquireStatsLock, STATS_LOCK_NAME };
+module.exports = { findSlimoutDir, ensureSlimoutDir, statsPath, load, save, record, safetyStats, formatGain, acquireStatsLock, STATS_LOCK_NAME };

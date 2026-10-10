@@ -285,6 +285,13 @@ function main() {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(artifact, null, 2)}\n`);
 
+  // Calibration of the serialized artifact, computed from the holdout scores.
+  // Reported next to the AUC because a ranking metric alone cannot show whether
+  // the probability is meaningful — a model can rank perfectly and be badly
+  // miscalibrated, and with 27 positives the ranking number is fragile anyway.
+  const cal = trained.holdoutCalibration;
+  const fmt = (v, d = 4) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : 'n/a');
+
   // ---- Honest report --------------------------------------------------------
   const bandStats = { aggressive: { n: 0, pos: 0 }, balanced: { n: 0, pos: 0 }, conservative: { n: 0, pos: 0 }, minimal: { n: 0, pos: 0 } };
   for (const row of validationRows) {
@@ -304,9 +311,16 @@ Dataset:
   positives @ balanced .......... ${perLevelPositives.balanced}
   SWE-failure positives ......... ${sweAdded}
 Model:
-  holdout AUC ................... ${Number.isFinite(trained.holdoutAUC) ? trained.holdoutAUC.toFixed(3) : 'n/a'}
+  holdout AUC ................... ${Number.isFinite(trained.holdoutAUC) ? trained.holdoutAUC.toFixed(3) : 'n/a'}${cal && cal.aucInterval && cal.aucInterval.low != null ? `  (95% bootstrap CI ${fmt(cal.aucInterval.low, 3)}–${fmt(cal.aucInterval.high, 3)}, ${cal.aucInterval.iterations} resamples)` : ''}${cal && cal.aucInterval && cal.aucInterval.degenerate ? '\n    !! INTERVAL COLLAPSED — too few positives for this bound to mean anything; do not quote the AUC as evidence of generalisation' : ''}
   training log-loss ............. ${trained.trainLogLoss.toFixed(4)}
   holdout size .................. ${trained.nHoldout} rows
+Calibration (holdout — ranking quality is not probability quality):
+  Brier score ................... ${cal ? fmt(cal.brier) : 'n/a'}  (lower is better; 0.25 = a constant coin flip)
+  Brier skill vs base rate ...... ${cal ? fmt(cal.brierSkill) : 'n/a'}  (1 = perfect, 0 = no better than always predicting the base rate)
+  Expected calibration error .... ${cal ? fmt(cal.ece) : 'n/a'}  (${cal ? cal.eceBins : 'n/a'} bins, weighted by bin population)
+  Holdout composition ........... ${cal ? `${cal.positives} positive / ${cal.negatives} negative` : 'n/a'}
+  At threshold 0.5 .............. ${cal && cal.atHalf ? `precision ${cal.atHalf.precision == null ? 'n/a' : fmt(cal.atHalf.precision, 3)}, recall ${cal.atHalf.recall == null ? 'n/a' : fmt(cal.atHalf.recall, 3)}, F1 ${cal.atHalf.f1 == null ? 'n/a' : fmt(cal.atHalf.f1, 3)} (${cal.atHalf.tp} tp / ${cal.atHalf.fp} fp / ${cal.atHalf.fn} fn / ${cal.atHalf.tn} tn)` : 'n/a'}
+${cal && cal.limitations && cal.limitations.length ? `  Limitations:\n${cal.limitations.map((l) => `    - ${l}`).join('\n')}` : ''}
 Band cut-points vs targets:
   aggressive: cut ≤ ${(bands.aggressive.cut * 100).toFixed(4)}% (target ceiling ${pct(RISK_BAND_TARGETS.aggressive)}, realized ${pct(bands.aggressive.realizedLossRate)}${bands.aggressive.approx ? ', APPROX' : ''})
   balanced:   cut ≤ ${(bands.balanced.cut * 100).toFixed(4)}% (target ceiling ${pct(RISK_BAND_TARGETS.balanced)}, realized ${pct(bands.balanced.realizedLossRate)}${bands.balanced.approx ? ', APPROX' : ''})
@@ -322,6 +336,8 @@ Caveats (thin data — read before trusting):
   - Positives are needle-loss events relative to the CONSERVATIVE reference, not ground truth against raw; whatever conservative itself drops is invisible to this label.
   - The feature vector does not encode the level; the model estimates one risk score per output, and levels differ only by their ceilings.
   - The tsc-heavy corpus dominates tool families; per-family calibration is thin. Bands are recalibrated by rerunning this trainer.
+  - AUC is a RANKING metric and does not show whether the probability is meaningful. Read it together with the Brier skill and ECE above: a high AUC with a poor Brier skill means the ordering is usable but the number is not.
+  - The positives are few, so the AUC bootstrap interval is wide by construction. Where the interval spans most of [0,1], the point estimate should not be quoted alone.
 `);
 }
 

@@ -40,6 +40,7 @@
  */
 
 const { resolvePolicy, displayLevel } = require('./policy');
+const { subjectRetention } = require('./subject');
 
 /**
  * @param {object} input
@@ -111,6 +112,51 @@ function prepare(input) {
     presetName: input.presetName,
   });
 
+  // ---- context policies --------------------------------------------------
+  //
+  // Declarative per-artifact rules ("never persist *.env", "preserve database
+  // migrations"). Evaluated here, before any compression work, because their
+  // most important effects (never_persist, never_compress) must apply to the
+  // whole call rather than to a stage.
+  //
+  // The subject is the command line when there is one, since that is what a
+  // user actually writes rules about; otherwise it is the detected parser name.
+  let policyEvaluation = null;
+  let neverCompress = false;
+  try {
+    const { evaluatePolicies, applyPolicies } = require('./context/policy');
+    const subject = [
+      Array.isArray(input.argv) ? input.argv.join(' ') : '',
+      input.parserName || '',
+    ].filter(Boolean).join(' ');
+    policyEvaluation = evaluatePolicies({ policies: config.policies, subject });
+    const adjustments = applyPolicies(policyEvaluation, { level: input.level });
+    if (adjustments.recoverable === false) input = { ...input, recoverable: false };
+    if (adjustments.redactSecrets === true) input = { ...input, redactSecrets: true };
+    if (adjustments.neverCompress === true) neverCompress = true;
+    if (adjustments.level && input.level == null) {
+      // A policy-chosen rung is an instruction, not a hint: it must actually
+      // take effect. Pinning `level` alone left the adaptive ladder free to
+      // override it (a 200-path `git status` under an `aggressive` rule still
+      // came out as passthrough, so the rule silently did nothing). Disabling
+      // adaptive here gives a policy the same force as an explicit `--level`.
+      policy.level = adjustments.level;
+      policy.displayLevel = require('./policy').displayLevel(adjustments.level);
+      policy.isAdaptive = false;
+      policy.sources = { ...(policy.sources || {}), level: 'policy' };
+      // resolvePolicy only level-adjusts the config when it resolved a
+      // non-adaptive level itself. Since the policy made that decision here,
+      // the truncate/parser-cap arithmetic has to be applied explicitly or the
+      // rule changes the reported level without changing any actual behaviour.
+      try {
+        const { applyLevelPolicy } = require('./config');
+        if (typeof applyLevelPolicy === 'function') {
+          policy.config = applyLevelPolicy(config, adjustments.level);
+        }
+      } catch { /* fall back to the un-adjusted config */ }
+    }
+  } catch { /* a malformed policy must never block compression */ }
+
   // From here the LEVEL-ADJUSTED config is authoritative. resolvePolicy()
   // returns it as `policy.config`; reading the caller's pre-policy config
   // instead is what previously made this pipeline ignore the per-tier
@@ -175,6 +221,24 @@ function prepare(input) {
     preservationRules = loadPreservationRules(cwd, effectiveConfig);
   } catch { /* plugins are optional */ }
 
+  // Tell the parser what kind of document this is BEFORE it filters.
+  //
+  // Shape is a property of the whole document — a diff, an NDJSON stream, a
+  // SARIF report — and the generic parser is the only parser that has to handle
+  // output from tools nobody has written a parser for. Without the shape it
+  // cannot tell a diff from a wall of prose, and its success branch used to
+  // collapse both to one line. With it, it hands the losslessly-compressible
+  // shapes to the structural compressor and only summarises what is genuinely
+  // unreducible.
+  let documentShape = null;
+  try {
+    const { detectShape } = require('./structural');
+    documentShape = detectShape(output);
+    if (effectiveParser && typeof effectiveParser.setDocumentShape === 'function') {
+      effectiveParser.setDocumentShape(documentShape);
+    }
+  } catch { /* shape detection is best-effort */ }
+
   return {
     input, started, meta, policy,
     config: effectiveConfig,
@@ -182,6 +246,8 @@ function prepare(input) {
     output, rawChars, exitCode, cwd,
     parser: effectiveParser,
     preservationRules,
+    policyEvaluation,
+    neverCompress,
     early: null,
   };
 }
@@ -225,7 +291,14 @@ function execute(st, adaptiveResult) {
   let emitted;
 
   // ---- 4. compress -------------------------------------------------------
-  if (adaptiveResult) {
+  // A `never_compress` policy short-circuits the whole engine. It is expressed
+  // as "emit the raw text" rather than as a very conservative setting, because
+  // "do not summarise this" is a different claim from "compress this gently" —
+  // the latter still allows a parser to drop lines it considers noise.
+  if (st.neverCompress) {
+    emitted = output;
+    meta.policy = { action: 'never_compress', forcedRaw: true };
+  } else if (adaptiveResult) {
     // The confidence ladder: walk aggressive → balanced → conservative and keep
     // the strongest rung whose measured confidence clears its learned bar, and
     // fall open to raw text when nothing does.
@@ -239,6 +312,7 @@ function execute(st, adaptiveResult) {
       riskBands: adaptiveResult.thresholdsUsed && adaptiveResult.thresholdsUsed.riskBands,
       risk: adaptiveResult.risk || null,
       failOpen: !!adaptiveResult.failOpen,
+      failOpenKind: adaptiveResult.failOpenKind || null,
       failOpenReason: adaptiveResult.failOpenReason || null,
       reason: adaptiveResult.reason || null,
       classifier: adaptiveResult.classifierConfig || adaptiveResult.classifier || null,
@@ -272,15 +346,36 @@ function execute(st, adaptiveResult) {
   // Everything after the filter can only ADD lines back, never drop one, so no
   // guarantee can be undone by a later stage.
 
-  // Structural pass on failure. Uses the whole document so document-level
-  // transforms (diffs, SARIF, JUnit) have their inputs. Runs in adaptive mode
-  // too: the ladder measures the parser output, but structural compression is
-  // what actually removes duplicated noise, and every guarantee below
-  // re-checks whatever it produced.
-  if (exitCode !== 0) {
+  // Structural pass. Runs on success as well as failure.
+  //
+  // It used to be gated on `exitCode !== 0`, on the assumption that a command
+  // that succeeded had nothing worth keeping. That assumption is false for most
+  // of what a coding agent runs: `git diff`, `git show -p`, `kubectl get -o
+  // json`, a build that prints its bundle table, an NDJSON log dump — all exit 0
+  // and all carry the information the next step depends on. Gating on the exit
+  // code meant the best structural compressors in this file were unreachable for
+  // exactly the documents they handle best.
+  //
+  // Every transform here is restricted by construction: document-level ones
+  // (diff, JSON, NDJSON, XML, SARIF, annotations) only remove repeats,
+  // unchanged context, empty members and capped arrays, and the line-level ones
+  // only collapse internal frames and duplicate lines. The subject-fact guard
+  // is what verifies that claim per call rather than trusting it.
+  if (!st.neverCompress) {
     try {
       const { applyStructural } = require('./structural');
-      const structured = applyStructural(emitted.split('\n').filter(Boolean), output, config);
+      // Curated parsers (search/listing/diff/status) emit their final,
+      // information-preserving form; the generic line-level passes would
+      // re-mangle it. See the note in src/structural.js.
+      const curated = ['search', 'listing', 'diff', 'status'].includes(effectiveParser && effectiveParser.name);
+      const structuralConfig = curated
+        ? Object.assign({}, config, { structural: Object.assign({}, config.structural, { skipLinePasses: true }) })
+        : config;
+      const structured = applyStructural(
+        emitted.split('\n').filter(Boolean),
+        output,
+        structuralConfig
+      );
       if (structured && structured.length) emitted = structured.join('\n');
     } catch { /* structural is best-effort */ }
   }
@@ -336,6 +431,10 @@ function execute(st, adaptiveResult) {
         confidence: c.confidence,
         criticalCoverage: c.details.criticalCoverage,
         fieldRetention: c.details.fieldRetention,
+        // Carried through so a reader can tell a measured 1.00 from an empty
+        // one. Without this the two are indistinguishable at every call site.
+        measurable: c.measurable,
+        criticalLinesFound: c.criticalLinesFound,
       };
     } catch {}
   }
@@ -355,25 +454,74 @@ function finalize(st, state) {
   // string, so measuring after it would let a weak filter look effective and
   // suppress the fallback — the opposite of fail-open.
   let fallbackUsed = false;
+  let fallbackSuppressed = null;
   try {
     const { resolveRawFallback, shouldFallbackToRaw } = require('./confidence');
     const rf = resolveRawFallback(config);
     const reductionPct = rawChars ? Math.round((1 - emitted.length / rawChars) * 100) : 0;
+
+    // The confidence trigger exists to catch output nobody understood. But it
+    // measures LINE survival, and a parser that reformats a document — 400 `rg`
+    // hits grouped into 40 file entries, an `ls -R` collapsed to one line per
+    // directory — scores near zero BY DESIGN while having lost nothing.
+    //
+    // Acting on that score replaced the reformatted output with raw text, which
+    // then got TRUNCATED by the very cap that was meant to bound it: an `ls -R`
+    // listing that had been grouped down to 60 directory lines, with every one of
+    // the 60 directories still named, was replaced by a 25-line head of the raw
+    // tree in which 57 of those directories no longer appeared at all. A
+    // preservation guarantee silently became the mechanism of the loss.
+    //
+    // The reduction percentage cannot arbitrate this. At the moment the fallback
+    // runs, `emitted` is the grouped listing and `rawChars` the raw tree, so a
+    // format change that removes nothing still reads as "barely any reduction".
+    //
+    // The invariant that does hold, and is checkable, is the one the fallback
+    // should never violate: **it must not return less than what it replaces.**
+    // So measure it. Compare how many hard subject facts the fallback text
+    // carries against how many the current `emitted` carries, and stand down if
+    // the swap would lose any. That leaves the guarantee doing exactly what it
+    // claims — and lets the honest "compression bought you nothing" marker stand
+    // on a short input, where the two texts are equivalent and nothing is lost.
+    let subject = null;
+    try {
+      if (adaptiveResult && adaptiveResult.subject) subject = adaptiveResult.subject;
+      else subject = subjectRetention(output, emitted);
+    } catch { subject = null; }
+
     if (rf.enabled && shouldFallbackToRaw({
       reductionPct,
       confidence: confidence.confidence == null ? 1 : confidence.confidence,
       rawChars,
       rawFallback: rf,
     })) {
-      fallbackUsed = true;
       let rawText = output;
       // A fail-open passthrough must not be re-capped: too much output beats
-      // silently removed critical information.
-      if (!(adaptiveResult && adaptiveResult.failOpen)) {
+      // silently removed critical information. The same applies to a
+      // `never_compress` policy — the whole point of the rule is that this text
+      // reaches the agent intact, so truncating it here would honour the rule's
+      // letter ("we did not run a parser") while breaking its intent.
+      if (!(adaptiveResult && adaptiveResult.failOpen) && !st.neverCompress) {
         const { truncate } = require('./truncate');
         rawText = truncate(rawText, config.truncate).emitted;
       }
-      emitted = rawText;
+
+      let blocked = null;
+      try {
+        const have = subjectRetention(output, emitted);
+        const give = subjectRetention(output, rawText);
+        // Only comparable when both sides have a denominator to compare.
+        if (have.measurable && give.measurable && give.hardCoverage < have.hardCoverage) {
+          blocked = `raw fallback would retain ${(give.hardCoverage * 100).toFixed(1)}% of hard subject facts vs ${(have.hardCoverage * 100).toFixed(1)}% already kept (${give.hardRetained}/${give.hardTotal} vs ${have.hardRetained}/${have.hardTotal})`;
+        }
+      } catch { /* an unmeasurable comparison cannot block anything */ }
+
+      if (blocked) {
+        fallbackSuppressed = blocked;
+      } else {
+        fallbackUsed = true;
+        emitted = rawText;
+      }
     }
   } catch {}
 
@@ -402,7 +550,27 @@ function finalize(st, state) {
     configPath,
     redactions,
     confidence,
+    // Direct retention measurement: what fraction of the output's hard subject
+    // facts (diff changes, file locations, diagnostics, listing entries,
+    // assertion values) survived. Reported next to `confidence`, which measures
+    // line survival and can read 1.00 on output that was destroyed — the two
+    // together are what make an adaptive decision auditable.
+    subject: subjectRetention(output, text),
     fallbackUsed,
+    // Set when the raw fallback was declined because it would have retained less
+    // than what was already emitted. Worth reporting: it is the case where a
+    // safety mechanism stood down, and an operator reading "fallbackUsed: false"
+    // should know that was a decision rather than an absence.
+    fallbackSuppressed,
+    // Which declarative policy rules matched, if any. Exposed so a user can see
+    // why a rule did or did not fire instead of inferring it from the output.
+    policies: st.policyEvaluation && st.policyEvaluation.matched.length
+      ? {
+        matched: st.policyEvaluation.matched,
+        actions: [...st.policyEvaluation.actions],
+        reason: st.policyEvaluation.reasons.join('; ') || null,
+      }
+      : null,
     latencyMs: Date.now() - started,
     meta,
   };
@@ -412,7 +580,16 @@ function finalize(st, state) {
       confidence: adaptiveResult.confidence,
       reason: adaptiveResult.reason || null,
       failOpen: !!adaptiveResult.failOpen,
+      failOpenKind: adaptiveResult.failOpenKind || null,
       failOpenReason: adaptiveResult.failOpenReason || null,
+      // The best coverage any rung achieved, as opposed to the coverage of what
+      // was actually emitted. On a safety refusal these differ sharply — the
+      // emitted text is the raw passthrough, so its coverage is a perfect 1.0
+      // while every attempted compression was losing facts — and that gap is the
+      // only thing that explains why nothing was compressed.
+      bestSubjectHardCoverage: adaptiveResult.bestSubjectHardCoverage != null
+        ? adaptiveResult.bestSubjectHardCoverage
+        : null,
       thresholdsUsed: adaptiveResult.thresholdsUsed || null,
       risk: adaptiveResult.risk || null,
       ladder: (adaptiveResult.attempts || []).map((a) => ({
@@ -440,6 +617,83 @@ function finalize(st, state) {
     } catch {
       result.tokens = { raw: Math.round(output.length / 4), emitted: Math.round(text.length / 4) };
     }
+  }
+
+  // ---- 8. reversibility --------------------------------------------------
+  //
+  // Compression is a bet that the agent does not need what was removed. A bet is
+  // only honest if it can be called, and until now Slimout told the agent that
+  // it had been made without giving it any way to undo it. So when — and only
+  // when — this call actually removed information, the removed information is
+  // stored and referenced.
+  //
+  // Three properties make this safe to sit on the hot path:
+  //   * it runs only when bytes were genuinely removed (a passthrough stores
+  //     nothing, so an uncompressible command costs one comparison),
+  //   * every failure path returns null and changes nothing the agent receives,
+  //     so a full disk or an unwritable directory degrades to today's behaviour,
+  //   * it is off with `--no-recovery` / `recoverable:false` for anyone who does
+  //     not want agent output written to disk at all.
+  if (input.recoverable !== false && input.persistRecovery !== false) {
+    try {
+      const ctxmod = require('./context');
+      const removedBytes = Math.max(0, rawChars - text.length);
+      const command = Array.isArray(input.argv) && input.argv.length ? input.argv.join(' ') : null;
+      let storedId = null;
+      if (removedBytes > 0) {
+        const ref = ctxmod.createRecoveryReference(output, {
+          cwd: input.cwd || process.cwd(),
+          kind: 'command-output',
+          command,
+          parser: effectiveParser.name,
+          exitCode: st.exitCode,
+          note: `dropped ${removedBytes} chars`,
+        });
+        if (ref) {
+          result.recovery = ref;
+          storedId = ref.id;
+        }
+      }
+
+      // ---- 9. context-aware deduplication --------------------------------
+      //
+      // The same command run twice produces two outputs that are mostly the
+      // same, and the agent can only act on the difference. This measures that
+      // difference against the last time the same command ran.
+      //
+      // It REPORTS rather than rewrites: `result.novelty` says how much of this
+      // output the agent has already seen and what changed, and the full text is
+      // still emitted. Silently replacing an agent's tool result with a delta is
+      // the kind of cleverness that breaks a workflow the first time a model
+      // needs a line that was "unchanged" — so the delta is offered as evidence,
+      // and the reference is what makes acting on it safe.
+      if (command) {
+        const novelty = ctxmod.dedupeAgainstHistory(output, {
+          cwd: input.cwd || process.cwd(),
+          command,
+          excludeId: storedId,
+          // `dedupAcrossCommands` was a documented config key that nothing read.
+          // It now selects the wider search: instead of only the last run of
+          // this exact command, consider any stored output that explains most of
+          // this one — the same file read by two different tools, the same commit
+          // seen in `git log -p` and `git show`.
+          crossCommand: config.dedupAcrossCommands === true,
+        });
+        if (novelty && novelty.status !== 'novel') {
+          result.novelty = {
+            status: novelty.status,
+            basis: novelty.basis,
+            similarity: novelty.similarity,
+            previousRef: novelty.previous.ref,
+            previousCommand: novelty.previous.command,
+            addedLines: novelty.diff ? novelty.diff.addedCount : 0,
+            removedLines: novelty.diff ? novelty.diff.removedCount : 0,
+            unchangedLines: novelty.diff ? novelty.diff.unchangedCount : 0,
+            delta: novelty.delta,
+          };
+        }
+      }
+    } catch { /* recovery is an enhancement; never a reliability dependency */ }
   }
   return result;
 }

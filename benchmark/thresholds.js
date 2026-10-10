@@ -211,11 +211,46 @@ function learn() {
   return { tasks: rows.length, rows, best, defaultsResult, evaluated };
 }
 
+/**
+ * Is the SHIPPED artifact still the policy it claims to be?
+ *
+ * `learn()` proves a feasible zero-loss policy EXISTS. It says nothing about the
+ * one in src/thresholds.json, and that artifact is what every runtime decision
+ * uses. Between two runs the pipeline can change in ways that move what a rung
+ * does at a given confidence — a new parser, a change to what gets collapsed —
+ * and the shipped bars keep being applied at their old values.
+ *
+ * So this evaluates the artifact as shipped. It is a gate that can only tighten:
+ * it passes wherever the existing checks pass, and additionally fails when the
+ * artifact that is actually in use has stopped meeting the zero-loss constraint
+ * it was learned under.
+ */
+function evaluateShipped(rows) {
+  let artifact;
+  try {
+    artifact = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'thresholds.json'), 'utf8'));
+  } catch (e) {
+    return { present: false, error: String(e && e.message) };
+  }
+  if (!artifact || !artifact.accept) return { present: false, error: 'artifact has no accept bars' };
+  const candidate = { accept: artifact.accept, passthroughBelow: artifact.passthroughBelow };
+  const result = evaluateCandidate(rows, candidate);
+  return {
+    present: true,
+    candidate,
+    learnedAt: artifact.provenance && artifact.provenance.learnedAt,
+    learnedCommit: artifact.provenance && artifact.provenance.slimoutCommit,
+    claimedLosses: artifact.provenance && artifact.provenance.result && artifact.provenance.result.losses,
+    ...result,
+  };
+}
+
 function main() {
   const write = process.argv.includes('--write');
   const force = process.argv.includes('--force');
   const prov = collectProvenance({ benchmarkName: 'thresholds' });
-  const { tasks, best, defaultsResult, evaluated } = learn();
+  const { tasks, best, defaultsResult, evaluated, rows } = learn();
+  const shipped = evaluateShipped(rows);
 
   // Overwrite guard (study versioning): a learned artifact whose learnedAt
   // differs from what this run would write is refused without --force.
@@ -256,8 +291,44 @@ function main() {
   lines.push('');
   lines.push(`Saved under learned thresholds: **${best.savedChars.toLocaleString()} chars** (min cushion ${(best.minCushion * 100).toFixed(1)} pts, losses ${best.losses}).`);
   lines.push(`Saved under hand-picked defaults: ${defaultsResult.savedChars.toLocaleString()} chars (losses ${defaultsResult.losses}).`);
+  lines.push('');
+
+  // ---- the artifact that is actually shipped -----------------------------
+  if (shipped.present) {
+    const bars = `aggressive ${shipped.candidate.accept.aggressive} / balanced ${shipped.candidate.accept.balanced} / conservative ${shipped.candidate.accept.conservative} (floor ${shipped.candidate.passthroughBelow})`;
+    lines.push(`## Shipped artifact (src/thresholds.json)`);
+    lines.push('');
+    lines.push(`Learned at \`${shipped.learnedCommit || '?'}\`; bars ${bars}.`);
+    lines.push('');
+    lines.push(`Re-evaluated against today's pipeline: losses **${shipped.losses}**, saved ${shipped.savedChars.toLocaleString()} chars, min cushion ${(shipped.minCushion * 100).toFixed(1)} pts — ${shipped.feasible ? 'still feasible' : '**NO LONGER FEASIBLE**'}.`);
+    lines.push('');
+    lines.push(`| aggressive | balanced | conservative | passthrough |`);
+    lines.push(`| ---: | ---: | ---: | ---: |`);
+    lines.push(`| ${shipped.levelCounts.aggressive} | ${shipped.levelCounts.balanced} | ${shipped.levelCounts.conservative} | ${shipped.levelCounts.passthrough} |`);
+    lines.push('');
+    if (!shipped.feasible) {
+      lines.push('> The artifact in src/ no longer satisfies the zero-critical-needle-loss constraint it was learned under. Either a parser or ladder change made these bars unsafe, or they have become unnecessarily restrictive. Re-learn with `--write --force` — do not hand-edit the numbers.');
+    } else {
+      lines.push('> This is a drift check, not a tuning target: it passes whenever the shipped policy still causes zero critical-needle losses under current behavior. A change that breaks it fails here rather than in production.');
+    }
+  } else {
+    lines.push('## Shipped artifact');
+    lines.push('');
+    lines.push(`> Not evaluable: ${shipped.error || 'src/thresholds.json missing or malformed'}.`);
+  }
 
   console.log(lines.join('\n'));
+
+  // The artifact in src/ is what every runtime decision uses. If it no longer
+  // meets the constraint it was learned under, that is a failure regardless of
+  // how good the freshly-learned optimum looks — the optimum is not what ships.
+  if (shipped.present && !shipped.feasible) {
+    console.error(`[thresholds] FAIL — the shipped artifact (learned at ${shipped.learnedCommit || '?'}) now causes ${shipped.losses} critical-needle loss(es) under current behavior.`);
+    console.error('[thresholds] Re-learn with `node benchmark/thresholds.js --write --force`, and investigate the parser/ladder change that broke it.');
+    process.exitCode = 1;
+  } else if (shipped.present) {
+    console.log(`[thresholds] shipped artifact still feasible: ${shipped.losses} losses, cushion ${(shipped.minCushion * 100).toFixed(1)} pts.`);
+  }
 
   if (write) {
     const payload = {
@@ -294,4 +365,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { learn, evaluateCandidate, measureAttempts, evalTasks, MIN_CUSHION, COARSE_GRID };
+module.exports = { learn, evaluateCandidate, evaluateShipped, measureAttempts, evalTasks, MIN_CUSHION, COARSE_GRID };

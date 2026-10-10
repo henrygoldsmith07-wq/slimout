@@ -59,4 +59,27 @@ function result(emitted, parserName, rawLines) {
   return { emitted: text, parser: parserName, lines: text ? text.split('\n').length : 0, rawLines };
 }
 
-module.exports = { splitLines, tailFallback, result, RULE_CODE_RE, REMEDIATION_RE, ROOT_CAUSE_RE, capHeadTail };
+/**
+ * A parser must never make output LARGER.
+ *
+ * Every reformatting parser adds framing: a `3 matches in 2 files` summary, a
+ * `modified (2):` group heading, a `diff: 1 file changed, +1/-1` line. On a
+ * five-line input that framing can exceed the content it describes — a
+ * 178-character search result reformatted to 407 characters with its own header.
+ * The agent pays that in tokens and gains nothing.
+ *
+ * So framing is only worth emitting when it bought a real reduction. If the
+ * reformatted text is not smaller than what came in, the honest answer is the
+ * original text.
+ *
+ * Applies to the framing, not to the content: a parser that removed lines and
+ * happens to tie on length still returns its version, because the removal is
+ * what the agent wants.
+ */
+function notLarger(original, emitted) {
+  const o = String(original == null ? '' : original);
+  const e = String(emitted == null ? '' : emitted);
+  return e.length <= o.length ? e : o;
+}
+
+module.exports = { splitLines, tailFallback, result, notLarger, RULE_CODE_RE, REMEDIATION_RE, ROOT_CAUSE_RE, capHeadTail };

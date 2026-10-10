@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:38:14.818Z",
+  "generatedAt": "2026-10-05T10:06:59.133Z",
   "provenance": {
-    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
-    "slimoutShortCommit": "22a59dd",
+    "slimoutCommit": "8564f06f801b9830759328564035fcad5c9dfa14",
+    "slimoutShortCommit": "8564f06",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "corpusVersion": "corpus-1146-187e4f96",
+    "repositoryCommit": "8564f06f801b9830759328564035fcad5c9dfa14",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:38:14.818Z",
+    "executionDate": "2026-10-05T10:06:59.133Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "retention-fields"
   },
@@ -30,25 +30,25 @@
       "label": "filename",
       "casesApplicable": 678,
       "total": 2894,
-      "retained": 841,
-      "retentionPct": 29,
-      "casesPerfectRate": 78
+      "retained": 1068,
+      "retentionPct": 37,
+      "casesPerfectRate": 81
     },
     "path": {
       "label": "path",
       "casesApplicable": 111,
       "total": 1172,
-      "retained": 133,
-      "retentionPct": 11,
-      "casesPerfectRate": 40
+      "retained": 222,
+      "retentionPct": 19,
+      "casesPerfectRate": 52
     },
     "line_number": {
       "label": "line number",
       "casesApplicable": 179,
       "total": 2682,
-      "retained": 282,
-      "retentionPct": 11,
-      "casesPerfectRate": 17
+      "retained": 320,
+      "retentionPct": 12,
+      "casesPerfectRate": 20
     },
     "column": {
       "label": "column",
@@ -78,9 +78,9 @@
       "label": "failed test name",
       "casesApplicable": 16,
       "total": 114,
-      "retained": 91,
-      "retentionPct": 80,
-      "casesPerfectRate": 88
+      "retained": 114,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "expected_value": {
       "label": "expected value",
@@ -110,41 +110,41 @@
       "label": "exit status",
       "casesApplicable": 21,
       "total": 24,
-      "retained": 21,
-      "retentionPct": 88,
-      "casesPerfectRate": 86
+      "retained": 24,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "command": {
       "label": "command",
       "casesApplicable": 110,
       "total": 163,
-      "retained": 31,
-      "retentionPct": 19,
-      "casesPerfectRate": 19
+      "retained": 81,
+      "retentionPct": 50,
+      "casesPerfectRate": 55
     },
     "warning_type": {
       "label": "warning type",
       "casesApplicable": 59,
       "total": 502,
-      "retained": 25,
-      "retentionPct": 5,
-      "casesPerfectRate": 15
+      "retained": 163,
+      "retentionPct": 32,
+      "casesPerfectRate": 42
     },
     "root_cause": {
       "label": "root-cause context",
       "casesApplicable": 21,
       "total": 42,
-      "retained": 9,
-      "retentionPct": 21,
-      "casesPerfectRate": 38
+      "retained": 11,
+      "retentionPct": 26,
+      "casesPerfectRate": 48
     },
     "remediation": {
       "label": "actionable remediation clues",
       "casesApplicable": 97,
       "total": 16685,
-      "retained": 200,
-      "retentionPct": 1,
-      "casesPerfectRate": 27
+      "retained": 430,
+      "retentionPct": 3,
+      "casesPerfectRate": 45
     }
   },
   "perParser": {
@@ -155,7 +155,7 @@
       "column": 5,
       "positional_ref": null,
       "error_type": 90,
-      "failed_test_name": 73,
+      "failed_test_name": 100,
       "expected_value": 26,
       "actual_value": 4,
       "stack_frame": 6,
@@ -166,21 +166,21 @@
       "remediation": 9
     },
     "generic": {
-      "filename": 9,
-      "path": 5,
-      "line_number": 23,
-      "column": 26,
+      "filename": 22,
+      "path": 17,
+      "line_number": 27,
+      "column": 25,
       "positional_ref": null,
-      "error_type": 74,
+      "error_type": 73,
       "failed_test_name": 100,
       "expected_value": 33,
       "actual_value": 50,
       "stack_frame": 66,
-      "exit_status": 67,
-      "command": 14,
-      "warning_type": 10,
-      "root_cause": 67,
-      "remediation": 2
+      "exit_status": 100,
+      "command": 56,
+      "warning_type": 85,
+      "root_cause": 89,
+      "remediation": 9
     },
     "tsc": {
       "filename": 87,
@@ -233,6 +233,23 @@
       "root_cause": null,
       "remediation": null
     },
+    "diff": {
+      "filename": 100,
+      "path": null,
+      "line_number": null,
+      "column": null,
+      "positional_ref": null,
+      "error_type": null,
+      "failed_test_name": null,
+      "expected_value": null,
+      "actual_value": null,
+      "stack_frame": null,
+      "exit_status": null,
+      "command": null,
+      "warning_type": null,
+      "root_cause": null,
+      "remediation": null
+    },
     "cargo": {
       "filename": 100,
       "path": 100,
@@ -249,6 +266,23 @@
       "warning_type": 50,
       "root_cause": 0,
       "remediation": 0
+    },
+    "search": {
+      "filename": 100,
+      "path": 100,
+      "line_number": 100,
+      "column": 100,
+      "positional_ref": null,
+      "error_type": 100,
+      "failed_test_name": null,
+      "expected_value": null,
+      "actual_value": null,
+      "stack_frame": null,
+      "exit_status": null,
+      "command": 100,
+      "warning_type": 100,
+      "root_cause": null,
+      "remediation": 100
     },
     "maven": {
       "filename": 100,
@@ -351,6 +385,23 @@
       "warning_type": 0,
       "root_cause": null,
       "remediation": 0
+    },
+    "status": {
+      "filename": 100,
+      "path": null,
+      "line_number": null,
+      "column": null,
+      "positional_ref": null,
+      "error_type": 100,
+      "failed_test_name": null,
+      "expected_value": null,
+      "actual_value": null,
+      "stack_frame": null,
+      "exit_status": null,
+      "command": 100,
+      "warning_type": null,
+      "root_cause": null,
+      "remediation": null
     },
     "pm": {
       "filename": 0,
@@ -572,8 +623,8 @@
         "exit_status": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "command": {
           "applicable": false,
@@ -774,8 +825,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -1095,13 +1146,13 @@
       "file": "diff-4files.log",
       "provenance": "synthetic",
       "tool": "git",
-      "parser": "generic",
+      "parser": "diff",
       "retention": {
         "filename": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -1590,8 +1641,8 @@
         "filename": {
           "applicable": true,
           "total": 1,
-          "retained": 1,
-          "retentionPct": 100
+          "retained": 0,
+          "retentionPct": 0
         },
         "path": {
           "applicable": false,
@@ -1656,8 +1707,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 1,
-          "retentionPct": 100
+          "retained": 0,
+          "retentionPct": 0
         },
         "warning_type": {
           "applicable": false,
@@ -2271,7 +2322,7 @@
       "file": "eslint-scan.log",
       "provenance": "synthetic",
       "tool": "eslint",
-      "parser": "generic",
+      "parser": "search",
       "retention": {
         "filename": {
           "applicable": true,
@@ -4623,13 +4674,13 @@
       "file": "real-git-status.log",
       "provenance": "captured",
       "tool": "git",
-      "parser": "generic",
+      "parser": "status",
       "retention": {
         "filename": {
           "applicable": true,
           "total": 63,
-          "retained": 2,
-          "retentionPct": 3
+          "retained": 63,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -4694,8 +4745,8 @@
         "command": {
           "applicable": true,
           "total": 6,
-          "retained": 4,
-          "retentionPct": 67
+          "retained": 6,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -4824,8 +4875,8 @@
         "filename": {
           "applicable": true,
           "total": 25,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 25,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -4890,8 +4941,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -5968,8 +6019,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6066,8 +6117,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6164,8 +6215,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6262,8 +6313,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6360,8 +6411,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6458,8 +6509,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6490,14 +6541,14 @@
         "filename": {
           "applicable": true,
           "total": 3,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 3,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -6556,8 +6607,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -6568,14 +6619,14 @@
         "root_cause": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -7242,14 +7293,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 7,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 7,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -7260,8 +7311,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -8450,8 +8501,8 @@
         "filename": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -8926,8 +8977,8 @@
         "remediation": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         }
       }
     },
@@ -8940,20 +8991,20 @@
         "filename": {
           "applicable": true,
           "total": 16,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 81
         },
         "path": {
           "applicable": true,
           "total": 16,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 81
         },
         "line_number": {
           "applicable": true,
           "total": 31,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 17,
+          "retentionPct": 55
         },
         "column": {
           "applicable": false,
@@ -9006,14 +9057,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -9466,8 +9517,8 @@
         "failed_test_name": {
           "applicable": true,
           "total": 24,
-          "retained": 12,
-          "retentionPct": 50
+          "retained": 24,
+          "retentionPct": 100
         },
         "expected_value": {
           "applicable": true,
@@ -9760,8 +9811,8 @@
         "failed_test_name": {
           "applicable": true,
           "total": 22,
-          "retained": 11,
-          "retentionPct": 50
+          "retained": 22,
+          "retentionPct": 100
         },
         "expected_value": {
           "applicable": true,
@@ -9822,14 +9873,14 @@
         "filename": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -10018,14 +10069,14 @@
         "filename": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -11402,8 +11453,8 @@
         "line_number": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "column": {
           "applicable": false,
@@ -11462,8 +11513,8 @@
         "warning_type": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -12258,8 +12309,8 @@
         "remediation": {
           "applicable": true,
           "total": 21,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 21,
+          "retentionPct": 100
         }
       }
     },
@@ -12356,8 +12407,8 @@
         "remediation": {
           "applicable": true,
           "total": 21,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 21,
+          "retentionPct": 100
         }
       }
     },
@@ -12578,8 +12629,8 @@
         "line_number": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "column": {
           "applicable": false,
@@ -12638,8 +12689,8 @@
         "warning_type": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -12676,8 +12727,8 @@
         "line_number": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "column": {
           "applicable": false,
@@ -12736,8 +12787,8 @@
         "warning_type": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -12762,8 +12813,8 @@
         "filename": {
           "applicable": true,
           "total": 4,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 4,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -12926,8 +12977,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -13024,8 +13075,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -13122,8 +13173,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -13220,8 +13271,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -13318,8 +13369,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -13416,8 +13467,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -14984,8 +15035,8 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -15016,14 +15067,14 @@
         "filename": {
           "applicable": true,
           "total": 13,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 9,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 9,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -15082,14 +15133,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 15,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 15,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -15100,8 +15151,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -15114,14 +15165,14 @@
         "filename": {
           "applicable": true,
           "total": 13,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 9,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 9,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -15180,14 +15231,14 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 15,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 15,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -15198,8 +15249,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -15278,8 +15329,8 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -15310,14 +15361,14 @@
         "filename": {
           "applicable": true,
           "total": 13,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 9,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 9,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -15376,14 +15427,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 15,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 15,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -15394,8 +15445,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -15408,14 +15459,14 @@
         "filename": {
           "applicable": true,
           "total": 13,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 9,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 9,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -15474,14 +15525,14 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 15,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 15,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -15492,8 +15543,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -15572,8 +15623,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -16552,8 +16603,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -16846,8 +16897,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -18316,8 +18367,8 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -18348,14 +18399,14 @@
         "filename": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 5,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 5,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -18414,14 +18465,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 11,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 11,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -18432,8 +18483,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -18446,14 +18497,14 @@
         "filename": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 5,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 5,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -18512,14 +18563,14 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 11,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 11,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -18530,8 +18581,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -18610,8 +18661,8 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -18642,14 +18693,14 @@
         "filename": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 5,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 5,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -18708,14 +18759,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 11,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 11,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -18726,8 +18777,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -18740,14 +18791,14 @@
         "filename": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 5,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 5,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -18806,14 +18857,14 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 11,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 11,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -18824,8 +18875,8 @@
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -18904,8 +18955,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -19034,8 +19085,8 @@
         "filename": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -19132,14 +19183,14 @@
         "filename": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -19426,14 +19477,14 @@
         "filename": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -20080,8 +20131,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -20896,8 +20947,8 @@
         "filename": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -20908,8 +20959,8 @@
         "line_number": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "column": {
           "applicable": false,
@@ -20962,14 +21013,14 @@
         "command": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 4,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 4,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -21092,20 +21143,20 @@
         "filename": {
           "applicable": true,
           "total": 16,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 81
         },
         "path": {
           "applicable": true,
           "total": 16,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 13,
+          "retentionPct": 81
         },
         "line_number": {
           "applicable": true,
           "total": 31,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 17,
+          "retentionPct": 55
         },
         "column": {
           "applicable": false,
@@ -21158,14 +21209,14 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": true,
           "total": 8,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 8,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -21360,8 +21411,8 @@
         "warning_type": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "root_cause": {
           "applicable": false,
@@ -21936,8 +21987,8 @@
         "exit_status": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "command": {
           "applicable": false,
@@ -64786,8 +64837,8 @@
         "remediation": {
           "applicable": true,
           "total": 27,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 27,
+          "retentionPct": 100
         }
       }
     },
@@ -64884,8 +64935,8 @@
         "remediation": {
           "applicable": true,
           "total": 27,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 27,
+          "retentionPct": 100
         }
       }
     },
@@ -64982,8 +65033,8 @@
         "remediation": {
           "applicable": true,
           "total": 28,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 28,
+          "retentionPct": 100
         }
       }
     },
@@ -65552,8 +65603,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -65570,8 +65621,8 @@
         "remediation": {
           "applicable": true,
           "total": 165,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 37,
+          "retentionPct": 22
         }
       }
     },
@@ -65650,8 +65701,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -65668,8 +65719,8 @@
         "remediation": {
           "applicable": true,
           "total": 165,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 36,
+          "retentionPct": 22
         }
       }
     },
@@ -65766,8 +65817,8 @@
         "remediation": {
           "applicable": true,
           "total": 20,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 20,
+          "retentionPct": 100
         }
       }
     },
@@ -67408,8 +67459,8 @@
         "exit_status": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "command": {
           "applicable": false,
@@ -67446,14 +67497,14 @@
         "filename": {
           "applicable": true,
           "total": 5,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 5,
+          "retentionPct": 100
         },
         "path": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "line_number": {
           "applicable": false,
@@ -67512,8 +67563,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,
@@ -67524,14 +67575,14 @@
         "root_cause": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "remediation": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         }
       }
     },
@@ -68132,8 +68183,8 @@
         "filename": {
           "applicable": true,
           "total": 2,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 2,
+          "retentionPct": 100
         },
         "path": {
           "applicable": false,
@@ -68198,8 +68249,8 @@
         "command": {
           "applicable": true,
           "total": 1,
-          "retained": 0,
-          "retentionPct": 0
+          "retained": 1,
+          "retentionPct": 100
         },
         "warning_type": {
           "applicable": false,

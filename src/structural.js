@@ -43,7 +43,63 @@ function dedupLines(lines) {
 // the FAIL marker, which would otherwise defeat the check.
 const TEST_IDENTITY_RE = /(?:^|\s)(?:FAIL|FAILED)\b|^\s*(?:✕|✖|●)\s/i;
 
-function collapseRuns(lines) {
+// A number is a QUANTITY when it counts something (a port, a byte offset, a
+// retry, an elapsed millisecond) and an IDENTITY when it is part of a name.
+//
+// Pass 2 cannot tell them apart — it replaces every digit run — so it folds
+// distinct entities into one line whenever the only thing separating them is a
+// number. That has now destroyed three different things: git log subjects
+// (`×50~`), grouped search headers (`×40~`), and Kubernetes object names, where
+// 200 pods whose records differ only by `"name":"app-N"` collapsed to `×3~` and
+// 180 pods vanished at a reported 90% reduction with nothing marking the loss.
+//
+// The discriminator is shape, not position, and it is narrow enough not to blunt
+// the pass: `app-0`, `node_12` and `pod-3` are identifiers because the digits sit
+// behind a word and a separator inside one token, and `"name":"app-0"` is a
+// structured record whose key holds such a token. `GET /api/v1/users 200` and
+// `2024-01-15 10:30:00` do NOT match — `v1` has no separator and the timestamp
+// has no word before its first digit — so ordinary log collapsing is unaffected.
+//
+// Exact repeats are unaffected regardless: pass 1 already counts those, and two
+// byte-identical lines do carry identical information.
+const IDENTITY_DIGIT_RE = /\b[A-Za-z][A-Za-z0-9]*[-_]\d+[A-Za-z0-9_-]*\b|"[^"]*[A-Za-z][A-Za-z0-9]*[-_]\d[^"]*"\s*:/;
+const identityBearing = (line) => IDENTITY_DIGIT_RE.test(stripAnsi(line));
+
+/**
+ * Is this document an ENUMERATION rather than a log?
+ *
+ * Enumerations — `ls -R`, `find`, a file tree, `git status` — are lists of
+ * distinct named entities. Their lines are short, bare and carry no sentence
+ * punctuation. Two such lines that differ only in digits are still two different
+ * entities: `src/module1:` and `src/module2:` are two directories, not one
+ * directory seen twice, and `file0.ts` / `file1.ts` are two files.
+ *
+ * The near-duplicate pass below normalizes digits to collapse repeating LOG
+ * records (heartbeats, connection-pool rows, `attempt 1/2/3`), and applied to an
+ * enumeration it destroys the enumeration: an `ls -R` of 480 files collapsed to
+ * `file0.ts ×60 ×8~`, which names two files and accounts for none of the rest.
+ *
+ * So pass 2 is skipped when the document looks like an enumeration. Pass 1
+ * (exact duplicates → `×N`) still runs: identical lines carry identical
+ * information, so collapsing their multiplicity loses nothing.
+ */
+function looksLikeEnumeration(lines) {
+  const considered = lines.filter((l) => l && l.trim());
+  if (considered.length < 8) return false;
+  const bare = considered.filter((l) => /^\s{0,8}[\w.@-][^\s]*\s*:?\s*$/.test(l));
+  if (bare.length / considered.length >= 0.7) return true;
+  // `git log --oneline`: `<hash> <subject>`, one independent commit per line.
+  // Near-duplicate collapsing folds these into `… ×50~` and destroys the commit
+  // history, which is the entire content of the command.
+  const logRows = considered.filter((l) => /^\s*[0-9a-f]{7,40}\s+\S/.test(l));
+  if (logRows.length / considered.length >= 0.7) return true;
+  // Search results: `path:line: text`, one independent hit per line.
+  const hitRows = considered.filter((l) => /^\S+\.\w{1,6}:\d+[:\t]/.test(l));
+  if (hitRows.length / considered.length >= 0.7) return true;
+  return false;
+}
+
+function collapseRuns(lines, opts = {}) {
   // Pass 1: global frequency per trimmed key.
   const counts = new Map();
   const keys = lines.map((l) => l.trim());
@@ -61,13 +117,23 @@ function collapseRuns(lines) {
     const n = counts.get(k);
     once.push(n > 1 ? `${lines[i]}  ×${n}` : lines[i]);
   }
+  // A diff's `+`/`-` markers are load-bearing syntax, and annotating a line with
+  // `×N` puts text after the marker so the line no longer reads as a change.
+  // Repeating the same change across several files is normal in a refactor, so
+  // frequency-collapsing it actively misreports the patch.
+  if (opts.isDiff) return once;
+  // An enumeration's lines are all distinct entities; near-duplicate collapsing
+  // would fold them into each other and delete the list.
+  if (looksLikeEnumeration(once)) return once;
   // Pass 2: consecutive near-duplicates (digit-normalized equality).
   const norm = (s) => s.replace(/\d+/g, '#');
   const out = [];
   let i = 0;
   while (i < once.length) {
     let j = i + 1;
-    const collapsible = /\d/.test(once[i]) && !TEST_IDENTITY_RE.test(stripAnsi(once[i]));
+    const collapsible = /\d/.test(once[i])
+      && !TEST_IDENTITY_RE.test(stripAnsi(once[i]))
+      && !identityBearing(once[i]);
     while (j < once.length && collapsible && norm(once[j]) === norm(once[i])) j++;
     const runLen = j - i;
     if (runLen >= 3) {
@@ -188,8 +254,24 @@ function compressNdjson(output) {
   // this quadratic on large NDJSON logs.
   const parsedLines = new Array(lines.length);
   let jsonLines = 0;
+  // Cheap structural pre-check before parsing.
+  //
+  // The previous version called JSON.parse on every line and only afterwards
+  // asked whether the document was really NDJSON, so a document that was not
+  // NDJSON paid a full failed parse per line to learn that. On a 4000-frame
+  // stack trace that was 45% of the entire pipeline's runtime — a 2.1 second
+  // penalty on a command whose output compresses in microseconds.
+  //
+  // A record worth compressing is a STRUCTURED one. Objects and arrays are
+  // where the keys, and therefore the signal, live; a bare scalar has nothing
+  // to prune. Requiring `{` or `[` also stops the pre-check from waving through
+  // a log line that merely starts with a digit or a word — `8f3a21c fix(auth):
+  // handle null` is a git log subject, not a JSON number, and treating it as a
+  // candidate put 61% of a 320KB log's runtime back into failed parses.
+  const JSON_START = /^[{[]/;
   for (let i = 0; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
+    const t = lines[i].trim();
+    if (!t || !JSON_START.test(t)) continue;
     try { parsedLines[i] = JSON.parse(lines[i]); jsonLines++; } catch { /* not json */ }
   }
   if (jsonLines < Math.max(2, Math.min(lines.length * 0.6, lines.length - 1))) return null;
@@ -307,7 +389,18 @@ function compressSarif(output) {
 function compressAnnotations(output) {
   if (!/::(error|warning|notice).*::/i.test(output)) return null;
   const lines = output.split('\n');
-  const kept = lines.filter(l => /::(error|warning|notice).*::/i.test(l) || /::(group|endgroup)::/i.test(l) || /Error:|Failed/i.test(l));
+  // GitHub writes its own markers as `##[error]` / `##[group]`, which the
+  // `Error:`-with-a-colon pattern below never matched. The process-completion
+  // line (`##[error]Process completed with exit code 1.`) is the one line that
+  // tells an agent the build died, so it is in `kept` unconditionally. This
+  // mattered as soon as structural compression became reachable on exit-0
+  // output, where a GHA summary line arrives with a successful command.
+  const kept = lines.filter(l =>
+    /::(error|warning|notice).*::/i.test(l) ||
+    /::(group|endgroup)::/i.test(l) ||
+    /^##\[(?:error|warning|notice|group|endgroup|debug|command)\]/i.test(l) ||
+    /Process completed with exit code/i.test(l) ||
+    /Error:|Failed/i.test(l));
   if (!kept.length) return null;
   // Keep surrounding group context for each annotation + critical Error/Failed lines nearby
   const out = [];
@@ -321,7 +414,7 @@ function compressAnnotations(output) {
       if (i + 2 < lines.length && /Error:.*exit code/i.test(lines[i+2]) && !out.includes(lines[i+2])) out.push(lines[i+2]);
     }
   }
-  // Ensure any Error:.*exit code or Process completed lines are never lost
+  // Ensure any exit-code / process-completion lines are never lost
   for (const l of kept) {
     if (/Error:.*exit code|Process completed with exit code/i.test(l) && !out.includes(l)) out.push(l);
   }
@@ -374,10 +467,71 @@ function compressDiff(lines) {
   return out;
 }
 
+/**
+ * Identify the losslessly-compressible document shape of a whole output block.
+ *
+ * Shape is a property of the DOCUMENT, not of any single line: a diff is
+ * recognisable from its header/hunk markers, NDJSON from every line parsing as
+ * JSON, SARIF from its `runs` array. Line-at-a-time parsers cannot see any of
+ * this, which is why the generic parser used to collapse a diff and an NDJSON
+ * stream the same way it collapses anything else.
+ *
+ * Returns one of: 'diff' | 'json' | 'ndjson' | 'xml' | 'sarif' | null.
+ */
+function detectShape(output) {
+  const text = String(output == null ? '' : output);
+  if (!text.trim()) return null;
+
+  // diff: needs a real header or hunk marker, not a stray `@@` in prose.
+  if (/^(?:diff --git |index [0-9a-f]{7,}\.\.[0-9a-f]{7,}|--- )/m.test(text) && /^@@ /m.test(text)) return 'diff';
+  if (/^@@ -\d+(,\d+)? \+\d+(,\d+)? @@/m.test(text)) return 'diff';
+
+  const trimmed = text.trim();
+  if (/^[[{]/.test(trimmed) && /[\]}]$/.test(trimmed)) {
+    if (/\b"runs"\s*:/.test(trimmed) && /\b"tool"\s*:/.test(trimmed)) return 'sarif';
+    if (/\b"version"\s*:\s*["']?[\d.]/.test(trimmed) && /\b"\$schema"\s*:/.test(trimmed)) return 'sarif';
+    try { JSON.parse(trimmed); return 'json'; } catch { /* fall through */ }
+  }
+
+  // ndjson: most non-empty lines parse as JSON objects.
+  const lines = text.split('\n').filter((l) => l.trim());
+  if (lines.length >= 2) {
+    let json = 0;
+    const probe = Math.min(lines.length, 20);
+    for (let i = 0; i < probe; i++) {
+      const t = lines[i].trim();
+      if (!(t.startsWith('{') || t.startsWith('['))) continue;
+      try { JSON.parse(t); json++; } catch { /* not json */ }
+    }
+    if (json >= Math.max(2, Math.ceil(probe * 0.6))) return 'ndjson';
+  }
+
+  if (/^\s*<\?xml[\s\S]*<testsuite/i.test(text)) return 'xml';
+  if (/<testsuites?\b|<testcase\b/i.test(text)) return 'xml';
+  return null;
+}
+
 function applyStructural(lines, output, config) {
   let cur = lines.slice();
   const s = (config && config.structural) || {};
-  if (s.dedup !== false) cur = collapseRuns(cur);
+  // Curated-shape parsers (search/listing/diff/status) have already reduced the
+  // document to its information in a chosen, ordered form. Running the
+  // line-level passes over that output is actively harmful, not merely redundant:
+  //
+  //   - collapseRuns' near-duplicate pass normalizes digits, so 40 grouped search
+  //     headers (`mod0/… line 3`, `mod1/… line 6`, …) collapse into one
+  //     `×40~` line and the file list — the entire answer to "where?" — is
+  //     destroyed. The subject guard then refuses the rung and the search passes
+  //     through raw, i.e. a correct 89%-reduction compression is thrown away and
+  //     replaced by no compression at all.
+  //   - compressDiff would re-interpret a curated body as a patch.
+  //
+  // Their output is already the minimal information-preserving form, so the
+  // structural passes are skipped. `s.dedup`/`s.diff`/`s.stack` still apply to
+  // every other parser.
+  if (s.skipLinePasses) return cur;
+  const shape = detectShape(output);
+  if (s.dedup !== false) cur = collapseRuns(cur, { isDiff: shape === 'diff' });
   if (s.stack !== false) cur = compressStack(cur);
   if (s.diff !== false) {
     const compressed = compressDiff(cur);
@@ -407,4 +561,4 @@ function applyStructural(lines, output, config) {
   return cur;
 }
 
-module.exports = { dedupLines, collapseRuns, compressStack, compressJson, compressDiff, compressNdjson, compressXml, compressSarif, compressAnnotations, applyStructural };
+module.exports = { dedupLines, collapseRuns, looksLikeEnumeration, compressStack, compressJson, compressDiff, compressNdjson, compressXml, compressSarif, compressAnnotations, detectShape, applyStructural };
