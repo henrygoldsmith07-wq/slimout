@@ -1,9 +1,9 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-10-01T15:42:02.598Z
-slimout commit: 50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d
+Generated: 2026-10-11T14:40:06.122Z
+slimout commit: 584de073c2e3fe80fdc7c26526cef5a8dcbba7a9
 benchmark version: 0.4.0
-corpus version: corpus-1146-4b00ddbc
+corpus version: corpus-1146-187e4f96
 operating system: Windows_NT 10.0.19045 x64
 node: v24.19.0
 
@@ -33,16 +33,16 @@ node: v24.19.0
 
 **Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT.** Reported in preference to compression %: a filter can shrink a string by 95% and still make the agent more expensive via retries, extra output tokens, or lost task success. The four adjustments below test whether the savings survive each of those failure modes.
 
-- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 30,803 input tokens vs raw 1,256,853; ratio 0.025).
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,029 input tokens vs raw 1,256,853; ratio 0.025).
   Compression is reported separately as a diagnostic, never as the headline.
-- Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
-- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 7.15ms vs raw 23ms (3.16×); reduction adjusted to 308.0%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
-- Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+- Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0646 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 3.17ms vs raw 45ms (14.17×); reduction adjusted to 1382.0%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
 
-- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 30,803 tokens)
+- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 31,029 tokens)
 
 > These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.
 
@@ -50,23 +50,23 @@ node: v24.19.0
 
 | Field | Retention | Cases with field |
 | --- | ---: | ---: |
-| filename | 29% | 678 |
-| path | 11% | 111 |
-| line number | 11% | 179 |
+| filename | 37% | 678 |
+| path | 19% | 111 |
+| line number | 12% | 179 |
 | column | 9% | 165 |
 | VS-style positional ref | 80% | 541 |
 | error type | 95% | 646 |
-| failed test name | 80% | 16 |
+| failed test name | 100% | 16 |
 | expected value | 27% | 23 |
 | actual value | 7% | 13 |
 | relevant stack frame | 12% | 54 |
-| exit status | 88% | 21 |
-| command | 19% | 110 |
-| warning type | 5% | 59 |
-| root-cause context | 21% | 21 |
-| actionable remediation clues | 1% | 97 |
+| exit status | 100% | 21 |
+| command | 50% | 110 |
+| warning type | 32% | 59 |
+| root-cause context | 26% | 21 |
+| actionable remediation clues | 3% | 97 |
 
-> Failure-relevant field retention: error type 95%, failed test name 80%, exit status 88%. This does NOT meet the >= 95% gate on error_type, failed_test_name, exit_status (lowest 80%), so no such claim is made. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
+> Failure-relevant field retention: error type 95%, failed test name 100%, exit status 100%. All of error_type, failed_test_name, exit_status clear the >= 95% gate. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
 
 ## Failure corpus (raw succeeds, SLIMOUT fails)
 
@@ -80,10 +80,10 @@ node: v24.19.0
 
 ## Competitor comparison (RAW vs Slimout vs Rust Token Killer)
 
-- Entries measured: 795 | rust rtk rtk 0.42.4 via its documented `rtk log` stdin path
-- Median token reduction: slimout 50.6% vs rtk 30.9%
-- **Failure-identity retention: slimout 89.1% vs rtk 2.7%** — compression that cannot name the failing test cannot fix it.
-- Stack-frame retention: slimout 99.1% vs rtk 1.8%.
+- Entries measured: 795 | rust rtk n/a via its documented `rtk log` stdin path
+- Median token reduction: slimout 0.0% vs rtk n/a%
+- **Failure-identity retention: slimout 100.0% vs rtk n/a** — compression that cannot name the failing test cannot fix it.
+- Stack-frame retention: slimout 75.4% vs rtk n/a.
 - Full per-category table with Wilson CIs and latency: `benchmark/competitor.md`. Memory parity across a JS library call and a Rust binary is reported as out of scope, not estimated.
 
 ## Precondition harness (fixture pairs)
@@ -145,11 +145,30 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 ## Claims currently supported
 
 1. **Net agent token reduction on synthetic corpora (tool-token proxy)** (n=300): 97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
+2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): all three failure-relevant fields retain at least 95% of their occurrences across the labeled corpus (error type 95%, failed test name 100%, exit status 100%).
 
 ## Claims NOT yet supported
 
 1. **Critical-line retention on synthetic corpora**: not measured in this run (source absent)
-2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): measured 80, below the required >= 95
+
+## Risk-model calibration
+
+Shipped model: trained 2026-10-10T13:13:01.593Z, 26 positive / 1310 negative rows.
+
+| Metric | Value | Meaning |
+| --- | ---: | --- |
+| Holdout AUC | 1.000 | ranking only — not a probability |
+| AUC 95% bootstrap CI | 1.000–1.000 (COLLAPSED — see below) | resampling uncertainty |
+| Brier score | 0.0000 | mean squared probability error; 0.25 = coin flip |
+| Brier skill vs base rate | 0.9992 | 1 = perfect, 0 = no better than the base rate |
+| Expected calibration error | 0.0004 | gap between predicted and observed, 10 bins |
+| Holdout composition | 4 pos / 397 neg | the denominator behind every rate above |
+
+Limitations carried by the artifact:
+
+- only 4 positive sample(s); ranking metrics are unstable and intervals are wide
+- with 4 positive(s) a perfect AUC cannot be distinguished from a lucky split; treat it as untested, not as proven
+- thresholds were not selected on this data; treat the curve as descriptive, not optimised
 
 ## Engineering posture (gated in CI, not measured in this run)
 
@@ -173,3 +192,4 @@ The following are properties of the test suite and CI matrix rather than numbers
 - Fixtures were written by the same people as the parsers; adversarial corpus entries narrow but do not close that gap.
 - Retry detection is lexical and under-counts silent re-runs.
 - Latency figures measure filter time only, not end-to-end agent turns.
+- The risk model is trained on a few dozen positive events. A perfect AUC at that sample size cannot be distinguished from a lucky split, so the ranking metrics are reported with a bootstrap interval and calibration metrics rather than alone.

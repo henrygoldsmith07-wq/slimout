@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-05T10:06:59.133Z",
+  "generatedAt": "2026-10-10T13:20:13.335Z",
   "provenance": {
-    "slimoutCommit": "8564f06f801b9830759328564035fcad5c9dfa14",
-    "slimoutShortCommit": "8564f06",
+    "slimoutCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
+    "slimoutShortCommit": "f0eae6c",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-187e4f96",
-    "repositoryCommit": "8564f06f801b9830759328564035fcad5c9dfa14",
+    "repositoryCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-10-05T10:06:59.133Z",
+    "executionDate": "2026-10-10T13:20:13.335Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "retention-fields"
   },

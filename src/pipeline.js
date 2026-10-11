@@ -705,6 +705,28 @@ function finalize(st, state) {
             unchangedLines: novelty.diff ? novelty.diff.unchangedCount : 0,
             delta: novelty.delta,
           };
+
+          // ---- deltaOnly mode (opt-in) ---------------------------------
+          //
+          // The agent asked to see only what changed. The rendering itself lives
+          // in src/delta.js — this is the one place Slimout substitutes rather
+          // than compresses, so its safety argument (opt-in, reference-carrying,
+          // self-announcing, never fired on novel output) is stated and tested
+          // in one module instead of inline here.
+          const delta = require('./delta');
+          if (delta.shouldEmitDelta(result.novelty, { deltaOnly: input.deltaOnly })) {
+            const rendered = delta.deltaOnlyEmit(result.novelty, { diff: novelty.diff });
+            result.output = rendered.output;
+            result.deltaOnly = true;
+            result.emittedChars = result.output.length;
+            result.reductionPct = rawChars ? Math.round((1 - result.output.length / rawChars) * 100) : 0;
+            if (result.tokens) {
+              try {
+                const { countTokens } = require('./tokens');
+                result.tokens.emitted = countTokens(result.output);
+              } catch { /* token accounting is optional */ }
+            }
+          }
         }
       }
     } catch { /* recovery is an enhancement; never a reliability dependency */ }

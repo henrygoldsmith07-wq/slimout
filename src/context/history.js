@@ -85,9 +85,26 @@ function createContextItem(rawText, meta = {}) {
   };
 }
 
-/** Split into lines and drop the trailing empty one produced by a final \n. */
+/**
+ * Split into lines and drop the trailing empty one produced by a final \n.
+ *
+ * LINE ENDINGS ARE NORMALIZED FIRST, AND THAT IS LOAD-BEARING.
+ *
+ * A line's meaning does not change because the transport chose CRLF, but the
+ * bytes do: splitting on "\n" alone leaves a trailing "\r" glued to every line,
+ * so a CRLF log compared against an LF one (or against a stored copy whose last
+ * line was written without one) reports EVERY line as changed. On Windows that
+ * is the default transport rather than an exotic case, and in deltaOnly mode the
+ * consequence is the exact opposite of the feature: the "delta" becomes the
+ * whole output, re-emitted as if it were all new.
+ *
+ * Normalizing here rather than at the store keeps the fix at the point where
+ * the comparison is made, so every caller — novelty, delta rendering, the
+ * history ring — inherits it.
+ */
 function splitLines(text) {
-  const lines = String(text == null ? '' : text).split('\n');
+  const normalized = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  const lines = normalized.split('\n');
   if (lines.length && lines[lines.length - 1] === '') lines.pop();
   return lines;
 }
@@ -119,10 +136,30 @@ function diffLines(previousText, currentText) {
     for (let i = 0; i < count; i++) removed.push(line);
   }
 
-  // Jaccard-style overlap on the larger side, so a shrunken re-run of a big log
-  // is not scored as completely different just because it is shorter.
-  const denom = Math.max(prev.length, cur.length, 1);
-  const similarity = (unchangedCount + Math.min(added.length, removed.length)) / denom;
+  // Overlap is measured against the CURRENT buffer, not the larger of the two.
+  //
+  // The question this number answers is the one the agent is asking: "of the
+  // lines I am about to be shown, how many have I already seen?" That is
+  // unchanged/current by definition, and it is the only denominator that makes
+  // the threshold mean something. Two earlier choices were wrong in opposite
+  // directions and both are worth recording, because each looked reasonable:
+  //
+  //   * `max(prev, cur)` made a SHRUNKEN re-run look novel. Re-running a suite
+  //     that now emits 100 lines where it used to emit 1000, all of them
+  //     already seen, scored 100/1000 = 0.1 — "unrelated" for the single most
+  //     repetitive case there is.
+  //   * crediting `min(added, removed)` as overlap made DISJOINT buffers look
+  //     identical. Two unrelated 300-line outputs scored
+  //     (0 + 300)/300 = 1.0 and were reported as near-duplicates, because every
+  //     line being a *replacement* was scored as every line being *unchanged*.
+  //     That is the failure that matters most: it is precisely the case where
+  //     emitting a delta instead of the text would hide everything.
+  //
+  // Multiset overlap already handles repeated lines correctly, so a plain ratio
+  // is both the honest measure and the cheap one.
+  const similarity = cur.length === 0
+    ? (prev.length === 0 ? 1 : 0)
+    : unchangedCount / cur.length;
 
   return {
     added,
@@ -141,6 +178,10 @@ function diffLines(previousText, currentText) {
  *
  * Returns a novelty assessment. `duplicate` is exact repetition; `near` is
  * structural repetition; `novel` means no useful prior context.
+ *
+ * `similarity` is the share of the CURRENT buffer already seen, so `near` means
+ * "most of what you are about to read is not new" — which is exactly the
+ * condition under which a delta is a compression rather than a replacement.
  */
 function assessNovelty(previousText, currentText, options = {}) {
   const threshold = typeof options.threshold === 'number' ? options.threshold : NEAR_DUPLICATE_THRESHOLD;

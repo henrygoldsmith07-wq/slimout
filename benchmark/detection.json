@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:35:32.514Z",
+  "generatedAt": "2026-10-10T13:21:08.008Z",
   "provenance": {
-    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
-    "slimoutShortCommit": "22a59dd",
+    "slimoutCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
+    "slimoutShortCommit": "f0eae6c",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "corpusVersion": "corpus-1146-187e4f96",
+    "repositoryCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:35:33.809Z",
+    "executionDate": "2026-10-10T13:21:10.872Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "detection"
   },
@@ -327,15 +327,15 @@
       "ok": true
     },
     {
-      "label": "git diff stays generic",
+      "label": "git diff routes to diff parser",
       "argv": [
         "git",
         "diff"
       ],
       "output": "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -10,7 +10,7 @@\n-  const x: number = \"oops\";\n+  const x: number = 1;",
-      "expected": "generic",
-      "gotName": "generic",
-      "expectedName": "generic",
+      "expected": "diff",
+      "gotName": "diff",
+      "expectedName": "diff",
       "ok": true
     },
     {
@@ -365,15 +365,15 @@
       "ok": true
     },
     {
-      "label": "generic command",
+      "label": "ls routes to listing parser",
       "argv": [
         "ls",
         "-la"
       ],
       "output": "total 32\ndrwxr-xr-x  build  package.json  src  test",
-      "expected": "generic",
-      "gotName": "generic",
-      "expectedName": "generic",
+      "expected": "listing",
+      "gotName": "listing",
+      "expectedName": "listing",
       "ok": true
     },
     {

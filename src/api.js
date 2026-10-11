@@ -53,9 +53,15 @@ function parsers() {
  *                   output being written to the project's recovery store. When
  *                   content is actually removed, `result.recovery` carries a
  *                   `§slimout:ref:…§` handle that `slimout expand` resolves.
+ *   deltaOnly          boolean (default false) — when this run is a near-duplicate
+ *                   of a previous run of the same command, emit only the new
+ *                   lines plus a delta header instead of the compressed output.
+ *                   The full text stays recoverable via the reference; novel
+ *                   output is never affected. `result.deltaOnly` reports when
+ *                   it fired.
  * @returns {{ output, parser, rawChars, emittedChars, reductionPct, level,
  *             contextWindow, preset, redactions, confidence, fallbackUsed,
- *             recovery?, tokens?, meta }}
+ *             recovery?, novelty?, deltaOnly?, tokens?, meta }}
  */
 function filterOutput(opts = {}) {
   let r;
@@ -76,6 +82,8 @@ function filterOutput(opts = {}) {
       // Opt-in, and forwarded so the API stays a thin adapter over the one
       // pipeline rather than a second implementation with a smaller surface.
       includeDiagnostics: opts.includeDiagnostics === true,
+      recoverable: opts.recoverable,
+      deltaOnly: opts.deltaOnly,
     });
   } catch (e) {
     // The pipeline is written not to throw; this is the outermost net so a bug
@@ -122,6 +130,8 @@ function filterOutput(opts = {}) {
   if (r.recovery) result.recovery = r.recovery;
   // What the agent has already seen of this command, when it has run before.
   if (r.novelty) result.novelty = r.novelty;
+  // Set when deltaOnly fired: output is a delta, not the command's output.
+  if (r.deltaOnly) result.deltaOnly = true;
   // Declarative policy rules that matched this call.
   if (r.policies) result.policies = r.policies;
   // Forwarded rather than recomputed: an adapter that rebuilt the rule list

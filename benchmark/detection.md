@@ -1,6 +1,6 @@
 # SLIMOUT benchmark — parser-detection accuracy
 
-Generated: 2026-09-28T13:35:32.508Z
+Generated: 2026-10-10T13:21:08.006Z
 
 **Accuracy: 32/32 (100%)** — every labeled (argv, output) pair must pick the right parser.
 
@@ -30,10 +30,10 @@ Generated: 2026-09-28T13:35:32.508Z
 | pnpm install failure | `pnpm install` | pm | pm | ✓ |
 | GHA annotations via sniff | `bash ./scripts/build.sh` | gha | gha | ✓ |
 | git merge conflict | `git merge feature` | git | git | ✓ |
-| git diff stays generic | `git diff` | generic | generic | ✓ |
+| git diff routes to diff parser | `git diff` | diff | diff | ✓ |
 | next build via argv | `npx next build` | next | next | ✓ |
 | next build via sniff | `npm run build` | next | next | ✓ |
-| generic command | `ls -la` | generic | generic | ✓ |
+| ls routes to listing parser | `ls -la` | listing | listing | ✓ |
 | cat build log (no marker) | `cat build.log` | generic | generic | ✓ |
 | Windows npm test (cmd) | `cmd /c npm test` | vitest | vitest | ✓ |
 | yarn build with next output | `yarn build` | next | next | ✓ |

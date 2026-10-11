@@ -141,6 +141,7 @@ function parseFlags(argv) {
       else if (a === '--legacy') flags.legacy = true;
       else if (a === '--importance') flags.importance = true;
       else if (a === '--all') flags.all = true;
+      else if (a === '--delta') flags.delta = true;
       else flags.unknown.push(a);
       i++;
       continue;
@@ -184,6 +185,9 @@ Flags:
   --explain     per-line retention trace (why each line was kept or dropped) — richer with scores
   --raw         also write full unfiltered output to .slimout/raw/<timestamp>__<cmd>.log
   --no-redact   disable secret redaction (default: on)
+  --delta       on a repeat run, emit only the new lines plus a delta header.
+                Opt-in; fires only when the output mostly repeats an earlier run,
+                and the full text stays recoverable via the printed reference.
   --stats       include { rawLines, emittedLines, tokens, tokensSaved, costSaved, latencyMs } in --json
     --level=X     safe | balanced | maximum — MEASURED risk tiers (also .slimout/config.json, env SLIMOUT_AGGRESSIVENESS)
     --safe / --balanced / --maximum  force a tier (disables adaptivity); legacy --conservative/--aggressive still work
@@ -306,10 +310,11 @@ async function main(argv) {
     return;
   }
 
-  if (!sub || sub === '--help' || sub === '-h' || sub === 'help' || (globalFlags.help && !restRaw.length)) {
-    printHelp();
-    return;
-  }
+  // `slimout --stdin` (pipe text through the truncate compressor) is a valid
+  // no-subcommand invocation — the help guard below must not swallow it. Any
+  // other no-subcommand form still prints help.
+  if (!sub && !globalFlags.stdin) { printHelp(); return; }
+  if (sub === '--help' || sub === '-h' || sub === 'help' || (globalFlags.help && !restRaw.length)) { printHelp(); return; }
 
   if (sub === '--version' || sub === '-v' || sub === 'version') {
     if (globalFlags.json) console.log(JSON.stringify({ version: VERSION }));
@@ -797,6 +802,7 @@ if (sub === 'profile') {
     if (!globalFlags.redact) flags.redact = false;
     if (globalFlags.stats) flags.stats = true;
     if (globalFlags.stdin) flags.stdin = true;
+    if (globalFlags.delta) flags.delta = true;
     if (globalFlags.aggressive) flags.aggressive = true;
     if (globalFlags.maximum) flags.maximum = true;
     if (globalFlags.conservative) flags.conservative = true;
@@ -901,6 +907,9 @@ if (sub === 'profile') {
       includeTokens: !!wantsTokens,
       includeConfidence: true,
       includeDiagnostics: wantsDiagnostics,
+      // `--delta`: on a repeat run, emit only what changed. The reference keeps
+      // everything recoverable, so this is a presentation choice, not a loss.
+      deltaOnly: !!flags.delta,
     });
 
     const rawChars = result.rawChars;
@@ -1069,6 +1078,10 @@ if (sub === 'profile') {
         // that removed output is recoverable.
         ...(result.recovery ? { recovery: { ref: result.recovery.ref, lines: result.recovery.lines, bytes: result.recovery.bytes } } : {}),
         ...(result.novelty ? { novelty: result.novelty } : {}),
+        // Surface delta-only state so a JSON consumer can tell whether `output`
+        // is the command's compressed output or a delta header — the two mean
+        // very different things to a downstream tool.
+        ...(result.deltaOnly ? { deltaOnly: true } : {}),
         output: redactedCore,
       };
       if (flags.stats) Object.assign(payload, { rawLines, emittedLines, tokensSaved, costSaved, tokenizer: tokenizerName, latencyMs, level: effectiveLevel });
@@ -1108,6 +1121,9 @@ if (sub === 'profile') {
     const { emitted: truncated, truncated: didTruncate } = truncate(stdin, baseConfig.truncate);
     const { text: redacted, redactions } = redact(truncated, { enabled: globalFlags.redact });
     const rawInfo = globalFlags.raw ? writeRaw(cwd, 'stdin', stdin) : null;
+    // Truncate dropped bytes are recoverable too — a piped log loses lines to
+    // the cap just like a command run does.
+    const recovery = truncateRecovery(stdin, redacted, { cwd, command: 'stdin', parser: 'truncate' });
     // Lazy: the plain write path below never mentions tokens, so loading the
     // o200k encoder there would cost a number nobody sees.
     const tk = () => require('./tokens');
@@ -1118,9 +1134,12 @@ if (sub === 'profile') {
       return { rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens - emittedTokens), tokenizer: t.encodingName() };
     };
     if (globalFlags.json) {
-      console.log(JSON.stringify(Object.assign({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawInfo ? rawInfo.path : null, output: redacted }, stdinTokenStats())));
+      console.log(JSON.stringify(Object.assign({ parser: 'truncate', command: 'stdin', exitCode: 0, rawChars: stdin.length, emittedChars: redacted.length, truncated: didTruncate, redacted: redactions.length > 0, redactions, ...(recovery ? { recovery: { ref: recovery.ref, lines: recovery.lines, bytes: recovery.bytes } } : {}), rawLog: rawInfo ? rawInfo.path : null, output: redacted }, stdinTokenStats())));
     } else {
       process.stdout.write(redacted.endsWith('\n') ? redacted : `${redacted}\n`);
+      const { recoveryNotice } = require('./notice');
+      const rec = recoveryNotice({ recovery, reductionPct: stdin.length ? Math.round((1 - redacted.length / stdin.length) * 100) : 0, rawChars: stdin.length, emittedChars: redacted.length });
+      if (rec) console.log(rec);
       if (rawInfo) console.error(`[slimout] raw log: ${rawInfo.path}`);
       if (globalFlags.stats) { const ts = stdinTokenStats(); console.error(`[slimout] stats: ${stdin.length}→${redacted.length} chars (~${ts.tokensSaved} tokens ${ts.tokenizer} saved)`); }
     }
@@ -1150,16 +1169,29 @@ if (sub === 'profile') {
   const emitted = redacted;
   const rawInfo = mergeRaw ? writeRaw(cwd, commandLabel(commandArgv), safeOutput) : null;
   const rawPath = rawInfo ? rawInfo.path : null;
+  // Truncate-only runs keep their removed bytes reachable as well: `slimout
+  // git status` losing 200 of 300 lines to the head/tail cap previously left
+  // nothing behind. Same opt-in and fail-open rules as the pipeline path.
+  const recovery = truncateRecovery(safeOutput, emitted, {
+    cwd,
+    command: commandArgv.join(' '),
+    parser: 'truncate',
+  });
 
   if (mergeJson) {
     const t = require('./tokens');
     const rawTokens = t.countTokens(safeOutput);
     const emittedTokens = t.countTokens(emitted);
-    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: t.encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, rawLog: rawPath, output: emitted };
+    const payload = { parser: 'truncate', command: commandArgv.join(' '), exitCode, rawChars: safeOutput.length, emittedChars: emitted.length, rawTokens, emittedTokens, tokensSaved: Math.max(0, rawTokens-emittedTokens), tokenizer: t.encodingName(), truncated: didTruncate, redacted: redactions.length > 0, redactions, ...(recovery ? { recovery: { ref: recovery.ref, lines: recovery.lines, bytes: recovery.bytes } } : {}), rawLog: rawPath, output: emitted };
     if (wantStats) Object.assign(payload, { rawLines: safeOutput.split('\n').length, emittedLines: emitted.split('\n').length, tokensSaved: Math.max(0, rawTokens-emittedTokens), level: effLevel });
     console.log(JSON.stringify(payload));
   } else {
     process.stdout.write(emitted.endsWith('\n') ? emitted : `${emitted}\n`);
+    if (!mergeJson) {
+      const { recoveryNotice } = require('./notice');
+      const rec = recoveryNotice({ recovery, reductionPct: safeOutput.length ? Math.round((1 - emitted.length / safeOutput.length) * 100) : 0, rawChars: safeOutput.length, emittedChars: emitted.length });
+      if (rec) console.log(rec);
+    }
     if (wantStats) {
       // Only the --stats line needs the encoder, so load it here rather than
       // unconditionally for every plain truncate run.
@@ -1171,6 +1203,35 @@ if (sub === 'profile') {
   }
   record(cwd, commandLabel(commandArgv), safeOutput.length, emitted.length);
   process.exitCode = exitCode;
+}
+
+/**
+ * Store the bytes a truncate-only run dropped, and return the handle.
+ *
+ * The `slimout <command>` path uses the truncate compressor, not the pipeline,
+ * so until this existed a `git status` or `kubectl get` that lost 90% of its
+ * lines to the head/tail cap left nothing behind: the agent saw "… N lines
+ * omitted …" with no way back. That is the same last-mile gap the pipeline path
+ * had, in the second-most-used path.
+ *
+ * Best-effort like every recovery write: null on any failure, and only called
+ * when bytes were actually removed.
+ */
+function truncateRecovery(rawText, emittedText, { cwd, command, parser }) {
+  const removed = rawText.length - emittedText.length;
+  if (removed <= 0) return null;
+  try {
+    const { createRecoveryReference } = require('./context');
+    return createRecoveryReference(rawText, {
+      cwd,
+      kind: 'command-output',
+      command,
+      parser,
+      note: `dropped ${removed} chars (truncate)`,
+    });
+  } catch {
+    return null;
+  }
 }
 
 // safeCommandText is exported so the secret-redaction contract can be tested

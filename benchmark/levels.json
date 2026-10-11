@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:48:43.828Z",
+  "generatedAt": "2026-10-10T13:19:50.673Z",
   "provenance": {
-    "slimoutCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
-    "slimoutShortCommit": "2511112",
+    "slimoutCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
+    "slimoutShortCommit": "f0eae6c",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "25111122f1df2d9d00e92ea40d9889eb3ae856e4",
+    "corpusVersion": "corpus-1146-187e4f96",
+    "repositoryCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,20 +21,20 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:48:43.828Z",
+    "executionDate": "2026-10-10T13:19:50.673Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "levels"
   },
-  "count": 300,
+  "count": 250,
   "seed": 12648430,
   "levels": {
     "conservative": {
       "stats": {
-        "total": 300,
-        "rawSuccesses": 291,
-        "slimoutSuccesses": 291,
-        "rawSuccessRate": 0.97,
-        "slimoutSuccessRate": 0.97,
+        "total": 250,
+        "rawSuccesses": 238,
+        "slimoutSuccesses": 238,
+        "rawSuccessRate": 0.952,
+        "slimoutSuccessRate": 0.952,
         "pairedDifference": 0,
         "discordant": 0,
         "discordantPairs": {
@@ -42,52 +42,52 @@
           "c": 0
         },
         "confidenceInterval": {
-          "lower": -0.01,
-          "upper": 0.01
+          "lower": -0.012,
+          "upper": 0.012
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
+        "rawToolTokens": 1107887,
+        "slimoutToolTokens": 26294,
+        "avgRawTokens": 4432,
+        "avgSlimoutTokens": 105,
         "avgReduction": 98,
-        "totalLatencyRaw": 7971.546999999996,
-        "totalLatencySlimout": 2049.3358000000144,
-        "avgLatencyRaw": 26.57182333333332,
-        "avgLatencySlimout": 6.8311193333333815
+        "totalLatencyRaw": 7981.960900000003,
+        "totalLatencySlimout": 383.9538999999959,
+        "avgLatencyRaw": 31.92784360000001,
+        "avgLatencySlimout": 1.5358155999999836
       },
       "equivalence": {
-        "n": 300,
-        "a": 291,
+        "n": 250,
+        "a": 238,
         "b": 0,
         "c": 0,
-        "d": 9,
+        "d": 12,
         "discordant": 0,
         "difference": 0,
-        "lower": -0.01,
-        "upper": 0.01,
+        "lower": -0.012,
+        "upper": 0.012,
         "equivalent": true,
         "margin": 0.05,
         "alpha": 0.05,
         "p": 0,
         "reason": null,
-        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
+        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.2 to 1.2, n=250)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 1081593,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 1081593
       },
       "losses": []
     },
     "balanced": {
       "stats": {
-        "total": 300,
-        "rawSuccesses": 291,
-        "slimoutSuccesses": 291,
-        "rawSuccessRate": 0.97,
-        "slimoutSuccessRate": 0.97,
+        "total": 250,
+        "rawSuccesses": 238,
+        "slimoutSuccesses": 238,
+        "rawSuccessRate": 0.952,
+        "slimoutSuccessRate": 0.952,
         "pairedDifference": 0,
         "discordant": 0,
         "discordantPairs": {
@@ -95,52 +95,52 @@
           "c": 0
         },
         "confidenceInterval": {
-          "lower": -0.01,
-          "upper": 0.01
+          "lower": -0.012,
+          "upper": 0.012
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
+        "rawToolTokens": 1107887,
+        "slimoutToolTokens": 26294,
+        "avgRawTokens": 4432,
+        "avgSlimoutTokens": 105,
         "avgReduction": 98,
-        "totalLatencyRaw": 4969.57120000002,
-        "totalLatencySlimout": 2396.081500000015,
-        "avgLatencyRaw": 16.5652373333334,
-        "avgLatencySlimout": 7.9869383333333825
+        "totalLatencyRaw": 4998.022999999997,
+        "totalLatencySlimout": 444.5301000000072,
+        "avgLatencyRaw": 19.99209199999999,
+        "avgLatencySlimout": 1.7781204000000288
       },
       "equivalence": {
-        "n": 300,
-        "a": 291,
+        "n": 250,
+        "a": 238,
         "b": 0,
         "c": 0,
-        "d": 9,
+        "d": 12,
         "discordant": 0,
         "difference": 0,
-        "lower": -0.01,
-        "upper": 0.01,
+        "lower": -0.012,
+        "upper": 0.012,
         "equivalent": true,
         "margin": 0.05,
         "alpha": 0.05,
         "p": 0,
         "reason": null,
-        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
+        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.2 to 1.2, n=250)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 1081593,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 1081593
       },
       "losses": []
     },
     "aggressive": {
       "stats": {
-        "total": 300,
-        "rawSuccesses": 291,
-        "slimoutSuccesses": 291,
-        "rawSuccessRate": 0.97,
-        "slimoutSuccessRate": 0.97,
+        "total": 250,
+        "rawSuccesses": 238,
+        "slimoutSuccesses": 238,
+        "rawSuccessRate": 0.952,
+        "slimoutSuccessRate": 0.952,
         "pairedDifference": 0,
         "discordant": 0,
         "discordantPairs": {
@@ -148,42 +148,42 @@
           "c": 0
         },
         "confidenceInterval": {
-          "lower": -0.01,
-          "upper": 0.01
+          "lower": -0.012,
+          "upper": 0.012
         },
         "margin": 0.05,
         "equivalent": true,
-        "rawToolTokens": 1256853,
-        "slimoutToolTokens": 30803,
-        "avgRawTokens": 4190,
-        "avgSlimoutTokens": 103,
+        "rawToolTokens": 1107887,
+        "slimoutToolTokens": 26294,
+        "avgRawTokens": 4432,
+        "avgSlimoutTokens": 105,
         "avgReduction": 98,
-        "totalLatencyRaw": 6563.71239999996,
-        "totalLatencySlimout": 3423.941600000013,
-        "avgLatencyRaw": 21.879041333333202,
-        "avgLatencySlimout": 11.41313866666671
+        "totalLatencyRaw": 4531.421699999981,
+        "totalLatencySlimout": 274.8648000000103,
+        "avgLatencyRaw": 18.125686799999922,
+        "avgLatencySlimout": 1.0994592000000412
       },
       "equivalence": {
-        "n": 300,
-        "a": 291,
+        "n": 250,
+        "a": 238,
         "b": 0,
         "c": 0,
-        "d": 9,
+        "d": 12,
         "discordant": 0,
         "difference": 0,
-        "lower": -0.01,
-        "upper": 0.01,
+        "lower": -0.012,
+        "upper": 0.012,
         "equivalent": true,
         "margin": 0.05,
         "alpha": 0.05,
         "p": 0,
         "reason": null,
-        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.0 to 1.0, n=300)."
+        "note": "Equivalent: the difference in task success is within ±5 points (90% CI -1.2 to 1.2, n=250)."
       },
       "economics": {
-        "grossSaved": 1226050,
+        "grossSaved": 1081593,
         "extraRetries": 0,
-        "net": 1226050
+        "net": 1081593
       },
       "losses": []
     }

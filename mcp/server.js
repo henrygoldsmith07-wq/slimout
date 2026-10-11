@@ -43,6 +43,7 @@ function toolDefinitions() {
           parserName: { type: 'string', description: 'Force a parser, skipping detection' },
           redactSecrets: { type: 'boolean', description: 'Redact secrets in output (default true)' },
           cwd: { type: 'string', description: 'Project directory for config lookup (defaults to server cwd)' },
+          deltaOnly: { type: 'boolean', description: 'When this output is mostly a repeat of a previous run, emit only the new lines plus a delta header (full output stays recoverable via the reference)' },
         },
         required: ['output'],
       },
@@ -56,6 +57,7 @@ function toolDefinitions() {
           command: { type: 'string', description: 'Argv-style command line, e.g. "npm test". Quoted arguments are preserved; shell operators/pipelines/redirections are rejected.' },
           argv: { type: 'array', items: { type: 'string' }, description: 'Exact argv array. Preferred when arguments contain complex quoting.' },
           cwd: { type: 'string', description: 'Working directory (defaults to server cwd)' },
+          deltaOnly: { type: 'boolean', description: 'When this run mostly repeats an earlier one, return only the new lines plus a delta header (full output stays recoverable via the reference). Opt-in; novel output is never affected.' },
         },
         anyOf: [{ required: ['command'] }, { required: ['argv'] }],
       },
@@ -292,6 +294,9 @@ function dispatch(id, method, params) {
             parserName: typeof args.parserName === 'string' ? args.parserName : undefined,
             redactSecrets: args.redactSecrets !== false,
             cwd: filterCwd,
+            // Opt-in delta mode: on a repeat run, emit only what changed. The
+            // reference keeps the full text recoverable.
+            deltaOnly: args.deltaOnly === true,
           });
           // Surface recovery on the text itself. The handle lives on the result
           // object, but a model reads `content[0].text` — a handle it cannot
@@ -350,6 +355,7 @@ function dispatch(id, method, params) {
             output: r.output,
             exitCode: r.exitCode,
             cwd,
+            ...(args.deltaOnly === true ? { deltaOnly: true } : {}),
             ...(projectLevel ? { level: projectLevel } : {}),
           });
           try {

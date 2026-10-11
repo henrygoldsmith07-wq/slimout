@@ -1,36 +1,36 @@
 # SLIMOUT benchmark — evidence
 
-Generated: 2026-09-28T13:36:32.927Z
-Commit: 22a59dd
+Generated: 2026-10-10T13:23:11.517Z
+Commit: f0eae6c
 Tokenizer: o200k_base (js-tiktoken o200k_base when available, else chars/4 fallback)
 
 | Command | Parser | Raw chars | Emitted chars | Reduction | Raw tokens | Emitted tokens | Token red. | Saved $/1k runs* | Latency | Critical retained |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Vitest pass (200 tests) | vitest | 61210 | 76 | 100% | 22966 | 26 | 100% | $57.35 | 1.1ms | ✓ 100% |
-| Vitest failure (2 fails) | vitest | 57281 | 491 | 99% | 20012 | 168 | 99% | $49.61 | 27.8ms | ✓ 100% |
+| Vitest failure (2 fails) | vitest | 57281 | 491 | 99% | 20012 | 168 | 99% | $49.61 | 1.7ms | ✓ 100% |
 | tsc pass (clean) | tsc | 13 | 38 | -192% | 6 | 11 | -83% | $0.00 | 0.2ms | n/a |
 | tsc failure (4 errors) | tsc | 522 | 522 | 0% | 169 | 169 | 0% | $0.00 | 0.5ms | ✓ 100% |
-| Next build failure | next | 236 | 191 | 19% | 61 | 46 | 25% | $0.038 | 20.8ms | ✓ 100% |
+| Next build failure | next | 236 | 191 | 19% | 61 | 46 | 25% | $0.038 | 0.6ms | ✓ 100% |
 | Next build pass | next | 371 | 288 | 22% | 81 | 59 | 27% | $0.055 | 0.2ms | ✓ 100% |
-| Generic failure | generic | 85 | 65 | 24% | 33 | 23 | 30% | $0.025 | 0.6ms | ✓ 100% |
-| ESLint errors | eslint | 143 | 143 | 0% | 51 | 51 | 0% | $0.00 | 0.4ms | ✓ 100% |
-| Pytest failure | pytest | 160 | 160 | 0% | 57 | 57 | 0% | $0.00 | 0.4ms | ✓ 100% |
-| Ruff | ruff | 98 | 98 | 0% | 36 | 36 | 0% | $0.00 | 0.3ms | ✓ 100% |
-| mypy | mypy | 89 | 64 | 28% | 28 | 20 | 29% | $0.020 | 0.2ms | ✓ 100% |
-| Cargo error | cargo | 149 | 77 | 48% | 45 | 22 | 51% | $0.058 | 0.3ms | ✓ 100% |
-| Go test FAIL | go-test | 93 | 93 | 0% | 36 | 36 | 0% | $0.00 | 0.3ms | ✓ 100% |
-| Maven BUILD FAILURE | maven | 120 | 120 | 0% | 41 | 41 | 0% | $0.00 | 0.7ms | ✓ 100% |
+| Generic failure | generic | 85 | 65 | 24% | 33 | 23 | 30% | $0.025 | 0.7ms | ✓ 100% |
+| ESLint errors | eslint | 143 | 143 | 0% | 51 | 51 | 0% | $0.00 | 0.5ms | ✓ 100% |
+| Pytest failure | pytest | 160 | 160 | 0% | 57 | 57 | 0% | $0.00 | 0.3ms | ✓ 100% |
+| Ruff | ruff | 98 | 98 | 0% | 36 | 36 | 0% | $0.00 | 0.5ms | ✓ 100% |
+| mypy | mypy | 89 | 64 | 28% | 28 | 20 | 29% | $0.020 | 0.3ms | ✓ 100% |
+| Cargo error | cargo | 149 | 77 | 48% | 45 | 22 | 51% | $0.058 | 0.5ms | ✓ 100% |
+| Go test FAIL | go-test | 93 | 93 | 0% | 36 | 36 | 0% | $0.00 | 0.4ms | ✓ 100% |
+| Maven BUILD FAILURE | maven | 120 | 120 | 0% | 41 | 41 | 0% | $0.00 | 4.7ms | ✓ 100% |
 | Gradle BUILD FAILED | gradle | 124 | 124 | 0% | 36 | 36 | 0% | $0.00 | 0.4ms | ✓ 100% |
-| Docker ERROR | docker | 103 | 103 | 0% | 29 | 29 | 0% | $0.00 | 0.3ms | ✓ 100% |
-| K8s CrashLoop | k8s | 92 | 65 | 29% | 30 | 23 | 23% | $0.018 | 0.5ms | ✓ 100% |
-| Terraform Error | terraform | 74 | 74 | 0% | 21 | 21 | 0% | $0.00 | 0.2ms | ✓ 100% |
+| Docker ERROR | docker | 103 | 103 | 0% | 29 | 29 | 0% | $0.00 | 0.5ms | ✓ 100% |
+| K8s CrashLoop | k8s | 92 | 65 | 29% | 30 | 23 | 23% | $0.018 | 0.4ms | ✓ 100% |
+| Terraform Error | terraform | 74 | 74 | 0% | 21 | 21 | 0% | $0.00 | 0.3ms | ✓ 100% |
 | npm ERR! | pm | 76 | 76 | 0% | 20 | 20 | 0% | $0.00 | 0.2ms | ✓ 100% |
 | Git CONFLICT | git | 102 | 102 | 0% | 26 | 26 | 0% | $0.00 | 0.3ms | ✓ 100% |
 | GHA annotation | gha | 109 | 96 | 12% | 32 | 28 | 13% | $0.010 | 0.5ms | ✓ 100% |
-| Truncate (2k-line verbose log) | generic | 112889 | 32 | 100% | 26999 | 8 | 100% | $67.48 | 0.7ms | n/a |
+| Truncate (2k-line verbose log) | generic | 112889 | 2232 | 98% | 26999 | 536 | 98% | $66.16 | 98.1ms | n/a |
 | GitHub Actions log (failure) | generic | 1968 | 89 | 95% | 699 | 30 | 96% | $1.67 | 0.3ms | ✓ 100% |
-| Search results JSON (120 hits) | generic | 68217 | 32 | 100% | 17077 | 8 | 100% | $42.67 | 0.7ms | n/a |
-| CLI verbose (2k lines) | generic | 106419 | 32 | 100% | 26079 | 8 | 100% | $65.18 | 0.4ms | n/a |
+| Search results JSON (120 hits) | generic | 68217 | 1067 | 98% | 17077 | 317 | 98% | $41.90 | 16.7ms | n/a |
+| CLI verbose (2k lines) | generic | 106419 | 2373 | 98% | 26079 | 570 | 98% | $63.77 | 116.9ms | n/a |
 | Diff (4 files) | generic | 5575 | 599 | 89% | 1451 | 236 | 84% | $3.04 | 0.1ms | ✓ 100% |
 | Stack trace | vitest | 182 | 182 | 0% | 67 | 67 | 0% | $0.00 | 0.2ms | ✓ 100% |
 | NDJSON logs | generic | 1564 | 55 | 96% | 558 | 19 | 97% | $1.35 | 0.0ms | ✓ 100% |
@@ -38,7 +38,7 @@ Tokenizer: o200k_base (js-tiktoken o200k_base when available, else chars/4 fallb
 | SARIF | generic | 199 | 199 | 0% | 54 | 54 | 0% | $0.00 | 0.0ms | ✓ 100% |
 | ANSI escapes | vitest | 113 | 113 | 0% | 53 | 53 | 0% | $0.00 | 0.0ms | ✓ 100% |
 | Unicode + emoji | generic | 73 | 73 | 0% | 26 | 26 | 0% | $0.00 | 0.0ms | ✓ 100% |
-| Nested JSON | generic | 180 | 180 | 0% | 107 | 107 | 0% | $0.00 | 0.7ms | ✓ 100% |
+| Nested JSON | generic | 180 | 180 | 0% | 107 | 107 | 0% | $0.00 | 0.0ms | ✓ 100% |
 | CRLF vitest failure | vitest | 78 | 78 | 0% | 24 | 24 | 0% | $0.00 | 0.0ms | ✓ 100% |
 | Truncated mid-error (no trailing newline) | vitest | 55 | 55 | 0% | 16 | 16 | 0% | $0.00 | 0.0ms | ✓ 100% |
 

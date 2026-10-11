@@ -1,7 +1,7 @@
 # SLIMOUT retention — per-field accuracy
 
-Generated: 2026-10-05T10:06:59.133Z
-SLIMOUT commit: 8564f06f801b9830759328564035fcad5c9dfa14
+Generated: 2026-10-10T13:20:13.335Z
+SLIMOUT commit: f0eae6ce0aee484512c971149dc1232b2e8a5808
 Corpus version: corpus-1146-187e4f96
 Tokenizer: o200k_base
 
@@ -105,9 +105,9 @@ Tokenizer: o200k_base
 ## Provenance
 
 ```
-slimout commit: 8564f06f801b9830759328564035fcad5c9dfa14
+slimout commit: f0eae6ce0aee484512c971149dc1232b2e8a5808
 benchmark: 0.4.0
 corpus: corpus-1146-187e4f96
 os: Windows_NT 10.0.19045 x64
-date: 2026-10-05T10:06:59.133Z
+date: 2026-10-10T13:20:13.335Z
 ```

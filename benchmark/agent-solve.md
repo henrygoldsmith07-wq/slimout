@@ -1,6 +1,6 @@
 # SLIMOUT — raw vs SLIMOUT agent-solve benchmark
 
-Generated: 2026-09-28T13:37:23.206Z
+Generated: 2026-10-10T13:21:14.533Z
 Tokenizer: o200k_base
 
 > Precondition for agent solves: every fix-critical needle present in raw output is still present in SLIMOUT-compressed output, at lower token cost. Tokenizer: o200k_base.

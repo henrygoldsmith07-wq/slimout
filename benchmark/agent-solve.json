@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-28T13:37:23.280Z",
+  "generatedAt": "2026-10-10T13:21:14.581Z",
   "provenance": {
-    "slimoutCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
-    "slimoutShortCommit": "22a59dd",
+    "slimoutCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
+    "slimoutShortCommit": "f0eae6c",
     "benchmarkVersion": "0.4.0",
-    "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "22a59dd7a6d5a4edb1931b2e5588cd806bb4f2bf",
+    "corpusVersion": "corpus-1146-187e4f96",
+    "repositoryCommit": "f0eae6ce0aee484512c971149dc1232b2e8a5808",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -21,7 +21,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-09-28T13:37:27.186Z",
+    "executionDate": "2026-10-10T13:21:16.035Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "agent-solve"
   },

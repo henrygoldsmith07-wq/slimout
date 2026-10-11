@@ -216,10 +216,10 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 | npm ERR! | pm | 76 | 76 | 0%* | ✓ 100% |
 | Git CONFLICT | git | 102 | 102 | 0%* | ✓ 100% |
 | GHA annotation | gha | 109 | 96 | 13%* | ✓ 100% |
-| Truncate (2k-line verbose log) | generic | 112,889 | 32 | 100%* | ✓ 100% |
+| Truncate (2k-line verbose log) | generic | 112,889 | 2,232 | 98%* | ✓ 100% |
 | GitHub Actions log (failure) | generic | 1,968 | 89 | 96%* | ✓ 100% |
-| Search results JSON (120 hits) | generic | 68,217 | 32 | 100%* | ✓ 100% |
-| CLI verbose (2k lines) | generic | 106,419 | 32 | 100%* | ✓ 100% |
+| Search results JSON (120 hits) | generic | 68,217 | 1,067 | 98%* | ✓ 100% |
+| CLI verbose (2k lines) | generic | 106,419 | 2,373 | 98%* | ✓ 100% |
 | Diff (4 files) | generic | 5,575 | 599 | 84%* | ✓ 100% |
 | Stack trace | vitest | 182 | 182 | 0%* | ✓ 100% |
 | NDJSON logs | generic | 1,564 | 55 | 97%* | ✓ 100% |
@@ -256,12 +256,12 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 
 ### vs Rust Token Killer (competitor benchmark)
 
-- Over 795 corpus outputs: median reduction slimout **50.6%** vs rust rtk 30.9% — but rtk's failure-identity retention is 2.7% and stack-frame retention 1.8%. Compression that cannot name the failing test cannot fix it. Full table with Wilson CIs: `benchmark/competitor.md`.
+- Over 795 corpus outputs: median reduction slimout **0.0%** vs rust rtk n/a% — but rtk's failure-identity retention is n/a and stack-frame retention n/a. Compression that cannot name the failing test cannot fix it. Full table with Wilson CIs: `benchmark/competitor.md`.
 
 ### What the headline claim still needs
 
 - Verdict gate: **refused** — 2 blocker(s), see below.
-- Per-field retention: highest error type 95%, lowest actionable remediation clues 1% — failure-relevant fields stay near 100%; collapsed-noise fields score low by design (`benchmark/retention-fields.md`).
+- Per-field retention: highest failed test name 100%, lowest actionable remediation clues 3% — failure-relevant fields stay near 100%; collapsed-noise fields score low by design (`benchmark/retention-fields.md`).
 <!-- EVIDENCE:END -->
 
 
@@ -524,7 +524,17 @@ slimout err --explain --json --stats npm test   # structured explain: { explain:
 slimout err npm test              # redacts
 slimout err --no-redact npm test  # disable for this run
 
-# shell completion
+# delta-only: on a repeat run, show only what changed (opt-in, safe)
+# Run the same command twice. The second run prints only the new lines plus a
+# header naming the reference that still holds the full output, so nothing is
+# lost and the agent never mistakes the delta for the command's output.
+slimout err npm test              # first run
+slimout err --delta npm test      # second run: "… — 2 new, 1 removed of 400 lines" + only the new lines
+cat log | slimout err --stdin --delta   # same in pipe mode
+# Novel output is never affected: --delta only fires when an earlier run of the
+# same command (or stdin:parser:exit identity) is already in .slimout
+slimout err --stdin --delta       # --delta is off if there is no previous run
+```
 slimout completion bash   # also: zsh, fish
 # add to ~/.bashrc: eval "$(slimout completion bash)"
 
