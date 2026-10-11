@@ -136,7 +136,7 @@ test('mcp server: advertises the 2026 modern era through server/discover', async
     const list = await s.request('tools/list', {
       _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN_PROTOCOL_VERSION },
     });
-    assert.equal(list.result.tools.length, 9);
+    assert.equal(list.result.tools.length, 10);
     assert.equal(
       list.result._meta['io.modelcontextprotocol/serverInfo'].name,
       'slimout'
@@ -174,6 +174,7 @@ test('mcp server: tools/list exposes the slimout tools incl. context intelligenc
     const res = await s.request('tools/list', {});
     const names = res.result.tools.map((t) => t.name).sort();
     assert.deepEqual(names, [
+      'slimout_ask',
       'slimout_context',
       'slimout_expand',
       'slimout_filter',

@@ -144,6 +144,11 @@ function filterOutput(opts = {}) {
 module.exports = {
   API_VERSION,
   filterOutput,
+  // Opt-in live-model capability, behind the safe boundary in src/ask.js.
+  // Degrades to a non-fatal skipped result when no provider credentials are
+  // configured — never throws into the agent loop.
+  ask: (...args) => require('./ask').ask(...args),
+  askInspect: (...args) => require('./ask').inspect(...args),
   // The canonical pipeline, exported so other entry points and embedders can
   // reach the full result surface without re-deriving it.
   compress,

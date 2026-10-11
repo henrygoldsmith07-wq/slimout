@@ -141,6 +141,7 @@ function parseFlags(argv) {
       else if (a === '--legacy') flags.legacy = true;
       else if (a === '--importance') flags.importance = true;
       else if (a === '--all') flags.all = true;
+      else if (a === '--list') flags.list = true;
       else if (a === '--delta') flags.delta = true;
       else flags.unknown.push(a);
       i++;
@@ -173,6 +174,10 @@ Usage:
   slimout doctor [--json]               environment/config health checks; exit 1 if any check FAILs
   slimout preview [--file=<path>] [--level=...] [--parser=<name>] [--json]
                                     dry compression report for a file or stdin — no stats recorded, no .slimout writes
+  slimout ai [--tier=small|medium|frontier] [--model=<id>] [--json] [--stdin] <prompt>
+                                     send <prompt> to a live model (default tier: small/cheap).
+                                     Degrades to a clear "no provider keys configured" notice when no
+                                     SLIMOUT_AI_MODEL / provider env var is set — never crashes.
   slimout completion <bash|zsh|fish>    print shell completion script
   slimout version                       print version
   slimout [--json] [--raw] [--stats] [--stdin] <command>
@@ -667,6 +672,88 @@ if (sub === 'profile') {
     if (globalFlags.json || restRaw.includes('--json')) console.log(JSON.stringify(doctorJson(report), null, 2));
     else console.log(formatDoctorReport(report));
     process.exitCode = report.anyFail ? 1 : 0;
+    return;
+  }
+
+  if (sub === 'ai') {
+    if (restRaw.includes('--help') || restRaw.includes('-h') || globalFlags.help) { printHelp(); return; }
+    // `slimout ai` is an explicit opt-in capability: it calls a live model
+    // behind the safe boundary in src/ask.js. It parses only its own flags
+    // (restRaw) so it never competes with another subcommand's argv parsing:
+    // everything after the first non-flag token is the prompt.
+    const wantJson = globalFlags.json || restRaw.includes('--json');
+    const useStdin = globalFlags.stdin || restRaw.includes('--stdin');
+    const listOnly = globalFlags.list || restRaw.includes('--list');
+    const opts = {};
+    const tokens = [];
+    for (let i = 0; i < restRaw.length; i++) {
+      const a = restRaw[i];
+      if (a === '--json' || a === '--stdin' || a === '--list' || a === '--help' || a === '-h') continue;
+      if (a === '--tier' && restRaw[i + 1]) { opts.tier = restRaw[i + 1]; i++; continue; }
+      if (a.startsWith('--tier=')) { opts.tier = a.split('=')[1]; continue; }
+      if (a === '--model' && restRaw[i + 1]) { opts.model = restRaw[i + 1]; i++; continue; }
+      if (a.startsWith('--model=')) { opts.model = a.split('=')[1]; continue; }
+      if (a === '--max-tokens' && restRaw[i + 1]) { opts.maxTokens = Number(restRaw[i + 1]); i++; continue; }
+      if (a.startsWith('--max-tokens=')) { opts.maxTokens = Number(a.split('=')[1]); continue; }
+      if (a === '--temperature' && restRaw[i + 1]) { opts.temperature = Number(restRaw[i + 1]); i++; continue; }
+      if (a.startsWith('--temperature=')) { opts.temperature = Number(a.split('=')[1]); continue; }
+      tokens.push(a);
+    }
+
+    // --list is handled before prompt collection: it never needs a prompt and
+    // must not be rejected as a missing-prompt usage error.
+    const { ask, inspect } = require('./ask');
+    if (listOnly) {
+      if (wantJson) { console.log(JSON.stringify(inspect(), null, 2)); return; }
+      const info = inspect();
+      console.log(`slimout ai — configured providers: ${info.anyConfigured ? info.providers.join(', ') : 'none (mock)'}`);
+      console.log(`default tier: ${info.defaultTier}  default model: ${info.defaultModel.label} (${info.defaultModel.id})`);
+      if (!info.anyConfigured) {
+        console.log('To enable a live model, set one of: ' + Object.values(info.envHints).join(', '));
+      }
+      return;
+    }
+
+    let prompt = '';
+    if (useStdin) {
+      if (!process.stdin.isTTY) { try { prompt = require('fs').readFileSync(0, 'utf8'); } catch { prompt = ''; } }
+    } else {
+      prompt = tokens.join(' ');
+      if (!prompt && !useStdin) {
+        console.error('slimout ai: provide a prompt, e.g. slimout ai "why are my tests flaky?" (or pipe via --stdin)');
+        process.exitCode = 2;
+        return;
+      }
+    }
+
+    // Ask is async; present a spinner-less, fail-open UI. A skipped result is
+    // a normal outcome (no keys), not a tool failure — keep exit 0 so scripts
+    // using `slimout ai` don't abort an agent loop on the non-fatal path.
+    ask(prompt, opts).then((res) => {
+      if (wantJson) {
+        console.log(JSON.stringify({
+          provider: res.provider,
+          model: res.model,
+          skipped: !!res.skipped,
+          reason: res.reason || (res.skipped ? 'skipped' : undefined),
+          latencyMs: res.latencyMs,
+          usage: res.usage || null,
+          output: res.text || '',
+        }, null, 2));
+      } else if (res.skipped) {
+        // Human-facing, non-fatal. Tells the user exactly how to enable it.
+        console.log(`[slimout ai] ${res.text}`);
+      } else {
+        process.stdout.write(res.text ? (res.text.endsWith('\n') ? res.text : res.text + '\n') : '');
+        if (res.latencyMs != null) console.error(`[slimout ai] ${res.provider}/${res.model} · ${res.latencyMs}ms`);
+      }
+      process.exitCode = 0;
+    }).catch((e) => {
+      // Defensive: ask() swallows provider errors, but if anything leaked,
+      // fail open with a clear message rather than an unhandled rejection.
+      console.error(`[slimout ai] unexpected error: ${String((e && e.message) || e)}`);
+      process.exitCode = 0;
+    });
     return;
   }
 

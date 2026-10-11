@@ -77,6 +77,21 @@ function toolDefinitions() {
       description: 'Return the slimout version served over MCP.',
       inputSchema: { type: 'object', properties: {} },
     },
+    {
+      name: 'slimout_ask',
+      description: 'Send a prompt to a live model via slimout (opt-in). Returns the model response, or a clear "skipped" result when no provider credentials are configured — it never throws. Use slimout_ask_inspect first to see what is configured.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          prompt: { type: 'string', description: 'The prompt to send (required unless --list/inspect).' },
+          tier: { type: 'string', enum: ['small', 'medium', 'frontier'], description: 'Model tier to pick from when no explicit model is given (default small/cheap).' },
+          model: { type: 'string', description: 'Explicit model id from the registry, overriding tier selection.' },
+          maxTokens: { type: 'number', description: 'Max completion tokens (default 300).' },
+          temperature: { type: 'number', description: 'Sampling temperature (default 0).' },
+          list: { type: 'boolean', description: 'If true, return provider/model configuration instead of calling a model.' },
+        },
+      },
+    },
     // ------------------------------------------------------------------
     // Context Intelligence tools (§3 reversible compression).
     //
@@ -223,7 +238,7 @@ function dispatch(id, method, params) {
     ok(id, {
       supportedVersions: [MODERN_PROTOCOL_VERSION, ...SUPPORTED_HANDSHAKE_VERSIONS],
       capabilities: { tools: {} },
-      instructions: 'Use slimout_run for noisy commands, slimout_filter for existing output, slimout_gain for cumulative savings, and slimout_context/slimout_expand/slimout_search to recover information slimout removed.',
+      instructions: 'Use slimout_run for noisy commands, slimout_filter for existing output, slimout_ask (list or prompt) for opt-in live model calls, slimout_gain for cumulative savings, and slimout_context/slimout_expand/slimout_search to recover information slimout removed.',
       _meta: serverInfoMeta(),
     });
     return;
@@ -411,6 +426,50 @@ function dispatch(id, method, params) {
         case 'slimout_version':
           result = { name: 'slimout', version: pkg.version };
           break;
+
+        case 'slimout_ask': {
+          // opt-in live-model call. Async — resolve inside the promise so the
+          // sync dispatch loop stays synchronous for the other tools.
+          const askArgs = isPlainObject(args) ? args : {};
+          if (askArgs.list === true) {
+            const { inspect } = require('../src/ask');
+            result = inspect();
+            break;
+          }
+          if (typeof askArgs.prompt !== 'string' || !askArgs.prompt.trim()) {
+            fail(id, -32602, "Invalid params: slimout_ask requires non-empty string 'prompt'");
+            return;
+          }
+          const { ask } = require('../src/ask');
+          // Resolve async, then answer. The sync `ok` below must NOT fire for
+          // this case — return early so the handler waits on the promise.
+          ask(askArgs.prompt, { tier: askArgs.tier, model: askArgs.model, maxTokens: askArgs.maxTokens, temperature: askArgs.temperature })
+            .then((res) => {
+              ok(id, {
+                _meta: serverInfoMeta(),
+                content: [{
+                  type: 'text',
+                  text: JSON.stringify({
+                    provider: res.provider,
+                    model: res.model,
+                    skipped: !!res.skipped,
+                    reason: res.reason || (res.skipped ? 'skipped' : undefined),
+                    latencyMs: res.latencyMs,
+                    usage: res.usage || null,
+                    text: res.text || '',
+                  }),
+                }],
+              });
+            })
+            .catch((e) => {
+              // ask() shouldn't reject, but if it does: fail open.
+              ok(id, {
+                _meta: serverInfoMeta(),
+                content: [{ type: 'text', text: JSON.stringify({ skipped: true, reason: `unexpected: ${String((e && e.message) || e)}`, text: '' }) }],
+              });
+            });
+          return;
+        }
 
         case 'slimout_importance': {
           if (typeof args.output !== 'string') {

@@ -551,6 +551,28 @@ slimout version / slimout --version / slimout --help
 
 Raw logs live in `.slimout/raw/` and are never emitted to the agent — they’re the ground truth for debugging. Exit codes are always passed through unchanged so `set -e` and CI behave identically.
 
+## AI access (opt-in)
+
+The compression pipeline itself never calls a model — it is deterministic and fails open. `slimout ai` is an **explicit, opt-in** command that calls a live model through the provider registry in `src/providers.js` (OpenRouter free tier, NVIDIA NIM, OpenAI, Anthropic, Gemini). It is exposed on the CLI, the API (`slimout/api`) and the MCP server (`slimout_ask`).
+
+```bash
+slimout ai "explain this failing test"        # default tier: small (cheapest)
+slimout ai --tier=frontier "explain this failing test"
+slimout ai --model=openai/gpt-4o-mini "summarise this diff"
+slimout ai --list                              # show what is configured
+echo "summarise" | slimout ai --stdin          # pipe a prompt
+cat prompt.txt | slimout ai --json --stdin     # structured result
+```
+
+**Safety boundary.** `slimout ai` degrades cleanly and never crashes the agent loop:
+- With no provider credentials configured, it resolves to a `skipped` result and prints a message telling you exactly which env var to set (`NVAPI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY`). Exit code stays `0`.
+- A model call that fails after retries returns a `skipped` result with the reason — it does not throw into the caller.
+- Provider SDKs (OpenAI/Anthropic/Gemini) are loaded lazily and only if installed; without them the relevant lane degrades to `skipped` rather than crashing.
+
+**Model selection.** `SLIMOUT_AI_MODEL=<id>` picks a specific model; otherwise the cheapest model in the requested `--tier` is chosen. The free OpenRouter/Frontier models require only `OPENROUTER_API_KEY` (no paid account).
+
+`slimout ai` is intentionally **not** on the `slimout err` hot path: compression remains fast, deterministic, and credential-free. Use it when you want a second opinion on a fixture you already captured.
+
 ## Config
 
 `.slimout/config.json` (or `.slimoutrc.json` in the repo root), also `SLIMOUT_AGGRESSIVENESS` env:
