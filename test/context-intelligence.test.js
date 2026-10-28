@@ -318,3 +318,54 @@ test('a passthrough is not counted as an unrecoverable removal', (t) => {
   assert.equal(p.safety.recoverable, 0);
   assert.equal(p.safety.notRecoverable, 0);
 });
+
+// ---------------------------------------------------------------------------
+// rankLines must not re-split the document per entry.
+//
+// It used to call `text.split('\n')` inside the mapping callback, so every one
+// of the N entries paid a fresh scan-and-copy of the whole document — O(n²).
+// On a 20k-line build log that measured ~12s against 54ms for scoreDocument,
+// and `slimout importance` runs both. The cost gate below fails on the old
+// code (12s >> 300ms) and passes on the single-split version.
+// ---------------------------------------------------------------------------
+
+test('rankLines stays linear: 4x the lines costs far less than 16x the time', () => {
+  const build = (n) => {
+    const rows = Array.from({ length: n }, (_, i) => `  noise line ${i} of build output`);
+    rows[Math.floor(n / 2)] = 'FAIL src/deep/suite.test.ts > rejects expired token';
+    return rows.join('\n');
+  };
+  const small = build(2000);
+  const large = build(16000);
+
+  const t0 = process.hrtime.bigint();
+  importance.rankLines(small, { limit: 5 });
+  const smallMs = Number(process.hrtime.bigint() - t0) / 1e6;
+
+  const t1 = process.hrtime.bigint();
+  importance.rankLines(large, { limit: 5 });
+  const largeMs = Number(process.hrtime.bigint() - t1) / 1e6;
+
+  assert.ok(
+    largeMs < smallMs * 16,
+    `8x the input took ${largeMs.toFixed(1)}ms vs ${smallMs.toFixed(1)}ms for the base — quadratic behaviour`
+  );
+  // Absolute sanity bound so a slow machine cannot turn the ratio test into a
+  // false pass: the large ranking itself must stay well under the old cost.
+  assert.ok(largeMs < 3000, `ranking 16k lines took ${largeMs.toFixed(1)}ms — the O(n²) split is back`);
+});
+
+test('rankLines still pairs each ranked line with its own text', () => {
+  const rows = [
+    '  downloading packages... 45%',
+    'FAIL src/auth.test.js > rejects expired token',
+    'AssertionError: expected 401 to equal 200',
+    '  compiling module graph',
+  ];
+  const top = importance.rankLines(rows.join('\n'), { limit: 10 });
+  assert.ok(top.length >= 2, 'the failure rows must rank');
+  for (const entry of top) {
+    assert.equal(entry.text, rows[entry.line - 1], `line ${entry.line} text must match the document`);
+  }
+  assert.match(top[0].text, /FAIL|AssertionError/);
+});

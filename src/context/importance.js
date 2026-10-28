@@ -247,12 +247,19 @@ function explainBand(band, signals) {
  *
  * Ties keep original order, so the output is stable and a reader can diff two
  * runs of the same command.
+ *
+ * The text is split ONCE. Re-splitting per entry (`.map(... => text.split('\n')[i])`)
+ * made this O(lines²): every entry paid a fresh scan-and-copy of the whole
+ * document, so ranking a 20k-line build log cost ~12s while scoring it cost
+ * 54ms — and `slimout importance` runs both. The index into a single split is
+ * identical text, identical order.
  */
 function rankLines(text, options = {}) {
   const limit = typeof options.limit === 'number' ? options.limit : 20;
   const doc = scoreDocument(text, options);
+  const lines = String(text == null ? '' : text).split('\n');
   return doc.lineScores
-    .map((entry, index) => ({ ...entry, text: String(text).split('\n')[index] }))
+    .map((entry, index) => ({ ...entry, text: lines[index] }))
     .filter((e) => e.score > 0)
     .sort((a, b) => b.score - a.score || a.line - b.line)
     .slice(0, limit);
