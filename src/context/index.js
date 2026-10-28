@@ -64,7 +64,7 @@ function createRecoveryReference(rawText, options = {}) {
       parser: options.parser || null,
       exitCode: options.exitCode,
       note: options.note || null,
-      seenAt: options.startedExact || null,
+      seenAtExact: options.startedExact || null,
     });
     if (!ref) return null;
 

@@ -91,7 +91,7 @@ function prepare(input) {
   // monotonic part (process.hrtime.bigint()) breaks those ties; the epoch
   // anchor keeps stamps from different processes comparable.
   const started = Date.now();
-  const startedExact = `${started}${String(process.hrtime.bigint() % 1000000n).padStart(19, '0')}`;
+  const startedExact = `${started}${String(process.hrtime.bigint()).padStart(19, '0')}`;
   const raw = typeof input.output === 'string' ? input.output : '';
   const exitCode = typeof input.exitCode === 'number' ? input.exitCode : 1;
   const cwd = input.cwd || process.cwd();

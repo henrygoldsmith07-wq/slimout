@@ -84,16 +84,16 @@ function formatRef(id) {
 }
 
 /**
- * An exact, orderable timestamp: epoch milliseconds followed by 19 monotonic
- * digits (process.hrtime.bigint() % 1e6, zero-padded). Fixed width, so string
- * order equals numeric order and two events inside one wall-clock millisecond
- * still sort deterministically by their true order. The monotonic part is
+ * An exact, orderable timestamp: epoch milliseconds followed by the full
+ * process.hrtime.bigint() value zero-padded to 19 digits. Fixed width, so string
+ * order equals numeric order and two events of one process inside one
+ * wall-clock millisecond still sort deterministically by their true order. The monotonic part is
  * process-local, which is fine: ties that matter are between events of the
  * same process, and the epoch prefix keeps different processes' stamps
  * comparable.
  */
 function nowExact() {
-  return `${Date.now()}${String(process.hrtime.bigint() % 1000000n).padStart(19, '0')}`;
+  return `${Date.now()}${String(process.hrtime.bigint()).padStart(19, '0')}`;
 }
 
 /**
@@ -240,13 +240,13 @@ class ContextStore {
         // run?" and millisecond wall-clock cannot: two runs can share a whole
         // millisecond, and then `>=` misclassifies the first run's entry as
         // the second run's own write. Callers that know when their run began
-        // pass `seenAt`; everything else gets a stamp taken here, so every
+        // pass `seenAtExact`; everything else gets a stamp taken here, so every
         // entry this version writes is orderable. The epoch prefix keeps
         // stamps from different processes comparable. Legacy entries without
         // the field keep working via the ISO fallback in `findPrevious`.
         createdAtExact: existingMeta && existingMeta.createdAtExact != null
           ? existingMeta.createdAtExact
-          : (meta.seenAt || nowExact()),
+          : (meta.seenAtExact || nowExact()),
         project: projectKey(this.cwd),
         kind: meta.kind || 'output',
         command: meta.command || existingMeta && existingMeta.command || null,
