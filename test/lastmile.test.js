@@ -185,3 +185,34 @@ test('first-seen timestamps survive an identical re-put', (t) => {
   assert.equal(store.stat(b).createdAt, first, 'createdAt must not be renewed');
   assert.equal(store.stat(b).timesSeen, 2, 'the repeat observation is counted');
 });
+
+test('same-millisecond puts are ordered by the exact stamp, not the wall clock', (t) => {
+  // Regression: two runs can share a whole millisecond. The wall-clock cutoff
+  // then excluded the first run's entry and novelty reported 'novel' for a
+  // byte-identical rerun. createdAtExact (hrtime-broken ties) must order them.
+  const dir = optedIn(t);
+  const { ContextStore } = require('../src/context');
+  const store = new ContextStore({ cwd: dir });
+  const first = store.put('older output for the same command', { command: 'node noisy.js' });
+  const firstMeta = store.stat(first);
+  assert.ok(firstMeta.createdAtExact, 'first-seen exact stamp is recorded');
+  // No sleep: force the second put into the same millisecond as the first.
+  const firstMs = firstMeta.createdAt;
+  let secondMeta = null;
+  for (let i = 0; i < 500 && !secondMeta; i++) {
+    const r = store.put('newer output for the same command', { command: 'node noisy.js' });
+    const m = store.stat(r);
+    if (m.createdAt === firstMs) secondMeta = m;
+  }
+  if (secondMeta) {
+    assert.ok(String(secondMeta.createdAtExact) > String(firstMeta.createdAtExact),
+      'exact stamps break a millisecond tie in write order');
+    // A run that started in that same millisecond must still see the first
+    // entry as history: a cutoff at the second write finds the first.
+    const selected = store.findPrevious('node noisy.js', secondMeta.createdAtExact);
+    assert.ok(selected, 'a cutoff at the second write still finds the first entry');
+    assert.equal(selected.id, firstMeta.id, 'it selects the older entry, not the caller itself');
+    assert.equal(store.findPrevious('node noisy.js', firstMeta.createdAtExact), null,
+      'a cutoff at the first write excludes the first entry itself');
+  }
+});
