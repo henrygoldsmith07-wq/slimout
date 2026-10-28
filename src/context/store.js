@@ -84,6 +84,19 @@ function formatRef(id) {
 }
 
 /**
+ * An exact, orderable timestamp: epoch milliseconds followed by 19 monotonic
+ * digits (process.hrtime.bigint() % 1e6, zero-padded). Fixed width, so string
+ * order equals numeric order and two events inside one wall-clock millisecond
+ * still sort deterministically by their true order. The monotonic part is
+ * process-local, which is fine: ties that matter are between events of the
+ * same process, and the epoch prefix keeps different processes' stamps
+ * comparable.
+ */
+function nowExact() {
+  return `${Date.now()}${String(process.hrtime.bigint() % 1000000n).padStart(19, '0')}`;
+}
+
+/**
  * Extract every reference from a block of text.
  * Returns ids in first-seen order, de-duplicated.
  */
@@ -222,17 +235,18 @@ class ContextStore {
         createdAt: existingMeta && existingMeta.createdAt
           ? existingMeta.createdAt
           : (meta.seenAt || new Date().toISOString()),
-        // High-resolution companion to `createdAt` (process.hrtime.bigint(),
-        // ns since process start). It exists because `findPrevious` has to
-        // decide "is this entry OLDER than the calling run?" and millisecond
-        // wall-clock cannot: two fast back-to-back runs can share a
+        // High-resolution companion to `createdAt`. It exists because
+        // `findPrevious` has to decide "is this entry OLDER than the calling
+        // run?" and millisecond wall-clock cannot: two runs can share a whole
         // millisecond, and then `>=` misclassifies the first run's entry as
-        // the second run's own write. Whole-millisecond ties are broken with
-        // a monotonic clock, which cannot repeat, and older stores without
-        // the field keep working via the ISO fallback below.
-        createdAtExact: existingMeta && existingMeta.createdAtExact
+        // the second run's own write. Callers that know when their run began
+        // pass `seenAt`; everything else gets a stamp taken here, so every
+        // entry this version writes is orderable. The epoch prefix keeps
+        // stamps from different processes comparable. Legacy entries without
+        // the field keep working via the ISO fallback in `findPrevious`.
+        createdAtExact: existingMeta && existingMeta.createdAtExact != null
           ? existingMeta.createdAtExact
-          : (meta.seenAt || null),
+          : (meta.seenAt || nowExact()),
         project: projectKey(this.cwd),
         kind: meta.kind || 'output',
         command: meta.command || existingMeta && existingMeta.command || null,
