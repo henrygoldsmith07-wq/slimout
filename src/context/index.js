@@ -64,6 +64,7 @@ function createRecoveryReference(rawText, options = {}) {
       parser: options.parser || null,
       exitCode: options.exitCode,
       note: options.note || null,
+      seenAt: options.startedExact || null,
     });
     if (!ref) return null;
 
@@ -145,10 +146,25 @@ function dedupeAgainstHistory(rawText, options = {}) {
     let basis = previous ? 'same-command' : null;
 
     if (!previous && options.crossCommand) {
-      const cutoff = options.notAfter ? Date.parse(options.notAfter) : null;
+      // Same timestamp discipline as `store.findPrevious`: an exact stamp is
+      // compared in its own domain; legacy ISO callers keep Date.parse. A
+      // Date.parse on a hi-res stamp yields NaN, so the two formats must be
+      // told apart before either comparison is made.
+      const notAfterExact = options.notAfter != null && /^\d{14,}$/.test(String(options.notAfter))
+        ? String(options.notAfter)
+        : null;
+      const cutoff = !notAfterExact && options.notAfter ? Date.parse(options.notAfter) : null;
       for (const meta of store.list({ limit: 50 })) {
         if (meta.present === false) continue;
-        if (cutoff != null && Date.parse(meta.createdAt) >= cutoff) continue;
+        if (notAfterExact != null) {
+          if (meta.createdAtExact != null) {
+            if (String(meta.createdAtExact) >= notAfterExact) continue;
+          } else if (!Number.isNaN(Date.parse(meta.createdAt)) && Date.parse(meta.createdAt) >= Number(String(notAfterExact).slice(0, 13))) {
+            continue;
+          }
+        } else if (cutoff != null && Date.parse(meta.createdAt) >= cutoff) {
+          continue;
+        }
         const candidate = store.get(meta.id);
         if (candidate == null) continue;
         const probe = assessNovelty(candidate, text, { threshold: options.threshold });

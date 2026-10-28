@@ -83,7 +83,15 @@ async function compressAsync(input = {}) {
 // 1-3. policy resolution, input sanitization, parser detection
 // ---------------------------------------------------------------------------
 function prepare(input) {
+  // Two clocks, one purpose: `started` is the millisecond wall-clock the rest
+  // of the pipeline reports, `startedExact` is a nanosecond-resolution stamp
+  // anchored to the epoch. The context store decides "is this entry older than
+  // this run?" by timestamp, and fast back-to-back runs can share a whole
+  // millisecond — at which point the wall clock cannot order them. The
+  // monotonic part (process.hrtime.bigint()) breaks those ties; the epoch
+  // anchor keeps stamps from different processes comparable.
   const started = Date.now();
+  const startedExact = `${started}${String(process.hrtime.bigint() % 1000000n).padStart(19, '0')}`;
   const raw = typeof input.output === 'string' ? input.output : '';
   const exitCode = typeof input.exitCode === 'number' ? input.exitCode : 1;
   const cwd = input.cwd || process.cwd();
@@ -240,7 +248,7 @@ function prepare(input) {
   } catch { /* shape detection is best-effort */ }
 
   return {
-    input, started, meta, policy,
+    input, started, startedExact, meta, policy,
     config: effectiveConfig,
     configPath,
     output, rawChars, exitCode, cwd,
@@ -443,7 +451,7 @@ function execute(st, adaptiveResult) {
 }
 
 function finalize(st, state) {
-  const { input, config, configPath, policy, meta, output, rawChars, started, preservationRules } = st;
+  const { input, config, configPath, policy, meta, output, rawChars, started, startedExact, preservationRules } = st;
   const { effectiveParser, confidence, adaptiveResult } = state;
   let { emitted } = state;
 
@@ -657,6 +665,12 @@ function finalize(st, state) {
           parser: effectiveParser.name,
           exitCode: st.exitCode,
           note: `dropped ${removedBytes} chars`,
+          // The store classifies history by timestamp ("was this entry written
+          // before this run started?"). Millisecond wall-clock alone cannot
+          // order two runs that share a millisecond, and a `>=` cutoff then
+          // hides genuine history — reporting a duplicate rerun as `novel`.
+          // The exact stamp breaks the tie deterministically.
+          startedExact: st.startedExact,
         });
         if (ref) {
           result.recovery = ref;
@@ -685,7 +699,7 @@ function finalize(st, state) {
           // hide exactly the repetition worth reporting. `notAfter` is the
           // discriminator: this run started at `st.started`, so any entry first
           // seen at-or-after that moment is this run's own write, not history.
-          notAfter: st.started ? new Date(st.started).toISOString() : null,
+          notAfter: st.startedExact || (st.started ? new Date(st.started).toISOString() : null),
           // `dedupAcrossCommands` was a documented config key that nothing read.
           // It now selects the wider search: instead of only the last run of
           // this exact command, consider any stored output that explains most of
