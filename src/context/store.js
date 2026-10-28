@@ -222,6 +222,17 @@ class ContextStore {
         createdAt: existingMeta && existingMeta.createdAt
           ? existingMeta.createdAt
           : (meta.seenAt || new Date().toISOString()),
+        // High-resolution companion to `createdAt` (process.hrtime.bigint(),
+        // ns since process start). It exists because `findPrevious` has to
+        // decide "is this entry OLDER than the calling run?" and millisecond
+        // wall-clock cannot: two fast back-to-back runs can share a
+        // millisecond, and then `>=` misclassifies the first run's entry as
+        // the second run's own write. Whole-millisecond ties are broken with
+        // a monotonic clock, which cannot repeat, and older stores without
+        // the field keep working via the ISO fallback below.
+        createdAtExact: existingMeta && existingMeta.createdAtExact
+          ? existingMeta.createdAtExact
+          : (meta.seenAt || null),
         project: projectKey(this.cwd),
         kind: meta.kind || 'output',
         command: meta.command || existingMeta && existingMeta.command || null,
@@ -328,10 +339,35 @@ class ContextStore {
   findPrevious(command, notAfter) {
     if (!command) return null;
     const wanted = String(command);
-    const cutoff = notAfter ? Date.parse(notAfter) : null;
+    // `notAfter` may be an ISO wall-clock string or a hi-res exact stamp
+    // ("epochMs" + 19 monotonic digits, see `createdAtExact`). Exact stamps
+    // are fixed-width, so string order is numeric order and millisecond ties
+    // are decided correctly. Legacy entries without an exact stamp fall back
+    // to their ISO millisecond, which keeps older stores working — it just
+    // cannot break a same-millisecond tie, so an ambiguous entry stays
+    // excluded (the safe side: reporting nothing beats reporting a lie).
+    const cutoffExact = notAfter != null && /^\d{14,}$/.test(String(notAfter)) ? String(notAfter) : null;
+    const cutoffMs = cutoffExact != null
+      ? Number(String(cutoffExact).slice(0, 13))
+      : (notAfter != null && !Number.isNaN(Date.parse(String(notAfter))) ? Date.parse(String(notAfter)) : null);
     for (const meta of this.list({ limit: 200 })) {
       if (meta.command !== wanted || meta.present === false) continue;
-      if (cutoff != null && Date.parse(meta.createdAt) >= cutoff) continue;
+      if (cutoffExact != null) {
+        if (meta.createdAtExact != null) {
+          // Same millisecond does NOT imply same instant: only an entry that
+          // is verifiably newer (or identical — this run's own write) is
+          // excluded. A strictly-older stamp is genuine history.
+          if (String(meta.createdAtExact) >= cutoffExact) continue;
+        } else {
+          const t = Date.parse(meta.createdAt);
+          if (!Number.isNaN(t) && t >= cutoffMs) continue;
+        }
+        return meta;
+      }
+      if (cutoffMs != null) {
+        const t = Date.parse(meta.createdAt);
+        if (!Number.isNaN(t) && t >= cutoffMs) continue;
+      }
       return meta;
     }
     return null;
