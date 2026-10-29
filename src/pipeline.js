@@ -413,10 +413,35 @@ function execute(st, adaptiveResult) {
       srcLines.forEach((l, i) => { if (emittedSet.has(l.trim())) keepIdx.add(i); });
       if (keepIdx.size) {
         const expanded = withContext(srcLines, keepIdx, policy.contextWindow);
-        // Only expand if it does not undo the compression we just did.
+        // Only expand if it does not undo the compression we just did. Two
+        // guards, because "not undoing it" is two conditions:
+        //
+        //   lines  — the expanded region stays within the parser's line budget
+        //            (otherwise an expansion around a handful of scattered
+        //            lines re-admits most of a large document a rung had
+        //            legitimately compressed);
+        //   facts  — the expanded text retains at least the HARD subject facts
+        //            the form it replaces already retained. Expansion re-emits
+        //            raw lines verbatim, so it can REPLACE a parser's
+        //            reformatted output with raw text — a status parser's
+        //            grouped `modified (60):` + path list became the 45 raw
+        //            lines around the 41 rows whose trimmed text happened to
+        //            match — and that swap silently dropped 60 paths the
+        //            emitted form carried. A line-count cap alone cannot see
+        //            it: 45 <= 72.
         const cap = (config.parsers && config.parsers[effectiveParser.name] && config.parsers[effectiveParser.name].maxLines) || 60;
         if (expanded.length <= cap * 1.2) {
-          emitted = expanded.map((i) => srcLines[i]).join('\n');
+          const candidate = expanded.map((i) => srcLines[i]).join('\n');
+          let factsKept = true;
+          try {
+            const { subjectRetention } = require('./subject');
+            const before = subjectRetention(output, emitted);
+            const after = subjectRetention(output, candidate);
+            if (before.measurable && after.measurable && after.hardRetained < before.hardRetained) {
+              factsKept = false;
+            }
+          } catch { /* an unmeasurable comparison cannot veto the expansion */ }
+          if (factsKept) emitted = candidate;
         }
       }
     } catch { /* context expansion is an enhancement, never a requirement */ }

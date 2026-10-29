@@ -82,6 +82,16 @@ const BULLET_RE = /^\s*(?:[-*+•]|\d+[.)])\s+/;
 // punctuation that would make it prose.
 const LISTING_ROW_RE = /^\s{0,8}[\w.@-][^\s]*\s*$/;
 
+// A git long-format state row: `<indent><state>:   <path>`. The state words are
+// exactly git's vocabulary (`git status --long`, `git status --porcelain=v1 -z`
+// expansions): the tracked-file states plus the two-word unmerged forms, and
+// `Untracked files:` listings where git prints the bare path on its own row are
+// handled by the listing rule below. Requiring the colon keeps ordinary prose
+// (`modified the parser`) out, and the label must sit at the start of the row
+// (after indentation) so a sentence that happens to end in a state word is not
+// swallowed.
+const STATE_LABEL_RE = /^\s{0,32}(?:(?:both\s+)?(?:modified|added|deleted|renamed|copied|typechange|unmerged|unknown)|new\s+file):\s+(\S.*)$/;
+
 /**
  * A row that enumerates a SUCCESS.
  *
@@ -282,6 +292,26 @@ function collectSubjectFacts(text) {
     if (hitRe && SOURCE_EXT_RE.test(hitRe[1])) {
       addFact(facts, 'location', hitRe[1].replace(/:\d+(?::\d+)?$/, ''));
       addFact(facts, 'hit', hitRe[2].trim() || line.trim());
+      continue;
+    }
+
+    // ---- git status state rows: the PATH is the fact, not the label ---------
+    // `        modified:   src/app.ts` and porcelain-adjacent long-format rows
+    // carry a state word followed by a path. The path is already a `location`
+    // fact below; recording the WHOLE line as an `entry` fact too made the
+    // state word part of the fact's identity, so the status parser's grouped
+    // form (`modified (60):` + one path per line) — which keeps every path and
+    // the state name — measured as having lost 61 of 121 hard facts. The veto
+    // then refused every rung and a 100-path `git status` shipped as raw text
+    // at 0% reduction: a correct compression was punished as a catastrophe.
+    //
+    // Checked AFTER the diagnostic branch so a row that genuinely reports a
+    // problem (`error: pathspec 'x' did not match`) keeps its full-line finding
+    // fact; plain state rows match none of those keywords.
+    const stateRow = STATE_LABEL_RE.exec(line);
+    if (stateRow) {
+      addFact(facts, 'entry', stateRow[1]);
+      for (const loc of line.match(FILE_LOC_RE) || []) addFact(facts, 'location', loc);
       continue;
     }
 

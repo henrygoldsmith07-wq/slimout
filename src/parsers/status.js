@@ -26,9 +26,17 @@ const { splitLines, result, notLarger } = require('./util');
 
 const name = 'status';
 
-const BOILERPLATE_RE = /^\s*\(use\s+"/;
+const BOILERPLATE_RE = /^\s*\(\s*use\s+"/;
 const PORCELAIN_RE = /^([ MADRCU?!]{2})\s+(.+)$/;
-const LONG_STATE_RE = /^\s{8}(modified|new file|deleted|renamed|copied|typechange|unmerged|unknown):\s+(.+?)\s*$/;
+// git indents long-format state rows with a literal TAB (`\tmodified:   a.ts`);
+// earlier revisions required exactly eight whitespace characters, which a single
+// tab does not satisfy (`\s{8}` means eight whitespace chars, and a tab is one).
+// Real `git status` output therefore routed every state row into `other`, the
+// parser's grouped form never fired, and the command shipped unfiltered. The
+// porcelain misroute the ordering below guards against is unaffected: `\t` is
+// not in PORCELAIN_RE's `[ MADRCU?!]` class, so a tab-indented row can only be a
+// long-state row.
+const LONG_STATE_RE = /^(?:\t|\s{8})((?:(?:both|ours|theirs)\s+)?(?:modified|added|deleted|renamed|copied|typechange|unmerged|unknown)|new file):\s+(.+?)\s*$/;
 const SECTION_RE = /^(Changes to be committed|Changes not staged for commit|Untracked files|Unmerged paths|Your branch is|You are currently|HEAD detached|Ignored files|Not to be committed|Branches and refs):/;
 
 // Keep-rules for `--explain`: every path row survives; git's repeated advice
@@ -61,7 +69,8 @@ function filter(output, exitCode, opts = {}) {
     // section and advice lines entirely.
     //
     // The patterns are still disjoint in practice: porcelain rows use a
-    // 1-space indent plus a code character, which `^\s{8}` cannot match.
+    // 1-space indent plus a code character, which `^\s{8}` cannot match, and
+    // git's actual tab indentation is not in the porcelain class either.
     const l = LONG_STATE_RE.exec(line);
     if (l) {
       const list = byState.get(l[1]) || [];
