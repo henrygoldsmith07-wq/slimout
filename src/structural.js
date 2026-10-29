@@ -280,19 +280,35 @@ function compressNdjson(output) {
   function flushRun() {
     if (omittedInRun > 0) { out.push(`… ${omittedInRun} json lines omitted …`); omittedInRun = 0; }
   }
+  // The NDJSON budget is a HEAD sample: the first NDJSON_KEEP of a run of ok
+  // records is emitted and every record after that is dropped. `shownInRun`
+  // counts what was actually emitted from the current run, so the flushed
+  // marker can be exactly "run size minus what is visible". It used to be
+  // assumed to be 6 (3 shown + 3 "kept tail"), which both under-counted the
+  // marker and, when a run was interrupted by an error record, dropped the
+  // tail entirely without any marker at all.
+  const NDJSON_KEEP = 3;
+  let shownInRun = 0;
   // Keep errors, cap long runs of ok lines
   let okRun = 0;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    if (!l.trim()) { flushRun(); out.push(l); continue; }
+    if (!l.trim()) { flushRun(); shownInRun = 0; out.push(l); continue; }
     const parsed = parsedLines[i];
-    if (!parsed) { flushRun(); out.push(l); continue; }
+    if (!parsed) { flushRun(); shownInRun = 0; out.push(l); continue; }
     // Heuristic: error-ish json is always kept (test the raw line — the
     // keys themselves are often the signal, e.g. "errorCount":1)
     const isError = /error|fail|warn/i.test(l);
     if (isError) {
-      if (okRun > 6) { out.push(`… ${okRun - 6} ok lines omitted …`); okRun = 0; }
-      else if (okRun > 0) { /* keep tail of run */ }
+      // Close the run FIRST, with the marker describing exactly the records
+      // this run dropped. The comment below the old code said "keep tail of
+      // run" but kept nothing: records 4..N of the interrupted run vanished
+      // without a marker, so a reader could not even tell that anything had
+      // been removed.
+      const dropped = okRun - shownInRun;
+      if (dropped > 0) { out.push(`… ${dropped} ok json lines omitted …`); }
+      okRun = 0;
+      shownInRun = 0;
       // Render compact error json, prune empties
       let pruned = parsed;
       try { const pretty = compressJson(l); if (pretty) pruned = JSON.parse(pretty); } catch {}
@@ -300,20 +316,31 @@ function compressNdjson(output) {
       okRun = 0;
     } else {
       okRun++;
-      if (okRun <= 3) out.push(l);
-      else if (okRun === 4) { /* hold */ }
-      else { /* collapse */ }
+      if (okRun <= NDJSON_KEEP) { out.push(l); shownInRun++; }
+      else { /* collapse: accounted for by the marker flushed when the run ends */ }
     }
   }
-  if (okRun > 3) {
-    const extra = okRun - 3;
-    out.push(`… ${extra} ok json lines omitted …`);
+  {
+    const dropped = okRun - shownInRun;
+    if (dropped > 0) out.push(`… ${dropped} ok json lines omitted …`);
   }
   if (out.length >= lines.length * 0.9) return null;
   return out.join('\n');
 }
 
 // XML / JUnit: keep <failure> / <error> / <testcase> with failures, collapse long success runs
+//
+// The XML_HEAD sample budget below is a contract as well as a cap: every
+// passing testcase that is not visible in the output must be declared by an
+// "N passing testcases omitted" marker whose number is exactly the number of
+// passing testcases that are not visible. The old flush arithmetic ("run - 6"
+// on interruption, "run - 3" at end of input) assumed the run had shown 3
+// testcases AND kept a 3-testcase tail; it kept neither. When a run was
+// interrupted by a failure block or a non-testcase element, its tail vanished
+// without a marker, and the marker it did write under-counted by the size of
+// the head sample.
+const XML_HEAD = 3;
+
 function compressXml(output) {
   if (!/<\?xml|<\w+[^>]*>/.test(output)) return null;
   const hasJUnit = /<testsuite|<testcase|<failure|<error|\bJUnit/i.test(output);
@@ -322,36 +349,53 @@ function compressXml(output) {
   const lines = output.split('\n');
   const kept = [];
   const pushedIdx = new Set();
-  let successRun = 0;
+  // Per-run visibility accounting. `runTotal` counts the passing testcases of
+  // the run in progress; `runShown` counts how many of THOSE are visible in
+  // the output — as a head sample now or later through a failure context
+  // window. The flush marker is `runTotal - runShown`, which is why the
+  // window-overlap counting matters: a testcase copied verbatim by the window
+  // is visible, and must not be reported as omitted.
+  let runTotal = 0;
+  let runShown = 0;
+  const flushRun = () => {
+    const dropped = runTotal - runShown;
+    if (dropped > 0) kept.push(`  … ${dropped} passing testcases omitted …`);
+    runTotal = 0;
+    runShown = 0;
+  };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const isFailureLine = /<failure|<error/i.test(line);
     const isTestcase = /<testcase/i.test(line);
     const isSuccessCase = isTestcase && !isFailureLine && !/<failure|<error/i.test(lines.slice(i, Math.min(i+6, lines.length)).join('\n'));
     if (isFailureLine) {
-      if (successRun > 6) kept.push(`  … ${successRun - 6} passing testcases omitted …`);
-      successRun = 0;
+      // The context window copies whole lines verbatim; whatever passing
+      // testcases land inside it are visible, so count them before flushing.
+      const start = Math.max(0, i - 2);
+      const end = Math.min(lines.length, i + 8);
+      for (let j = start; j < end; j++) {
+        const near = lines[j];
+        if (/<testcase/i.test(near) && !/<failure|<error/i.test(near) && !pushedIdx.has(j)) runShown++;
+      }
+      flushRun();
       // Include context: previous testcase line if near. Track by index —
       // value-based `includes` both went quadratic and swallowed a second
       // occurrence of identical content from a different testcase.
-      const start = Math.max(0, i - 2);
-      const end = Math.min(lines.length, i + 8);
       for (let j = start; j < end; j++) {
         if (!pushedIdx.has(j)) { pushedIdx.add(j); kept.push(lines[j]); }
       }
       i += 7;
     } else if (isSuccessCase) {
-      successRun++;
-      if (successRun <= 3) { kept.push(line); pushedIdx.add(i); }
+      runTotal++;
+      if (runTotal <= XML_HEAD) { kept.push(line); pushedIdx.add(i); runShown++; }
     } else {
-      if (successRun > 6) { kept.push(`  … ${successRun - 6} passing testcases omitted …`); successRun = 0; }
-      else if (successRun > 0 && successRun <= 6) { /* keep pending */ }
+      flushRun();
       // Keep class/testsuite headers
       if (/^<\?xml|<testsuite|<testsuites/i.test(line.trim())) { kept.push(line); pushedIdx.add(i); }
       else if (!isSuccessCase) { kept.push(line); pushedIdx.add(i); }
     }
   }
-  if (successRun > 3) kept.push(`  … ${successRun - 3} passing testcases omitted …`);
+  flushRun();
   if (kept.length >= lines.length * 0.9) return null;
   return kept.join('\n');
 }
