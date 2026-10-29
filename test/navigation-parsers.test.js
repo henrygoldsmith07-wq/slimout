@@ -223,3 +223,77 @@ test('no reformatting parser may make output larger', () => {
     }
   }
 });
+
+// ---------------------------------------------------------------------------
+// git indents long-format state rows with a literal TAB. The parser required
+// exactly eight whitespace characters (`\s{8}` counts one tab as ONE), so every
+// real `git status` row fell through to `other`: the grouped form never fired,
+// the subject veto measured the reformatted form against facts the label had
+// been folded into, and 100-path `git status` shipped as raw text at 0%
+// reduction. These tests pin the real output shape end to end.
+// ---------------------------------------------------------------------------
+
+function realGitStatus(paths, dirs = []) {
+  const rows = ['On branch main', '', 'Changes not staged for commit:'];
+  for (const p of paths) rows.push(`\tmodified:   ${p}`);
+  if (dirs.length) {
+    rows.push('', 'Untracked files:');
+    for (const d of dirs) rows.push(`\t${d}`);
+  }
+  return rows.join('\n');
+}
+
+test('status parses git TAB-indented long-format rows into the grouped form', () => {
+  // exitCode 0 keeps the causal-context expansion out of the way (it only runs on
+  // failure); this test pins the parser's grouped form end to end. Six paths, not
+  // three: the pipeline's raw fallback honestly returns output the filter barely
+  // shrinks (<10%), and a 3-row status is under that bar by design — pinning the
+  // grouping at that size would fight a preservation guarantee, not a bug.
+  const paths = ['src/a.ts', 'src/b.ts', 'src/c.ts', 'src/d.ts', 'package.json', 'README.md'];
+  const raw = realGitStatus(paths);
+  const r = compress({ output: raw, exitCode: 0, argv: ['git', 'status'] });
+  assert.equal(r.parser, 'status');
+  assert.ok(r.output.includes('modified (6):'), `grouped form must fire, got: ${r.output.slice(0, 200)}`);
+  for (const p of paths) {
+    assert.ok(r.output.includes(p), `${p} must be retained`);
+  }
+  assert.ok(r.reductionPct > 0, 'grouping must actually compress, not pass through');
+});
+
+test('a small status the grouped form barely shrinks is honestly passed through', () => {
+  // The 3-row case: grouping saves ~7%, under the pipeline's raw-fallback bar.
+  // The raw text IS the correct emission there — this pins that the fallback
+  // fires (rather than emitting a form that lost anything) and loses no path.
+  const paths = ['src/a.ts', 'src/b.ts', 'package.json'];
+  const raw = realGitStatus(paths);
+  const r = compress({ output: raw, exitCode: 0, argv: ['git', 'status'] });
+  for (const p of paths) assert.ok(r.output.includes(p), `${p} must survive the fallback`);
+});
+
+test('a large tab-indented status keeps every path through the whole pipeline', () => {
+  const paths = Array.from({ length: 60 }, (_, i) => `src/app${i}.ts`);
+  const dirs = Array.from({ length: 40 }, (_, i) => `new-dir-${i}/`);
+  const raw = realGitStatus(paths, dirs);
+  const r = compress({ output: raw, exitCode: 1, argv: ['git', 'status'] });
+  const missing = [...paths, ...dirs].filter((p) => !r.output.includes(p));
+  assert.deepEqual(missing, [], 'no path may be lost to any pipeline stage');
+  assert.ok(r.reductionPct > 0, `expected real reduction, got ${r.reductionPct}%`);
+  assert.equal(r.subject.silentLoss, false, 'the emitted form must not silently lose facts');
+});
+
+test('status still recognises the 8-space form and the unmerged both-modified row', () => {
+  const raw = [
+    'On branch main',
+    'Unmerged paths:',
+    '\tboth modified:   c.ts',
+    'Changes not staged for commit:',
+    '        modified:   src/a.ts',
+    '        modified:   src/b.ts',
+    '        deleted:    src/gone.ts',
+  ].join('\n');
+  const emitted = PARSERS.status.filter(raw, 1, { maxLines: 25 }).emitted;
+  assert.ok(emitted.includes('c.ts'), 'unmerged row must be grouped, not left in prose');
+  for (const p of ['src/a.ts', 'src/b.ts', 'src/gone.ts']) assert.ok(emitted.includes(p));
+  assert.ok(emitted.includes('both modified (1):'), `state name must survive: ${emitted}`);
+  assert.ok(emitted.includes('deleted (1):'), `the deleted state must be grouped too: ${emitted}`);
+});

@@ -199,3 +199,56 @@ test('a document with no measurable facts still reports itself unmeasurable', ()
   assert.equal(s.silentLoss, false);
   assert.equal(subjectVetoed(s), null);
 });
+
+// ---------------------------------------------------------------------------
+// git long-format state rows: `        modified:   src/app.ts`.
+//
+// The whole row used to become an `entry` fact, folding the state word into the
+// fact's identity. The status parser's grouped form — `modified (60):` followed
+// by one path per line — keeps every path and the state name, but not the
+// verbatim labelled line, so 61 of 121 hard facts measured as lost and the
+// subject veto refused every rung of a CORRECT compression. The fact is the
+// path; the label is not per-file information once it is grouped.
+// ---------------------------------------------------------------------------
+
+test('a state-labelled status row facts the path, not the label+path string', () => {
+  const facts = collectSubjectFacts('\tmodified:   src/app.ts');
+  const keys = [...facts.keys()];
+  assert.ok(keys.includes('location\u001fsrc/app.ts'), 'the path is a location fact');
+  assert.ok(keys.includes('entry\u001fsrc/app.ts'), 'the path is the entry fact');
+  assert.ok(!keys.includes('entry\u001fmodified:   src/app.ts'), 'the label must not be part of the fact');
+});
+
+test('grouped status output measures as full retention, not a veto', () => {
+  const raw = [
+    'On branch main',
+    'Changes not staged for commit:',
+    '        modified:   src/app0.ts',
+    '        modified:   src/app1.ts',
+    '        deleted:    src/old.ts',
+    'Untracked files:',
+    '        src/new.ts',
+  ].join('\n');
+  const grouped = [
+    '3 paths changed (1 advice line omitted)',
+    'Changes not staged for commit / Untracked files',
+    'modified (2):',
+    '  src/app0.ts',
+    '  src/app1.ts',
+    'deleted (1):',
+    '  src/old.ts',
+    'porcelain (1):',
+    '        src/new.ts',
+  ].join('\n');
+  const r = subjectRetention(raw, grouped);
+  assert.equal(r.hardCoverage, 1, `every path survives; got ${r.hardRetained}/${r.hardTotal}`);
+  assert.equal(subjectVetoed(r), null, 'a correct grouping must not be vetoed');
+});
+
+test('state-row recognition does not swallow diagnostics or prose', () => {
+  // An error row is a finding first: its full line stays the fact.
+  const errFacts = collectSubjectFacts("error: pathspec 'nope' did not match any file");
+  assert.ok([...errFacts.values()].includes('finding'), 'error rows remain findings');
+  // Ordinary prose with a state word is untouched (no colon-separated path).
+  assert.equal(collectSubjectFacts('we modified the parser to be faster today').size, 0);
+});

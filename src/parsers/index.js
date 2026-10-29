@@ -139,7 +139,11 @@ function pickParser(argv, output) {
 // 1.4.0 — added the listing/search/diff/status parsers (MINOR), and the generic
 // parser's success path no longer reduces unknown output to `✓ passed (N lines
 // suppressed)`, which changes emitted output for exit-0 calls routed to it.
-const PARSER_BEHAVIOR_VERSION = '1.4.0';
+// 1.4.1 — status: accept git's actual TAB indentation on long-format state rows
+// (`\tmodified:   a.ts`), so the grouped form fires on real `git status` output
+// instead of routing every path into `other`; also recognise the `both modified`
+// unmerged form. Same fixture, regenerated golden (status.json).
+const PARSER_BEHAVIOR_VERSION = '1.4.1';
 
 function listParsers() {
   return Object.keys(PARSERS).filter(k => k !== 'generic').concat(['generic']);
