@@ -27,6 +27,12 @@ const ROOT_CAUSE_RE = /(^\s*(?:Caused by|Suppressed):)|(^\s*at\s+[\w.$]+.*\))?\b
 // When over budget, the head portion is chosen by SIGNAL (prioritize.scoreLine)
 // instead of first-come-first-served, so a header spam of low-value FAIL lines
 // can't evict the one assertion/root-cause line further down. Order preserved.
+/**
+ * @param {string[]} kept lines already selected by the parser's keep rules
+ * @param {number|null} maxLines line budget; null/undefined means uncapped
+ * @param {number} [tail=5] how many of the final lines are always kept
+ * @returns {string[]}
+ */
 function capHeadTail(kept, maxLines, tail = 5) {
   if (maxLines == null || kept.length <= maxLines) return kept;
   const headCount = Math.max(1, maxLines - tail);
@@ -45,15 +51,33 @@ function capHeadTail(kept, maxLines, tail = 5) {
   return [...kept.slice(0, headCount), ...kept.slice(-tail)];
 }
 
+/**
+ * @param {string} output raw command output (any line-ending style)
+ * @returns {string[]} non-empty lines with CRLF/CR normalized to LF
+ */
 function splitLines(output) {
   return String(output).replace(/\r\n?/g, '\n').split('\n').filter((l) => l.length > 0);
 }
 
+/**
+ * @param {string[]} kept lines the parser decided to keep (may be empty)
+ * @param {string[]} lines the full input line list, for the tail fallback
+ * @param {number} [n=20] tail size used when nothing was kept
+ * @returns {string[]} `kept` when non-empty, else the last `n` input lines
+ */
 function tailFallback(kept, lines, n = 20) {
   if (kept.length) return kept;
   return lines.slice(-Math.min(n, lines.length));
 }
 
+/**
+ * The uniform parser-result shape every parser in this directory returns.
+ *
+ * @param {string} emitted compressed output ('' allowed)
+ * @param {string} parserName the parser's `name`
+ * @param {number} rawLines non-empty input line count
+ * @returns {{ emitted: string, parser: string, lines: number, rawLines: number }}
+ */
 function result(emitted, parserName, rawLines) {
   const text = emitted || '';
   return { emitted: text, parser: parserName, lines: text ? text.split('\n').length : 0, rawLines };
@@ -75,6 +99,10 @@ function result(emitted, parserName, rawLines) {
  * Applies to the framing, not to the content: a parser that removed lines and
  * happens to tie on length still returns its version, because the removal is
  * what the agent wants.
+ *
+ * @param {string} original raw input text
+ * @param {string} emitted the parser's reformatted output
+ * @returns {string} `emitted` unless it grew past `original`, then `original`
  */
 function notLarger(original, emitted) {
   const o = String(original == null ? '' : original);
