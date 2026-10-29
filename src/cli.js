@@ -126,11 +126,11 @@ function parseFlags(argv) {
       else if (a.startsWith('--agents=')) flags.agents = a.split('=')[1];
       else if (a.startsWith('--top=')) {
         const n = parseInt(a.split('=')[1], 10);
-        flags.top = isNaN(n) || n < 1 ? null : n;
+        flags.top = Number.isNaN(n) || n < 1 ? NaN : n;
       }
       else if (a === '--top' && argv[i + 1] && !argv[i + 1].startsWith('--')) {
         const n = parseInt(argv[i + 1], 10);
-        flags.top = isNaN(n) || n < 1 ? null : n;
+        flags.top = Number.isNaN(n) || n < 1 ? NaN : n;
         i++;
       }
       else if (a === '--global') flags.global = true;
@@ -619,7 +619,18 @@ if (sub === 'profile') {
     }
     const { importance } = require('./context');
     const wantJson = globalFlags.json || restRaw.includes('--json');
-    const topN = imf.top != null ? imf.top : 10;
+    // `--top` is hoisted by the FIRST parseFlags pass (the global one), so the
+    // subcommand re-parse here never sees it — `imf.top` is undefined and the
+    // documented flag was silently ignored (10 lines were always listed).
+    // Read it from both parses, exactly like `--file` above, and reject a
+    // non-numeric value with a usage error instead of silently falling back.
+    const topRaw = imf.top != null ? imf.top : globalFlags.top;
+    if (topRaw != null && (!Number.isFinite(topRaw) || topRaw < 1)) {
+      console.error('[slimout] invalid value for --top (expected a positive integer)');
+      process.exitCode = 2;
+      return;
+    }
+    const topN = topRaw != null ? Math.floor(topRaw) : 10;
     const doc = importance.scoreDocument(input);
     if (wantJson) {
       console.log(JSON.stringify({
