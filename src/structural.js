@@ -246,6 +246,15 @@ function compressJson(output) {
 }
 
 // NDJSON: many JSON lines (e.g. jsonl logs). Compress per-line.
+//
+// Returns the compressed document as a string, or null when the input is not
+// compressible as NDJSON (fewer than two lines, not mostly JSON objects, or
+// the reduction would be negligible). A null return means "leave the document
+// alone", never "the document is empty".
+/**
+ * @param {string} output raw NDJSON document
+ * @returns {string|null}
+ */
 function compressNdjson(output) {
   const lines = output.split('\n');
   if (lines.length < 2) return null;
@@ -341,6 +350,14 @@ function compressNdjson(output) {
 // the head sample.
 const XML_HEAD = 3;
 
+/**
+ * Compress a JUnit-style XML document.
+ *
+ * @param {string} output raw XML/JUnit document
+ * @returns {string|null} the compressed document, or null when the input is
+ *   not a compressible JUnit report (no testcase/failure structure, or the
+ *   reduction would be negligible). Null means "leave the document alone".
+ */
 function compressXml(output) {
   if (!/<\?xml|<\w+[^>]*>/.test(output)) return null;
   const hasJUnit = /<testsuite|<testcase|<failure|<error|\bJUnit/i.test(output);
