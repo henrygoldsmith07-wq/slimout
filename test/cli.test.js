@@ -86,8 +86,28 @@ test('unknown Slimout flags fail instead of being silently ignored', () => {
   );
 });
 
-test('wrapped command flags remain untouched after the command starts', () => {
+test('context window flags require an integer from 0 to 10', () => {
+  for (const option of ['--context-window', '--window']) {
+    for (const value of ['abc', '-1', '11', '2.5']) {
+      assert.throws(
+        () => execFileSync('node', [BIN, 'err', `${option}=${value}`, '--dry-run', 'node', '-e', ''], {
+          cwd: tempDir(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+        }),
+        (err) => {
+          assert.equal(err.status, 2);
+          assert.match(String(err.stderr), /context window must be an integer from 0 to 10/);
+          return true;
+        }
+      );
+    }
+  }
+});
+
+test('context window accepts both option forms and preserves child flags after --', () => {
   const { parseFlags } = require('../src/cli');
+  assert.equal(parseFlags(['err', '--context-window=3']).flags.contextWindow, 3);
+  assert.equal(parseFlags(['err', '--window', '4']).flags.contextWindow, 4);
+
   const parsed = parseFlags(['err', 'node', '--child-flag', 'value']);
   assert.deepEqual(parsed.rest, ['err', 'node', '--child-flag', 'value']);
   assert.deepEqual(parsed.flags.unknown, []);
