@@ -117,8 +117,16 @@ function parseFlags(argv) {
       else if (a === '--file' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.file = argv[i + 1]; i++; }
       else if (a.startsWith('--parser=')) flags.parser = a.split('=').slice(1).join('=');
       else if (a === '--parser' && argv[i + 1] && !argv[i + 1].startsWith('--')) { flags.parser = argv[i + 1]; i++; }
-      else if (a.startsWith('--context-window=')) flags.contextWindow = parseInt(a.split('=')[1], 10);
-      else if (a.startsWith('--window=')) flags.contextWindow = parseInt(a.split('=')[1], 10);
+      else if (a.startsWith('--context-window=') || a.startsWith('--window=')) {
+        const raw = a.slice(a.indexOf('=') + 1);
+        const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+        flags.contextWindow = Number.isSafeInteger(n) && n <= 10 ? n : NaN;
+      }
+      else if ((a === '--context-window' || a === '--window') && argv[i + 1] && !argv[i + 1].startsWith('--')) {
+        const raw = argv[++i];
+        const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+        flags.contextWindow = Number.isSafeInteger(n) && n <= 10 ? n : NaN;
+      }
       else if (a.startsWith('--exit-code=')) {
         const n = parseInt(a.split('=')[1], 10);
         flags.exitCode = isNaN(n) ? null : n;
@@ -290,6 +298,12 @@ async function main(argv) {
 
   if (globalFlags.unknown.length) {
     console.error(`[slimout] unknown option ${JSON.stringify(globalFlags.unknown[0])}; use --help for supported options or -- before the wrapped command`);
+    process.exitCode = 2;
+    return;
+  }
+
+  if (Number.isNaN(globalFlags.contextWindow)) {
+    console.error('[slimout] context window must be an integer from 0 to 10');
     process.exitCode = 2;
     return;
   }
