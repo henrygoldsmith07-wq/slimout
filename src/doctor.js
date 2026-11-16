@@ -149,6 +149,43 @@ function checkCorpusManifest(repoRoot) {
   return { name: 'corpus-manifest', status: 'warn', detail: `${manifestPath} not found (only meaningful inside an slimout repo checkout)` };
 }
 
+function checkEvidence(repoRoot) {
+  // Which runtime the committed measurements describe. A warning is honest:
+  // the numbers are still valid, just not proven to describe current code.
+  let prov = null;
+  try { prov = JSON.parse(fs.readFileSync(path.join(repoRoot, 'benchmark', 'evidence.json'), 'utf8')).provenance; } catch {}
+  const pkg = require('../package.json');
+  if (!prov) {
+    return { name: 'evidence', status: 'warn', detail: 'no committed benchmark evidence (slimout ' + pkg.version + ')' };
+  }
+  let head = null;
+  try { head = require('child_process').execSync('git rev-parse HEAD', { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}
+  const stamp = (prov.slimoutCommit || 'unknown').slice(0, 7);
+  const fresh = head && prov.slimoutCommit === head;
+  return {
+    name: 'evidence',
+    status: fresh ? 'ok' : 'warn',
+    detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + (fresh ? ' (current)' : (head ? ' (runtime may have changed since)' : '')),
+  };
+}
+
+function checkShellIntegration() {
+  // Is slimout reachable the way a shell would invoke it?
+  const binPath = path.join(__dirname, '..', 'bin', 'slimout.js');
+  const shells = [];
+  if (process.env.BASH_VERSION) shells.push('bash');
+  if (process.env.ZSH_VERSION) shells.push('zsh');
+  if (process.env.FISH_VERSION) shells.push('fish');
+  if (process.env.ComSpec || process.env.OS === 'Windows_NT') shells.push(process.env.ComSpec ? 'cmd/powershell' : 'windows');
+  const shellNote = shells.length ? shells.join('+') : 'unknown';
+  const binOk = fs.existsSync(binPath);
+  return {
+    name: 'shell',
+    status: binOk ? 'ok' : 'warn',
+    detail: 'shell: ' + shellNote + '; binary: ' + binPath + (binOk ? '' : ' (missing)') + '; completion: slimout completion <bash|zsh|fish>',
+  };
+}
+
 function checkRedactionPatterns() {
   return {
     name: 'redaction',
@@ -263,6 +300,8 @@ function runDoctor({ cwd, repoRoot } = {}) {
   attempt(checkRedactionPatterns);
   attempt(() => checkRecoveryStore(workdir));
   attempt(() => checkIntegrations(workdir));
+  attempt(() => checkEvidence(root));
+  attempt(checkShellIntegration);
 
   const anyFail = rows.some((r) => r.status === 'fail');
   return { cwd: workdir, rows, anyFail };
