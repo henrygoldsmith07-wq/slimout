@@ -1,6 +1,8 @@
 .slimout/
 *.tgz
 node_modules/
+.npmcache/
+.tmp-*
 benchmark/.tmp-capture/
 .env
 out/
