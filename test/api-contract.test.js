@@ -2,6 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { tempDir } = require('./helpers/tempdir');
 
 const { API_VERSION, filterOutput } = require('../src/api');
 
@@ -44,6 +47,40 @@ test('adaptive is honoured and exposes adaptive metadata', () => {
   assert.ok(result.meta.adaptive);
   assert.ok(typeof result.meta.adaptive.level === 'string');
   assert.ok(typeof result.meta.adaptive.confidence === 'number');
+});
+
+function optedInProject(t) {
+  const dir = tempDir(t, 'slimout-api-');
+  fs.mkdirSync(path.join(dir, '.slimout'), { recursive: true });
+  return dir;
+}
+
+function compressibleOutput() {
+  return Array.from({ length: 1200 }, (_, i) => `PASS case ${i} passed`).join('\n')
+    + '\nFAIL weird failure with assertion\n';
+}
+
+test('recoverable:false keeps API output off disk, as documented', (t) => {
+  const dir = optedInProject(t);
+  const result = filterOutput({
+    output: compressibleOutput(),
+    exitCode: 1,
+    cwd: dir,
+    recoverable: false,
+  });
+
+  assert.ok(result.reductionPct > 0, 'fixture must actually remove bytes');
+  assert.equal(result.recovery, undefined);
+  assert.equal(fs.existsSync(path.join(dir, '.slimout', 'context')), false);
+});
+
+test('API recovery stays enabled by default when storage is opted in', (t) => {
+  const dir = optedInProject(t);
+  const result = filterOutput({ output: compressibleOutput(), exitCode: 1, cwd: dir });
+
+  assert.ok(result.reductionPct > 0);
+  assert.ok(result.recovery && result.recovery.ref);
+  assert.equal(fs.existsSync(path.join(dir, '.slimout', 'context')), true);
 });
 
 test('invalid API levels preserve the documented balanced default rather than throwing', () => {

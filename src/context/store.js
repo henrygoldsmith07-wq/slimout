@@ -144,11 +144,17 @@ function shortId(text) {
  * agent might echo. Isolation still holds; only legibility of the path is lost.
  */
 function projectKey(cwd) {
-  let root;
-  try {
-    root = require('../stats').findProjectRoot ? require('../stats').findProjectRoot(cwd) : cwd;
-  } catch { root = cwd; }
-  const resolved = path.resolve(root || cwd || process.cwd());
+  // Scope by the RESOLVED store directory, not the caller's cwd.
+  //
+  // `findSlimoutDir` walks up to the project's `.slimout`, so a command run at
+  // the project root and one run from `./src` share the same store. Hashing the
+  // raw cwd gave them different subdirectories inside that store, so a handle
+  // the agent was shown at the root failed to expand from a subdirectory.
+  // There is no `stats.findProjectRoot` to fall back on; the store location is
+  // the real project boundary and is already resolved consistently.
+  let scope;
+  try { scope = findSlimoutDir(cwd || process.cwd()); } catch { scope = cwd; }
+  const resolved = path.resolve(scope || cwd || process.cwd());
   return crypto.createHash('sha256').update(resolved, 'utf8').digest('hex').slice(0, 16);
 }
 

@@ -127,6 +127,37 @@ test('novelty: byte-identical output is a duplicate; no context is novel', () =>
   assert.equal(ctx.assessNovelty(null, LONG).status, 'novel');
 });
 
+test('a reference written at the project root resolves from a subdirectory', (t) => {
+  const dir = optedInProject(t);
+  const sub = path.join(dir, 'src');
+  fs.mkdirSync(sub, { recursive: true });
+  const text = 'one line of recoverable output';
+
+  const ref = new ctx.ContextStore({ cwd: dir }).put(text);
+  assert.ok(ref);
+  assert.equal(new ctx.ContextStore({ cwd: sub }).get(ref), text);
+});
+
+test('novelty: unrelated outputs of equal length share no similarity', () => {
+  const prev = 'alpha\nbeta\ngamma';
+  const cur = 'delta\nepsilon\nzeta';
+  const d = ctx.diffLines(prev, cur);
+  assert.equal(d.unchangedCount, 0);
+  assert.equal(d.similarity, 0);
+  const n = ctx.assessNovelty(prev, cur);
+  assert.equal(n.status, 'novel');
+  assert.equal(n.similarity, 0);
+  assert.match(n.reason, /0%/);
+});
+
+test('novelty: a shrunken re-run scores by the overlap with the larger side', () => {
+  const prev = Array.from({ length: 10 }, (_, i) => `line ${i}`).join('\n');
+  const cur = Array.from({ length: 5 }, (_, i) => `line ${i}`).join('\n');
+  const d = ctx.diffLines(prev, cur);
+  assert.equal(d.unchangedCount, 5);
+  assert.equal(d.similarity, 0.5);
+});
+
 test('repeated identical lines are counted as events, not collapsed to one', () => {
   const d = ctx.diffLines('x\nx\nx\n', 'x\n');
   assert.equal(d.unchangedCount, 1);

@@ -297,7 +297,10 @@ async function main(argv) {
   const [sub, ...restRaw] = afterGlobal;
 
   if (globalFlags.unknown.length) {
-    console.error(`[slimout] unknown option ${JSON.stringify(globalFlags.unknown[0])}; use --help for supported options or -- before the wrapped command`);
+    // Diagnostics are read by the agent too, so an unrecognised flag must not
+    // echo a credential the user happened to pass on the command line.
+    const shown = require('./redact').redact(String(globalFlags.unknown[0]), { enabled: true }).text;
+    console.error(`[slimout] unknown option ${JSON.stringify(shown)}; use --help for supported options or -- before the wrapped command`);
     process.exitCode = 2;
     return;
   }

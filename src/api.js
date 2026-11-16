@@ -76,6 +76,12 @@ function filterOutput(opts = {}) {
       // Opt-in, and forwarded so the API stays a thin adapter over the one
       // pipeline rather than a second implementation with a smaller surface.
       includeDiagnostics: opts.includeDiagnostics === true,
+      // Forward the persistence opt-outs. The pipeline is the only place that
+      // decides whether removed bytes reach disk; an adapter that silently
+      // dropped this flag would write a caller's output to the recovery store
+      // even when it had explicitly asked for no on-disk recovery.
+      recoverable: opts.recoverable,
+      persistRecovery: opts.persistRecovery,
     });
   } catch (e) {
     // The pipeline is written not to throw; this is the outermost net so a bug

@@ -141,7 +141,13 @@ function recoveryNotice(result, opts = {}) {
       if (newLines.length) {
         parts.push(...newLines.slice(0, maxNewLines).map((l) => `${l}`));
         if (newLines.length > maxNewLines) {
-          parts.push(`  … ${newLines.length - maxNewLines} more new line(s) — slimout expand ${nov.previousRef || ''} for everything`);
+          // The hidden lines are part of THIS run's raw output, so the handle
+          // that can actually return them is this run's recovery reference —
+          // not the previous run's, which by definition cannot contain them.
+          const rest = rec && rec.ref
+            ? ` — slimout expand ${rec.ref} for everything`
+            : ' not shown';
+          parts.push(`  … ${newLines.length - maxNewLines} more new line(s)${rest}`);
         }
       }
     }

@@ -108,6 +108,41 @@ const PATTERNS = [
     replace: '[REDACTED-STRIPE-KEY]',
     reason: 'stripe-key',
   },
+  // Modern provider credentials printed BARE in logs. The generic key=value
+  // rule cannot see a token that appears on its own in a stack trace, warning
+  // or provider error, and the older rules only know legacy prefixes (ghp_,
+  // sk_live_/sk_test_). These prefixes identify a credential on their own, so
+  // redacting them cannot corrupt ordinary source or prose.
+  {
+    re: /github_pat_[A-Za-z0-9_]{20,}/g,
+    replace: '[REDACTED-GITHUB-TOKEN]',
+    reason: 'github-fine-grained-token',
+  },
+  {
+    re: /sk-ant-[A-Za-z0-9_-]{16,}/g,
+    replace: '[REDACTED-ANTHROPIC-KEY]',
+    reason: 'anthropic-key',
+  },
+  {
+    re: /sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{16,}/g,
+    replace: '[REDACTED-OPENAI-KEY]',
+    reason: 'openai-project-key',
+  },
+  {
+    re: /\bsk-[A-Za-z0-9]{20,}\b/g,
+    replace: '[REDACTED-OPENAI-KEY]',
+    reason: 'openai-key',
+  },
+  {
+    re: /glpat-[A-Za-z0-9_-]{16,}/g,
+    replace: '[REDACTED-GITLAB-TOKEN]',
+    reason: 'gitlab-token',
+  },
+  {
+    re: /\bhf_[A-Za-z0-9]{30,}\b/g,
+    replace: '[REDACTED-HF-TOKEN]',
+    reason: 'huggingface-token',
+  },
   // JWTs (header.payload.signature) — the bearer regex above requires the
   // literal `bearer ` prefix; raw eyJ… tokens in logs went out unredacted.
   {

@@ -51,6 +51,24 @@ test('new lines are bounded so the notice cannot become a second full output', (
   );
   assert.equal((n.match(/line \d+ changed/g) || []).length, 5);
   assert.match(n, /495 more new line/);
+  assert.match(n, /slimout expand §slimout:ref:0123456789abcdef§ for everything/);
+  assert.ok(!/ffffffffffffffff§ for everything/.test(n), 'hidden new lines are not in the previous run');
+});
+
+test('novelty truncation without recovery does not promise an expand handle', () => {
+  const many = Array.from({ length: 30 }, (_, i) => `  line ${i} changed`);
+  const n = recoveryNotice(
+    {
+      novelty: {
+        ...RESULT.novelty,
+        addedLines: 30,
+        delta: 'Previously seen 300 lines; 30 new, 0 removed.\nNew lines:\n' + many.join('\n'),
+      },
+    },
+    { maxNewLines: 5 }
+  );
+  assert.match(n, /25 more new line\(s\) not shown/);
+  assert.ok(!/slimout expand/.test(n));
 });
 
 test('a passthrough produces no notice — healthy output stays clean', () => {

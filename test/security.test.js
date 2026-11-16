@@ -171,6 +171,27 @@ test('redaction is applied to text and reports what it removed', () => {
   assert.ok(Array.isArray(r.redactions));
 });
 
+test('bare modern provider tokens are redacted without a key= prefix', () => {
+  const tokens = {
+    github: 'github_pat_11ABCDEFG0abcdefghijklmnopqrstuvwxyz1234567890',
+    anthropic: 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ0123456789',
+    openaiProject: 'sk-proj-abcdefghijklmnopqrstuvwxyzABCDEFGHIJ0123456789',
+    openaiLegacy: 'sk-abcdefghijklmnopqrstuvwxyzABCDEFGHIJ0123456789',
+    gitlab: 'glpat-abcdefghijklmnopqrstuvwxyz123456',
+    huggingface: 'hf_abcdefghijklmnopqrstuvwxyzABCDEFGHIJ012345',
+  };
+  for (const [name, token] of Object.entries(tokens)) {
+    const result = redact(`Request failed with credential ${token} at gateway`);
+    assert.ok(!result.text.includes(token), `${name} token leaked into output`);
+    assert.ok(/REDACTED/.test(result.text), `${name} token has no redaction marker`);
+  }
+});
+
+test('a benign identifier is not mistaken for a provider token', () => {
+  const text = 'const hf_short = getConfig("hf_short"); github_pat_docs = 1';
+  assert.equal(redact(text).text, text);
+});
+
 test('a command label cannot escape the raw-log directory', () => {
   const { writeRaw } = require('../src/raw');
   const dir = tempProject();

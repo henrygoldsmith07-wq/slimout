@@ -15,10 +15,11 @@
 const { main } = require('../src/cli');
 
 if (process.env.SLIMOUT_QUIET_ALIAS == null) {
+  // Never echo the wrapped command line here: it routinely carries tokens in
+  // flags, and an agent reads stderr too. The deprecation notice does not need
+  // the arguments to be useful.
   process.stderr.write(
-    '[deprecated] "rtk" is now "slimout" - this alias will be removed in a future release. Run: slimout ' +
-      process.argv.slice(2).join(' ') +
-      '\n'
+    '[deprecated] "rtk" is now "slimout" - this alias will be removed in a future release.\n'
   );
 }
 

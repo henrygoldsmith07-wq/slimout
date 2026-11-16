@@ -4,6 +4,11 @@ const fs = require('fs');
 const path = require('path');
 
 const MARKER = '<!-- slimout:init -->';
+const AGENTS_SNIPPET = `
+${MARKER}
+## slimout
+This repo prefers \`slimout err\` for test/build tool calls and \`slimout\` for verbose listings. See the \`CLAUDE.md\` slimout section for recovery and config.
+`;
 const SNIPPET = `
 ${MARKER}
 ## Token-saving commands (slimout)
@@ -27,7 +32,10 @@ function ensureGitignore(cwd) {
   try {
     const content = fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : '';
     const lines = content.split('\n').map((l) => l.trim());
-    if (!lines.includes('.slimout/')) {
+    // A rule with a trailing comment (`.slimout/  # local state`) is still a
+    // rule. An exact-match check appended a second, redundant line on every
+    // init in repos that annotate their ignore entries.
+    if (!lines.some((l) => l === '.slimout/' || l.startsWith('.slimout/ '))) {
       // `--raw` writes full UNREDACTED output into .slimout/raw/ — a fresh clone
       // of an initialized repo must never commit that.
       fs.writeFileSync(giPath, content + (content.endsWith('\n') || !content ? '' : '\n') + '.slimout/\n');
@@ -63,24 +71,36 @@ function init(cwd) {
   // legacy marker as satisfied so re-running init never duplicates sections.
   if (content.includes(MARKER) || content.includes('<!-- rtk:init -->')) {
     console.log('[ok] slimout already initialized (CLAUDE.md unchanged, config ensured)');
-    if (failed) process.exitCode = 1;
-    return;
-  }
-  try {
-    fs.writeFileSync(claudeMdPath, content + SNIPPET);
-    console.log('[ok] Added slimout instructions to CLAUDE.md');
-  } catch (e) {
-    // CLAUDE.md may exist as a directory or the tree may be read-only —
-    // previously this crashed with a raw stack trace after partial setup.
-    console.error(`[slimout] failed to update CLAUDE.md: ${e.message}`);
-    process.exitCode = 1;
-    return;
+  } else {
+    try {
+      fs.writeFileSync(claudeMdPath, content + SNIPPET);
+      console.log('[ok] Added slimout instructions to CLAUDE.md');
+    } catch (e) {
+      // CLAUDE.md may exist as a directory or the tree may be read-only —
+      // previously this crashed with a raw stack trace after partial setup.
+      console.error(`[slimout] failed to update CLAUDE.md: ${e.message}`);
+      process.exitCode = 1;
+      return;
+    }
   }
 
-  // Native integrations: Codex + Freebuff hints (AGENTS.md)
+  // Native integrations: Codex + Freebuff hints (AGENTS.md).
+  // Most repos that adopt slimout ALREADY have an AGENTS.md, so creating the
+  // file only when absent left those agents with no instructions at all.
+  // Append a marked, bounded section instead, preserving everything the user
+  // already wrote, and stay idempotent across re-runs.
   const agentsPath = path.join(cwd, 'AGENTS.md');
-  if (!fs.existsSync(agentsPath)) {
-    try { fs.writeFileSync(agentsPath, `# Agents\n\nThis repo uses \`slimout\` for token-saving tool calls. See \`CLAUDE.md\` slimout section.\n`); } catch {}
+  try {
+    const agentsContent = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, 'utf8') : '';
+    if (!agentsContent.includes(MARKER) && !agentsContent.includes('<!-- rtk:init -->')) {
+      const prefix = agentsContent && !agentsContent.endsWith('\n') ? '\n' : '';
+      const body = agentsContent ? agentsContent : '# Agents\n';
+      fs.writeFileSync(agentsPath, body + prefix + AGENTS_SNIPPET);
+      console.log('[ok] Added slimout instructions to AGENTS.md');
+    }
+  } catch (e) {
+    console.error(`[slimout] failed to update AGENTS.md: ${e.message}`);
+    process.exitCode = 1;
   }
   const codexPath = path.join(cwd, '.codex', 'config.toml');
   try {

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -29,6 +29,19 @@ test('command metadata and CLI-style secret flags are always redacted', () => {
   const payload = JSON.parse(out);
   assert.doesNotMatch(payload.command, new RegExp(token));
   assert.match(payload.command, /REDACTED/);
+});
+
+test('diagnostics never echo a secret passed on the command line', () => {
+  const token = 'ghp_' + 'F'.repeat(30);
+  const bins = [BIN, path.join(__dirname, '..', 'bin', 'rtk-alias.js')];
+  for (const bin of bins) {
+    const r = spawnSync(process.execPath, [bin, 'err', `--token=${token}`, '--dry-run', 'echo', 'hi'], {
+      cwd: tempDir(),
+      encoding: 'utf8',
+    });
+    assert.ok(!String(r.stderr || '').includes(token), `${path.basename(bin)} echoed the token on stderr`);
+    assert.ok(!String(r.stdout || '').includes(token), `${path.basename(bin)} echoed the token on stdout`);
+  }
 });
 
 test('CLI version stays in sync with package.json', () => {

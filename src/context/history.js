@@ -119,10 +119,18 @@ function diffLines(previousText, currentText) {
     for (let i = 0; i < count; i++) removed.push(line);
   }
 
-  // Jaccard-style overlap on the larger side, so a shrunken re-run of a big log
+  // Overlap relative to the larger side, so a shrunken re-run of a big log
   // is not scored as completely different just because it is shorter.
+  //
+  // Only `unchangedCount` is overlap. An added line is one with no remaining
+  // occurrence in the previous multiset, and a removed line is one with no
+  // remaining occurrence in the current multiset, so those two groups are
+  // DISJOINT by construction. Counting min(added, removed) as similarity made
+  // two wholly unrelated outputs of the same length score 1.0 ("near
+  // duplicate, 0 lines already seen"), which could make cross-command dedupe
+  // replace a full output with an empty delta.
   const denom = Math.max(prev.length, cur.length, 1);
-  const similarity = (unchangedCount + Math.min(added.length, removed.length)) / denom;
+  const similarity = unchangedCount / denom;
 
   return {
     added,
