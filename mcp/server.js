@@ -49,7 +49,7 @@ function toolDefinitions() {
     },
     {
       name: 'slimout_run',
-      description: 'Run a command directly from argv (no shell) and return the COMPRESSED output (failures kept, passing noise collapsed). Prefer this over running noisy commands (tests/builds/git/docker/kubectl) directly â€” same exit code, a fraction of the tokens.',
+      description: 'Run a command directly from argv (no shell) and return the COMPRESSED output (failures kept, passing noise collapsed). Prefer this over running noisy commands (tests/builds/git/docker/kubectl) directly — same exit code, a fraction of the tokens.',
       inputSchema: {
         type: 'object',
         properties: {

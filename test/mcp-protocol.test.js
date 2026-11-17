@@ -126,6 +126,15 @@ test('tools/list advertises an inputSchema for every tool', async () => {
   }
 });
 
+test('tool descriptions contain no mis-decoded characters', () => {
+  // Descriptions are read by the model choosing a tool; mojibake makes the
+  // tool list look broken and was shipped once in slimout_run.
+  for (const t of server.toolDefinitions()) {
+    assert.ok(!t.description.includes('â€'), `${t.name} has a mojibake dash`);
+    assert.ok(!t.description.includes('\ufffd'), `${t.name} has a replacement character`);
+  }
+});
+
 test('the declared level enum matches what the pipeline accepts', async () => {
   // The schema advertises 'adaptive' as well as the pinned tiers. A pinned tier
   // must be a rung policy.canonicalLevel understands; 'adaptive' is a posture
