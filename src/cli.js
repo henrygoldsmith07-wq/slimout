@@ -311,6 +311,12 @@ async function main(argv) {
     return;
   }
 
+  if (Number.isNaN(globalFlags.contextWindow)) {
+    console.error('[slimout] context window must be an integer from 0 to 10');
+    process.exitCode = 2;
+    return;
+  }
+
   if (globalFlags.level && !VALID_LEVELS.includes(globalFlags.level)) {
     console.error(`[slimout] unknown level "${globalFlags.level}" (expected: safe|balanced|maximum)`);
     process.exitCode = 2;
