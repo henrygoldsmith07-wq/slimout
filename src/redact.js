@@ -23,7 +23,6 @@ const PATTERNS = [
     replace: '$1$2[REDACTED]$2',
     reason: 'key-value secret',
     guard: (args) => {
-      const keyPrefix = args[1] || '';
       const value = args[3] || '';
       const quote = args[2] || '';
       // args = [match, g1, g2, g3, offset, string]; the tail is whatever follows
@@ -41,8 +40,11 @@ const PATTERNS = [
       // `apiKey = getConfig(...)`. Never contains the secret itself.
       if (/^\s*\(/.test(tail)) return false;
       // A bare identifier-like value with no digit and no separator is a
-      // constant name, not a credential.
-      if (!quote && /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) && !/secret|token|key|password/i.test(keyPrefix)) return false;
+      // constant name, not a credential. The keyword clause this used to carry
+      // tested the key prefix, which always contains one of the keywords the
+      // pattern matched, so it never fired and source like `const token =
+      // tokenValue;` was still mangled. The value's shape is the discriminator.
+      if (!quote && /^[A-Za-z_]+$/.test(value)) return false;
       return true;
     },
   },

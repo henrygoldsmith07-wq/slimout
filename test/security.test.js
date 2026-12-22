@@ -63,6 +63,24 @@ test('a real credential is still redacted after the code guard was added', () =>
   }
 });
 
+test('bare identifier values are treated as constant names, not credentials', () => {
+  // The guard's identifier clause used to test the key prefix — which always
+  // contains one of the keywords the pattern matched — so it never fired and
+  // these source lines were mangled into `[REDACTED]`.
+  const intact = [
+    'const token = tokenValue;',
+    'const apiKey = someConstant;',
+    'const password = myPasswordVar;',
+  ];
+  for (const line of intact) {
+    assert.equal(redact(line).text, line, `must not be altered: ${line}`);
+  }
+  // A bare value carrying a digit or a separator is still treated as a credential.
+  for (const line of ['password = hunter22', 'api_key = abcdefgh1', 'password = correct-horse-battery']) {
+    assert.match(redact(line).text, /REDACTED/, `must be redacted: ${line}`);
+  }
+});
+
 const ENV_KEY = 'SLIMOUT_ALLOW_PLUGINS';
 
 const { tempDir: mkTemp } = require('./helpers/tempdir');
