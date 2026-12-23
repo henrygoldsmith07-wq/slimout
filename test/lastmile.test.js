@@ -178,12 +178,17 @@ test('a run only sees entries that predate it — its own write is excluded', (t
   assert.equal(store.findPrevious('node noisy.js', atWrite), null, 'cutoff at the write excludes it');
   // With TWO entries, a cutoff between their writes selects only the older one:
   // exactly how a run sees history without seeing itself. (A small delay keeps
-  // the two timestamps distinct — same-millisecond puts tie and sort unstably.)
+  // the timestamps distinct — same-millisecond puts tie and sort unstably.)
+  // The wait before the first put matters too: on a fast runner the BIG entry
+  // written by compress() above and this put can share a millisecond, and the
+  // tie then lets the sort return BIG instead of the entry this test expects.
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
   const first = store.put('first output for the same command', { command: 'node noisy.js' });
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
   const second = store.put('second output for the same command', { command: 'node noisy.js' });
   const firstMeta = store.stat(first);
   const secondMeta = store.stat(second);
+  assert.ok(Date.parse(meta.createdAt) < Date.parse(firstMeta.createdAt), 'precondition: the earlier entry predates the first put');
   assert.ok(Date.parse(firstMeta.createdAt) < Date.parse(secondMeta.createdAt), 'precondition: first entry is earlier');
   const between = new Date(Date.parse(firstMeta.createdAt) + 1).toISOString();
   const selected = store.findPrevious('node noisy.js', between);
