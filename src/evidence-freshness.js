@@ -302,16 +302,20 @@ function checkEvidenceFreshness(opts = {}) {
     unattributed,
     fresh,
     // The gate fails on strict staleness, and - in strict (release) mode - also
-    // on anything that could not be checked at all. A missing or unstamped
-    // artifact was previously reported but never failed anything, so a release
-    // could ship with no evidence at all and still read as green.
+    // on release-critical artifacts that could not be checked at all. A missing
+    // or unstamped strict artifact was previously reported but never failed
+    // anything, so a release could ship with no evidence at all and still read
+    // as green. Non-strict artifacts are reported as warnings either way: some
+    // are refreshed on their own schedule (e.g. competitor.json needs the rust
+    // rtk binary), and failing on them left the release gate permanently red
+    // for an artifact it never gated on staleness.
     //
     // Non-strict mode keeps the permissive behaviour for local iteration, where
     // several optional artifacts are routinely absent.
     ok: strictMode
       ? stale.filter((s) => s.strict).length === 0
-        && missing.length === 0
-        && unattributed.length === 0
+        && missing.filter((m) => m.strict).length === 0
+        && unattributed.filter((u) => u.strict).length === 0
       : stale.filter((s) => s.strict).length === 0,
     strictMode,
   };

@@ -150,6 +150,22 @@ test('strict mode fails on an artifact with no recorded commit', () => {
   assert.equal(strict.ok, false, 'unstamped evidence cannot be verified');
 });
 
+test('strict mode reports but does not fail on missing or unstamped non-strict artifacts', () => {
+  // Non-strict artifacts are warnings for staleness; failing release mode on
+  // them being absent or unstamped was inconsistent and left the gate red on
+  // competitor.json, which needs the rust rtk binary to regenerate.
+  const absent = fixtureRepo({});
+  const rMissing = checkEvidenceFreshness({ root: absent, commit: 'c'.repeat(40), only: 'competitor', strict: true });
+  assert.equal(rMissing.missing.length, 1, 'still reported');
+  assert.equal(rMissing.ok, true, 'an optional artifact being absent must not block release');
+
+  const unstamped = fixtureRepo({ 'benchmark/competitor.json': { generatedAt: 'x' } });
+  const rUnstamped = checkEvidenceFreshness({ root: unstamped, commit: 'c'.repeat(40), only: 'competitor', strict: true });
+  assert.equal(rUnstamped.unattributed.length, 1, 'still reported');
+  assert.equal(rUnstamped.ok, true, 'an optional artifact without provenance must not block release');
+  assert.match(formatFreshnessReport(rUnstamped), /NO-PROV/);
+});
+
 test('the generated markdown is tracked and stamped like the JSON', () => {
   // evidence.md carries the same claims as evidence.json and is what the
   // README splices in. Tracking only the JSON let the prose drift silently.
