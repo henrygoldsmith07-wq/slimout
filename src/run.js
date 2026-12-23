@@ -1,6 +1,20 @@
 'use strict';
 
 const { spawnSync } = require('child_process');
+const os = require('os');
+
+// A wrapped command killed by a signal has `status: null` and `signal` set
+// (e.g. 'SIGTERM'). Shells report 128 + signal number — 137 for SIGKILL
+// (OOM), 143 for SIGTERM (timeout), 130 for SIGINT — and CI systems use that
+// to tell a kill from a failing test. Collapsing every signal to 1 lost that
+// distinction and contradicted the documented "exit codes are always passed
+// through unchanged" promise.
+function signalExitCode(signal) {
+  const num = signal && os.constants && os.constants.signals
+    ? os.constants.signals[signal]
+    : null;
+  return typeof num === 'number' ? 128 + num : 1;
+}
 
 // On Windows, Node refuses to spawn .cmd/.bat shims (npm, npx, tsc, yarn…)
 // without a shell since the 2024 CVE fix — the spawn fails with ENOENT and
@@ -53,8 +67,8 @@ function runCommand(argv, options = {}) {
   // them together corrupted line-based parsing when stdout had no trailing \n.
   const stdout = result.stdout ? String(result.stdout).replace(/\n?$/, '\n') : '';
   const output = stdout + (result.stderr || '');
-  const exitCode = result.status === null ? 1 : result.status;
+  const exitCode = result.status === null ? signalExitCode(result.signal) : result.status;
   return { output, exitCode };
 }
 
-module.exports = { runCommand, needsShell, hasUnsafeCmdMeta };
+module.exports = { runCommand, needsShell, hasUnsafeCmdMeta, signalExitCode };
