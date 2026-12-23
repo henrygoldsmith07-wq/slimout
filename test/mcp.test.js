@@ -255,7 +255,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const firstPayload = JSON.parse(first.result.content[0].text);
-    assert.equal(firstPayload.output.trim(), nested);
+    assert.equal(firstPayload.output.trim(), fs.realpathSync(nested));
 
     const second = await s.request('tools/call', {
       name: 'slimout_run',
@@ -264,7 +264,7 @@ test('mcp server: one request cwd never leaks into the next request', async () =
       },
     });
     const secondPayload = JSON.parse(second.result.content[0].text);
-    assert.equal(secondPayload.output.trim(), root);
+    assert.equal(secondPayload.output.trim(), fs.realpathSync(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });
@@ -343,7 +343,7 @@ test('mcp server: gain can read stats from the same explicit project cwd used by
       arguments: { cwd: 'project' },
     });
     const payload = JSON.parse(gain.result.content[0].text);
-    assert.equal(payload.cwd, project);
+    assert.equal(payload.cwd, fs.realpathSync(project));
     assert.match(payload.text, /node -e|efficiency|saved/i);
   } finally {
     await s.stop();
@@ -380,13 +380,13 @@ test('mcp server: filter cwd selects project config without mutating server cwd'
     // relative cwd must govern the call. (Line count is deliberately not
     // asserted: a dozen identical "Error:" lines are all critical, so the
     // critical-line guarantee plus raw-output fallback correctly keep them all.)
-    assert.equal(path.resolve(payload.configPath || ''), path.join(project, '.slimout', 'config.json'));
+    assert.equal(path.resolve(payload.configPath || ''), fs.realpathSync(path.join(project, '.slimout', 'config.json')));
 
     const run = await s.request('tools/call', {
       name: 'slimout_run',
       arguments: { argv: [process.execPath, '-e', 'console.log(process.cwd())'] },
     });
-    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), root);
+    assert.equal(JSON.parse(run.result.content[0].text).output.trim(), fs.realpathSync(root));
   } finally {
     await s.stop();
     fs.rmSync(root, { recursive: true, force: true });
