@@ -158,15 +158,28 @@ function checkEvidence(repoRoot) {
   if (!prov) {
     return { name: 'evidence', status: 'warn', detail: 'no committed benchmark evidence (slimout ' + pkg.version + ')' };
   }
-  let head = null;
-  try { head = require('child_process').execSync('git rev-parse HEAD', { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}
   const stamp = (prov.slimoutCommit || 'unknown').slice(0, 7);
-  const fresh = head && prov.slimoutCommit === head;
-  return {
-    name: 'evidence',
-    status: fresh ? 'ok' : 'warn',
-    detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + (fresh ? ' (current)' : (head ? ' (runtime may have changed since)' : '')),
-  };
+  // Use the release gate's rule instead of a bare SHA comparison: after a
+  // squash merge the recorded commit is unreachable forever, so comparing SHAs
+  // warned "runtime may have changed since" even when the runtime tree was
+  // identical (the gate verifies that by runtime fingerprint). Doctor and
+  // `npm run fresh` must not disagree about the same artifact.
+  let verdict = null;
+  try {
+    const { checkEvidenceFreshness } = require('./evidence-freshness');
+    verdict = checkEvidenceFreshness({ root: repoRoot, only: 'evidence' });
+  } catch {}
+  if (verdict && verdict.fresh.length) {
+    const basis = verdict.fresh[0].basis === 'fingerprint' ? ', verified by runtime fingerprint' : '';
+    return { name: 'evidence', status: 'ok', detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + ' (current' + basis + ')' };
+  }
+  const stale = verdict && verdict.stale && verdict.stale[0];
+  const why = stale
+    ? (stale.codeChanged === true ? ' (runtime changed since it was generated)'
+      : stale.codeChanged === null ? ' (runtime change could not be determined)'
+      : ' (runtime may have changed since)')
+    : '';
+  return { name: 'evidence', status: 'warn', detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + why };
 }
 
 function checkShellIntegration() {
