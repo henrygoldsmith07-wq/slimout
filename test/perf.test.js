@@ -163,12 +163,21 @@ test('field retention is not quadratic in input size', () => {
   const small = noisyLog(1000, true);
   const large = noisyLog(4000, true);
   conf.fieldRetention(small, small); // warm
-  const t0 = process.hrtime.bigint();
-  conf.fieldRetention(small, small.slice(0, 2000));
-  const a = Number(process.hrtime.bigint() - t0) / 1e6;
-  const t1 = process.hrtime.bigint();
-  conf.fieldRetention(large, large.slice(0, 2000));
-  const b = Number(process.hrtime.bigint() - t1) / 1e6;
+  // Best of 5: the small input runs in ~2ms, so a single sample is dominated
+  // by scheduler/GC noise on a loaded runner (macOS CI measured 32x from a
+  // 1.8ms sample). The minimum is the least-disturbed run and is the standard
+  // microbenchmark estimator; a genuinely superlinear scan still shows up.
+  const bestMs = (fn) => {
+    let best = Infinity;
+    for (let i = 0; i < 5; i++) {
+      const t = process.hrtime.bigint();
+      fn();
+      best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6);
+    }
+    return best;
+  };
+  const a = bestMs(() => conf.fieldRetention(small, small.slice(0, 2000)));
+  const b = bestMs(() => conf.fieldRetention(large, large.slice(0, 2000)));
   const ratio = b / Math.max(a, 0.05);
   // Budget is 25x, not a tight number, and that is deliberate: the absolute
   // cost fell from 205.7ms to 37.1ms for 4x input, but the RATIO is dominated

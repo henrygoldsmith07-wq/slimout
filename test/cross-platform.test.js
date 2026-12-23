@@ -174,7 +174,9 @@ test('cross-platform: runCommand cwd is explicit and never mutates the caller pr
   const result = runCommand([process.execPath, '-e', 'console.log(process.cwd())'], { cwd: nested });
 
   assert.equal(result.exitCode, 0);
-  assert.equal(result.output.trim(), nested);
+  // macOS resolves /var -> /private/var for a process cwd, so compare the
+  // real path the child actually reports rather than the symlinked temp path.
+  assert.equal(result.output.trim(), fs.realpathSync(nested));
   assert.equal(process.cwd(), before);
   fs.rmSync(root, { recursive: true, force: true });
 });

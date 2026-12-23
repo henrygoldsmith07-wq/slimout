@@ -20,6 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync } = require('child_process');
 
 const REPO_ROOT = path.join(__dirname, '..');
@@ -73,6 +74,7 @@ function short(sha) {
 // answers are identical - only the wall clock changes.
 const _currentCache = new Map();
 const _diffCache = new Map();
+const _fingerprintCache = new Map();
 
 function cachedCurrentCommit(root) {
   if (!_currentCache.has(root)) _currentCache.set(root, currentCommit(root));
@@ -90,6 +92,7 @@ function cachedChangedPaths(from, to, root) {
 function clearGitCaches() {
   _currentCache.clear();
   _diffCache.clear();
+  _fingerprintCache.clear();
 }
 
 /** Read the provenance commit an artifact was generated from, or null. */
@@ -105,6 +108,62 @@ function artifactCommit(file, root = REPO_ROOT) {
     }
     const parsed = JSON.parse(raw);
     return (parsed && parsed.provenance && parsed.provenance.slimoutCommit) || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Content fingerprint of the runtime tree at `commit`.
+ *
+ * A squash merge rewrites history, so the commit an artifact was generated
+ * from can become unreachable even though the code it describes is identical.
+ * The fingerprint hashes the git tree entries (blob SHA + path) of every
+ * runtime path at `commit`, excluding generated artifacts. Git blob SHAs are
+ * content hashes, so the result is stable across platforms and line endings
+ * and can be compared against the tree at HEAD after history is rewritten.
+ *
+ * Returns null when the tree cannot be read (unknown/unreachable commit, or
+ * not a git repository) so callers fail closed.
+ */
+function runtimeFingerprint(commit, root = REPO_ROOT) {
+  if (typeof commit !== 'string' || !/^[0-9a-f]{4,40}$/i.test(commit)) return null;
+  const key = root + '\u0000' + commit;
+  if (_fingerprintCache.has(key)) return _fingerprintCache.get(key);
+  let fp = null;
+  try {
+    const out = execSync(`git ls-tree -r ${commit} -- ${CODE_PREFIXES.join(' ')}`, {
+      encoding: 'utf8', cwd: root, stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    const entries = [];
+    for (const line of out.split('\n')) {
+      const tab = line.indexOf('\t');
+      if (tab === -1) continue;
+      const meta = line.slice(0, tab).trim().split(/\s+/);
+      const p = line.slice(tab + 1).trim();
+      if (!p || GENERATED_ARTIFACT_FILES.has(p)) continue;
+      entries.push(`${meta[2]}\t${p}`);
+    }
+    entries.sort();
+    fp = crypto.createHash('sha256').update(entries.join('\n'), 'utf8').digest('hex');
+  } catch {
+    fp = null;
+  }
+  _fingerprintCache.set(key, fp);
+  return fp;
+}
+
+/** Read the runtime fingerprint an artifact was generated from, or null. */
+function artifactFingerprint(file, root = REPO_ROOT) {
+  try {
+    const raw = fs.readFileSync(path.join(root, file), 'utf8');
+    if (file.endsWith('.md')) {
+      const m = raw.match(/^runtime fingerprint:\s*([0-9a-f]{64})\s*$/im);
+      return m ? m[1] : null;
+    }
+    const parsed = JSON.parse(raw);
+    return (parsed && parsed.provenance && parsed.provenance.runtimeFingerprint) || null;
   } catch {
     return null;
   }
@@ -202,12 +261,25 @@ function checkEvidenceFreshness(opts = {}) {
     // stops "we forgot to stamp this" from reading like "nothing to check".
     if (!commit) { unattributed.push(a); continue; }
     if (current != null && commit === current) {
-      fresh.push({ name: a.name, file: a.file, strict: a.strict, evidenceCommit: commit, currentCommit: current, fresh: true, codeChanged: false });
+      fresh.push({ name: a.name, file: a.file, strict: a.strict, evidenceCommit: commit, currentCommit: current, fresh: true, codeChanged: false, basis: 'commit' });
       continue;
     }
     // Commits differ: decide by whether the runtime actually changed. The
     // artifact itself is excluded - see runtimeChanged().
-    const codeChanged = runtimeChanged(commit, current, root, GENERATED_ARTIFACT_FILES);
+    let codeChanged = runtimeChanged(commit, current, root, GENERATED_ARTIFACT_FILES);
+    let basis = 'commit';
+    if (codeChanged === null) {
+      // The recorded commit is unreachable (e.g. history was squash-merged or
+      // rewritten). Fall back to comparing the runtime tree fingerprint the
+      // artifact was generated with against the tree at HEAD. Fail closed:
+      // without a fingerprint on both sides the answer stays "cannot determine".
+      const recorded = artifactFingerprint(a.file, root);
+      const live = runtimeFingerprint(current, root);
+      if (recorded && live) {
+        codeChanged = recorded !== live;
+        basis = 'fingerprint';
+      }
+    }
     const entry = {
       name: a.name,
       file: a.file,
@@ -218,6 +290,7 @@ function checkEvidenceFreshness(opts = {}) {
       // means shipping a release whose evidence nobody could verify.
       fresh: codeChanged === false,
       codeChanged,
+      basis,
     };
     if (entry.fresh) fresh.push(entry); else stale.push(entry);
   }
@@ -229,16 +302,20 @@ function checkEvidenceFreshness(opts = {}) {
     unattributed,
     fresh,
     // The gate fails on strict staleness, and - in strict (release) mode - also
-    // on anything that could not be checked at all. A missing or unstamped
-    // artifact was previously reported but never failed anything, so a release
-    // could ship with no evidence at all and still read as green.
+    // on release-critical artifacts that could not be checked at all. A missing
+    // or unstamped strict artifact was previously reported but never failed
+    // anything, so a release could ship with no evidence at all and still read
+    // as green. Non-strict artifacts are reported as warnings either way: some
+    // are refreshed on their own schedule (e.g. competitor.json needs the rust
+    // rtk binary), and failing on them left the release gate permanently red
+    // for an artifact it never gated on staleness.
     //
     // Non-strict mode keeps the permissive behaviour for local iteration, where
     // several optional artifacts are routinely absent.
     ok: strictMode
       ? stale.filter((s) => s.strict).length === 0
-        && missing.length === 0
-        && unattributed.length === 0
+        && missing.filter((m) => m.strict).length === 0
+        && unattributed.filter((u) => u.strict).length === 0
       : stale.filter((s) => s.strict).length === 0,
     strictMode,
   };
@@ -253,11 +330,16 @@ function formatFreshnessReport(result) {
   const lines = [];
   lines.push(`evidence freshness vs commit ${short(result.current) || 'unknown'}`);
   if (result.fresh.length) {
-    lines.push(`  current  (${result.fresh.length}): ${result.fresh.map((f) => f.name).join(', ')}`);
+    const byFingerprint = result.fresh.filter((f) => f.basis === 'fingerprint').map((f) => f.name);
+    const note = byFingerprint.length
+      ? ` (${byFingerprint.join(', ')} verified by runtime fingerprint — recorded commit unreachable)`
+      : '';
+    lines.push(`  current  (${result.fresh.length}): ${result.fresh.map((f) => f.name).join(', ')}${note}`);
   }
   for (const s of result.stale) {
     const tag = s.strict ? 'STALE  ' : 'stale  ';
-    const why = s.codeChanged === true ? 'runtime changed since it was generated'
+    const why = s.codeChanged === true
+      ? (s.basis === 'fingerprint' ? 'runtime changed since it was generated (fingerprint mismatch)' : 'runtime changed since it was generated')
       : s.codeChanged === false ? 'commits differ but runtime unchanged'
       : 'runtime change could not be determined';
     lines.push(`  ${tag}${s.name.padEnd(18)} generated at ${short(s.evidenceCommit)} (${s.file}) — ${why}`);
@@ -289,6 +371,7 @@ function formatFreshnessReport(result) {
 
 module.exports = {
   ARTIFACTS, CODE_PREFIXES, currentCommit, artifactCommit, changedPaths, runtimeChanged,
+  runtimeFingerprint, artifactFingerprint,
   isRuntimePath, clearGitCaches,
   checkEvidenceFreshness, formatFreshnessReport, short,
 };

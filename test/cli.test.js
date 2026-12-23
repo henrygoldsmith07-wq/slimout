@@ -228,3 +228,120 @@ test('slimout gain reflects commands run through the CLI', () => {
 
   assert.match(gain, /commands run\s+1/);
 });
+
+// ---------------------------------------------------------------------------
+// stdin exit-code handling
+//
+// `slimout err --stdin` has no real exit status, so it sniffs one from the
+// text. The old heuristic matched `FAIL`/`Error` anywhere with the `i` flag,
+// which turned passing logs into failures ("Found 0 errors.", "0 failures",
+// eslint warnings-only summaries, npm installs fetching `http-errors`). And
+// the documented `--exit-code=N` override was hoisted into the global flag set
+// and never copied back to the `err` subcommand, so it did nothing.
+// ---------------------------------------------------------------------------
+
+function runStdin(args, input) {
+  return spawnSync(process.execPath, [BIN, ...args], {
+    cwd: tempDir(),
+    encoding: 'utf8',
+    input,
+  });
+}
+
+test('stdin exit-code sniffing does not treat zero counts or free-text mentions as failures', () => {
+  const { sniffExitCode } = require('../src/cli');
+  const passing = [
+    'Found 0 errors.',
+    '0 errors, 0 warnings',
+    'All 5 tests passed, 0 failures',
+    'error-free build',
+    'No errors found',
+    'Tests  200 passed (200)',
+    '✖ 46 problems (0 errors, 46 warnings)',
+    'npm http fetch GET 200 https://registry.npmjs.org/http-errors 24ms (cache revalidated)',
+    'ERROR:root: boom',
+    '✗\nnot a failure row',
+    '\x1b[32mPASS\x1b[39m src/a.test.js',
+  ];
+  for (const text of passing) {
+    assert.equal(sniffExitCode(text), 0, `passing log sniffed as failure: ${JSON.stringify(text)}`);
+  }
+
+  for (const text of ['Found 0 errors.', 'All 5 tests passed, 0 failures']) {
+    const r = runStdin(['err', '--stdin', '--json'], text);
+    assert.equal(r.status, 0, `process must exit 0 for a passing log: ${JSON.stringify(text)}`);
+    assert.equal(JSON.parse(r.stdout).exitCode, 0);
+  }
+});
+
+test('stdin exit-code sniffing still detects real failure markers', () => {
+  const { sniffExitCode } = require('../src/cli');
+  const failing = [
+    'FAIL src/a.test.js',
+    'AssertionError: expected 1 to equal 2',
+    'src/a.ts(1,2): error TS2322: bad',
+    'Failed to compile',
+    '::error::bad',
+    'BUILD FAILURE',
+    '✖ 3 problems (3 errors, 0 warnings)',
+    'Test Files  1 failed (1)',
+    'Tests  1 failed | 1 passed (2)',
+    '=== 1 failed, 2 passed in 0.1s ===',
+    'Tests run: 5, Failures: 1, Errors: 0, Skipped: 0',
+    'Found 3 errors in 1 file',
+    'npm error code ENOENT',
+    'evalmd ERR! boom',
+    ' ERROR  Pack failed: Error: x',
+    "'pnpm' is not recognized as an internal or external command",
+    '❌ "prettier" exited with 1',
+    'Exception during run: Error [ERR_MODULE_NOT_FOUND]',
+    "ESLint couldn't find an eslint.config.js file.",
+    'my-pod 0/1 CrashLoopBackOff 5 2m',
+    'CONFLICT (content): Merge conflict in src/app.ts',
+    '    --- FAIL: TestX/sub (0.00s)',
+    "src/foo.c:10:3: error: 'return' undeclared",
+    'make: *** [Makefile:5: all] Error 1',
+    '::error file=app.js,line=1::bad',
+    '[INFO] BUILD FAILURE',
+    '\x1b[31mFAIL\x1b[39m src/a.test.js',
+  ];
+  for (const text of failing) {
+    assert.equal(sniffExitCode(text), 1, `failing log sniffed as pass: ${JSON.stringify(text)}`);
+  }
+
+  const r = runStdin(['err', '--stdin', '--json'], 'FAIL src/a.test.js\nAssertionError: expected 1 to equal 2');
+  assert.equal(r.status, 1);
+  assert.equal(JSON.parse(r.stdout).exitCode, 1);
+});
+
+test('--exit-code overrides the sniffed stdin exit code in either flag position', () => {
+  for (const args of [
+    ['err', '--stdin', '--exit-code=7', '--json'],
+    ['--exit-code=7', 'err', '--stdin', '--json'],
+  ]) {
+    const r = runStdin(args, 'hello');
+    assert.equal(r.status, 7, `expected exit 7 for ${args.join(' ')}`);
+    assert.equal(JSON.parse(r.stdout).exitCode, 7);
+  }
+
+  // An explicit 0 must win over failure-looking text too.
+  const forcedPass = runStdin(['err', '--stdin', '--exit-code=0', '--json'], 'FAIL src/a.test.js');
+  assert.equal(forcedPass.status, 0);
+  assert.equal(JSON.parse(forcedPass.stdout).exitCode, 0);
+});
+
+test('captured passing corpus logs are never sniffed as failures', () => {
+  const { sniffExitCode } = require('../src/cli');
+  const manifestPath = path.join(__dirname, '..', 'benchmark', 'corpus', 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return;
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const corpusDir = path.join(__dirname, '..', 'benchmark', 'corpus');
+  const misclassified = [];
+  for (const entry of manifest.files) {
+    if (entry.exitCode !== 0) continue;
+    const file = path.join(corpusDir, entry.file);
+    if (!fs.existsSync(file)) continue;
+    if (sniffExitCode(fs.readFileSync(file, 'utf8')) !== 0) misclassified.push(entry.file);
+  }
+  assert.deepEqual(misclassified, [], 'passing captured logs must not be sniffed as failures');
+});
