@@ -72,37 +72,39 @@ function commandLabel(argv) {
 const FAILURE_LINE_RE = new RegExp(
   '^(?:' + [
     '[ \\t]*(?:FAIL|FAILED)\\b',                       // vitest/jest/pytest/go/cargo result rows
-    '--- FAIL\\b',                                     // go test
-    '[ \\t]*[✗✘✕❌]\\s+\\S',                            // failure symbols (jest, picocolors, prettier)
-    '[ \\t]*×\\s+\\S',                                 // vitest failure row
+    '[ \\t]*--- FAIL\\b',                              // go test (including indented subtests)
+    '[ \\t]*[✗✘✕❌][ \\t]+\\S',                          // failure symbols (jest, picocolors, prettier)
+    '[ \\t]*×[ \\t]+\\S',                               // vitest failure row
     '[ \\t]*not ok\\b',                                // TAP
-    'panic:',                                          // Go panic
-    'Traceback \\(most recent call last\\):',          // Python
-    'npm ERR!',                                        // npm v6
-    'npm error\\b',                                    // npm v7+
+    '[ \\t]*panic:',                                   // Go panic
+    '[ \\t]*Traceback \\(most recent call last\\):',   // Python
+    '[ \\t]*npm ERR!',                                 // npm v6
+    '[ \\t]*npm error\\b',                             // npm v7+
     '[ \\t]*\\S+ ERR!',                                // yarn/other ERR! rows
-    'fatal:',                                          // git
-    '\\[ERROR\\]',                                     // maven
-    '[ \\t]*ERROR\\b',                                 // docker/gradle/tsdown
-    '[ \\t]*[A-Za-z]*Error\\b(?:\\s*\\[[^\\]]+\\])?\\s*:', // Error:, TypeError:, AssertionError [ERR_ASSERTION]:
+    '[ \\t]*fatal:',                                   // git
+    '[ \\t]*\\[ERROR\\]',                              // maven
+    '[ \\t]*ERROR(?::[ \\t]|[ \\t]|$)',                // docker/gradle/tsdown (not Python logging ERROR:root:)
+    '[ \\t]*[A-Za-z]*Error\\b(?:[ \\t]*\\[[^\\]]+\\])?[ \\t]*:', // Error:, TypeError:, AssertionError [ERR_ASSERTION]:
     '[ \\t]*error(?:\\[E\\d+\\])?:',                   // cargo error[E0308]: / error: could not compile
-    'Failed to compile',                               // next build
-    '::error::',                                       // GitHub Actions annotation
-    '##\\[error\\]',                                   // GitHub Actions log command
-    'BUILD (?:FAILURE|FAILED)',                        // maven/gradle
+    '[ \\t]*\\S+:\\d+(?::\\d+)?: (?:fatal )?error:',   // gcc/clang file:line:col: error:
+    '[ \\t]*(?:make(?:\\[\\d+\\])?: )?\\*{3} .*\\bError [1-9]\\d*\\b', // make: *** [target] Error 1
+    '[ \\t]*Failed to compile',                        // next build
+    '[ \\t]*::error\\b',                               // GitHub Actions annotation (with or without properties)
+    '[ \\t]*##\\[error\\]',                            // GitHub Actions log command
+    '[ \\t]*(?:\\[INFO\\] )?BUILD (?:FAILURE|FAILED)', // maven/gradle
     '[ \\t]*Build FAILED\\b',                          // dotnet
     '[ \\t]*Failed!',                                  // dotnet summary
-    'FAILURE:',                                        // gradle
-    'Process completed with exit code [1-9]',          // GitHub Actions
-    'exit (?:status|code) [1-9]',                      // shell/process wrappers
-    'Error from server\\b',                            // kubectl
-    '> Task .+ FAILED\\b',                             // gradle task
-    'test result: FAILED\\b',                          // cargo test
-    'FAILURES!',                                       // unittest
-    'Tests failed\\b',                                 // generic
+    '[ \\t]*FAILURE:',                                 // gradle
+    '[ \\t]*Process completed with exit code [1-9]',   // GitHub Actions
+    '[ \\t]*exit (?:status|code) [1-9]',               // shell/process wrappers
+    '[ \\t]*Error from server\\b',                     // kubectl
+    '[ \\t]*> Task .+ FAILED\\b',                      // gradle task
+    '[ \\t]*test result: FAILED\\b',                   // cargo test
+    '[ \\t]*FAILURES!',                                // unittest
+    '[ \\t]*Tests failed\\b',                          // generic
     '[ \\t]*Exception during run:',                    // mocha
-    "ESLint couldn't\\b",                              // eslint config failure
-    'exited with [1-9]\\d*\\b',                        // prettier/other "exited with 1"
+    "[ \\t]*ESLint couldn't\\b",                       // eslint config failure
+    '[ \\t]*exited with [1-9]\\d*\\b',                 // prettier/other "exited with 1"
     '[ \\t]*CONFLICT\\b',                              // git merge conflict
   ].join('|') + ')',
   'm'

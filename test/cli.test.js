@@ -259,6 +259,8 @@ test('stdin exit-code sniffing does not treat zero counts or free-text mentions 
     'Tests  200 passed (200)',
     '✖ 46 problems (0 errors, 46 warnings)',
     'npm http fetch GET 200 https://registry.npmjs.org/http-errors 24ms (cache revalidated)',
+    'ERROR:root: boom',
+    '✗\nnot a failure row',
     '\x1b[32mPASS\x1b[39m src/a.test.js',
   ];
   for (const text of passing) {
@@ -296,6 +298,11 @@ test('stdin exit-code sniffing still detects real failure markers', () => {
     "ESLint couldn't find an eslint.config.js file.",
     'my-pod 0/1 CrashLoopBackOff 5 2m',
     'CONFLICT (content): Merge conflict in src/app.ts',
+    '    --- FAIL: TestX/sub (0.00s)',
+    "src/foo.c:10:3: error: 'return' undeclared",
+    'make: *** [Makefile:5: all] Error 1',
+    '::error file=app.js,line=1::bad',
+    '[INFO] BUILD FAILURE',
     '\x1b[31mFAIL\x1b[39m src/a.test.js',
   ];
   for (const text of failing) {
