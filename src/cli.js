@@ -10,6 +10,7 @@ const { writeRaw } = require('./raw');
 const { explainLines, formatExplain, annotateActualRetention, formatDecisionSummary } = require('./explain');
 const { loadConfig, VALID_LEVELS, applyLevelPolicy } = require('./config');
 const { completionScript } = require('./completion');
+const { readStdinSync } = require('./stream');
 
 const VERSION = require('../package.json').version;
 
@@ -427,7 +428,7 @@ async function main(argv) {
     // Invisible-integration adapters. Read full stdin JSON, emit decision.
     const agent = (restRaw[0] || '').toLowerCase();
     let raw = '';
-    try { raw = require('fs').readFileSync(0, 'utf8'); } catch { raw = ''; }
+    try { raw = readStdinSync(); } catch { raw = ''; }
     const { handleClaudeHook, handleOpencodeHook } = require('./integrations');
     const out = agent === 'claude' ? handleClaudeHook(raw)
       : agent === 'opencode' ? handleOpencodeHook(raw)
@@ -701,7 +702,7 @@ if (sub === 'profile') {
     let input = '';
     try {
       if (inFile) input = fsMod.readFileSync(inFile, 'utf8');
-      else if (!process.stdin.isTTY) input = fsMod.readFileSync(0, 'utf8');
+      else if (!process.stdin.isTTY) input = readStdinSync();
       else {
         console.error('slimout importance: provide --file=<path> or pipe input via stdin');
         process.exitCode = 2;
@@ -787,7 +788,7 @@ if (sub === 'profile') {
         source = 'file';
         input = fsMod.readFileSync(inFile, 'utf8');
       } else if (!process.stdin.isTTY) {
-        input = fsMod.readFileSync(0, 'utf8');
+        input = readStdinSync();
       } else {
         console.error('slimout preview: provide --file=<path> or pipe input via stdin');
         process.exitCode = 2;
@@ -963,10 +964,9 @@ if (sub === 'profile') {
     const startMs = Date.now();
 
     if (flags.stdin) {
-      const fs = require('fs');
       let stdin = '';
       if (!process.stdin.isTTY) {
-        try { stdin = fs.readFileSync(0, 'utf8'); } catch { stdin = ''; }
+        try { stdin = readStdinSync(); } catch { stdin = ''; }
       }
       output = stdin;
       // Fabricated by content sniffing — stdin has no real exit status. An
@@ -1206,9 +1206,8 @@ if (sub === 'profile') {
   // Plain `slimout <command>` — truncate (+ stdin pipe)
   const commandArgv = afterGlobal;
   if (globalFlags.stdin && !commandArgv.length) {
-    const fs = require('fs');
     let stdin = '';
-    if (!process.stdin.isTTY) { try { stdin = fs.readFileSync(0, 'utf8'); } catch { stdin = ''; } }
+    if (!process.stdin.isTTY) { try { stdin = readStdinSync(); } catch { stdin = ''; } }
     if (stdin.includes('\u0000')) stdin = stdin.replace(/\u0000/g, '[NUL]');
     try { const { stripAnsi, safeDecode } = require('./ansi'); stdin = safeDecode(stripAnsi(stdin)); } catch {}
     const { emitted: truncated, truncated: didTruncate } = truncate(stdin, baseConfig.truncate);
