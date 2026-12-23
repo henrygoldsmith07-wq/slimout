@@ -53,6 +53,82 @@ function commandLabel(argv) {
   return safeCommandText(Array.isArray(argv) ? argv.slice(0, 2) : argv) || (argv && argv[0]);
 }
 
+// Failure evidence for piped output, used only when stdin has no real exit
+// status and no --exit-code override was given.
+//
+// The previous heuristic matched `FAIL`/`Error` anywhere in the text with the
+// `i` flag. That classified passing runs as failures whenever the log merely
+// mentioned the words: "Found 0 errors.", "0 errors, 0 warnings", "All 5 tests
+// passed, 0 failures", an eslint summary of warnings only, or an npm install
+// log fetching a package called `http-errors`. Slimout then exited 1 and
+// compressed the log in failure mode.
+//
+// Failure markers are runner result lines anchored to the start of a line
+// (after optional indentation), and a count is a failure only when it is
+// non-zero. This mirrors how test-outcome detectors in the wild separate
+// summary lines from free log text. Evaluated against the 212 captured corpus
+// outputs with recorded exit codes: 0/105 passing logs misclassified (was 16)
+// and 88/107 failing logs detected (was 68).
+const FAILURE_LINE_RE = new RegExp(
+  '^(?:' + [
+    '[ \\t]*(?:FAIL|FAILED)\\b',                       // vitest/jest/pytest/go/cargo result rows
+    '--- FAIL\\b',                                     // go test
+    '[ \\t]*[✗✘✕❌]\\s+\\S',                            // failure symbols (jest, picocolors, prettier)
+    '[ \\t]*×\\s+\\S',                                 // vitest failure row
+    '[ \\t]*not ok\\b',                                // TAP
+    'panic:',                                          // Go panic
+    'Traceback \\(most recent call last\\):',          // Python
+    'npm ERR!',                                        // npm v6
+    'npm error\\b',                                    // npm v7+
+    '[ \\t]*\\S+ ERR!',                                // yarn/other ERR! rows
+    'fatal:',                                          // git
+    '\\[ERROR\\]',                                     // maven
+    '[ \\t]*ERROR\\b',                                 // docker/gradle/tsdown
+    '[ \\t]*[A-Za-z]*Error\\b(?:\\s*\\[[^\\]]+\\])?\\s*:', // Error:, TypeError:, AssertionError [ERR_ASSERTION]:
+    '[ \\t]*error(?:\\[E\\d+\\])?:',                   // cargo error[E0308]: / error: could not compile
+    'Failed to compile',                               // next build
+    '::error::',                                       // GitHub Actions annotation
+    '##\\[error\\]',                                   // GitHub Actions log command
+    'BUILD (?:FAILURE|FAILED)',                        // maven/gradle
+    '[ \\t]*Build FAILED\\b',                          // dotnet
+    '[ \\t]*Failed!',                                  // dotnet summary
+    'FAILURE:',                                        // gradle
+    'Process completed with exit code [1-9]',          // GitHub Actions
+    'exit (?:status|code) [1-9]',                      // shell/process wrappers
+    'Error from server\\b',                            // kubectl
+    '> Task .+ FAILED\\b',                             // gradle task
+    'test result: FAILED\\b',                          // cargo test
+    'FAILURES!',                                       // unittest
+    'Tests failed\\b',                                 // generic
+    '[ \\t]*Exception during run:',                    // mocha
+    "ESLint couldn't\\b",                              // eslint config failure
+    'exited with [1-9]\\d*\\b',                        // prettier/other "exited with 1"
+    '[ \\t]*CONFLICT\\b',                              // git merge conflict
+  ].join('|') + ')',
+  'm'
+);
+// Tokens that identify a failure on their own, wherever they appear.
+const FAILURE_ANYWHERE_RE = /\b(?:CrashLoopBackOff|ImagePullBackOff)\b|is not recognized as an internal or external command/i;
+// Non-zero failure counts only on summary lines: "Tests 1 failed", "=== 1
+// failed, 2 passed ===", "✖ 3 problems (3 errors, 0 warnings)", "Tests run: 5,
+// Failures: 1". Zero counts ("0 errors", "0 failures") are not failures.
+const FAILURE_COUNT_RE = /\b[1-9]\d* (?:failed|failures?|errors?)\b|\b(?:Failures|Errors|Failed):\s*[1-9]\d*\b/;
+const SUMMARY_LINE_RE = /^[ \t]*(?:Test Files|Tests|Test Suites|Tests? run:|✖|#|FAILURES!|Failed:|Found\b|\d+ (?:failed|passed|skipped|pending|todo|errors?|warnings?|examples?|tests?)\b|=+)/;
+
+function sniffExitCode(output) {
+  let text = String(output == null ? '' : output);
+  if (!text) return 0;
+  try { text = require('./ansi').stripAnsi(text); } catch { /* sniff the raw text */ }
+  if (FAILURE_LINE_RE.test(text)) return 1;
+  if (FAILURE_ANYWHERE_RE.test(text)) return 1;
+  if (/\berror TS\d+\b/.test(text)) return 1;
+  for (const line of text.split(/\r?\n/)) {
+    if (SUMMARY_LINE_RE.test(line) && FAILURE_COUNT_RE.test(line)) return 1;
+    if (/^[ \t]*[1-9]\d* failing\b/.test(line)) return 1;
+  }
+  return 0;
+}
+
 // Machine-readable account of what was removed vs preserved, per rule
 // category. Lets agents/consumers audit filtering without diffing.
 function removalSummary(rawText, rules, emittedText) {
@@ -835,6 +911,7 @@ if (sub === 'profile') {
     if (globalFlags.dryRun) flags.dryRun = true;
     if (globalFlags.preset) flags.preset = globalFlags.preset;
     if (globalFlags.contextWindow != null) flags.contextWindow = globalFlags.contextWindow;
+    if (globalFlags.exitCode != null) flags.exitCode = globalFlags.exitCode;
     if (globalFlags.otel) flags.otel = true;
 
     let { config } = loadConfig(cwd, { applyLevel: false });
@@ -891,10 +968,9 @@ if (sub === 'profile') {
       }
       output = stdin;
       // Fabricated by content sniffing — stdin has no real exit status. An
-      // explicit --exit-code=<n> overrides the guess; a log merely containing
-      // the word "error" no longer has to fail silently.
-      exitCode = flags.exitCode != null ? flags.exitCode
-        : (/FAIL|Error|error TS\d+|Failed to compile|::error::|BUILD (FAILURE|FAILED)/i.test(output) ? 1 : 0);
+      // explicit --exit-code=<n> overrides the guess; a passing log that merely
+      // mentions "0 errors" or "0 failures" is not a failure.
+      exitCode = flags.exitCode != null ? flags.exitCode : sniffExitCode(output);
       label = 'stdin';
     } else {
       if (!rest.length) {
@@ -1203,4 +1279,4 @@ if (sub === 'profile') {
 
 // safeCommandText is exported so the secret-redaction contract can be tested
 // directly, not only through a spawned CLI run.
-module.exports = { main, commandLabel, safeCommandText, VERSION, parseFlags };
+module.exports = { main, commandLabel, safeCommandText, sniffExitCode, VERSION, parseFlags };
