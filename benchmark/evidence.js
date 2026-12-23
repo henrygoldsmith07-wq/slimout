@@ -330,6 +330,7 @@ function main() {
   lines.push('');
   lines.push(`Generated: ${prov.executionDate}`);
   lines.push(`slimout commit: ${prov.slimoutCommit}`);
+  if (prov.runtimeFingerprint) lines.push(`runtime fingerprint: ${prov.runtimeFingerprint}`);
   lines.push(`benchmark version: ${prov.benchmarkVersion}`);
   lines.push(`corpus version: ${prov.corpusVersion}`);
   lines.push(`operating system: ${prov.operatingSystem}`);

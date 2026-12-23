@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-10-01T15:42:02.598Z",
+  "generatedAt": "2026-12-23T04:29:13.093Z",
   "provenance": {
-    "slimoutCommit": "50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d",
-    "slimoutShortCommit": "50f9a6e",
+    "slimoutCommit": "295e3762d1a564898c17623c96e36dbc36493a88",
+    "slimoutShortCommit": "295e376",
+    "runtimeFingerprint": "e4ab22c773f0c53d33ef1357bcb2a85a8635e16d7d047ff61698c2ae808e3d97",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d",
+    "repositoryCommit": "295e3762d1a564898c17623c96e36dbc36493a88",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -17,11 +18,11 @@
       "osType": "Windows_NT",
       "cpus": 4,
       "totalMemMB": 16322,
-      "shell": "C:\\Windows\\system32\\cmd.exe",
+      "shell": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-10-01T15:42:02.598Z",
+    "executionDate": "2026-12-23T04:29:13.093Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "evidence"
   },
@@ -54,14 +55,14 @@
       "margin": 0.05,
       "equivalent": true,
       "rawToolTokens": 1256853,
-      "slimoutToolTokens": 30803,
+      "slimoutToolTokens": 31034,
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 6775.0950000000175,
-      "totalLatencySlimout": 2146.054200000005,
-      "avgLatencyRaw": 22.58365000000006,
-      "avgLatencySlimout": 7.153514000000016
+      "totalLatencyRaw": 3324.253600000005,
+      "totalLatencySlimout": 196.91929999999957,
+      "avgLatencyRaw": 11.08084533333335,
+      "avgLatencySlimout": 0.6563976666666652
     },
     "equivalence": {
       "n": 300,
@@ -109,25 +110,25 @@
       "label": "filename",
       "casesApplicable": 678,
       "total": 2894,
-      "retained": 841,
-      "retentionPct": 29,
-      "casesPerfectRate": 78
+      "retained": 1063,
+      "retentionPct": 37,
+      "casesPerfectRate": 81
     },
     "path": {
       "label": "path",
       "casesApplicable": 111,
       "total": 1172,
-      "retained": 133,
-      "retentionPct": 11,
-      "casesPerfectRate": 40
+      "retained": 216,
+      "retentionPct": 18,
+      "casesPerfectRate": 52
     },
     "line_number": {
       "label": "line number",
       "casesApplicable": 179,
       "total": 2682,
-      "retained": 282,
-      "retentionPct": 11,
-      "casesPerfectRate": 17
+      "retained": 312,
+      "retentionPct": 12,
+      "casesPerfectRate": 20
     },
     "column": {
       "label": "column",
@@ -189,41 +190,41 @@
       "label": "exit status",
       "casesApplicable": 21,
       "total": 24,
-      "retained": 21,
-      "retentionPct": 88,
-      "casesPerfectRate": 86
+      "retained": 24,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "command": {
       "label": "command",
       "casesApplicable": 110,
       "total": 163,
-      "retained": 31,
-      "retentionPct": 19,
-      "casesPerfectRate": 19
+      "retained": 82,
+      "retentionPct": 50,
+      "casesPerfectRate": 56
     },
     "warning_type": {
       "label": "warning type",
       "casesApplicable": 59,
       "total": 502,
-      "retained": 25,
-      "retentionPct": 5,
-      "casesPerfectRate": 15
+      "retained": 161,
+      "retentionPct": 32,
+      "casesPerfectRate": 39
     },
     "root_cause": {
       "label": "root-cause context",
       "casesApplicable": 21,
       "total": 42,
-      "retained": 9,
-      "retentionPct": 21,
-      "casesPerfectRate": 38
+      "retained": 11,
+      "retentionPct": 26,
+      "casesPerfectRate": 48
     },
     "remediation": {
       "label": "actionable remediation clues",
       "casesApplicable": 97,
       "total": 16685,
-      "retained": 200,
-      "retentionPct": 1,
-      "casesPerfectRate": 27
+      "retained": 428,
+      "retentionPct": 3,
+      "casesPerfectRate": 45
     }
   },
   "failures": {
@@ -237,7 +238,7 @@
       "threshold": 50,
       "direction": "gte",
       "status": "supported",
-      "value": 97.5491962862801,
+      "value": 97.53081704861269,
       "text": "97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.",
       "reason": null,
       "sample": 300

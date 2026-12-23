@@ -1,7 +1,8 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-10-01T15:42:02.598Z
-slimout commit: 50f9a6eb6e5bccfcc88ae8f5151cbfc09ab4372d
+Generated: 2026-12-23T04:29:13.093Z
+slimout commit: 295e3762d1a564898c17623c96e36dbc36493a88
+runtime fingerprint: e4ab22c773f0c53d33ef1357bcb2a85a8635e16d7d047ff61698c2ae808e3d97
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Windows_NT 10.0.19045 x64
@@ -33,16 +34,16 @@ node: v24.19.0
 
 **Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT.** Reported in preference to compression %: a filter can shrink a string by 95% and still make the agent more expensive via retries, extra output tokens, or lost task success. The four adjustments below test whether the savings survive each of those failure modes.
 
-- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 30,803 input tokens vs raw 1,256,853; ratio 0.025).
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,034 input tokens vs raw 1,256,853; ratio 0.025).
   Compression is reported separately as a diagnostic, never as the headline.
-- Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
-- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 7.15ms vs raw 23ms (3.16×); reduction adjusted to 308.0%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
-- Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+- Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0645 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 0.66ms vs raw 11ms (16.88×); reduction adjusted to 1646.4%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
 
-- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 30,803 tokens)
+- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 31,034 tokens)
 
 > These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.
 
@@ -50,9 +51,9 @@ node: v24.19.0
 
 | Field | Retention | Cases with field |
 | --- | ---: | ---: |
-| filename | 29% | 678 |
-| path | 11% | 111 |
-| line number | 11% | 179 |
+| filename | 37% | 678 |
+| path | 18% | 111 |
+| line number | 12% | 179 |
 | column | 9% | 165 |
 | VS-style positional ref | 80% | 541 |
 | error type | 95% | 646 |
@@ -60,13 +61,13 @@ node: v24.19.0
 | expected value | 27% | 23 |
 | actual value | 7% | 13 |
 | relevant stack frame | 12% | 54 |
-| exit status | 88% | 21 |
-| command | 19% | 110 |
-| warning type | 5% | 59 |
-| root-cause context | 21% | 21 |
-| actionable remediation clues | 1% | 97 |
+| exit status | 100% | 21 |
+| command | 50% | 110 |
+| warning type | 32% | 59 |
+| root-cause context | 26% | 21 |
+| actionable remediation clues | 3% | 97 |
 
-> Failure-relevant field retention: error type 95%, failed test name 80%, exit status 88%. This does NOT meet the >= 95% gate on error_type, failed_test_name, exit_status (lowest 80%), so no such claim is made. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
+> Failure-relevant field retention: error type 95%, failed test name 80%, exit status 100%. This does NOT meet the >= 95% gate on error_type, failed_test_name, exit_status (lowest 80%), so no such claim is made. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
 
 ## Failure corpus (raw succeeds, SLIMOUT fails)
 
@@ -151,6 +152,16 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 1. **Critical-line retention on synthetic corpora**: not measured in this run (source absent)
 2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): measured 80, below the required >= 95
 
+## Risk-model calibration
+
+Shipped model: trained 2026-09-01T10:32:43.694Z, 27 positive / 1310 negative rows.
+
+| Metric | Value | Meaning |
+| --- | ---: | --- |
+| Holdout AUC | 1.000 | ranking only — not a probability |
+
+> This artifact predates calibration reporting. Re-run `node benchmark/train-risk-model.mjs --force` to attach Brier, ECE and a bootstrap interval; until then the AUC above cannot be interpreted as a probability.
+
 ## Engineering posture (gated in CI, not measured in this run)
 
 The following are properties of the test suite and CI matrix rather than numbers produced by this evidence run, so they are stated here instead of being reported as measurements.
@@ -173,3 +184,4 @@ The following are properties of the test suite and CI matrix rather than numbers
 - Fixtures were written by the same people as the parsers; adversarial corpus entries narrow but do not close that gap.
 - Retry detection is lexical and under-counts silent re-runs.
 - Latency figures measure filter time only, not end-to-end agent turns.
+- The risk model is trained on a few dozen positive events. A perfect AUC at that sample size cannot be distinguished from a lucky split, so the ranking metrics are reported with a bootstrap interval and calibration metrics rather than alone.

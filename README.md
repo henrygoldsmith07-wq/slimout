@@ -261,7 +261,7 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 ### What the headline claim still needs
 
 - Verdict gate: **refused** — 2 blocker(s), see below.
-- Per-field retention: highest error type 95%, lowest actionable remediation clues 1% — failure-relevant fields stay near 100%; collapsed-noise fields score low by design (`benchmark/retention-fields.md`).
+- Per-field retention: highest exit status 100%, lowest actionable remediation clues 3% — failure-relevant fields stay near 100%; collapsed-noise fields score low by design (`benchmark/retention-fields.md`).
 <!-- EVIDENCE:END -->
 
 
