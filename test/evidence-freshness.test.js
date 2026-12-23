@@ -19,6 +19,7 @@ const {
   artifactCommit,
   formatFreshnessReport,
   currentCommit,
+  clearGitCaches,
 } = require('../src/evidence-freshness');
 
 const { tempDir: mkTemp } = require('./helpers/tempdir');
@@ -334,5 +335,165 @@ test('every declared benchmark artifact generator stamps commit provenance', () 
 
 test('the repository itself reports a computable current commit', () => {
   assert.match(currentCommit(), /^[0-9a-f]{40}$/);
+});
+
+// --- Runtime fingerprint fallback -------------------------------------------
+//
+// A squash merge rewrites history, so the commit an artifact was generated
+// from can become unreachable even though the runtime tree it measured is
+// byte-for-byte identical to HEAD. The gate used to report that as "runtime
+// change could not be determined" forever, leaving main permanently red with
+// no way to fix it by regenerating (the regenerated artifact is squashed too).
+// The fingerprint lets the gate verify the runtime tree instead of the commit
+// graph, while still failing closed when no fingerprint was recorded.
+
+function scratchRepo() {
+  const cp = require('child_process');
+  const root = mkTemp('slimout-fingerprint-');
+  const run = (c) => cp.execSync(c, { cwd: root, stdio: 'ignore' });
+  run('git init -q');
+  run('git config user.email t@e.st');
+  run('git config user.name Test');
+  const commit = (msg) => {
+    run('git add -A');
+    run('git commit -qm "' + msg + '"');
+    clearGitCaches();
+    return cp.execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
+  };
+  const write = (rel, body) => {
+    const abs = path.join(root, rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, body);
+  };
+  return { root, run, commit, write };
+}
+
+test('runtimeFingerprint tracks runtime content, not docs or generated artifacts', () => {
+  const { runtimeFingerprint } = require('../src/evidence-freshness');
+  const { root, commit, write } = scratchRepo();
+  try {
+    write('src/a.js', 'v1');
+    write('README.md', 'docs v1');
+    const c1 = commit('base');
+    const fp1 = runtimeFingerprint(c1, root);
+    assert.match(fp1, /^[0-9a-f]{64}$/);
+
+    write('README.md', 'docs v2');
+    const c2 = commit('docs only');
+    assert.equal(runtimeFingerprint(c2, root), fp1, 'docs must not move the fingerprint');
+
+    write('benchmark/evidence.json', '{"generatedAt":"x"}');
+    const c3 = commit('generated artifact only');
+    assert.equal(runtimeFingerprint(c3, root), fp1, 'generated artifacts are excluded');
+
+    write('src/a.js', 'v2 behaviour change');
+    const c4 = commit('runtime change');
+    assert.notEqual(runtimeFingerprint(c4, root), fp1, 'runtime edits must move the fingerprint');
+
+    assert.equal(runtimeFingerprint('f'.repeat(40), root), null, 'unreachable commit has no fingerprint');
+    assert.equal(runtimeFingerprint('unknown', root), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('an unreachable provenance commit with a matching fingerprint is fresh', () => {
+  const { runtimeFingerprint } = require('../src/evidence-freshness');
+  const { root, commit, write } = scratchRepo();
+  try {
+    write('src/a.js', 'v1');
+    const c1 = commit('runtime');
+    const fp = runtimeFingerprint(c1, root);
+    // Simulate a squash merge: the recorded commit is gone from history.
+    write('benchmark/evidence.json', JSON.stringify({
+      provenance: { slimoutCommit: 'f'.repeat(40), runtimeFingerprint: fp },
+    }));
+    write('benchmark/evidence.md', `Generated: now\nslimout commit: ${'f'.repeat(40)}\nruntime fingerprint: ${fp}\n`);
+    commit('evidence');
+
+    const r = checkEvidenceFreshness({ root, only: 'evidence' });
+    assert.equal(r.stale.length, 0, 'identical runtime tree must not be stale');
+    assert.equal(r.fresh.length, 1);
+    assert.equal(r.fresh[0].basis, 'fingerprint');
+    assert.equal(r.ok, true);
+    assert.match(formatFreshnessReport(r), /verified by runtime fingerprint/);
+
+    const md = checkEvidenceFreshness({ root, only: 'evidence-doc' });
+    assert.equal(md.stale.length, 0, 'the markdown stamp must be verified the same way');
+    assert.equal(md.fresh[0].basis, 'fingerprint');
+    assert.equal(md.ok, true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('an unreachable provenance commit with a mismatched fingerprint is stale', () => {
+  const { runtimeFingerprint } = require('../src/evidence-freshness');
+  const { root, commit, write } = scratchRepo();
+  try {
+    write('src/a.js', 'v1');
+    const c1 = commit('runtime');
+    const fp = runtimeFingerprint(c1, root);
+    write('benchmark/evidence.json', JSON.stringify({
+      provenance: { slimoutCommit: 'f'.repeat(40), runtimeFingerprint: fp },
+    }));
+    commit('evidence');
+    write('src/a.js', 'v2 changed behaviour');
+    commit('runtime change');
+
+    const r = checkEvidenceFreshness({ root, only: 'evidence' });
+    assert.equal(r.stale.length, 1, 'a real runtime change must still invalidate evidence');
+    assert.equal(r.stale[0].basis, 'fingerprint');
+    assert.equal(r.stale[0].codeChanged, true);
+    assert.equal(r.ok, false);
+    assert.match(formatFreshnessReport(r), /fingerprint mismatch/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('an unreachable provenance commit with no fingerprint still fails closed', () => {
+  const { root, commit, write } = scratchRepo();
+  try {
+    write('src/a.js', 'v1');
+    commit('runtime');
+    write('benchmark/evidence.json', JSON.stringify({
+      provenance: { slimoutCommit: 'f'.repeat(40) },
+    }));
+    commit('evidence');
+
+    const r = checkEvidenceFreshness({ root, only: 'evidence' });
+    assert.equal(r.stale.length, 1, 'no fingerprint means cannot verify, never fresh');
+    assert.equal(r.stale[0].codeChanged, null);
+    assert.equal(r.stale[0].basis, 'commit');
+    assert.equal(r.ok, false);
+    assert.match(formatFreshnessReport(r), /could not be determined/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('artifactFingerprint reads the JSON and markdown stamps and tolerates junk', () => {
+  const { artifactFingerprint } = require('../src/evidence-freshness');
+  const fp = 'a'.repeat(64);
+  const root = fixtureRepo({
+    'benchmark/evidence.json': { provenance: { runtimeFingerprint: fp } },
+    'benchmark/evidence.md': `slimout commit: ${'b'.repeat(40)}\nruntime fingerprint: ${fp}\n`,
+    'benchmark/paired.json': { provenance: {} },
+    'benchmark/retention.json': 'not json',
+  });
+  assert.equal(artifactFingerprint('benchmark/evidence.json', root), fp);
+  assert.equal(artifactFingerprint('benchmark/evidence.md', root), fp);
+  assert.equal(artifactFingerprint('benchmark/paired.json', root), null);
+  assert.equal(artifactFingerprint('benchmark/retention.json', root), null);
+  assert.equal(artifactFingerprint('benchmark/missing.json', root), null);
+});
+
+test('collectProvenance stamps a runtime fingerprint alongside the commit', () => {
+  const { collectProvenance } = require('../src/provenance');
+  const prov = collectProvenance({ benchmarkName: 'test' });
+  assert.match(prov.slimoutCommit, /^[0-9a-f]{40}$/);
+  assert.match(prov.runtimeFingerprint, /^[0-9a-f]{64}$/,
+    'generated artifacts must carry the runtime fingerprint for the fallback');
 });
 
