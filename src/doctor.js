@@ -168,7 +168,9 @@ function checkEvidence(repoRoot) {
   try {
     const { checkEvidenceFreshness } = require('./evidence-freshness');
     verdict = checkEvidenceFreshness({ root: repoRoot, only: 'evidence' });
-  } catch {}
+  } catch (e) {
+    return { name: 'evidence', status: 'fail', detail: 'freshness check unavailable: ' + e.message };
+  }
   if (verdict && verdict.fresh.length) {
     const basis = verdict.fresh[0].basis === 'fingerprint' ? ', verified by runtime fingerprint' : '';
     return { name: 'evidence', status: 'ok', detail: 'slimout ' + pkg.version + ', evidence from ' + stamp + ' (current' + basis + ')' };

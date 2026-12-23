@@ -103,7 +103,7 @@ test('doctor warns when the evidence commit is unreachable and no fingerprint wa
   }
 });
 
-test('doctor reports current evidence when the recorded commit is HEAD', () => {
+test('doctor reports current evidence when the runtime tree is unchanged since generation', () => {
   const { root, commit, write } = scratchRepo();
   try {
     write('src/a.js', 'v1');
@@ -112,6 +112,25 @@ test('doctor reports current evidence when the recorded commit is HEAD', () => {
       provenance: { slimoutCommit: c1 },
     }));
     commit('evidence');
+
+    const row = evidenceRow(root);
+    assert.equal(row.status, 'ok');
+    assert.match(row.detail, /\(current\)/);
+  } finally {
+    clearGitCaches();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('doctor reports current evidence when the recorded commit is HEAD', () => {
+  const { root, commit, write } = scratchRepo();
+  try {
+    write('src/a.js', 'v1');
+    const head = commit('runtime');
+    // Stamped at HEAD and not yet committed: the recorded commit IS HEAD.
+    write('benchmark/evidence.json', JSON.stringify({
+      provenance: { slimoutCommit: head },
+    }));
 
     const row = evidenceRow(root);
     assert.equal(row.status, 'ok');
