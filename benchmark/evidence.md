@@ -1,12 +1,12 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-12-26T17:50:14.916Z
-slimout commit: ce50fa39314e0f353e83bc756b8fb7c5eb97a352
-runtime fingerprint: e2e87f90a20e47f9ec4421cf4880d40acd97192b3eee1f601000c404494cdb78
+Generated: 2026-12-24T01:20:55.422Z
+slimout commit: 96bfe1c89b5d401bcb50b1a3a3ad21507cd2950b
+runtime fingerprint: 4ad06dfdf51e14a878626936e52cdb9f8ac2e4be689cd5bbb4321d73aee0c2c1
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-operating system: Windows_NT 10.0.19045 x64
-node: v24.19.0
+operating system: Linux 6.8.0-1073-azure x64
+node: v24.22.2
 
 ## Corpus inventory (provenance-separated)
 
@@ -34,16 +34,16 @@ node: v24.19.0
 
 **Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT.** Reported in preference to compression %: a filter can shrink a string by 95% and still make the agent more expensive via retries, extra output tokens, or lost task success. The four adjustments below test whether the savings survive each of those failure modes.
 
-- **Primary — Net Agent Token Reduction: 97.3%** (SLIMOUT 25,108 input tokens vs raw 917,874; ratio 0.027).
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,034 input tokens vs raw 1,256,853; ratio 0.025).
   Compression is reported separately as a diagnostic, never as the headline.
-- Retry-adjusted: 892.8k tokens saved gross with no additional round trips.
-- Cost-adjusted: Priced at gpt-4o (default) rates: raw $2.2947 vs SLIMOUT $0.0628 — saved $2.2319 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 1.71ms vs raw 0.02ms (0.01×); reduction adjusted to 1.2%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
-- Success-adjusted: Savings counted only where both arms solved the task: 851.6k of 892.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+- Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0645 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 1.73ms vs raw 27ms (15.33×); reduction adjusted to 1495.4%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
 
-- Tool-token reduction across the run (diagnostic only): **97%** (917,874 → 25,108 tokens)
+- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 31,034 tokens)
 
 > These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.
 
@@ -145,7 +145,7 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 
 ## Claims currently supported
 
-1. **Net agent token reduction on synthetic corpora (tool-token proxy)** (n=300): 97.3% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
+1. **Net agent token reduction on synthetic corpora (tool-token proxy)** (n=300): 97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
 
 ## Claims NOT yet supported
 
