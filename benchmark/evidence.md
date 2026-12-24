@@ -1,8 +1,8 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-12-24T01:20:55.422Z
-slimout commit: 96bfe1c89b5d401bcb50b1a3a3ad21507cd2950b
-runtime fingerprint: 4ad06dfdf51e14a878626936e52cdb9f8ac2e4be689cd5bbb4321d73aee0c2c1
+Generated: 2026-12-24T01:41:14.254Z
+slimout commit: 48128945d1395dfdce94431ec26c633e235f0215
+runtime fingerprint: 74e3924ba9c5a0e065fad1666a6aabfc0944cbc80c6294468870b28de14842aa
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
 operating system: Linux 6.8.0-1073-azure x64
@@ -38,7 +38,7 @@ node: v24.22.2
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
 - Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0645 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 1.73ms vs raw 27ms (15.33×); reduction adjusted to 1495.4%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
+- Latency-adjusted: SLIMOUT averaged 1.52ms vs raw 23ms (15.21×); reduction adjusted to 1483.2%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
 - Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
