@@ -1,12 +1,12 @@
 # SLIMOUT evidence audit — what can actually be claimed
 
-Generated: 2026-12-27T11:40:52.006Z
-slimout commit: 6338b9b681e5e9d4d461c8b2bc124607eb782994
-runtime fingerprint: aa6ba9f955607ae60c681c25af73e3eff5ade987deb3c3f1449271e3a40feed3
+Generated: 2026-12-24T09:08:33.339Z
+slimout commit: cb76e58b050ca251b9b21ef0cf1fa3ce8d3ab3bd
+runtime fingerprint: 3e8d6c0ffb9edb448b38712d0fe9da51e276c323eaf88ef3357e50d5c7ad51b1
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-operating system: Windows_NT 10.0.19045 x64
-node: v24.19.0
+operating system: Linux 6.8.0-1073-azure x64
+node: v24.22.2
 
 ## Corpus inventory (provenance-separated)
 
@@ -34,16 +34,16 @@ node: v24.19.0
 
 **Net Agent Token Reduction = Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT.** Reported in preference to compression %: a filter can shrink a string by 95% and still make the agent more expensive via retries, extra output tokens, or lost task success. The four adjustments below test whether the savings survive each of those failure modes.
 
-- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,034 input tokens vs raw 1,256,853; ratio 0.025).
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,009 input tokens vs raw 1,256,853; ratio 0.025).
   Compression is reported separately as a diagnostic, never as the headline.
 - Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
-- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0645 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 1.23ms vs raw 22ms (18.01×); reduction adjusted to 1756.4%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
-- Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0775 — saved $3.0646 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 0.54ms vs raw 5.78ms (10.77×); reduction adjusted to 1050.1%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.5k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope: this section measures tool-result tokens (a paired proxy for whole-run input). True end-to-end input tokens, provider costs and wall clock are recorded per-run by the external-eval harness; until that runs at scale, no end-to-end net figure is claimed.
 
-- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 31,034 tokens)
+- Tool-token reduction across the run (diagnostic only): **98%** (1,256,853 → 31,009 tokens)
 
 > These are needle-retention results on generated output shaped like real tool output. They demonstrate the parsers do not lose fix-critical lines at scale — they are NOT task success by a live model on a real repository.
 
@@ -52,12 +52,12 @@ node: v24.19.0
 | Field | Retention | Cases with field |
 | --- | ---: | ---: |
 | filename | 37% | 678 |
-| path | 18% | 111 |
+| path | 19% | 111 |
 | line number | 12% | 179 |
 | column | 9% | 165 |
 | VS-style positional ref | 80% | 541 |
 | error type | 95% | 646 |
-| failed test name | 80% | 16 |
+| failed test name | 100% | 16 |
 | expected value | 27% | 23 |
 | actual value | 7% | 13 |
 | relevant stack frame | 12% | 54 |
@@ -67,7 +67,7 @@ node: v24.19.0
 | root-cause context | 26% | 21 |
 | actionable remediation clues | 3% | 97 |
 
-> Failure-relevant field retention: error type 95%, failed test name 80%, exit status 100%. This does NOT meet the >= 95% gate on error_type, failed_test_name, exit_status (lowest 80%), so no such claim is made. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
+> Failure-relevant field retention: error type 95%, failed test name 100%, exit status 100%. All of error_type, failed_test_name, exit_status clear the >= 95% gate. Filename/line/stack percentages are lower because passing-noise filenames and internal frames are intentionally collapsed - see `benchmark/retention-fields.md` for the per-parser breakdown.
 
 ## Failure corpus (raw succeeds, SLIMOUT fails)
 
@@ -146,11 +146,11 @@ Required sample: About 248 paired cases are needed to show equivalence within ±
 ## Claims currently supported
 
 1. **Net agent token reduction on synthetic corpora (tool-token proxy)** (n=300): 97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.
+2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): all three failure-relevant fields retain at least 95% of their occurrences across the labeled corpus (error type 95%, failed test name 100%, exit status 100%).
 
 ## Claims NOT yet supported
 
 1. **Critical-line retention on synthetic corpora**: not measured in this run (source absent)
-2. **Failure-relevant field retention (error_type, failed_test_name, exit_status)** (n=646): measured 80, below the required >= 95
 
 ## Risk-model calibration
 
