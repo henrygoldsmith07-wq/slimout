@@ -1,4 +1,5 @@
 'use strict';
+const { splitLines } = require('./util');
 const name = 'mypy';
 const MAX_LINES = 60;
 const rules = [
@@ -9,7 +10,7 @@ const rules = [
 ];
 function filter(output, exitCode, opts={}) {
   const maxLines = opts.maxLines ?? MAX_LINES;
-  const lines = output.split('\n').filter(l=>l.length>0);
+  const lines = splitLines(output);
   if (exitCode===0) {
     const summary = lines.find(l => /Success: no issues|Found \d+ error/i.test(l));
     const emitted = summary ? summary.trim() : `✓ mypy — no issues (${lines.length} lines suppressed)`;

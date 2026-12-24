@@ -1,4 +1,5 @@
 'use strict';
+const { splitLines } = require('./util');
 
 /**
  * Next.js build parser.
@@ -21,7 +22,7 @@ const rules = [
 
 function filter(output, exitCode, opts = {}) {
   const maxLines = opts.maxLines ?? 60;
-  const lines = output.split('\n').filter((l) => l.length > 0);
+  const lines = splitLines(output);
   if (exitCode === 0) {
     const kept = lines.filter((l) => NEXT_SUCCESS_RE.test(l) || NEXT_SUMMARY_RE.test(l));
     const emitted = kept.length ? kept.join('\n') : `✓ next build — succeeded (${lines.length} lines suppressed)`;

@@ -1,4 +1,5 @@
 'use strict';
+const { splitLines } = require('./util');
 const name = 'gha';
 const MAX_LINES = 60;
 const rules = [
@@ -10,7 +11,7 @@ const rules = [
 ];
 function filter(output, exitCode, opts={}) {
   const maxLines = opts.maxLines ?? MAX_LINES;
-  const lines = output.split('\n').filter(l=>l.length>0);
+  const lines = splitLines(output);
   if (exitCode===0) {
     const summary = lines.filter(l => /::group::|passed|completed/i.test(l)).slice(-3);
     const emitted = summary.length ? summary.join('\n') : `✓ actions — passed (${lines.length} lines suppressed)`;
