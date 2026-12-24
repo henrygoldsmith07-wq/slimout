@@ -46,13 +46,41 @@ const ARTIFACTS = [
   { file: 'benchmark/agent-solve.json', strict: false, name: 'agent-solve', command: 'node benchmark/agent-solve.js --write' },
 ];
 
+// Generated documents and data that are not release-gated artifacts but are
+// still written by a benchmark generator: the markdown/HTML reports and the
+// JSON siblings of the artifacts above. They are DATA too. Regenerating
+// paired.md, dashboard.html or results.md cannot change what a measurement
+// says, so they must not count as a runtime change or enter the runtime
+// fingerprint. Leaving them out made every regeneration of a generated doc
+// look like a code change and forced an extra evidence commit after it.
+const GENERATED_OUTPUT_FILES = [
+  'benchmark/agent-live.md',
+  'benchmark/agent-solve.md',
+  'benchmark/competitor.md',
+  'benchmark/dashboard.html',
+  'benchmark/detection.md',
+  'benchmark/families.json',
+  'benchmark/families.md',
+  'benchmark/forensics.md',
+  'benchmark/levels.md',
+  'benchmark/mem.json',
+  'benchmark/mem.md',
+  'benchmark/paired.md',
+  'benchmark/results.md',
+  'benchmark/retention-fields.md',
+  'benchmark/retention.md',
+  'benchmark/sizing.json',
+  'benchmark/sizing.md',
+  'benchmark/thresholds.md',
+];
+
 // Every generated artifact file. A regenerated artifact commit moves several
 // files under benchmark/ at once; if each artifact saw its siblings' new
 // versions as "runtime changes" the gate could never converge (this repo's
 // strict gate stayed red for exactly that reason). Generated DATA cannot
 // change what a measurement says — only the generator code can, and code is
 // not in this set.
-const GENERATED_ARTIFACT_FILES = new Set(ARTIFACTS.map((a) => a.file));
+const GENERATED_ARTIFACT_FILES = new Set([...ARTIFACTS.map((a) => a.file), ...GENERATED_OUTPUT_FILES]);
 
 function currentCommit(root = REPO_ROOT) {
   try {
@@ -387,7 +415,7 @@ function formatFreshnessReport(result) {
 }
 
 module.exports = {
-  ARTIFACTS, CODE_PREFIXES, currentCommit, artifactCommit, changedPaths, runtimeChanged,
+  ARTIFACTS, GENERATED_ARTIFACT_FILES, CODE_PREFIXES, currentCommit, artifactCommit, changedPaths, runtimeChanged,
   runtimeFingerprint, artifactFingerprint,
   isRuntimePath, clearGitCaches,
   checkEvidenceFreshness, formatFreshnessReport, short,
