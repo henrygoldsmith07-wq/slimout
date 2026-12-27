@@ -203,26 +203,22 @@ test('compression is linear enough not to blow up on large output', () => {
 test('subject-fact extraction is not quadratic in token length', () => {
   // FILE_LOC_RE's lazy prefix scanned every prefix of a long token looking for
   // a dot: a 60-char token with no dot cost ~1800 steps per line, and a 2k-line
-  // success log spent 106ms inside that one regex. Guard the shape: 4x the
-  // token length must not cost ~16x the time.
+  // success log spent 106ms inside that one regex. The old code took 326ms on
+  // 600 x 400-char tokens; the guarded version takes ~1ms. Gate the absolute
+  // cost with a wide budget: an order-of-magnitude regression fails hard, and a
+  // slow or loaded runner (where 1ms becomes 10ms) still passes. A ratio gate
+  // was tried first and flaked on the Node 18 Windows runner because the small
+  // input is sub-millisecond there.
   const { collectSubjectFacts } = require('../src/subject');
-  const log = (tokenLen) => Array.from({ length: 600 }, (_, i) => 'line ' + String(i).padStart(4, '0') + ' — ' + 'x'.repeat(tokenLen)).join('\n');
-  const small = log(100);
-  const large = log(400);
-  collectSubjectFacts(small); // warm
-  const bestMs = (fn) => {
-    let best = Infinity;
-    for (let i = 0; i < 5; i++) {
-      const t = process.hrtime.bigint();
-      fn();
-      best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6);
-    }
-    return best;
-  };
-  const a = bestMs(() => collectSubjectFacts(small));
-  const b = bestMs(() => collectSubjectFacts(large));
-  const ratio = b / Math.max(a, 0.05);
-  assert.ok(ratio < 10,
-    '4x the token length took ' + ratio.toFixed(1) + 'x the time in collectSubjectFacts'
-    + ' (budget 10x; ' + a.toFixed(1) + 'ms -> ' + b.toFixed(1) + 'ms)');
+  const large = Array.from({ length: 600 }, (_, i) => 'line ' + String(i).padStart(4, '0') + ' — ' + 'x'.repeat(400)).join('\n');
+  collectSubjectFacts(large); // warm
+  let best = Infinity;
+  for (let i = 0; i < 5; i++) {
+    const t = process.hrtime.bigint();
+    collectSubjectFacts(large);
+    best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6);
+  }
+  assert.ok(best < 100,
+    'collectSubjectFacts on 600 x 400-char tokens took ' + best.toFixed(1) + 'ms'
+    + ' (budget 100ms; the quadratic scan took 326ms)');
 });
