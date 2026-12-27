@@ -336,21 +336,38 @@ function formatFreshnessReport(result) {
       : '';
     lines.push(`  current  (${result.fresh.length}): ${result.fresh.map((f) => f.name).join(', ')}${note}`);
   }
-  for (const s of result.stale) {
-    const tag = s.strict ? 'STALE  ' : 'stale  ';
+  // Release-critical artifacts are listed one per line with the reason and the
+  // regeneration command. Non-critical artifacts are refreshed on their own
+  // schedule, so listing each one on every run buried the strict signal under
+  // a wall of "runtime changed" noise; they collapse into one summary line.
+  const strictStale = result.stale.filter((s) => s.strict);
+  const optionalStale = result.stale.filter((s) => !s.strict);
+  for (const s of strictStale) {
     const why = s.codeChanged === true
       ? (s.basis === 'fingerprint' ? 'runtime changed since it was generated (fingerprint mismatch)' : 'runtime changed since it was generated')
       : s.codeChanged === false ? 'commits differ but runtime unchanged'
       : 'runtime change could not be determined';
-    lines.push(`  ${tag}${s.name.padEnd(18)} generated at ${short(s.evidenceCommit)} (${s.file}) — ${why}`);
+    lines.push(`  STALE  ${s.name.padEnd(18)} generated at ${short(s.evidenceCommit)} (${s.file}) — ${why}`);
   }
-  for (const m of result.missing) {
+  if (optionalStale.length) {
+    lines.push(`  stale (non-critical, ${optionalStale.length}): ${optionalStale.map((s) => s.name).join(', ')} — refreshed on their own schedule; not release-gated`);
+  }
+  const strictMissing = result.missing.filter((m) => m.strict);
+  const optionalMissing = result.missing.filter((m) => !m.strict);
+  for (const m of strictMissing) {
     lines.push(`  absent  ${m.name.padEnd(18)} ${m.file}`);
   }
-  if (result.unattributed && result.unattributed.length) {
-    for (const u of result.unattributed) {
-      lines.push(`  NO-PROV ${u.name.padEnd(18)} ${u.file} (records no commit — cannot be verified)`);
-    }
+  if (optionalMissing.length) {
+    lines.push(`  absent (non-critical, ${optionalMissing.length}): ${optionalMissing.map((m) => m.name).join(', ')}`);
+  }
+  const unattributed = result.unattributed || [];
+  const strictUnattributed = unattributed.filter((u) => u.strict);
+  const optionalUnattributed = unattributed.filter((u) => !u.strict);
+  for (const u of strictUnattributed) {
+    lines.push(`  NO-PROV ${u.name.padEnd(18)} ${u.file} (records no commit — cannot be verified)`);
+  }
+  if (optionalUnattributed.length) {
+    lines.push(`  NO-PROV (non-critical, ${optionalUnattributed.length}): ${optionalUnattributed.map((u) => u.name).join(', ')} (records no commit — cannot be verified)`);
   }
   if (result.ok) {
     lines.push('  OK: no release-critical evidence is out of date.');

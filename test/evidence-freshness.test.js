@@ -211,6 +211,44 @@ test('non-critical staleness is reported but does not fail the gate by default',
   assert.equal(r.ok, true, 'non-critical staleness is a warning, not a blocker');
 });
 
+test('non-critical artifacts are summarised in one line instead of one line each', () => {
+  // Nine non-strict artifacts are refreshed on their own schedule, so every
+  // run used to print nine "runtime changed" lines that buried the strict
+  // signal. They must collapse into one summary line while strict artifacts
+  // keep their per-artifact detail.
+  const root = fixtureRepo({
+    'benchmark/paired.json': { provenance: { slimoutCommit: 'c'.repeat(40) } },
+    'benchmark/levels.json': { provenance: { slimoutCommit: 'c'.repeat(40) } },
+    'benchmark/retention.json': { provenance: { slimoutCommit: 'c'.repeat(40) } },
+    'benchmark/competitor.json': { generatedAt: 'x' },
+  });
+  const r = checkEvidenceFreshness({ root, commit: 'a'.repeat(40) });
+  assert.equal(r.ok, true, 'non-critical staleness must not fail the gate');
+  const text = formatFreshnessReport(r);
+  const staleLines = text.split('\n').filter((line) => /stale/i.test(line));
+  assert.equal(staleLines.length, 1, 'non-critical stale artifacts must collapse into one line');
+  assert.match(staleLines[0], /non-critical, 3/);
+  assert.match(staleLines[0], /paired, levels, retention/);
+  const noProvLines = text.split('\n').filter((line) => /NO-PROV/.test(line));
+  assert.equal(noProvLines.length, 1, 'non-critical unattributed artifacts must collapse into one line');
+  assert.match(noProvLines[0], /competitor/);
+});
+
+test('strict artifacts keep per-artifact detail and still fail the gate', () => {
+  const root = fixtureRepo({
+    'benchmark/evidence.json': { provenance: { slimoutCommit: 'd'.repeat(40) } },
+    'benchmark/paired.json': { provenance: { slimoutCommit: 'c'.repeat(40) } },
+  });
+  const r = checkEvidenceFreshness({ root, commit: 'a'.repeat(40) });
+  assert.equal(r.ok, false, 'strict staleness must still fail the gate');
+  const text = formatFreshnessReport(r);
+  const strictLines = text.split('\n').filter((line) => /STALE/.test(line));
+  assert.equal(strictLines.length, 1, 'only the strict artifact gets a STALE line');
+  assert.match(strictLines[0], /evidence/);
+  assert.match(strictLines[0], /ddddddd/);
+  assert.match(text, /stale \(non-critical, 1\): paired/);
+});
+
 test('an artifact with no recorded provenance is reported separately, never as fresh', () => {
   // "Unparseable" and "records no commit" must both be visible, and neither
   // may read like "nothing to check".
