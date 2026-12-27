@@ -252,3 +252,34 @@ test('state-row recognition does not swallow diagnostics or prose', () => {
   // Ordinary prose with a state word is untouched (no colon-separated path).
   assert.equal(collectSubjectFacts('we modified the parser to be faster today').size, 0);
 });
+test('every changed line in a diff keeps its file location', () => {
+  // FILE_LOC_RE is global, and the diff branch used exec() on it: a match left
+  // lastIndex set, so the NEXT line's exec started mid-string and every other
+  // changed line lost its location fact.
+  const facts = collectSubjectFacts([
+    'diff --git a/src/a.ts b/src/a.ts',
+    '@@ -1,3 +1,3 @@',
+    '+ const x = require("./src/alpha.ts");',
+    '+ const y = require("./src/beta.ts");',
+    '+ const z = require("./src/gamma.ts");',
+  ].join('\n'));
+  const locs = [...facts.keys()].filter((k) => k.startsWith('location')).map((k) => k.split('\u001f')[1]);
+  for (const p of ['./src/alpha.ts', './src/beta.ts', './src/gamma.ts']) {
+    assert.ok(locs.includes(p), p + ' must be a location fact (got ' + JSON.stringify(locs) + ')');
+  }
+});
+
+test('collectSubjectFactsFromLines matches collectSubjectFacts on the joined text', () => {
+  const { collectSubjectFactsFromLines } = require('../src/subject.js');
+  const lines = [
+    'diff --git a/src/a.ts b/src/a.ts',
+    '@@ -1 +1 @@',
+    '- old src/a.ts:1',
+    '+ new src/a.ts:2',
+    'Error: boom at src/b.ts:3',
+    '  "name": "app-17"',
+  ];
+  const fromText = [...collectSubjectFacts(lines.join('\n')).entries()].sort();
+  const fromLines = [...collectSubjectFactsFromLines(lines).entries()].sort();
+  assert.deepEqual(fromLines, fromText);
+});

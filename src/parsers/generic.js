@@ -88,8 +88,8 @@ function successSummary(lines, opts) {
   const budget = Math.max(0, maxLines - headN - tailN);
   let informative = middle.slice(0, budget);
   try {
-    const { collectSubjectFacts, SOFT_CATEGORIES } = require('../subject');
-    const facts = collectSubjectFacts(middle.join('\n'));
+    const { collectSubjectFactsFromLines, SOFT_CATEGORIES } = require('../subject');
+    const facts = collectSubjectFactsFromLines(middle);
     const hardValues = [];
     for (const [key, cat] of facts) {
       if (!SOFT_CATEGORIES.has(cat)) hardValues.push(key.slice(cat.length + 1));
