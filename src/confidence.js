@@ -49,36 +49,26 @@ function emittedSet(emittedText) {
   return new Set(String(emittedText == null ? '' : emittedText).split('\n').map((l) => l.trim()));
 }
 
-function criticalCoverage(rawText, emittedText, k = TOP_K) {
+function criticalCoverage(rawText, emittedText, k = TOP_K, ranked) {
   const have = emittedSet(emittedText);
-  const top = topCriticalLines(rawText, k);
+  const top = (ranked || rankedLines(rawText)).slice(0, k);
   if (!top.length) return 1;
   let found = 0;
   for (const c of top) if (have.has(c.line.trim())) found++;
   return found / top.length;
 }
 
-function fieldRetention(rawText, emittedText) {
+function fieldRetention(rawText, emittedText, scored) {
   const raw = String(rawText == null ? '' : rawText);
   const emitted = String(emittedText == null ? '' : emittedText);
-  let fields;
-  try {
-    fields = extractAllFields(raw);
-  } catch {
-    return 1;
-  }
   // Only fields that appear on semantically critical lines are worth counting.
   // A filename inside a ✓ passing-noise line is not information an agent needs
   // back — counting it made every large, well-parsed log look untrustworthy
   // and drowned the ladder in false conservatism. Failure-relevant retention
   // is the quantity the retention benchmarks grade, so measure that here too.
-  let candidates = [];
-  for (const id of CRITICAL_FIELD_IDS) {
-    const arr = fields[id];
-    if (Array.isArray(arr)) candidates.push(...arr);
-  }
-  if (!candidates.length) return 1;
-  const criticalLines = raw.split('\n').filter((line) => scoreLine(line) >= FIELD_LINE_MIN_SCORE);
+  const criticalLines = scored
+    ? scored.filter((r) => r.score >= FIELD_LINE_MIN_SCORE).map((r) => r.line)
+    : raw.split('\n').filter((line) => scoreLine(line) >= FIELD_LINE_MIN_SCORE);
   // Which candidate values actually occur on a critical-grade line.
   //
   // Asked as `unique.filter((v) => criticalLines.some((l) => l.includes(v)))`
@@ -102,9 +92,24 @@ function fieldRetention(rawText, emittedText) {
   // If the extractor recognises nothing in the critical lines, fall back to
   // the direct scan: a parser that understands no field syntax must not be
   // reported as having retained everything.
-  const relevant = onCriticalSet.size
-    ? [...onCriticalSet]
-    : [...new Set(candidates)].filter((v) => criticalBlob.includes(v));
+  let relevant;
+  if (onCriticalSet.size) {
+    relevant = [...onCriticalSet];
+  } else {
+    // Nothing recognisable in the critical lines, so fall back to a direct scan
+    // of the whole document. Only this branch needs every field in the raw
+    // text; running that extractor unconditionally put a full regex pass over
+    // the document in front of every confidence computation, and the profile
+    // attributed 24% of the whole pipeline to it.
+    let fields = {};
+    try { fields = extractAllFields(raw); } catch { fields = {}; }
+    const candidates = [];
+    for (const id of CRITICAL_FIELD_IDS) {
+      const arr = fields[id];
+      if (Array.isArray(arr)) candidates.push(...arr);
+    }
+    relevant = [...new Set(candidates)].filter((v) => criticalBlob.includes(v));
+  }
   if (!relevant.length) return 1;
   let kept = 0;
   for (const v of relevant) if (emitted.includes(v)) kept++;
@@ -112,8 +117,12 @@ function fieldRetention(rawText, emittedText) {
 }
 
 function computeConfidence({ rawText, emittedText, topK } = {}) {
-  const cov = criticalCoverage(rawText, emittedText, topK || TOP_K);
-  const ret = fieldRetention(rawText, emittedText);
+  // One scored pass over the document feeds coverage, retention and the
+  // measurable flag; scoring the same lines three times cost the rest of the
+  // confidence stage.
+  const ranked = rankedLines(rawText);
+  const cov = criticalCoverage(rawText, emittedText, topK || TOP_K, ranked);
+  const ret = fieldRetention(rawText, emittedText, ranked);
   // A confidence number is only evidence if it had something to measure.
   //
   // `criticalCoverage` scores the top-K highest-priority raw lines, and
@@ -134,7 +143,6 @@ function computeConfidence({ rawText, emittedText, topK } = {}) {
   // altering its meaning would silently invalidate the artifact every adaptive
   // decision rests on. The flag is reported alongside so a reader can tell a
   // measured 1.00 from an empty one.
-  const ranked = rankedLines(rawText);
   return {
     confidence: (cov + ret) / 2,
     measurable: ranked.length > 0,
