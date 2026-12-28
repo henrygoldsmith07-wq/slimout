@@ -73,6 +73,9 @@ const PATHISH_RE = /(?:^|[\s'"(])((?:\.{1,2}\/|\/)?(?:[\w.-]+\/)+[\w.-]+)\b/g;
 // Diff change lines. `+++`/`---` are file headers, not changes.
 const DIFF_CHANGE_RE = /^([ \t]*)([-+])[ \t]?(?!\+\+|--)/;
 
+// One multiline test over the whole block replaces a per-line regex loop.
+const DIFF_MARKER_RE = /^(?:diff --git|index [0-9a-f]{7,}|@@ )/m;
+
 // Diagnostic rows: the wording varies per tool, so match the shape rather than
 // a closed list of tool names.
 const FINDING_RE = /\b(?:error|errors|warning|warnings|fatal|panic|exception|failure|failed|denied|refused|timeout|timed out|not found|missing|deprecated|notice|info|violation|conflict)\b\s*(?::|\[|-)?/i;
@@ -183,18 +186,13 @@ function addFact(map, category, value) {
  * @param {string} text
  * @returns {Map<string,string>} fact key -> category
  */
-function collectSubjectFacts(text) {
+function collectSubjectFactsFromLines(lines, text) {
   const facts = new Map();
-  if (!text) return facts;
-  const lines = String(text).split('\n');
-
-  let hasDiffMarker = false;
-  for (const l of lines) {
-    if (/^(?:diff --git|index [0-9a-f]{7,}|@@ )/m.test(l)) { hasDiffMarker = true; break; }
-  }
+  if (!lines || !lines.length) return facts;
+  const hasDiffMarker = DIFF_MARKER_RE.test(text == null ? lines.join('\n') : text);
 
   for (const rawLine of lines) {
-    const line = rawLine.replace(/\r$/, '');
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
     if (!line.trim()) continue;
 
     // ---- structured record identity: `"key": "value"` ----------------------
@@ -212,7 +210,7 @@ function collectSubjectFacts(text) {
     // Only IDENTITY keys count. A `message` is prose and a `count` is a quantity;
     // neither names a thing, and treating them as facts would turn every log
     // line into a hard fact and make the veto fire on correct compression.
-    const rec = STRUCTURED_IDENTITY_RE.exec(line);
+    const rec = line.includes('"') ? STRUCTURED_IDENTITY_RE.exec(line) : null;
     if (rec) {
       // The fact is the VALUE, not `key=value`. Retention is measured by looking
       // for the fact in the emitted text, and `"name": "app-0"` does not contain
@@ -239,7 +237,10 @@ function collectSubjectFacts(text) {
       // category so `+x` and `-x` remain distinct facts.
       addFact(facts, m[2] === '+' ? 'change+' : 'change-', line.slice(m[0].length).trim());
       // The file a change belongs to is itself a fact.
-      const loc = FILE_LOC_RE.exec(line);
+      // match(), not exec(): FILE_LOC_RE is global, so exec() leaves lastIndex
+      // set and the NEXT line's exec starts mid-string - every other diff line
+      // lost its location. match() resets lastIndex and returns every hit.
+      const loc = line.includes('.') ? line.match(FILE_LOC_RE) : null;
       if (loc) addFact(facts, 'location', loc[0]);
       continue;
     }
@@ -273,7 +274,7 @@ function collectSubjectFacts(text) {
     // location separately) rather than being swallowed as a bare reference.
     if (FINDING_RE.test(line)) {
       addFact(facts, 'finding', line.trim());
-      for (const loc of line.match(FILE_LOC_RE) || []) addFact(facts, 'location', loc);
+      if (line.includes('.')) for (const loc of line.match(FILE_LOC_RE) || []) addFact(facts, 'location', loc);
       continue;
     }
 
@@ -311,12 +312,12 @@ function collectSubjectFacts(text) {
     const stateRow = STATE_LABEL_RE.exec(line);
     if (stateRow) {
       addFact(facts, 'entry', stateRow[1]);
-      for (const loc of line.match(FILE_LOC_RE) || []) addFact(facts, 'location', loc);
+      if (line.includes('.')) for (const loc of line.match(FILE_LOC_RE) || []) addFact(facts, 'location', loc);
       continue;
     }
 
     // ---- explicit file locations ------------------------------------------
-    const locs = line.match(FILE_LOC_RE);
+    const locs = line.includes('.') ? line.match(FILE_LOC_RE) : null;
     if (locs && locs.length) {
       for (const loc of locs) addFact(facts, 'location', loc);
       // A stack frame or bare reference: the line's own text matters too.
@@ -348,11 +349,19 @@ function collectSubjectFacts(text) {
     }
 
     // ---- path-ish tokens --------------------------------------------------
-    for (const pm of line.matchAll(PATHISH_RE)) {
-      if (pm[1] && pm[1].length > 2) addFact(facts, 'location', pm[1]);
+    if (line.includes('/')) {
+      for (const pm of line.matchAll(PATHISH_RE)) {
+        if (pm[1] && pm[1].length > 2) addFact(facts, 'location', pm[1]);
+      }
     }
   }
   return facts;
+}
+
+function collectSubjectFacts(text) {
+  if (!text) return new Map();
+  const s = String(text);
+  return collectSubjectFactsFromLines(s.split('\n'), s);
 }
 
 // A compressor that drops things may SAY that it dropped them. That is the
@@ -518,7 +527,7 @@ module.exports = {
   MAX_FACTS,
   DEFAULT_SUBJECT_FLOOR,
   SOFT_CATEGORIES,
-  collectSubjectFacts,
+  collectSubjectFacts, collectSubjectFactsFromLines,
   subjectRetention,
   subjectVetoed,
 };

@@ -200,3 +200,25 @@ test('compression is linear enough not to blow up on large output', () => {
   assert.ok(ratio < 40,
     '8x the input took ' + ratio.toFixed(1) + 'x the time (budget 40x)');
 });
+test('subject-fact extraction is not quadratic in token length', () => {
+  // FILE_LOC_RE's lazy prefix scanned every prefix of a long token looking for
+  // a dot: a 60-char token with no dot cost ~1800 steps per line, and a 2k-line
+  // success log spent 106ms inside that one regex. The old code took 326ms on
+  // 600 x 400-char tokens; the guarded version takes ~1ms. Gate the absolute
+  // cost with a wide budget: an order-of-magnitude regression fails hard, and a
+  // slow or loaded runner (where 1ms becomes 10ms) still passes. A ratio gate
+  // was tried first and flaked on the Node 18 Windows runner because the small
+  // input is sub-millisecond there.
+  const { collectSubjectFacts } = require('../src/subject');
+  const large = Array.from({ length: 600 }, (_, i) => 'line ' + String(i).padStart(4, '0') + ' — ' + 'x'.repeat(400)).join('\n');
+  collectSubjectFacts(large); // warm
+  let best = Infinity;
+  for (let i = 0; i < 5; i++) {
+    const t = process.hrtime.bigint();
+    collectSubjectFacts(large);
+    best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6);
+  }
+  assert.ok(best < 100,
+    'collectSubjectFacts on 600 x 400-char tokens took ' + best.toFixed(1) + 'ms'
+    + ' (budget 100ms; the quadratic scan took 326ms)');
+});
