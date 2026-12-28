@@ -23,7 +23,12 @@ function ensureSlimoutDir(dir) {
 
 const STATS_LOCK_NAME = '.stats.lock';
 const STATS_LOCK_STALE_MS = 30_000;
-const STATS_LOCK_TIMEOUT_MS = 1_000;
+// Contention on a loaded Windows runner: 12 parallel slims adding to the same
+// stats file took up to 14s end to end and two of them exceeded a 5s budget,
+// so `record()` gave up and silently dropped the sample (10 of 12 recorded).
+// A lock holder does a read-modify-write (a few ms), so a long budget only
+// ever applies when many processes really are queued, and it stops the loss.
+const STATS_LOCK_TIMEOUT_MS = 15_000;
 
 function sleepSync(ms) {
   try {
@@ -50,7 +55,13 @@ function acquireStatsLock(cwd, timeoutMs = STATS_LOCK_TIMEOUT_MS) {
         },
       };
     } catch (e) {
-      if (!e || e.code !== 'EEXIST') return null;
+      // Windows reports a lock directory that another process is releasing as
+      // EPERM/EACCES/ENOENT/EBUSY, not EEXIST. Treat all of those as contention
+      // and keep waiting until the deadline instead of dropping the sample on
+      // the first try — the 12-parallel-process test lost one exactly this way.
+      const code = e && e.code;
+      const contention = code === 'EEXIST' || code === 'EPERM' || code === 'EACCES' || code === 'ENOENT' || code === 'EBUSY';
+      if (!contention) return null;
       try {
         const stat = fs.statSync(lockPath);
         if (Date.now() - stat.mtimeMs > STATS_LOCK_STALE_MS) {
@@ -61,7 +72,9 @@ function acquireStatsLock(cwd, timeoutMs = STATS_LOCK_TIMEOUT_MS) {
         continue;
       }
       if (Date.now() >= deadline) return null;
-      sleepSync(5);
+      // Jittered back-off: 12 waiters waking on the same 5ms tick convoy into
+      // the next acquisition round and starve the process that just released.
+      sleepSync(5 + Math.floor(Math.random() * 10));
     }
   }
 }
