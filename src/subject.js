@@ -358,10 +358,22 @@ function collectSubjectFactsFromLines(lines, text) {
   return facts;
 }
 
+// A single compress() asks for subject retention several times over the same
+// raw text (the expansion guard, the fallback guard, the report). Extraction
+// is the expensive half of that, so the last result is kept and reused when
+// the same text is measured again. One entry only: measuring a different
+// document releases the previous text and its facts.
+let lastSubjectText = null;
+let lastSubjectFacts = null;
+
 function collectSubjectFacts(text) {
   if (!text) return new Map();
   const s = String(text);
-  return collectSubjectFactsFromLines(s.split('\n'), s);
+  if (s === lastSubjectText) return lastSubjectFacts;
+  const facts = collectSubjectFactsFromLines(s.split('\n'), s);
+  lastSubjectText = s;
+  lastSubjectFacts = facts;
+  return facts;
 }
 
 // A compressor that drops things may SAY that it dropped them. That is the
