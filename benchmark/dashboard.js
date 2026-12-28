@@ -493,16 +493,16 @@ function renderHtml(data) {
     const p = d.paired;
     const s = p.stats || {};
     const eq = p.equivalence;
-    out.push(`<p class="sub">${fmtInt(p.count)} tasks, level ${escapeHtml(p.level || 'default')}${p.seed != null ? `, seed ${fmtInt(p.seed)}` : ''} &mdash; both arms attempt every task; only discordant pairs carry signal.</p>`);
+    out.push(`<p class="sub">${fmtInt(p.count)} tasks, level ${escapeHtml(p.level || 'default')}${p.seed != null ? `, seed ${fmtInt(p.seed)}` : ''}.</p>`);
     out.push('<table><thead><tr><th>Arm</th><th class="n">Tasks</th><th class="n">Success rate</th><th>Wilson 95% CI</th></tr></thead><tbody>');
     out.push(`<tr><td>Raw tool output</td><td class="n">${fmtInt(s.total)}</td><td class="n">${fmtRate(s.rawSuccessRate)}</td><td>${fmtCi(p.wilson && p.wilson.raw)}</td></tr>`);
     out.push(`<tr><td>SLIMOUT-filtered output</td><td class="n">${fmtInt(s.total)}</td><td class="n">${fmtRate(s.slimoutSuccessRate)}</td><td>${fmtCi(p.wilson && p.wilson.slimout)}</td></tr>`);
     out.push('</tbody></table>');
     if (eq) {
       const verdict = eq.equivalent
-        ? '<span class="badge ok">equivalent &#10003;</span>'
+        ? 'Equivalent &#10003;'
         : '<span class="badge warn">equivalence not established</span>';
-      out.push(`<p>${verdict} Difference ${(eq.difference * 100).toFixed(1)}pp (90% CI ${fmtCi({ lower: eq.lower, upper: eq.upper })}) within &plusmn;${((eq.margin || 0) * 100).toFixed(0)}pp margin.${eq.note ? ` <span class="muted">${escapeHtml(eq.note)}</span>` : ''}</p>`);
+      out.push(`<p>${verdict} Difference ${(eq.difference * 100).toFixed(1)}pp (90% CI ${fmtCi({ lower: eq.lower, upper: eq.upper })}) within &plusmn;${((eq.margin || 0) * 100).toFixed(0)}pp margin.</p>`);
     }
     if (p.netSavings && p.netSavings.primary && p.netSavings.primary.ratio != null) {
       const ns = p.netSavings;
@@ -514,7 +514,7 @@ function renderHtml(data) {
       }
       out.push('</ul></div>');
     }
-    if (p.economics && p.economics.net != null) {
+    if (p.economics && p.economics.net != null && !(p.netSavings && p.netSavings.primary && p.netSavings.primary.ratio != null)) {
       out.push(`<p class="note">Net economics: ${fmtInt(p.economics.net)} tokens saved per run (${p.economics.profitable ? '<span class="ok">profitable</span>' : '<span class="bad">unprofitable</span>'}), ${fmtInt(p.economics.extraRetries)} extra retries attributed to filtering.${p.economics.note ? ` ${escapeHtml(p.economics.note)}` : ''}</p>`);
     }
   } else out.push(missingNote('paired'));
@@ -534,7 +534,7 @@ function renderHtml(data) {
   const fc = d.failureCorpus || { count: 0, byCategory: {} };
   const cats = Object.entries(fc.byCategory || {}).sort((a, b) => b[1] - a[1]);
   out.push(`<p><strong>${fmtInt(fc.count)}</strong> confirmed failure(s) captured where the raw tool succeeded but SLIMOUT did not.`);
-  out.push(cats.length ? ` Categories: ${cats.map(([c, n]) => `<span class="badge">${escapeHtml(c)} &times; ${fmtInt(n)}</span>`).join(' ')}</p>` : '</p>');
+  out.push(cats.length ? ` Categories: ${cats.map(([c, n]) => `${escapeHtml(c)} &times; ${fmtInt(n)}`).join(', ')}</p>` : '</p>');
   out.push('<p class="note">Public sanitized export: <code>public/failure-corpus.json</code> and <code>public/failure-corpus.md</code> (secrets redacted, local paths stripped via <code>benchmark/export-failure-corpus.js</code>).</p>');
   if (d.evidence && d.evidence.externalEval) {
     const ev = d.evidence.externalEval;
@@ -544,7 +544,7 @@ function renderHtml(data) {
   // provenance footer
   out.push('<footer id="provenance">');
   out.push(`<p>slimout commit <code>${escapeHtml((prov.slimoutCommit || '').slice(0, 7) || 'unknown')}</code> (<code>${escapeHtml(prov.slimoutCommit || 'unknown')}</code>) &middot; benchmark version <code>${escapeHtml(prov.benchmarkVersion || 'unknown')}</code> &middot; corpus version <code>${escapeHtml(prov.corpusVersion || 'unknown')}</code></p>`);
-  out.push(`<p>Generated ${escapeHtml(d.generatedAt || '')} &middot; sources: ${Object.keys(src).map((k) => `<span class="badge ${src[k] === 'ok' ? 'ok' : 'muted'}">${escapeHtml(k)}: ${escapeHtml(src[k])}</span>`).join('')}</p>`);
+  out.push(`<p>Generated ${escapeHtml(d.generatedAt || '')} &middot; sources: ${Object.keys(src).map((k) => src[k] === 'ok' ? `${escapeHtml(k)} ok` : `<span class="badge muted">${escapeHtml(k)}: ${escapeHtml(src[k])}</span>`).join(' &middot; ')}</p>`);
   out.push('</footer>');
 
   out.push('</div>');
