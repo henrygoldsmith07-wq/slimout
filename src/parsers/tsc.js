@@ -6,7 +6,7 @@
  * Collapses clean builds to one line.
  */
 
-const { REMEDIATION_RE } = require('./util');
+const { REMEDIATION_RE, splitLines } = require('./util');
 
 const TSC_ERROR_RE = /^.+:\d+:\d+\s*-\s*error\s+TS\d+/i;
 const TSC_FOUND_RE = /Found \d+ error/i;
@@ -23,7 +23,7 @@ const rules = [
 ];
 
 function filter(output, exitCode) {
-  const lines = output.split('\n').filter((l) => l.length > 0);
+  const lines = splitLines(output);
   if (exitCode === 0) {
     // Clean build — keep the count if present, otherwise synthesize
     const found = lines.find((l) => TSC_FOUND_RE.test(l));

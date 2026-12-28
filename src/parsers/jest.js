@@ -1,4 +1,5 @@
 'use strict';
+const { splitLines } = require('./util');
 
 // Jest — shares vitest patterns but tuned for Jest prefixes (FAIL, ●, Expected/Received)
 const name = 'jest';
@@ -11,7 +12,7 @@ const rules = [
 ];
 function filter(output, exitCode, opts={}) {
   const maxLines = opts.maxLines ?? MAX_LINES;
-  const lines = output.split('\n').filter(l=>l.length>0);
+  const lines = splitLines(output);
   if (exitCode===0) {
     const kept = lines.filter(l => /Test Suites|Tests:|Snapshots:|Time:/i.test(l));
     const emitted = kept.length ? kept.join('\n') : `✓ jest — passed (${lines.length} lines suppressed)`;

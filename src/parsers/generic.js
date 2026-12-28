@@ -5,7 +5,7 @@
  * Powers `slimout <cmd>` (truncation path) and unknown tools via `slimout err`.
  */
 
-const { REMEDIATION_RE } = require('./util');
+const { REMEDIATION_RE, splitLines } = require('./util');
 const { notLarger } = require('./util');
 
 const SUMMARY_RE = /\b\d+\s*(passed|passing|tests?\s+passed|failed|failing)\b/i;
@@ -114,7 +114,7 @@ function successSummary(lines, opts) {
 }
 
 function filter(output, exitCode, opts) {
-  const lines = output.split('\n').filter((l) => l.length > 0);
+  const lines = splitLines(output);
   if (exitCode === 0) {
     const emitted = successSummary(lines, opts);
     return { emitted: emitted == null ? '' : notLarger(output, emitted), parser: name, lines: (emitted || '').split('\n').length, rawLines: lines.length };

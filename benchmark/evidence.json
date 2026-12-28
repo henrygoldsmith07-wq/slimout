@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-27T11:40:52.006Z",
+  "generatedAt": "2026-12-28T02:42:13.717Z",
   "provenance": {
-    "slimoutCommit": "6338b9b681e5e9d4d461c8b2bc124607eb782994",
-    "slimoutShortCommit": "6338b9b",
-    "runtimeFingerprint": "aa6ba9f955607ae60c681c25af73e3eff5ade987deb3c3f1449271e3a40feed3",
+    "slimoutCommit": "02d5abbb4291c1457164c1273e2fdfa1cd07ab1b",
+    "slimoutShortCommit": "02d5abb",
+    "runtimeFingerprint": "c9077dae40c8234836a360616571184a6c85cb0f41fea5badff73483b4101fa9",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "6338b9b681e5e9d4d461c8b2bc124607eb782994",
+    "repositoryCommit": "02d5abbb4291c1457164c1273e2fdfa1cd07ab1b",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -22,7 +22,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-12-27T11:40:52.006Z",
+    "executionDate": "2026-12-28T02:42:13.717Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "evidence"
   },
@@ -55,14 +55,14 @@
       "margin": 0.05,
       "equivalent": true,
       "rawToolTokens": 1256853,
-      "slimoutToolTokens": 31034,
+      "slimoutToolTokens": 31009,
       "avgRawTokens": 4190,
       "avgSlimoutTokens": 103,
       "avgReduction": 98,
-      "totalLatencyRaw": 6624.979400000004,
-      "totalLatencySlimout": 367.86959999993996,
-      "avgLatencyRaw": 22.08326466666668,
-      "avgLatencySlimout": 1.2262319999998
+      "totalLatencyRaw": 4226.118500000004,
+      "totalLatencySlimout": 326.5572999999549,
+      "avgLatencyRaw": 14.087061666666681,
+      "avgLatencySlimout": 1.088524333333183
     },
     "equivalence": {
       "n": 300,
@@ -110,7 +110,7 @@
       "label": "filename",
       "casesApplicable": 678,
       "total": 2894,
-      "retained": 1063,
+      "retained": 1069,
       "retentionPct": 37,
       "casesPerfectRate": 81
     },
@@ -118,15 +118,15 @@
       "label": "path",
       "casesApplicable": 111,
       "total": 1172,
-      "retained": 216,
-      "retentionPct": 18,
+      "retained": 222,
+      "retentionPct": 19,
       "casesPerfectRate": 52
     },
     "line_number": {
       "label": "line number",
       "casesApplicable": 179,
       "total": 2682,
-      "retained": 312,
+      "retained": 320,
       "retentionPct": 12,
       "casesPerfectRate": 20
     },
@@ -158,9 +158,9 @@
       "label": "failed test name",
       "casesApplicable": 16,
       "total": 114,
-      "retained": 91,
-      "retentionPct": 80,
-      "casesPerfectRate": 88
+      "retained": 114,
+      "retentionPct": 100,
+      "casesPerfectRate": 100
     },
     "expected_value": {
       "label": "expected value",
@@ -206,9 +206,9 @@
       "label": "warning type",
       "casesApplicable": 59,
       "total": 502,
-      "retained": 161,
+      "retained": 163,
       "retentionPct": 32,
-      "casesPerfectRate": 39
+      "casesPerfectRate": 42
     },
     "root_cause": {
       "label": "root-cause context",
@@ -222,7 +222,7 @@
       "label": "actionable remediation clues",
       "casesApplicable": 97,
       "total": 16685,
-      "retained": 428,
+      "retained": 430,
       "retentionPct": 3,
       "casesPerfectRate": 45
     }
@@ -238,7 +238,7 @@
       "threshold": 50,
       "direction": "gte",
       "status": "supported",
-      "value": 97.53081704861269,
+      "value": 97.53280614359834,
       "text": "97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.",
       "reason": null,
       "sample": 300
@@ -259,10 +259,10 @@
       "title": "Failure-relevant field retention (error_type, failed_test_name, exit_status)",
       "threshold": 95,
       "direction": "gte",
-      "status": "not-supported",
-      "value": 80,
-      "text": null,
-      "reason": "measured 80, below the required >= 95",
+      "status": "supported",
+      "value": 95,
+      "text": "all three failure-relevant fields retain at least 95% of their occurrences across the labeled corpus (error type 95%, failed test name 100%, exit status 100%).",
+      "reason": null,
       "sample": 646
     }
   ],
