@@ -65,6 +65,27 @@ test('record skips a sample instead of writing without a live lock', () => {
   assert.equal(fs.existsSync(lock), true, 'record must not remove another process\'s live lock');
   fs.rmSync(lock, { recursive: true, force: true });
 });
+test('record waits out a contended lock instead of dropping the sample', async () => {
+  // 12 parallel processes contend for the stats lock on a loaded Windows runner
+  // and the old 1s budget ran out, so record() silently dropped the sample
+  // (11 of 12 invocations recorded, CI red on node-22-windows). Hold the lock
+  // for longer than that old budget from another process and require the
+  // sample to be recorded once the lock is released.
+  const cwd = tempDir();
+  record(cwd, 'baseline', 10, 2);
+  const lock = path.join(cwd, '.slimout', STATS_LOCK_NAME);
+  fs.mkdirSync(lock, { recursive: true });
+  const releaser = execFileAsync(process.execPath, ['-e',
+    `setTimeout(() => require('fs').rmSync(${JSON.stringify(lock)}, { recursive: true, force: true }), 1200)`,
+  ]);
+  try {
+    const data = record(cwd, 'waited', 10, 1);
+    assert.equal(data.commands.waited.invocations, 1, 'a contended lock must be waited out, not dropped');
+    assert.equal(fs.existsSync(lock), false, 'record must release its own lock');
+  } finally {
+    await releaser.catch(() => {});
+  }
+});
 
 test('record recovers a stale stats lock left by a crashed process', () => {
   const cwd = tempDir();

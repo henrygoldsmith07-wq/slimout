@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-28T05:23:57.669Z",
+  "generatedAt": "2026-12-28T06:52:04.057Z",
   "provenance": {
-    "slimoutCommit": "f4737e27791207927a2cae327dc6ef7e72873a63",
-    "slimoutShortCommit": "f4737e2",
-    "runtimeFingerprint": "a586e2155affa00c14de5cfab31232fa9e52efaaa9b0ab59944e3e2a5197fa6d",
+    "slimoutCommit": "734d9911e2570389b1926ed9d08118d4428ec312",
+    "slimoutShortCommit": "734d991",
+    "runtimeFingerprint": "89aa8844b36d739d9eb8e162e7e6bc4aba1015307ed70b6f72dbd7d047960517",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-187e4f96",
-    "repositoryCommit": "f4737e27791207927a2cae327dc6ef7e72873a63",
+    "repositoryCommit": "734d9911e2570389b1926ed9d08118d4428ec312",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -22,7 +22,7 @@
       "ci": false
     },
     "operatingSystem": "Linux 6.18.0-boxd6 x64",
-    "executionDate": "2026-12-28T05:23:57.669Z",
+    "executionDate": "2026-12-28T06:52:04.057Z",
     "nodeVersion": "v24.24.0",
     "benchmarkName": "evidence"
   },
@@ -59,10 +59,10 @@
       "avgRawTokens": 3060,
       "avgSlimoutTokens": 84,
       "avgReduction": 97,
-      "totalLatencyRaw": 1.3809160000000702,
-      "totalLatencySlimout": 55.41195499999975,
-      "avgLatencyRaw": 0.0046030533333335675,
-      "avgLatencySlimout": 0.18470651666666582
+      "totalLatencyRaw": 1.384056999999899,
+      "totalLatencySlimout": 54.85049999999963,
+      "avgLatencyRaw": 0.004613523333332997,
+      "avgLatencySlimout": 0.18283499999999875
     },
     "equivalence": {
       "n": 300,
