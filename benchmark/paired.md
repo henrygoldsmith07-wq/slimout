@@ -1,11 +1,11 @@
 # SLIMOUT paired benchmark — raw vs SLIMOUT (large synthetic corpus)
 
-Generated: 2026-09-28T13:47:43.356Z
-SLIMOUT commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
+Generated: 2026-12-24T01:23:44.383Z
+SLIMOUT commit: 96bfe1c89b5d401bcb50b1a3a3ad21507cd2950b
 Benchmark version: 0.4.0
 Corpus version: corpus-1146-4b00ddbc
-Operating system: Windows_NT 10.0.19045 x64
-Node: v24.19.0
+Operating system: Linux 6.8.0-1073-azure x64
+Node: v24.22.2
 Tokenizer: o200k_base
 
 > **Synthetic corpus — not real-world evidence.** This benchmark measures needle retention on generated outputs shaped like real tool output. See `benchmark/evidence.md` for the real corpus status. Synthetic retention is a regression guard, never a claim about production.
@@ -24,18 +24,18 @@ Tokenizer: o200k_base
 
 > **Net Agent Token Reduction** — Σ agent input tokens with SLIMOUT ÷ Σ agent input tokens without SLIMOUT — is the headline number. Compression % is a string property; this is a run property. Adjustments below ask whether the savings survive retries, dollars, latency and task success.
 
-- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 30,803 input tokens vs raw 1,256,853; ratio 0.025).
+- **Primary — Net Agent Token Reduction: 97.5%** (SLIMOUT 31,034 input tokens vs raw 1,256,853; ratio 0.025).
   Compression is reported separately as a diagnostic, never as the headline.
-- Retry-adjusted: 1226.0k tokens saved gross with no additional round trips.
-- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0770 — saved $3.0651 per matched run set.
-- Latency-adjusted: SLIMOUT averaged 13ms vs raw 45ms (3.39×); reduction adjusted to 330.8%. Timers measure needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock, not whole-agent wall clock.
-- Success-adjusted: Savings counted only where both arms solved the task: 1168.7k of 1226.0k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
+- Retry-adjusted: 1225.8k tokens saved gross with no additional round trips.
+- Cost-adjusted: Priced at gpt-4o (default) rates: raw $3.1421 vs SLIMOUT $0.0776 — saved $3.0645 per matched run set.
+- Latency-adjusted: SLIMOUT averaged 1.49ms vs raw 23ms (15.49×); reduction adjusted to 1511.1%. Timers measure output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock, not whole-agent wall clock.
+- Success-adjusted: Savings counted only where both arms solved the task: 1168.4k of 1225.8k gross survives (291/300 pairs); SLIMOUT spent 0 input tokens on 0 pairs it failed.
 
 > Scope caveat: this harness measures tool-result tokens and filter time — a paired proxy for whole-run input, used as a CI regression gate. End-to-end agent-run numbers (real usage tokens, provider costs, wall clock) come from the external-eval harness.
 
-- Token reduction (diagnostic): **98%** (raw 1,256,853 → SLIMOUT 30,803 tokens, saved 1,226,050 tokens, $3.07 at GPT-4o)
-- Economics (net): Saved 1226.0k tokens with no additional retries. (extra retries: 0, net profitable)
-- Avg latency: raw 44.88ms, SLIMOUT 13.24ms
+- Token reduction (diagnostic): **98%** (raw 1,256,853 → SLIMOUT 31,034 tokens, saved 1,225,819 tokens, $3.06 at GPT-4o)
+- Economics (net): Saved 1225.8k tokens with no additional retries. (extra retries: 0, net profitable)
+- Avg latency: raw 23.14ms, SLIMOUT 1.49ms
 
 > Required sample for ±5 points at 80% power: About 248 paired cases are needed to show equivalence within ±5 points at 80% power, assuming the arms disagree on 10% of cases.
 
@@ -46,7 +46,7 @@ Tokenizer: o200k_base
 | cargo | 15 | 100% | 100% | 69% | 0 |
 | docker | 12 | 100% | 100% | 0% | 0 |
 | eslint | 24 | 100% | 100% | 3% | 0 |
-| generic | 24 | 100% | 100% | 45% | 0 |
+| generic | 24 | 100% | 100% | 43% | 0 |
 | gha | 12 | 100% | 100% | 48% | 0 |
 | git | 12 | 100% | 100% | 0% | 0 |
 | go | 15 | 100% | 100% | 0% | 0 |
@@ -67,13 +67,13 @@ Tokenizer: o200k_base
 ## Provenance
 
 ```
-slimout commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
+slimout commit: 96bfe1c89b5d401bcb50b1a3a3ad21507cd2950b
 benchmark version: 0.4.0
 corpus version: corpus-1146-4b00ddbc
-repository commit: 25111122f1df2d9d00e92ea40d9889eb3ae856e4
-operating system: Windows_NT 10.0.19045 x64
-node: v24.19.0
-execution date: 2026-09-28T13:47:43.356Z
+repository commit: 96bfe1c89b5d401bcb50b1a3a3ad21507cd2950b
+operating system: Linux 6.8.0-1073-azure x64
+node: v24.22.2
+execution date: 2026-12-24T01:23:44.383Z
 ```
 
 ## Reproducibility

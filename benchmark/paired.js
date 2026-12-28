@@ -352,6 +352,24 @@ function classifyFailure(missingNeedles, rawOutput, slimoutOutput) {
   return 'unknown';
 }
 
+const TIMING_REPEATS = 3;
+
+/**
+ * Best-of-N timing: run `fn` `repeats` times and keep the minimum duration.
+ * A single sample on a shared machine measures scheduler noise as much as the
+ * work; the minimum is the standard microbenchmark estimator for the true cost.
+ */
+function timeBest(fn, repeats = TIMING_REPEATS, now = () => performance.now()) {
+  let best = Infinity;
+  for (let i = 0; i < repeats; i++) {
+    const t = now();
+    fn();
+    const d = now() - t;
+    if (d < best) best = d;
+  }
+  return best;
+}
+
 function evaluatePaired(tasks, opts = {}) {
   const level = opts.level || 'balanced';
   // Optionally apply config-level maxLines overrides via level
@@ -365,31 +383,37 @@ function evaluatePaired(tasks, opts = {}) {
     const parser = task.parser || pickParser([task.tool], task.output);
     // Raw: success = all needles present in raw (ground truth: fixable)
     const hasNeedles = (text, needles) => needles.every(n => text.includes(n));
-    // Measure raw latency (filter time is proxy; real agent latency would be model call)
-    const t0 = performance.now();
-    const rawSuccess = hasNeedles(task.output, task.fixNeedles);
-    const rawTokens = countTokens(task.output);
-    const rawLatency = performance.now() - t0;
-    // SLIMOUT: compress then check retention
-    const t1 = performance.now();
-    let filtered;
-    try {
-      const maxLines = levelCfg.maxLines;
-      filtered = parser.filter(task.output, task.exitCode, { maxLines });
-    } catch (e) {
-      filtered = { emitted: task.output.split('\n').slice(-30).join('\n'), parser: parser.name };
-    }
-    let emitted = filtered.emitted;
-    // Apply structural conservatively (same as CLI)
-    try {
-      const { applyStructural } = require('../src/structural');
-      const lines = emitted.split('\n').filter(Boolean);
-      const structured = applyStructural(lines, task.output, { structural: { json:true,diff:true,stack:true,dedup:true,ndjson:true,xml:true,sarif:true,annotations:true } });
-      if (structured && structured.length) emitted = structured.join('\n');
-    } catch {}
-    const slimoutLatency = performance.now() - t1;
-    const slimoutTokens = countTokens(emitted);
-    const slimoutSuccess = hasNeedles(emitted, task.fixNeedles);
+    // Both arms are timed over the same work — tokenize the output the agent
+    // would read, then check the needles — so the latency ratio compares like
+    // with like. Best-of-N minimum filters scheduler noise on shared machines.
+    let rawSuccess = false, rawTokens = 0;
+    const rawLatency = timeBest(() => {
+      rawSuccess = hasNeedles(task.output, task.fixNeedles);
+      rawTokens = countTokens(task.output);
+    });
+    // SLIMOUT: filter, apply structural compression, then the same tokenize +
+    // needle check on the emitted output.
+    let emitted = '', slimoutTokens = 0, slimoutSuccess = false;
+    const slimoutLatency = timeBest(() => {
+      let filtered;
+      try {
+        const maxLines = levelCfg.maxLines;
+        filtered = parser.filter(task.output, task.exitCode, { maxLines });
+      } catch (e) {
+        filtered = { emitted: task.output.split('\n').slice(-30).join('\n'), parser: parser.name };
+      }
+      let out = filtered.emitted;
+      // Apply structural conservatively (same as CLI)
+      try {
+        const { applyStructural } = require('../src/structural');
+        const lines = out.split('\n').filter(Boolean);
+        const structured = applyStructural(lines, task.output, { structural: { json:true,diff:true,stack:true,dedup:true,ndjson:true,xml:true,sarif:true,annotations:true } });
+        if (structured && structured.length) out = structured.join('\n');
+      } catch {}
+      emitted = out;
+      slimoutTokens = countTokens(emitted);
+      slimoutSuccess = hasNeedles(emitted, task.fixNeedles);
+    });
     const reductionPct = task.output.length ? Math.round((1 - emitted.length / task.output.length)*100) : 0;
     const tokenReductionPct = rawTokens ? Math.round((1 - slimoutTokens/rawTokens)*100) : 0;
     const tokensSaved = Math.max(0, rawTokens - slimoutTokens);
@@ -463,14 +487,14 @@ function evaluatePaired(tasks, opts = {}) {
       retries: rawRetryCount,
       wallClockMs: totalLatencyRaw,
       attempts: results.length,
-      latencyScope: 'needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock',
+      latencyScope: 'output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock',
     },
     slimout: {
       inputTokens: slimoutToolTokens,
       retries: slimoutRetries,
       wallClockMs: totalLatencySlimout,
       attempts: results.length,
-      latencyScope: 'needle-check time (raw) vs filter time (SLIMOUT), not agent wall clock',
+      latencyScope: 'output-processing time (tokenize + needle check) for raw vs filter + tokenize + needle check for SLIMOUT, not agent wall clock',
     },
     pairs: results.map(r => ({
       taskId: r.taskId,
@@ -675,4 +699,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { generateSyntheticTasks, evaluatePaired, run, classifyFailure };
+module.exports = { generateSyntheticTasks, evaluatePaired, run, classifyFailure, timeBest };

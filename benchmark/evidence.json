@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-26T17:50:14.916Z",
+  "generatedAt": "2026-12-27T11:40:52.006Z",
   "provenance": {
-    "slimoutCommit": "ce50fa39314e0f353e83bc756b8fb7c5eb97a352",
-    "slimoutShortCommit": "ce50fa3",
-    "runtimeFingerprint": "e2e87f90a20e47f9ec4421cf4880d40acd97192b3eee1f601000c404494cdb78",
+    "slimoutCommit": "6338b9b681e5e9d4d461c8b2bc124607eb782994",
+    "slimoutShortCommit": "6338b9b",
+    "runtimeFingerprint": "aa6ba9f955607ae60c681c25af73e3eff5ade987deb3c3f1449271e3a40feed3",
     "benchmarkVersion": "0.4.0",
     "corpusVersion": "corpus-1146-4b00ddbc",
-    "repositoryCommit": "ce50fa39314e0f353e83bc756b8fb7c5eb97a352",
+    "repositoryCommit": "6338b9b681e5e9d4d461c8b2bc124607eb782994",
     "taskId": null,
     "model": null,
     "modelSettings": null,
@@ -22,7 +22,7 @@
       "ci": false
     },
     "operatingSystem": "Windows_NT 10.0.19045 x64",
-    "executionDate": "2026-12-26T17:50:14.916Z",
+    "executionDate": "2026-12-27T11:40:52.006Z",
     "nodeVersion": "v24.19.0",
     "benchmarkName": "evidence"
   },
@@ -54,15 +54,15 @@
       },
       "margin": 0.05,
       "equivalent": true,
-      "rawToolTokens": 917874,
-      "slimoutToolTokens": 25108,
-      "avgRawTokens": 3060,
-      "avgSlimoutTokens": 84,
-      "avgReduction": 97,
-      "totalLatencyRaw": 6.540099999998802,
-      "totalLatencySlimout": 513.5299999999984,
-      "avgLatencyRaw": 0.021800333333329338,
-      "avgLatencySlimout": 1.7117666666666613
+      "rawToolTokens": 1256853,
+      "slimoutToolTokens": 31034,
+      "avgRawTokens": 4190,
+      "avgSlimoutTokens": 103,
+      "avgReduction": 98,
+      "totalLatencyRaw": 6624.979400000004,
+      "totalLatencySlimout": 367.86959999993996,
+      "avgLatencyRaw": 22.08326466666668,
+      "avgLatencySlimout": 1.2262319999998
     },
     "equivalence": {
       "n": 300,
@@ -238,8 +238,8 @@
       "threshold": 50,
       "direction": "gte",
       "status": "supported",
-      "value": 97.26454829312084,
-      "text": "97.3% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.",
+      "value": 97.53081704861269,
+      "text": "97.5% net agent token reduction across 300 paired synthetic tasks with no additional task failures, tokenizer-measured and reproducible from committed seeds. Compression % is reported only as a diagnostic beneath it.",
       "reason": null,
       "sample": 300
     },
