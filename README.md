@@ -235,7 +235,7 @@ in below — no hand-copied numbers. Full audit with CIs and provenance:
 
 ### Net Agent Token Reduction + adjustments (synthetic paired corpus)
 
-- **97.3%** net reduction across 300 paired tasks (ratio 0.027), zero additional retries.
+- **97.5%** net reduction across 300 paired tasks (ratio 0.025), zero additional retries.
 - Task success: raw 97.0% vs slimout-arm 97.0%; discordant pairs **0**; TOST equivalence at ±5pp: **demonstrated**.
 
 ### Tool-output corpus inventory (provenance-labeled)
