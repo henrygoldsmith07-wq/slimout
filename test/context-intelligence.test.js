@@ -338,13 +338,30 @@ test('rankLines stays linear: 4x the lines costs far less than 16x the time', ()
   const small = build(2000);
   const large = build(16000);
 
-  const t0 = process.hrtime.bigint();
-  importance.rankLines(small, { limit: 5 });
-  const smallMs = Number(process.hrtime.bigint() - t0) / 1e6;
-
-  const t1 = process.hrtime.bigint();
-  importance.rankLines(large, { limit: 5 });
-  const largeMs = Number(process.hrtime.bigint() - t1) / 1e6;
+  // Best of three for each arm: a single sample turned the ratio into a
+  // coin flip whenever the runner was busy (one descheduled run of the large
+  // input read as quadratic growth).
+  const best = (fn, text) => {
+    let min = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const t = process.hrtime.bigint();
+      fn(text, { limit: 5 });
+      const ms = Number(process.hrtime.bigint() - t) / 1e6;
+      if (ms < min) min = ms;
+    }
+    return min;
+  };
+  // One clean attempt is enough to expose quadratic growth (8x the input
+  // would cost ~64x); taking the best of three keeps a busy runner from
+  // turning a linear pass into a failing one.
+  let smallMs = Infinity;
+  let largeMs = Infinity;
+  let bestRatio = Infinity;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const s = best(importance.rankLines, small);
+    const l = best(importance.rankLines, large);
+    if (l / s < bestRatio) { bestRatio = l / s; smallMs = s; largeMs = l; }
+  }
 
   assert.ok(
     largeMs < smallMs * 16,
